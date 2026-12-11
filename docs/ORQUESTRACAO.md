@@ -7,7 +7,7 @@ Humanos orquestram, IAs executam. Não existe um "agente chefe". O que mantém 5
 3. **Contrato primeiro** (`docs/contract.md`): rotas, formato de dado e fluxo da demo combinados antes de codar.
 4. **Grupo de WhatsApp** para avisos curtos e `docs/status.md` para estado.
 
-Este repo é o template. Fica o mesmo em qualquer ferramenta porque `scripts/sync-agent-files.sh` gera `CLAUDE.md`, `GEMINI.md`, regras do Cursor e do Copilot a partir de `AGENTS.md`. O Codex lê `AGENTS.md` direto.
+Este repo é o template. As regras valem para qualquer ferramenta: `CLAUDE.md` e `GEMINI.md` apontam para o `AGENTS.md`, e o Codex lê o `AGENTS.md` direto. Quem usa ChatGPT no navegador (ou outra ferramenta) cola o `docs/prompt-inicial.md` e o conteúdo do `AGENTS.md` no começo da conversa.
 
 ## Como dividir o trabalho
 Sem papéis fixos: o time se ajusta no desenvolvimento. Áreas de foco que costumam aparecer (cada pessoa escolhe na hora): estratégia/pitch e modelo de negócio, UX/wireframe/UI, backend e dados, recurso de IA, integração e checklist de entregas. Estado em `docs/status.md`.
@@ -18,7 +18,7 @@ Sem papéis fixos: o time se ajusta no desenvolvimento. Áreas de foco que costu
 
 ## Uso das IAs (por ferramenta)
 - **Qualquer ferramenta:** sempre começar a sessão com "leia AGENTS.md, docs/challenge.md e docs/contract.md" e colar o prompt de `docs/prompt-inicial.md`.
-- **Claude Code / Codex / Gemini CLI / Cursor:** servem para código e arquivos. Se duas ferramentas na mesma máquina, use `git worktree`.
+- **Claude Code / Codex / Gemini CLI:** servem para código e arquivos. Se duas ferramentas na mesma máquina, use `git worktree`.
 - **Chat comum (Claude, ChatGPT, Gemini):** ideal para estratégia, roteiro, perguntas da banca, SWOT, personas).
 - Cada um acrescenta uma linha em `docs/ia-utilizada.md` (entrega obrigatória). No **Codex**, quem roda `add`/`commit` é o humano (sandbox sem escrita em `.git`). Chat comum não lê o repo: o humano cola o conteúdo e commita.
 - A IA **não** substitui "pedir ajuda a alguém de fora": é permitido usar IA, proibido acionar gente externa (professor, amigo, o ganhador).

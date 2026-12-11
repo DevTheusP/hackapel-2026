@@ -1,6 +1,6 @@
 # HACKAPEL 2026: regras para qualquer IA e qualquer pessoa neste repo
 
-Fonte única de verdade. Para mudar este arquivo: combinem no grupo, editem, rodem `bash scripts/sync-agent-files.sh` (gera `CLAUDE.md`, `GEMINI.md`, regras do Cursor e do Copilot) e commitem tudo junto.
+Fonte única de verdade. Claude Code lê via `CLAUDE.md`, Gemini CLI via `GEMINI.md` (ambos só apontam para cá) e o Codex lê este arquivo direto. Para mudar as regras, combinem no grupo e editem só este arquivo.
 Leia também `docs/challenge.md` (desafio), `docs/contract.md` (contrato) e `docs/BRIEFING.md` (resumo do edital e critérios) ANTES de escrever código.
 
 ## Contexto
