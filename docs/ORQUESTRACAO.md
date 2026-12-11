@@ -7,7 +7,7 @@ Humanos orquestram, IAs executam. Não existe um "agente chefe". O que mantém 5
 3. **Contrato primeiro** (`docs/contract.md`): rotas, formato de dado e fluxo da demo combinados antes de codar.
 4. **Grupo de WhatsApp** para avisos curtos e `docs/status.md` para estado.
 
-Template pronto em `template/` . Fica o mesmo em qualquer ferramenta porque `scripts/sync-agent-files.sh` gera `CLAUDE.md`, `GEMINI.md`, regras do Cursor e do Copilot a partir de `AGENTS.md`. O Codex lê `AGENTS.md` direto.
+Este repo é o template. Fica o mesmo em qualquer ferramenta porque `scripts/sync-agent-files.sh` gera `CLAUDE.md`, `GEMINI.md`, regras do Cursor e do Copilot a partir de `AGENTS.md`. O Codex lê `AGENTS.md` direto.
 
 ## Como dividir o trabalho
 Sem papéis fixos: o time se ajusta no desenvolvimento. Áreas de foco que costumam aparecer (cada pessoa escolhe na hora): estratégia/pitch e modelo de negócio, UX/wireframe/UI, backend e dados, recurso de IA, integração e checklist de entregas. Estado em `docs/status.md`.
