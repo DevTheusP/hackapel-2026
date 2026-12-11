@@ -17,13 +17,16 @@
 - Saída:
 - Modelo e fallback:
 
+## Integração da IA (P4 → P3)
+P4 expõe `ai/<modulo>.py:prever(entrada) -> saida`; P3 importa e serve em `POST /ia/...`. Se o modelo falhar, cai no fallback sem lançar exceção.
+
 ## Portas e variáveis (P3 preenche, todos seguem)
 | Serviço | Porta/URL |
 |---|---|
 | web | :5173 |
 | api | :8000 (CORS liberado para o web) |
 | ollama | :11434 |
-Variáveis em `.env.example`: `API_URL`, `OLLAMA_URL`.
+Variáveis em `.env.example` (P3 edita). O web (Vite) só enxerga `VITE_*` e usa `envDir: '../../'` no `vite.config`.
 
 ## Exemplo de JSON real por rota (o mock do P2 usa exatamente este formato)
 ```json

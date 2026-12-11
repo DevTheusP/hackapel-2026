@@ -1,1 +1,6 @@
+* text=auto eol=lf
 *.sh text eol=lf
+*.png binary
+*.jpg binary
+docs/decisions.md merge=union
+docs/ia-utilizada.md merge=union

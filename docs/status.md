@@ -17,5 +17,5 @@
 - [ ] IA agregada funcionando (com fallback)
 - [ ] Entregas obrigatórias completas
 - [ ] Deck pronto
-- [ ] Pitch ensaiado 3x cronometrado (<= 5 min)
+- [ ] Pitch ensaiado no mínimo 3x cronometrado (<= 5 min)
 - [ ] Vídeo de reserva da demo gravado

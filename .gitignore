@@ -11,7 +11,12 @@ __pycache__/
 *.bin
 *.pt
 *.onnx
-models/
+/models/
+/ai/models/
+*.db
+*.sqlite
+*.sqlite3
+/dados-privados/
 dist/
 build/
 .next/

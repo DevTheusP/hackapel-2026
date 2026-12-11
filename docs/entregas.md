@@ -18,8 +18,9 @@ Forma e prazo de envio são ditos no evento. Anotar aqui assim que souberem.
 - [ ] Fluxograma
 
 ## Burocracia do dia
-- [ ] Documento com foto de todos
+- [ ] Documento com foto de todos (precaução; o edital só exige na inscrição)
 - [ ] Termo de Cessão assinado pelos 5 no credenciamento (sem isso = desclassifica)
 - [ ] Dados de PIX: chave tem que ser o CPF de cada um
 
 - [ ] Checagem de licenças das dependências antes da entrega
+- [ ] Antes de liberar o acesso ao repo: `gitleaks git .` sem achados; se houver dúvida, entregar um repo novo a partir de um snapshot limpo (sem histórico)
