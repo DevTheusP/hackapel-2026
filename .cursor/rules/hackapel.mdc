@@ -5,7 +5,7 @@ alwaysApply: true
 # HACKAPEL 2026: regras para qualquer IA e qualquer pessoa neste repo
 
 Fonte única de verdade. Para mudar este arquivo: combinem no grupo, editem, rodem `bash scripts/sync-agent-files.sh` (gera `CLAUDE.md`, `GEMINI.md`, regras do Cursor e do Copilot) e commitem tudo junto.
-Leia também `docs/challenge.md` (desafio) e `docs/contract.md` (contrato) ANTES de escrever código.
+Leia também `docs/challenge.md` (desafio), `docs/contract.md` (contrato) e `docs/BRIEFING.md` (resumo do edital e critérios) ANTES de escrever código.
 
 ## Contexto
 Hackathon de 36h (sáb 12/12 8h → dom 13/12 20h). Equipe de 5, cada pessoa em um PC. A banca pontua problema (20), inovação (20), protótipo funcional (15), escalabilidade (15), pitch (15), modelo de negócio (10), título (4). Código funcionando é só parte da nota.
