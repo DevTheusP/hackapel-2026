@@ -54,7 +54,7 @@ Stack-base **respeitando a regra de licença do AGENTS.md** (Apache-2.0/MIT): LL
 | 10 | **Painel de participação cidadã** (agrupa e resume manifestações por bairro) | LLM + clustering | % de manifestações tratadas | SaaS |
 
 ## Sustentabilidade e adoção (para o critério de negócio)
-- **[I]** Coerente com o Termo de Cessão (direitos patrimoniais da COINPEL): **open source + serviço** (implantação, hospedagem, suporte) por município, faixa por população; a **COINPEL como canal** de implantação. Evitar dizer que a equipe "vende o software".
+- **[I]** Modelos possíveis: assinatura/licença por município (faixa por população), serviço de implantação/hospedagem/suporte, ou os dois; a COINPEL pode ser canal de implantação. O pitch precisa deixar claro quem paga e quanto.
 - **[F]** Consórcio intermunicipal: o CIGA/SC chegou a 329 consorciados em 2021 (consorciociga.gov.br, relatório 2021), adesão aprovada na Câmara.
 - **[F]** **CPSI** (LC 182/2021, art. 14): até R$ 1,6 mi por contrato (o edital do CPSI pode fixar menos), 12 meses prorrogáveis por mais 12, por **chamada pública própria** (art. 13). Se der certo, pode virar fornecimento sem nova licitação (art. 15; limite de 5× o teto, cerca de R$ 8 mi: **este valor não foi confirmado, não citar**).
 - **Lições de govtech [F/I]:** Colab (100+ prefeituras; startupi.com.br e exame.com, datas variadas): mesmo produto configurado por cidade. SP156: piloto pequeno (6 serviços) e mensurável. Porto Alegre: decisão especializada continua com humano. No pitch, diga que há **humano no circuito**.

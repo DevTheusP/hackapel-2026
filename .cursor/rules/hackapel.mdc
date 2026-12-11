@@ -4,7 +4,7 @@ alwaysApply: true
 <!-- GERADO de AGENTS.md por scripts/sync-agent-files.sh. Não edite aqui. -->
 # HACKAPEL 2026: regras para qualquer IA e qualquer pessoa neste repo
 
-Fonte única de verdade. Só o P5 edita este arquivo e commita junto com a saída de `scripts/sync-agent-files.sh` (gera `CLAUDE.md`, `GEMINI.md`, regras do Cursor e do Copilot).
+Fonte única de verdade. Para mudar este arquivo: combinem no grupo, editem, rodem `bash scripts/sync-agent-files.sh` (gera `CLAUDE.md`, `GEMINI.md`, regras do Cursor e do Copilot) e commitem tudo junto.
 Leia também `docs/challenge.md` (desafio) e `docs/contract.md` (contrato) ANTES de escrever código.
 
 ## Contexto
@@ -22,33 +22,23 @@ O 7.4 exige código-fonte aberto, liberdade de uso/distribuição/modificação 
 5. **Dados:** sintéticos por padrão. Dados da organização ficam **fora da pasta do repo** (ex.: `~/hackapel-dados/`), lidos via `DADOS_DIR` no `.env`; **não colar em IA na nuvem nem commitar**. Sem `DADOS_DIR`, o produto roda com o seed sintético.
 6. **Segredos:** nunca commitar chave, token ou `.env`. **Nunca escrever CPF, PIX, telefone ou documento em arquivo do repo.** Configuração em `.env.example` com valores falsos. Arquivo maior que 50 MB nunca entra no git (pesos de modelo ficam fora, em `models/`, ignorado).
 
+## Como colaborar (sem papéis fixos)
+Cada pessoa usa a sua IA e pega o que fizer sentido; o time se ajusta ao longo do desenvolvimento.
+- **Anuncie o que vai fazer** em `docs/status.md` (tabela "Quem está fazendo o quê") antes de começar algo grande, e marque quando terminar.
+- **Evite editar o mesmo arquivo ao mesmo tempo** que outra pessoa. Se precisar, avise no grupo.
+- Mudou algo que outros consomem (API, formato de dado, portas, variáveis)? Atualize `docs/contract.md` (e `.env.example`) **primeiro** e avise no grupo.
+- `docs/status.md`, `docs/decisions.md` e `docs/ia-utilizada.md` são de todos: **só acrescente linhas**, nunca reescreva linha alheia.
+- Evite criar arquivos na raiz sem combinar (`package.json`, `docker-compose`, `Makefile`). Sem workspaces: cada app tem seu próprio lockfile; a raiz só orquestra.
+- Decisões em `docs/decisions.md` (1 linha).
+
 ## Git: regras para humanos e IAs
-- **Cada pessoa é dona de uma pasta** (tabela abaixo). Edite fora dela só se combinar no grupo. **A IA de P1–P4 não cria arquivo na raiz** (`package.json`, `docker-compose`, `Makefile` são só do P5). Tudo que não está na tabela de donos é do P5.
-- Antes de editar, confirme qual é o seu papel (P1–P5). Se não souber, pergunte; não edite.
-- Mudou algo que outro consome (API, formato de dado)? Só a IA do P3 edita `docs/contract.md` e `.env.example`: P2 e P4 propõem a mudança ao P3 e avisam no grupo.
-- Se achar que o `AGENTS.md` precisa mudar, escreva a proposta em `docs/decisions.md` e avise o humano; nunca edite `AGENTS.md` nem os arquivos gerados dele.
-- `docs/status.md`, `docs/decisions.md` e `docs/ia-utilizada.md` são de todos: **só acrescente uma linha no fim**, nunca reescreva linha alheia.
-- Sem workspaces: cada app tem seu próprio lockfile; a raiz só orquestra (Makefile/docker-compose).
-- Uma vez por máquina: `git config pull.rebase true && git config rebase.autoStash true`.
-- No Codex (sandbox sem escrita em `.git`), quem roda `add`/`commit`/`worktree` é o humano.
-- Commits pequenos, push a cada 30–45 min. `git pull --rebase` antes do `git push`.
-- **IA: use só `git add <sua pasta>`.** Nunca `git add -A` nem `git add .`.
-- **Proibido para IA:** `reset --hard`, `checkout .`, `clean -f`, `rebase -i`, `push --force`, `stash` de trabalho alheio, apagar ou mover arquivo fora da sua pasta, resolver conflito em pasta de outra pessoa. **Em conflito ou erro de git, PARE e avise o humano.** Quem faz push é o humano.
-- Branch: trabalhar direto em `main` na própria pasta. Algo arriscado vai em `feat/<nome>`; o **P5 faz o merge**.
+- Commits pequenos, push a cada 30–45 min. `git pull --rebase` antes do `git push`. Uma vez por máquina: `git config pull.rebase true && git config rebase.autoStash true`.
+- **IA: use só `git add <arquivos que você mexeu>`.** Nunca `git add -A` nem `git add .`.
+- **Proibido para IA:** `reset --hard`, `checkout .`, `clean -f`, `rebase -i`, `push --force`, `stash` de trabalho alheio, apagar ou mover arquivo que não é seu, resolver conflito em arquivo de outra pessoa. **Em conflito ou erro de git, PARE e avise o humano.** Quem faz push é o humano.
+- Trabalhar direto em `main`. Algo arriscado vai em `feat/<nome>` e é mesclado rápido.
 - Mais de um agente de IA na mesma máquina: `git worktree add ../wt-<nome> -b feat/<nome>`.
-- Decisões em `docs/decisions.md` (1 linha). Estado em `docs/status.md`.
+- No Codex (sandbox sem escrita em `.git`), quem roda `add`/`commit`/`worktree` é o humano.
 - Commit: `<área>: <o quê>` (ex.: `web: tela de triagem`).
-
-## Donos
-| Papel | Pasta | Missão |
-|---|---|---|
-| P1 Pitch & Produto | `docs/pitch/`, `docs/challenge.md`, `docs/projeto.md` | problema, **título**, modelo de negócio, escala, deck, ensaio |
-| P2 UX & Frontend | `apps/web/`, `docs/wireframe/` | wireframe baixa fidelidade, UI, fluxo da demo |
-| P3 Backend & Dados | `apps/api/`, `docs/contract.md` | API, banco, dados sintéticos, contrato |
-| P4 IA | `ai/` | o recurso de IA (modelo aberto, fallback sempre) |
-| P5 Integração & QA | raiz, `infra/`, `docs/entregas.md`, `docs/ia-utilizada.md`, `docs/status.md`, `AGENTS.md`, README | repo, subir tudo em um comando, checklist de entregas, vídeo de reserva, cronômetro |
-
-P4 propõe a seção "Recurso de IA" do contrato; P3 edita o arquivo. Nomes das pessoas em `docs/status.md`.
 
 ## Prioridades quando houver dúvida
 1. O fluxo da demo funciona do início ao fim.

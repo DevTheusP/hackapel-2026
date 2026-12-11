@@ -55,7 +55,7 @@ Modelo mental mais próximo: o hackathon municipal do Recife usa critérios quas
 ## 6. Viabilidade e modelo de negócio (10)
 - **Procuram:** quem paga, quanto, por qual instrumento, quanto custa operar a IA.
 - **Fazer:**
-  1. Modelo coerente com o **Termo de Cessão** (o software é livre e os direitos patrimoniais vão para a COINPEL): a receita vem de **implantação, hospedagem e suporte** por município (faixa por população), com o custo de IA por atendimento embutido. Outros municípios adotam via **consórcio intermunicipal ou cooperação técnica com a COINPEL**.
+  1. Modelo simples e claro: quem paga, quanto e por quê. Pode ser produto (assinatura/licença por município, faixa por população) ou serviço (implantação, hospedagem, suporte), com o custo de IA por atendimento embutido. O ganhador de 2025 pediu "como vamos ganhar dinheiro" e noção de custo de infraestrutura no pitch. Adoção por outros municípios pode vir por consórcio intermunicipal.
   2. ROI: volume/ano × % afetado × minutos economizados × custo/hora do servidor, contra o preço. Exemplo **[estimativa]**: 65 mil consultas na fila × 40% de faltas × 10% recuperadas ≈ 2.600 consultas reaproveitadas/ano. Mostrar **um** número grande, sempre rotulado como estimativa.
   3. Como se contrata: piloto via chamada pública de CPSI ou cooperação com a COINPEL.
   4. LGPD e operação em 1 frase: onde ficam os dados, anonimização, quem mantém.

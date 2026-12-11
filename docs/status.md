@@ -1,13 +1,8 @@
 # Status (quem terminou algo marca aqui)
 
-## Equipe
-| Papel | Pessoa | Ferramenta de IA |
-|---|---|---|
-| P1 Pitch & Produto | | |
-| P2 UX & Frontend | | |
-| P3 Backend & Dados | | |
-| P4 IA | | |
-| P5 Integração & QA | | |
+## Quem está fazendo o quê
+| Pessoa | Ferramenta de IA | Está fazendo | Estado |
+|---|---|---|---|
 
 ## Quadro
 - [ ] Desafio registrado em `docs/challenge.md`
