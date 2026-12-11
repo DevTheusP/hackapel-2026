@@ -1,8 +1,8 @@
 # HACKAPEL 2026
 
-Repositório da equipe. Comece por `AGENTS.md`.
+Repositório **privado** da equipe (só quem foi convidado acessa). Comece por `AGENTS.md`.
 
 ```bash
 bash scripts/sync-agent-files.sh   # gera os arquivos para cada ferramenta de IA
 ```
-Licença: MIT.
+Licença do código: MIT. O código precisa poder ser aberto, porque o edital exige software livre.

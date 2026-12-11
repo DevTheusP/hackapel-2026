@@ -8,7 +8,7 @@ Forma e prazo de envio são ditos no evento. Anotar aqui assim que souberem.
 - [ ] Utilização de uma IA no desenvolvimento (`docs/ia-utilizada.md`)
 - [ ] Wireframe de baixa fidelidade (`docs/wireframe/`)
 - [ ] UX/Design dos protótipos (`docs/wireframe/`)
-- [ ] Software livre (repo público, licença MIT, roda sem componente proprietário)
+- [ ] Software livre (código aberto com licença MIT, roda sem componente proprietário; o repo hoje é privado, então liberar o acesso do jeito que a organização pedir)
 - [ ] Apresentação de apoio ao pitch (PowerPoint ou Canva)
 
 ## Opcionais (baratas, geram evidência)

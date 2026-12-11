@@ -11,13 +11,13 @@ Hackathon de 36h (sáb 12/12 8h → dom 13/12 20h). Equipe de 5, cada pessoa em 
 Meta: **mínimo produto possível, melhor que um mockup**: um fluxo ponta a ponta + 1 recurso de IA real. Não gastar tempo com segurança, auth complexa ou casos de borda.
 
 ## Regras do edital que valem para o código
-1. **Só software livre e licenças abertas.** Nada que exija compra ou componente proprietário. Licença do repo: MIT.
+1. **Só software livre e licenças abertas.** Nada que exija compra ou componente proprietário. Repo **privado** (só a equipe), mas o código tem que poder ser aberto e entregue como software livre: licença MIT.
    - Mapas: Leaflet + OpenStreetMap. Banco: SQLite ou Postgres. **Proibido:** Firebase, Google Maps, Mapbox, Auth0, Clerk e recursos que só existem em uma nuvem específica.
    - Modelos de IA só com licença **Apache-2.0 ou MIT** (ex.: Qwen3, Phi-4-mini, Mistral 7B, bge-m3, scikit-learn). **Nada de Llama ou Gemma** (licença própria). Confirmar a licença exata do modelo antes de adotar.
 2. **Tudo roda localmente com um comando**, sem pagar e sem chave secreta. Se usar API externa, precisa de fallback local ou mock. Deploy em nuvem é opcional.
 3. **IA agregada** na solução (requisito obrigatório). Registrar em `docs/ia-utilizada.md` toda IA usada no desenvolvimento (obrigatório).
 4. **Proibido pedir ajuda a pessoas de fora do evento.** IA pode ser usada, mas **a IA nunca posta em fórum, Discord ou Stack Overflow, nunca abre issue em repo de terceiros, nunca envia e-mail ou mensagem.** O grupo de WhatsApp tem só os 5.
-5. **Dados:** sintéticos por padrão. Se a organização fornecer dados, podem ir no produto, mas **não colar em IA na nuvem nem commitar no repo público**.
+5. **Dados:** sintéticos por padrão. Se a organização fornecer dados, podem ir no produto, mas **não colar em IA na nuvem nem commitar no repo**.
 6. **Segredos:** nunca commitar chave, token ou `.env`. Configuração em `.env.example` com valores falsos. Arquivo maior que 50 MB nunca entra no git (pesos de modelo ficam fora, em `models/`, ignorado).
 
 ## Git: regras para humanos e IAs
