@@ -91,7 +91,38 @@ Fontes: [Estado do RS: cadastro de alertas](https://estado.rs.gov.br/como-se-cad
 
 ---
 
-## Usuários por área da Defesa Civil
+## Problemas por área da Defesa Civil
+Na abertura, a Defesa Civil descreveu 3 áreas que trabalham integradas. As descrições abaixo vêm da fala da abertura e das conversas com os representantes. A divisão das tarefas entre as áreas é a nossa leitura [confirmar com a Defesa Civil].
+
+### Monitoramento e capacitação
+**O que faz:** acompanha a rede de monitoramento (sensores da Defesa Civil RS), conversa com as universidades, organiza as demandas e cuida da participação popular (NUPDECs, agentes mirins).
+
+| Problema | Ideia que resolve |
+|---|---|
+| O alerta chega igual para todos e não considera quem é vulnerável | 1. Aviso personalizado |
+| Não se sabe onde moram as pessoas vulneráveis (oxigênio, acamado, idoso sozinho) | 1. Aviso personalizado (cruza CadÚnico, Saúde e autocadastro) |
+| Quem não tem WhatsApp ou tem dificuldade de comunicação fica sem aviso | 1. Aviso personalizado (contato de referência) |
+
+### Riscos e desastres
+**O que faz:** planeja sempre para o pior, deixa planos prontos para acionar e executa a resposta e a recuperação (entrega de telhas, lonas e outros recursos).
+
+| Problema | Ideia que resolve |
+|---|---|
+| Só descobre o tamanho da demanda depois do evento, e o estoque não dá conta (em agosto foram 3 compras e o fornecedor esgotou) | 2. Previsão de estoque |
+| Não sabe o que colocar em cada caminhão nem quantos caminhões usar | 3. Logística |
+| Rota difícil depois do temporal, com vias bloqueadas e muitos endereços | 3. Logística |
+| Entrega demorada (15 dias em agosto, até 2h da manhã no último lote) | 3. Logística |
+
+### Administrativo e gabinete
+**O que faz:** administração, compras e prestação de contas (prefeito, imprensa e população).
+
+| Problema | Ideia que resolve |
+|---|---|
+| Comprar o estoque certo antes do evento, sem depender de compra emergencial | 2. Previsão de estoque |
+| A população que pediu ajuda não sabe quando vai ser atendida | 4. Tempo de atendimento |
+| Falta transparência sobre o atendimento e o uso dos recursos (objetivo 1 do desafio) | 4. Tempo de atendimento |
+
+### Resumo: ideias × áreas
 | Ideia | Quem opera | Quem é atendido |
 |---|---|---|
 | 1. Aviso personalizado | Monitoramento e capacitação | Pessoas vulneráveis e seus contatos de referência |
@@ -133,6 +164,10 @@ Links das notícias citadas:
 
 **2. Podemos usar a API do Google Maps no produto, ou tem que ser só software livre (OpenStreetMap)?**
 - *Contexto:* a Defesa Civil usa um mapa no Google My Maps. O item 7.4 do edital exige que o sistema rode "sem a necessidade de aquisição de qualquer biblioteca ou componente proprietário", e a API do Google exige chave e cobrança. Afeta as rotas da ideia 3.
+- *Resposta:*
+
+**2b. Qual área da Defesa Civil cuida de cada tarefa: alerta, cadastro de vulneráveis, compra e estoque, entrega e logística, atendimento à população?**
+- *Contexto:* na abertura citaram 3 áreas (monitoramento e capacitação, riscos e desastres, administrativo e gabinete), mas não como as tarefas se dividem. Define o usuário de cada ideia (seção "Problemas por área da Defesa Civil").
 - *Resposta:*
 
 ### Ideia 1: aviso personalizado
