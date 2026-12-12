@@ -1,0 +1,33 @@
+# Entregas (edital item 7.2)
+Forma e prazo: avisados no evento (7.3). Anotar aqui.
+
+## Obrigatórias
+- [ ] Objetivo geral (`docs/projeto.md`)
+- [ ] Objetivos específicos (`docs/projeto.md`)
+- [ ] Requisitos funcionais com IA agregada (`docs/projeto.md`)
+- [ ] Utilização de IA no desenvolvimento (`docs/ia-utilizada.md`)
+- [ ] Wireframe de baixa fidelidade (`docs/wireframe/`)
+- [ ] UX/Design dos protótipos (`docs/wireframe/`)
+- [ ] Software livre: código aberto, licença MIT, roda sem nada pago
+- [ ] Apresentação de apoio ao pitch (PowerPoint ou Canva)
+
+## Opcionais
+- [ ] Matriz SWOT
+- [ ] Personas
+- [ ] Mockup
+- [ ] Fluxograma
+
+## Pitch
+- [ ] Demo ponta a ponta funcionando
+- [ ] Ensaiado em até 5 min
+- [ ] Chegar 20 min antes
+
+## Burocracia
+- [ ] Termo de Cessão assinado pelos 5 (sem isso = desclassifica)
+- [ ] Representante leva CPF, RG e endereço para o Termo
+- [ ] Documento com foto de todos
+- [ ] PIX: chave = CPF de cada um
+
+## Antes de liberar o repo
+- [ ] Licenças das dependências e do modelo conferidas
+- [ ] `gitleaks git .` sem achados
