@@ -127,7 +127,7 @@ Booleanos são `0`/`1`/`NULL` no banco e `true`/`false`/`null` no JSON. `visita.
 | Pessoa 1 | `id 1`, Maria, 80 anos, `fonte: cadunico`, dentro do cenário 2 e fora do cenário 1, protocolo `RV-0001`. **`mora_sozinho` e `mobilidade_reduzida` = `null`** (cadastro desatualizado): ela começa na prioridade 5 e a visita a leva para a 1. Esse é o momento da demo |
 | Pessoas 2 a 6 | Dentro do cenário 2, uma em cada prioridade: João (2) → 2, Pedro (3) → 1, Lúcia (4) → 3, Rita (5) → 4, Ana (6) → 5, para a fila ter o que mostrar. Nenhuma tem visita no seed |
 | Ponto da Dona Neusa | Coordenada fixa dentro do cenário 2 (`-31.7765, -52.2395`), usada como GPS simulado na demo do cidadão |
-| Volume | ~3.000 pessoas sintéticas no total, mais concentradas nas áreas de risco. Nomes inventados |
+| Volume | ~3.000 pessoas sintéticas no total. Nomes inventados. Com `DADOS_DIR`, a idade e a baixa renda de cada pessoa são sorteadas seguindo a **proporção real do setor censitário** onde ela cai (Censo 2022, `historic-data/publicos/ibge/`). No pitch: "pessoas sintéticas, distribuição real do Censo" |
 | Protocolos | `RV-` + 4 dígitos, sequencial |
 
 Rodar o seed de novo **recria** o banco do zero: tem que dar sempre o mesmo resultado (semente aleatória fixa, `random.seed(42)`).
@@ -215,6 +215,14 @@ def enriquecer_local(lat: float, lon: float) -> dict: ...                       
 - `area`: ponto dentro do polígono.
 
 Cuidado: o MDT é de 2015 e o referencial pode não bater com a régua do canal (`docs/analise-dados.md`). Dizer isso no pitch se perguntarem.
+
+**Estimativa do Censo × cadastrados (campo `estimativa_censo` do resumo).** Mostra o tamanho do buraco: quantos idosos e quantas famílias de baixa renda o Censo estima na área, contra quantos a Defesa Civil tem cadastrados.
+- Fonte: agregados por setor do Censo 2022 (`historic-data/publicos/ibge/setor_*.csv` + malha `RS_setores_CD2022.gpkg`, baixados por `scripts/baixar_dados_publicos.py`).
+- Cálculo, igual para qualquer tipo de cenário: para cada setor, `fração = domicílios do kit dentro do cenário ÷ domicílios do kit no setor`; a estimativa é a soma de `valor do setor × fração`. Arredondar para inteiro.
+- `idosos_65_mais`: soma das faixas de 65 anos ou mais. `responsaveis_baixa_renda`: responsáveis com rendimento de até 1 salário mínimo. Os códigos das variáveis vêm do dicionário do IBGE [confirmar no dicionário].
+- `cadastrados_*`: contagem das pessoas do banco dentro do cenário (`idade >= 65`; `baixa_renda`).
+- Sem os dados do Censo, `fonte: "sintetico"` e números inventados coerentes. O painel mostra a fonte.
+- É estimativa: o painel e o pitch dizem "estimado pelo Censo 2022", nunca "existem".
 
 As camadas do kit viram GeoJSON simplificado (`shapely.simplify`, tolerância de ~5 m), gerado pelo seed em `historic-data/derivados/`, que é ignorado pelo git. Sem `DADOS_DIR`, `camada()` devolve as versões sintéticas de `apps/api/geo/sintetico/`, que podem ir para o git. Cada camada simplificada deve ter menos de 2 MB.
 

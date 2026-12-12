@@ -49,5 +49,14 @@
       "lat": -31.7815,
       "lon": -52.333
     }
-  ]
+  ],
+  "estimativa_censo": {
+    "fonte": "censo2022",
+    "setores": 14,
+    "populacao": 11380,
+    "idosos_65_mais": 1720,
+    "responsaveis_baixa_renda": 1310,
+    "cadastrados_idosos_65_mais": 96,
+    "cadastrados_baixa_renda": 121
+  }
 }

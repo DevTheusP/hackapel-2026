@@ -63,20 +63,22 @@ Sem reunião. Cada um confere o seu e marca ✅ na tabela de trilhas do `docs/st
 
 **Fazer, em ordem:**
 1. **`scripts/seed.py` sem `DADOS_DIR`** (até 21h): aplica `apps/api/schema.sql` num banco novo (`apps/api/rede_vital.db`), cria os **dados fixos do contrato** (cenários 1 e 2, pessoas 1 a 6, protocolos) e ~3.000 pessoas sintéticas, com `random.seed(42)`. Se o `schema.sql` da trilha 2 ainda não existir, use o SQL do contrato, idêntico.
-2. **Seed com `DADOS_DIR`:** sorteia as pessoas sobre domicílios reais do kit, calcula `altitude_m` (MDT: recorte ou `.ovr`, nunca o arquivo inteiro na memória) e `dentro_dique` (campo "Local" das cotas). Gera os equipamentos e as camadas simplificadas em `historic-data/derivados/`. O cenário 2 usa o polígono real do Barro Duro.
-3. **`apps/api/geo/`:** as 5 funções da "Interface da trilha 1" do contrato (inclui `enriquecer_local`, usada quando alguém é cadastrado depois do seed), puras e com type hints. Inclui `geo/sintetico/` com camadas inventadas para rodar sem o kit.
-4. **`nivel_canal()`:** lê a API GraphQL da rede hidrometeorológica da Defesa Civil RS. Se der erro ou demorar mais de 5 s, devolve o mock com `fonte: "mock"`. Nunca lança exceção.
+2. **Seed com `DADOS_DIR`:** sorteia as pessoas sobre domicílios reais do kit, com idade e baixa renda seguindo a proporção real do setor censitário (Censo 2022, já baixado pelo `scripts/baixar_dados_publicos.py`), calcula `altitude_m` (MDT: recorte ou `.ovr`, nunca o arquivo inteiro na memória) e `dentro_dique` (campo "Local" das cotas). Gera os equipamentos e as camadas simplificadas em `historic-data/derivados/`. O cenário 2 usa o polígono real do Barro Duro.
+3. **`resumo_cenario` com `estimativa_censo`:** estimados pelo Censo × cadastrados na área, com o cálculo descrito no contrato. Confira os códigos das variáveis de idade e renda no dicionário do IBGE.
+4. **`apps/api/geo/`:** as 5 funções da "Interface da trilha 1" do contrato (inclui `enriquecer_local`, usada quando alguém é cadastrado depois do seed), puras e com type hints. Inclui `geo/sintetico/` com camadas inventadas para rodar sem o kit.
+5. **`nivel_canal()`:** lê a API GraphQL da rede hidrometeorológica da Defesa Civil RS. Se der erro ou demorar mais de 5 s, devolve o mock com `fonte: "mock"`. Nunca lança exceção.
 
 **Pronto quando:**
 - o seed roda sem e com `DADOS_DIR`, e rodar duas vezes dá o mesmo banco;
 - `resumo_cenario` do cenário 1 devolve o formato exato de `docs/mock/cenario-resumo.json`, com números coerentes com `docs/analise-dados.md`;
 - a Maria (pessoa 1) cai dentro do cenário 2 e fora do cenário 1, e começa na prioridade 5; o ponto da Dona Neusa cai dentro do cenário 2;
-- `enriquecer_local` devolve `null` nos campos em vez de lançar exceção quando não sabe.
+- `enriquecer_local` devolve `null` nos campos em vez de lançar exceção quando não sabe;
+- `estimativa_censo` do cenário 1 tem ordem de grandeza coerente com a população da área (confira um setor à mão).
 
 **Não fazer:** rotas FastAPI (trilha 2), editar `schema.sql` ou commitar endereço real.
 
 **Prompt para a IA:**
-> Leia `AGENTS.md`, `docs/contract.md`, `docs/divisao.md` (seções "Padrão de qualidade" e "Trilha 1"), `docs/dados.md` e `docs/analise-dados.md`. Você é a trilha 1 da Rede Vital. Implemente `scripts/seed.py` e o pacote `apps/api/geo/` exatamente como o contrato define: schema, dados fixos do seed e a interface das 5 funções. Trabalhe só em `scripts/seed.py` e `apps/api/geo/`. Use geopandas, shapely e rasterio, que já estão no `apps/api/pyproject.toml`; rode com `uv run --project apps/api`. Comece pelo seed sem `DADOS_DIR` e me mostre o resultado antes de usar o kit. Nunca coloque dado real do kit no git, no mock ou no prompt: leia só nomes de colunas e contagens. Se o contrato não cobrir algum caso, pare e me pergunte em vez de inventar.
+> Leia `AGENTS.md`, `docs/contract.md`, `docs/divisao.md` (seções "Padrão de qualidade" e "Trilha 1"), `docs/dados.md`, `docs/dados-publicos.md` e `docs/analise-dados.md`. Você é a trilha 1 da Rede Vital. Implemente `scripts/seed.py` e o pacote `apps/api/geo/` exatamente como o contrato define: schema, dados fixos do seed e a interface das 5 funções. Trabalhe só em `scripts/seed.py` e `apps/api/geo/`. Use geopandas, shapely e rasterio, que já estão no `apps/api/pyproject.toml`; rode com `uv run --project apps/api`. Comece pelo seed sem `DADOS_DIR` e me mostre o resultado antes de usar o kit. Nunca coloque dado real do kit no git, no mock ou no prompt: leia só nomes de colunas e contagens. Se o contrato não cobrir algum caso, pare e me pergunte em vez de inventar.
 
 ---
 
@@ -107,7 +109,7 @@ Sem reunião. Cada um confere o seu e marca ✅ na tabela de trilhas do `docs/st
 **Telas (desktop, uma página com barra lateral):**
 1. **Mapa:** Leaflet direto (sem `react-leaflet`, ver contrato) + OSM, com `preferCanvas: true` e camadas ligáveis (cotas 2 m e 4 m, alagadas 2024, UBS, escolas) e vulneráveis como pontos coloridos por prioridade (1 = vermelho … 5 = cinza), com legenda.
 2. **Cenário:** lista de cenários (`GET /cenarios`) e botão "novo cenário": `nivel_canal` (slider começando no valor de `/hidro/nivel` + botão "Aplicar", que faz um único `POST`), `falha_dique`, ou `area` escolhendo uma microrregião (o polígono vem de `/camadas/microrregioes`); e o evento.
-3. **Resumo do cenário:** cartões com vulneráveis por tipo, remoção assistida, escolas-abrigo, "UBS afetada → UBS que assume". Botão **Gerar lista de campo**, que abre a versão para imprimir (CSS `@media print`, A4, por rua, com espaço para anotação à mão).
+3. **Resumo do cenário:** em destaque, o cartão **"Estimados pelo Censo × cadastrados"** (ex.: "~1.720 idosos estimados · 96 cadastrados"), com a fonte e o rótulo "estimativa"; depois, cartões com vulneráveis por tipo, remoção assistida, escolas-abrigo, "UBS afetada → UBS que assume". Botão **Gerar lista de campo**, que abre a versão para imprimir (CSS `@media print`, A4, por rua, com espaço para anotação à mão).
 4. **Fila e materiais:** tabela da fila com prioridade, `motivo`, dano, necessidades e selo "IA"/"fallback"/"formulário"; total de telhas, lonas e cestas; botão "marcar atendida" (`PATCH`). Polling a cada 5 s, com **destaque visual por 3 s** na linha que mudou de posição. É o momento da demo.
 
 **Pronto quando:**
@@ -153,7 +155,7 @@ Sem reunião. Cada um confere o seu e marca ✅ na tabela de trilhas do `docs/st
 2. **Nome da solução** na plataforma e revisão dos objetivos em `docs/projeto.md` (**entrega 1**).
 3. Perguntas pendentes à organização (`cronograma.md`), principalmente o acesso ao repo (**entrega 3**) e o horário do pitch.
 4. **Roteiro** em `docs/pitch/roteiro.md`, seguindo `docs/pitch/criterios.md`:
-   - problema com número: slide 22 da abertura ("não trazem idade, renda ou mobilidade"), 38.166 domicílios abaixo de 4 m, agosto/2026 (15 dias);
+   - problema com número: slide 22 da abertura (os endereços "não trazem idade, renda ou mobilidade"; o Censo só dá a média por setor), o cartão "estimados × cadastrados" do painel, 38.166 domicílios abaixo de 4 m, agosto/2026 (15 dias);
    - solução;
    - demo (os 4 passos do contrato);
    - inovação: "quem mais precisa é quem menos pede";

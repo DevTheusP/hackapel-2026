@@ -37,12 +37,14 @@ Prototipar uma plataforma de software livre que permita à Defesa Civil de Pelot
 | RF12 | Registrar quem foi atendido e quando (prestação de contas) | Não | Status por ficha e histórico |
 | RF13 | Cidadão acompanha se o vulnerável que cadastrou foi visitado | Não | Consulta pelo app |
 | RF14 | Mostrar as UBS e escolas afetadas pelo cenário e a unidade segura mais próxima que assume o atendimento | Não | Cruzamento das 37 UBS e 37 escolas com a área do cenário |
+| RF15 | Mostrar, para a área do cenário, quantos idosos e famílias de baixa renda o Censo 2022 estima contra quantos estão cadastrados | Não | Agregados por setor censitário, proporcionais aos domicílios dentro do cenário |
 
 ## Métricas
 | Indicador | Hoje | Com a solução | Como medimos |
 |---|---|---|---|
 | Acerto da extração de ficha por texto livre | não existe | [a medir] | 40 relatos sintéticos, % de campos corretos, comparado com regra de palavras-chave |
 | Tempo para montar a lista de prioridade de uma área | dias (agosto/2026: 15 dias de entregas) [confirmar quanto foi montagem da lista] | minutos | Demo |
+| Vulneráveis conhecidos na área de risco | desconhecido | estimados pelo Censo × cadastrados, por cenário | Painel (RF15) |
 | Compras de material por evento | 3 compras em agosto/2026 | 1 compra com total consolidado | Demo |
 
 ## Wireframe de baixa fidelidade

@@ -15,7 +15,7 @@ Só a trilha 2 edita esta pasta, sempre junto com o `docs/contract.md`.
 | `hidro-nivel.json` | GET /hidro/nivel |
 | `cenarios.json` | GET /cenarios |
 | `cenario-entrada.json` | corpo de POST /cenarios |
-| `cenario-resumo.json` | GET /cenarios/{id}/resumo |
+| `cenario-resumo.json` | GET /cenarios/{id}/resumo (inclui `estimativa_censo`) |
 | `lista-campo.json` | GET /cenarios/{id}/lista-campo (cenário 2, **antes** da visita: Maria em prioridade 5) |
 | `fila.json` | GET /fila?cenario_id=2 (**depois** da visita: Maria em prioridade 1) |
 | `materiais.json` | GET /materiais?cenario_id=2 |
