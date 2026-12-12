@@ -1,0 +1,74 @@
+why how what
+
+usar os mentores: dev, gestao projetos, ideias, inovacao, perguntar chamar, pode usar xyz? como indica fazer xyz? o que acha de abc?
+
+perguntar como eles ja abordam hoje o problema
+
+representates do tema: pessoas que trabalham como: defesa civil; riscos e desastres; monitoramento capacitacao e participacao popular
+
+
+oferecer aos gestores possibilidade de juntar informacoes, processar e agilizar possibilidades com solucoes pra ajudar a combater e contribuir para a solucionar a problematica das
+o que ocorrer nesses problemas e riscos ambientais ainda mais com a populacao mais pobre - precisa ser escalavel ajudar tanto a populacao quanto os admnistradores publicos a reagir rapidamente nisso.
+
+
+
+CLIMATICO: pelota e a cidade das aguas rodeada por aguas, e sofre com isso climaticamente.
+
+comunidades perifericas, comunidades ribeirinhas, solucoes pensadas pra: EMERGENCIA CLIMATICA no municipio de pelotas
+
+
+tema: pelotas resilitiente tecnologia para prevenir ou mitigar os efeitos dos eventos climaticos.
+
+DEFESA CIVIL é um dos principais focos tambem como servidor publico.
+
+Prevencao, mitigacao de impactos, e a trasparencia na aplciacado dos recursos destinados a aplicacao.
+
+1 ampliar rastreabilidade e transparencia na aplicacao dos recursos publicos a recuperacao de areas e infra
+
+2 usar dados historicos de info metereologica pra antecipar e reduzir danos a infra e populacao
+
+3 melhorar organizacao e disseminacao de informacoes durante e apos a ocorrencia de eventos climaticos facilitando a resposta da populacao sobre ausencia de energia eletrica ou acesso a internet.
+
+Problema: ninguem consegue prever o que vai ocorrer e quando o proximo evento climatico de impacto. Acompanhar, comunicar, reagir, preparar.
+Onde sera a prox supercelula, o proximo tornado, cidade alaga, pontos de alagamento (populacao registrar isso - tipo alerta animal - populacao ajuda - mesmos moldes)
+
+PARTICIPACAO popular
+
+sao 3 departamentos defesa civil tem SETOR de monitoramento e capacitacao, riscos e desastres, administrativo e gabinete.
+
+1 antes FOCO
+prevencao, preparacao, monitoramento, planejamento e alertas.
+
+2 durante NAO TEM O QUE FAZER
+
+3 depois FOCO
+recuperacao, reconstrucao e reducao dos riscos futuros.
+
+Melhor a preparacao maior a capacidade de reduzir riscos.
+
+eles na defesa civil ja usam ferramentas: whatsapp (nao queremos substituir o whatsapp de forma alguma o foco nao e esse - mas usar o whats junto seria bom)
+
+eles tem "agentes mirins" e nupdecs que sao projetos da comunidade a populacao mobilizada para prevenir e preparar para desastres.
+eles tem rede de monitoramento metereologico da defesa civil RS (sensores em tempo real, niveis dos rios em todo estado - usar esses dados historicos se tiver.)
+- vento que passou, chuva, niveis dos rios (cuidar ventos vindo, agua, superceculas, eventos metereologicos vindo pra pelotas ou ja em pelotas)
+- cuidar granizo, atinge plantas, arvores --> isso impacta plantacoes tem impacto economico, (um canal de comunicacao com especialistas pode ajudar a populacao a perguntar e sanar duvidas da forma ideal em se preparar pra isso - duas formas: forum com perguntas e respostas, mas tambem um canal direto via texto.)
+- dados historicos é legal usar, mas tempo real TAMBÉM!
+
+ELES USAM WHATSAPP BASTANTE pra comunicar, integrar isso no sistema é bom, alertas automaticos e coisas do tipo.. Ou até mesmo um LLM RAG AI analisando conversas em alta escala
+
+
+Desafio: processar 2 mil mensagens em 4 horas - usar IA pra isso. (eles ja tao vendo com a coinpel isso, entao nao faz sentido)
+
+
+Problema tambem: entregar telhas elas pesam e enviar elas é dificil, tipo rotas, veiculos, velocidade, avisar a populacao, ser justo, enviar pra cada um deles pra quem precisa na populacao, quem é vulneravel economicamente e foi afetado.
+-- QUEM é + vulneravel: comeca por ali a entrega das telhas, 1 entrega por veiculo (rota mais economica e que faca sentido), garantir tranquilidade da pessoa que ela ta na lista e tem ordem e ela nao vai perder sua chance, a populacao precisa ficar tranquilizada que vai receber
+
+
+A energia acaba, e quem ta em equipamento de oxigenio depende da energia e da entrega de cilindros pra respirar. Os orgaos publicos devem priorizar esses hospitais e esses lugares,
+um problema é tranquilizar a populacao sobre a ordem e solucao da volta da energia e coisas do tipo e demonstrar o servico publico nesses locais de maior vulnerabilidade.
+
+
+
+
+
+
