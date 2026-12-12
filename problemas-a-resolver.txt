@@ -1,0 +1,64 @@
+PROBLEMAS A RESOLVER - PELOTAS RESILIENTE
+Rascunho para discussão da equipe. Números vêm do áudio da abertura e são aproximados.
+
+
+1. MENSAGENS DEMAIS AO MESMO TEMPO  [FORA: já em andamento com a Coinpel]
+   Problema:  falta equipe para ler e classificar as mensagens por local e urgência.
+   Quem sofre: Defesa Civil e quem espera resposta.
+   Evidência: cerca de 2 mil mensagens em 4 horas, no WhatsApp.
+   Obs.: pode virar integração futura (mensagens já triadas entram na nossa fila).
+
+2. DISTRIBUIR RECURSOS COM JUSTIÇA  [PRINCIPAL]
+   Problema:  falta definir quem recebe primeiro, quanto recebe e por quê.
+   Quem sofre: famílias atingidas, sobretudo as mais pobres.
+   Evidência: cerca de mil ocorrências em agosto (tornado e granizo).
+
+3. A FAMÍLIA NÃO SABE SE ESTÁ NA FILA  [JUNTO COM O 2]
+   Problema:  não sabe a posição nem quando será atendida.
+   Quem sofre: famílias atingidas.
+   Evidência: dor citada na abertura.
+
+4. ENTREGA DIFÍCIL  [JUNTO COM O 2, VERSÃO SIMPLES]
+   Problema:  telha é pesada, o caminhão tem limite de carga e há muitos endereços.
+   Quem sofre: equipe de entrega.
+   Evidência: dor citada na abertura.
+
+5. POUCA RASTREABILIDADE  [RESULTADO DO 2]
+   Problema:  difícil acompanhar o recurso ou a doação até a entrega.
+   Quem sofre: cidadão, doador e gestor.
+   Evidência: objetivo 1 do desafio.
+
+6. FALTA DE LUZ DERRUBA O RESTO  [PRÓXIMO USO DA MESMA FILA]
+   Problema:  sem energia, param a água, o oxigênio e a comunicação.
+   Quem sofre: pacientes e hospitais.
+   Evidência: caso de setembro, citado na abertura.
+
+7. NÃO SE SABE ONDE SERÁ O PRÓXIMO EVENTO  [FORA]
+   Problema:  ninguém consegue prever o local e a hora exatos.
+   Quem sofre: toda a cidade.
+   Motivo:    36 horas não bastam para validar uma previsão.
+
+
+COMO REDISTRIBUIR: LOCAL, RENDA OU ESTRAGO?  (proposta)
+
+Os três, cada um com uma função:
+   - Estrago:         define SE a família recebe e QUANTO.
+   - Vulnerabilidade: define A ORDEM (renda/CadÚnico, idosos, crianças,
+                      deficiência, casa sem condição de uso).
+   - Local:           define A ROTA. Morar em certo bairro não dá prioridade.
+   - Tempo de espera: soma pontos, para ninguém ficar esquecido na fila.
+
+A regra é pública, a IA só organiza as informações e o gestor aprova.
+
+
+PERGUNTAS EM ABERTO
+
+1. Para a Defesa Civil: no granizo de agosto, como foi decidido quem recebia
+   telha primeiro, e o que deu errado? (quem fez a lista, em quê, quantas
+   famílias, quanto demorou, quantas voltaram para cobrar)
+
+2. Para a equipe: quem vem primeiro?
+   Família A: perdeu o telhado inteiro, renda média, pode ficar com parentes.
+   Família B: perdeu metade do telhado, está no CadÚnico, tem um bebê e um
+              idoso e não tem para onde ir.
+   Recomendação: B, porque o risco para ela é maior.
