@@ -40,3 +40,4 @@ MDT - Modelo Digital de Terreno/
 *.tfw
 *.kmz
 *.zip
+/dados/
