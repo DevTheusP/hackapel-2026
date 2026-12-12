@@ -1,0 +1,34 @@
+{
+  "resultados": [
+    {
+      "id": "3f6c2a9e-8b1d-4c57-9e2a-1d4b7a0c5e11",
+      "status": "processada",
+      "origem_ficha": "ia",
+      "ficha": {
+        "nome": "Maria",
+        "idade": 80,
+        "mora_sozinho": true,
+        "acamado": null,
+        "mobilidade_reduzida": true,
+        "deficiencia": null,
+        "baixa_renda": null,
+        "criancas": null,
+        "dano": "moderado",
+        "necessidades": [
+          {
+            "item": "lona",
+            "quantidade": 1
+          },
+          {
+            "item": "telha",
+            "quantidade": 20
+          }
+        ],
+        "observacao": "metade do telhado do quarto caiu"
+      },
+      "pessoa_id": 1,
+      "protocolo": "RV-0001",
+      "erro": null
+    }
+  ]
+}

@@ -14,6 +14,7 @@ Repositório **privado** da equipe. Licença MIT: o código precisa poder ser ab
 | `AGENTS.md` | Regras para pessoas e IAs (git, licenças, dados, segredos). Ler primeiro |
 | `docs/projeto.md` | Entregas do edital: título, problema, objetivos, requisitos funcionais, métricas |
 | `docs/contract.md` | Stack, modelo de dados, rotas da API, formato da IA e fluxo da demo. Ler antes de codar |
+| `docs/mock/` | JSON exato de cada rota: mock do front, stub da API e referência do teste de fumaça |
 | `docs/challenge.md` | O desafio como foi apresentado na abertura |
 | `docs/status.md` | Quem está fazendo o quê e tarefas para pegar |
 | `docs/decisions.md` | Decisões, uma por linha |
@@ -23,7 +24,8 @@ Repositório **privado** da equipe. Licença MIT: o código precisa poder ser ab
 | `cronograma.md` | Prazos das entregas |
 | `docs/abertura/` | Material da abertura: PDF do desafio, transcrição do áudio, anotações das conversas |
 | `docs/historico/` | Ideias anteriores que não seguem a Rede Vital (só consulta) |
-| `apps/` | `api` (FastAPI) e `web` (painel e app de campo) |
+| `docs/divisao.md` | **Comece aqui para codar:** 5 trilhas, marcos, padrão de qualidade e o prompt de cada IA |
+| `apps/` | `api` (FastAPI), `painel` (Defesa Civil) e `campo` (agente e cidadão, PWA offline) |
 | `ai/` | Módulo de IA (`ficha.py`) e avaliação |
 | `scripts/` | Análise dos dados e seed |
 

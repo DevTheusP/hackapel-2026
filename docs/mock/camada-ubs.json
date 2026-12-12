@@ -1,0 +1,35 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -52.329,
+          -31.7795
+        ]
+      },
+      "properties": {
+        "id": 8,
+        "nome": "UBS Navegantes",
+        "tipo": "ubs"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -52.3355,
+          -31.783
+        ]
+      },
+      "properties": {
+        "id": 9,
+        "nome": "UBS Balsa",
+        "tipo": "ubs"
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+[
+  {
+    "id": 1,
+    "nome": "Maria",
+    "endereco": "Rua Exemplo, 100",
+    "lat": -31.776,
+    "lon": -52.239,
+    "altitude_m": 6.1,
+    "dentro_dique": false,
+    "microrregiao": "Barro Duro",
+    "fonte": "cadunico",
+    "idade": 80,
+    "mora_sozinho": true,
+    "deficiencia": null,
+    "acamado": null,
+    "mobilidade_reduzida": true,
+    "baixa_renda": true,
+    "criancas": 0,
+    "contato_referencia": "Filha (Rosa)",
+    "protocolo": "RV-0001",
+    "prioridade": 1,
+    "motivo": "remoção assistida",
+    "criado_em": "2026-12-12T20:00:00-03:00"
+  }
+]

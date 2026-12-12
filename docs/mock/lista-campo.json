@@ -1,0 +1,106 @@
+{
+  "cenario": {
+    "id": 2,
+    "nome": "Granizo no Barro Duro",
+    "tipo": "area",
+    "evento": "granizo",
+    "nivel_m": null,
+    "area_geojson": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -52.248,
+            -31.77
+          ],
+          [
+            -52.23,
+            -31.77
+          ],
+          [
+            -52.23,
+            -31.784
+          ],
+          [
+            -52.248,
+            -31.784
+          ],
+          [
+            -52.248,
+            -31.77
+          ]
+        ]
+      ]
+    },
+    "criado_em": "2026-12-12T20:00:00-03:00"
+  },
+  "gerada_em": "2026-12-12T21:00:00-03:00",
+  "itens": [
+    {
+      "pessoa_id": 3,
+      "nome": "Pedro",
+      "endereco": "Rua Exemplo, 180",
+      "lat": -31.7752,
+      "lon": -52.2412,
+      "idade": 58,
+      "prioridade": 1,
+      "motivo": "remoção assistida",
+      "ultima_visita": null
+    },
+    {
+      "pessoa_id": 2,
+      "nome": "João",
+      "endereco": "Rua Exemplo, 140",
+      "lat": -31.7772,
+      "lon": -52.2401,
+      "idade": 71,
+      "prioridade": 2,
+      "motivo": "idoso que mora sozinho",
+      "ultima_visita": null
+    },
+    {
+      "pessoa_id": 4,
+      "nome": "Lúcia",
+      "endereco": "Rua Exemplo, 95",
+      "lat": -31.779,
+      "lon": -52.236,
+      "idade": 45,
+      "prioridade": 3,
+      "motivo": "pessoa com deficiência",
+      "ultima_visita": null
+    },
+    {
+      "pessoa_id": 5,
+      "nome": "Rita",
+      "endereco": "Rua Exemplo, 260",
+      "lat": -31.7801,
+      "lon": -52.242,
+      "idade": 29,
+      "prioridade": 4,
+      "motivo": "baixa renda com criança",
+      "ultima_visita": null
+    },
+    {
+      "pessoa_id": 1,
+      "nome": "Maria",
+      "endereco": "Rua Exemplo, 100",
+      "lat": -31.776,
+      "lon": -52.239,
+      "idade": 80,
+      "prioridade": 5,
+      "motivo": "demais",
+      "ultima_visita": null
+    },
+    {
+      "pessoa_id": 6,
+      "nome": "Ana",
+      "endereco": "Rua Exemplo, 210",
+      "lat": -31.7781,
+      "lon": -52.2375,
+      "idade": 34,
+      "prioridade": 5,
+      "motivo": "demais",
+      "ultima_visita": null
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "cenario_id": 2,
+  "visitas_processadas": 1,
+  "itens": [
+    {
+      "item": "telha",
+      "quantidade": 20
+    },
+    {
+      "item": "lona",
+      "quantidade": 1
+    }
+  ]
+}

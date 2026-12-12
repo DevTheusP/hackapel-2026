@@ -1,0 +1,25 @@
+{
+  "origem": "ia",
+  "ficha": {
+    "nome": "Maria",
+    "idade": 80,
+    "mora_sozinho": true,
+    "acamado": null,
+    "mobilidade_reduzida": true,
+    "deficiencia": null,
+    "baixa_renda": null,
+    "criancas": null,
+    "dano": "moderado",
+    "necessidades": [
+      {
+        "item": "lona",
+        "quantidade": 1
+      },
+      {
+        "item": "telha",
+        "quantidade": 20
+      }
+    ],
+    "observacao": "metade do telhado do quarto caiu"
+  }
+}

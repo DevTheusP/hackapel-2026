@@ -1,0 +1,33 @@
+{
+  "nome": "Vendaval na Balsa",
+  "tipo": "area",
+  "evento": "vendaval",
+  "nivel_m": null,
+  "area_geojson": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -52.248,
+          -31.77
+        ],
+        [
+          -52.23,
+          -31.77
+        ],
+        [
+          -52.23,
+          -31.784
+        ],
+        [
+          -52.248,
+          -31.784
+        ],
+        [
+          -52.248,
+          -31.77
+        ]
+      ]
+    ]
+  }
+}

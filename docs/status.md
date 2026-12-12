@@ -22,18 +22,13 @@
 - [ ] Pitch ensaiado no mínimo 3x cronometrado (<= 5 min)
 - [ ] Vídeo de reserva da demo gravado
 
-## Tarefas para pegar (Rede Vital)
-Escreva seu nome na coluna "Quem" antes de começar. Detalhes de cada rota e campo em `docs/contract.md`.
+## Trilhas (detalhes e prompts em `docs/divisao.md`)
+| Trilha | Quem | sáb 21h | sáb 22h30 | dom 0h | dom 7h |
+|---|---|---|---|---|---|
+| 1. Dados e geo | Edmar | | | | |
+| 2. API, IA e integração | DevTheusP | | | | |
+| 3. Painel | filipe | | | | |
+| 4. App de campo e cidadão | Celina | | | | |
+| 5. Produto, pitch e entregas | godinhojoao | | | | |
 
-| # | Tarefa | Onde | Depende de | Quem |
-|---|---|---|---|---|
-| 1 | Seed: pessoas sintéticas sobre endereços do kit, com `altitude_m` e `dentro_dique`; equipamentos; versão 100% sintética sem `DADOS_DIR` | `scripts/seed.py` | | |
-| 2 | API base: SQLite, `/saude`, `/camadas`, `/pessoas`, `/cenarios`, `/cenarios/{id}/resumo` (vulneráveis, abrigos, UBS que assume) | `apps/api` | 1 | |
-| 3 | Regra de prioridade, `/fila`, `/materiais`, `/visitas/sync`, `/acompanhar` | `apps/api` | 2 | |
-| 4 | IA: `ai/ficha.py` (Ollama + fallback por palavras-chave) e `POST /ia/ficha` | `ai/`, `apps/api` | | |
-| 5 | Avaliação: 40 relatos sintéticos rotulados e `ai/eval/avaliar.py` (IA × palavras-chave) | `ai/eval` | 4 | |
-| 6 | Painel: mapa com camadas, escolha de cenário, resumo, fila e materiais | `apps/web` `/painel` | mock do contrato | |
-| 7 | App de campo (PWA offline): lista da área, registro de visita, fila no Dexie, sync; cadastro do cidadão e acompanhamento | `apps/web` `/campo` | mock do contrato | |
-| 8 | `/hidro/nivel`: API GraphQL da Defesa Civil RS com mock | `apps/api` | | |
-| 9 | Wireframe de baixa fidelidade e UX/design | `docs/wireframe/` | | |
-| 10 | Pitch: roteiro de 5 min, deck, modelo de negócio, ensaio | `docs/pitch/` | | |
+Cada um marca ✅ na célula do seu marco quando atingir (critérios em `docs/divisao.md`).
