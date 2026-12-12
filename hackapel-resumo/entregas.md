@@ -1,5 +1,5 @@
 # Entregas (edital item 7.2)
-Forma e prazo: avisados no evento (7.3). Anotar aqui.
+Forma e prazo (avisados no evento): **6 entregas na plataforma da área da equipe, todas até dom 13/12 às 15h30**, abertas desde sáb 10h. São elas: objetivo geral e específicos (texto), apresentação do pitch (arquivo), links dos repositórios Git (texto), código-fonte (.zip único, uma pasta por app), wireframe (arquivo) e UX/Design (arquivo). Detalhes e horários em `cronograma.md`.
 
 ## Obrigatórias
 - [ ] Objetivo geral (`docs/projeto.md`)
