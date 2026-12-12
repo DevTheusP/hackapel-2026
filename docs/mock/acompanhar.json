@@ -2,5 +2,18 @@
   "protocolo": "RV-3001",
   "status": "aguardando",
   "visitada_em": null,
-  "atendida_em": null
+  "atendida_em": null,
+  "risco": {
+    "cenario_id": 2,
+    "cenario_nome": "Granizo no Barro Duro",
+    "evento": "granizo",
+    "abrigo": {
+      "id": 24,
+      "nome": "EMEF Exemplo do Barro Duro",
+      "lat": -31.7712,
+      "lon": -52.2468,
+      "distancia_m": 920,
+      "acessivel": true
+    }
+  }
 }

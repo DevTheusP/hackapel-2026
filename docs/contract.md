@@ -13,7 +13,7 @@ Produto: **Rede Vital** (`docs/projeto.md`). Divisão do trabalho: `docs/divisao
 1. **Antes:** no painel, a Defesa Civil escolhe o cenário 1, "Cheia: canal a 2,5 m". Aparecem os vulneráveis da área, quem precisa de remoção assistida, a escola-abrigo acessível mais próxima e as UBS afetadas com a unidade que assume. Ela gera a lista de campo para avisar de porta em porta.
 2. **Depois:** cenário 2, "Granizo no Barro Duro". No celular, o agente baixa a lista, liga o modo avião, visita a Dona Maria e digita o relato fixo. A visita fica na fila: "1 visita aguardando sinal".
 3. O agente desliga o modo avião: a visita sincroniza, a IA transforma o relato em ficha, a Dona Maria sobe na fila do painel da prioridade 5 para a 1 ("remoção assistida") e o total de materiais mostra +1 lona e +20 telhas.
-4. **Cidadão:** a vizinha, na casa da Dona Neusa, cadastra por texto livre (a localização vem do GPS do celular), recebe o protocolo e vê "aguardando visita". No painel, a Dona Neusa aparece na hora na fila do cenário 2, na prioridade 1.
+4. **Cidadão:** a vizinha, na casa da Dona Neusa, cadastra por texto livre (a localização vem do GPS do celular), recebe o protocolo e vê "aguardando visita", o aviso de que a casa está em área de risco e o **abrigo acessível mais próximo**. No painel, a Dona Neusa aparece na hora na fila do cenário 2, na prioridade 1.
 
 **Onde a demo roda:** o painel e o campo rodam no notebook do pitch, com o campo numa janela de celular do DevTools ("Toggle device toolbar") e o "modo avião" feito com a opção **Offline** da aba Network. É o caminho principal porque não depende de Wi-Fi nem de certificado. O celular de verdade é bônus, e funciona via HTTPS (ver "Portas e variáveis").
 
@@ -197,6 +197,7 @@ Regras de comportamento:
 - `/fila` e `/lista-campo` só trazem pessoas dentro do cenário, na ordem da regra de prioridade.
 - `/materiais` é o que **falta entregar**: soma as `necessidades` das visitas `processada` das pessoas do cenário. Quando a visita vira `atendida`, sai da conta.
 - `/acompanhar`: `aguardando` se não há visita; `visitada` se há visita `processada`; `atendida` se há visita `atendida`. Protocolo inexistente → 404.
+- `/acompanhar` traz `risco`: `null` se a pessoa não está dentro de nenhum cenário; senão, o cenário **mais recente** (maior `id`) que a contém, com o abrigo para onde ir: `{cenario_id, cenario_nome, evento, abrigo}`. `abrigo` é a escola acessível mais próxima da pessoa e fora da área do cenário, no mesmo formato dos itens de `abrigos` do resumo, ou `null` se nenhuma servir. Quem não tem celular recebe a mesma informação na porta: a lista de campo impressa traz os abrigos do cenário no cabeçalho.
 - `POST /cenarios` com `tipo: "area"` recebe o polígono da microrregião escolhida no painel. O painel não desenha polígono à mão.
 - O painel atualiza a fila a cada 5 s por polling. Não há WebSocket.
 
@@ -208,6 +209,7 @@ def resumo_cenario(con: sqlite3.Connection, cenario: dict) -> dict: ...         
 def camada(nome: str) -> dict: ...                                                # GeoJSON FeatureCollection
 def nivel_canal() -> dict: ...                                                    # formato de hidro-nivel.json; nunca lança exceção
 def enriquecer_local(lat: float, lon: float) -> dict: ...                         # {altitude_m, dentro_dique, microrregiao}; null se não souber; nunca lança exceção
+def abrigo_mais_proximo(con: sqlite3.Connection, cenario: dict, lat: float, lon: float) -> dict | None: ...  # item de "abrigos" do resumo: escola acessível fora da área do cenário, a mais próxima; None se nenhuma
 ```
 `cenario` é a linha do banco como dict, com `area_geojson` já convertido para dict. Regras:
 - `nivel_canal`: `altitude_m < nivel_m` e `dentro_dique = 0`;

@@ -27,4 +27,4 @@ Só a trilha 2 edita esta pasta, sempre junto com o `docs/contract.md`.
 | `visitas-sync-entrada.json` | corpo de POST /visitas/sync |
 | `visitas-sync.json` | resposta de POST /visitas/sync |
 | `visita.json` | resposta de PATCH /visitas/{id} |
-| `acompanhar.json` | GET /acompanhar/{protocolo} |
+| `acompanhar.json` | GET /acompanhar/{protocolo} (com `risco` e abrigo; `risco` é `null` fora de cenário) |
