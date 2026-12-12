@@ -1,5 +1,7 @@
 # Ideias do MVP: Pelotas Resiliente
 
+> **Histórico.** Em 12/12 ~19h a equipe escolheu a **Rede Vital** (busca ativa de vulneráveis). Este arquivo guarda as ideias anteriores. O que vale agora está em `docs/projeto.md` e `docs/contract.md`.
+
 Resultado da discussão de 12/12. São 4 ideias principais: 2 para antes do evento climático e 2 para depois. Durante o evento, nada (a própria Defesa Civil diz que não há o que fazer).
 
 ## Contexto
@@ -147,6 +149,8 @@ Na abertura, a Defesa Civil descreveu 3 áreas que trabalham integradas. As desc
 ---
 
 ## Perguntas para o instrutor e a Defesa Civil
+Foco atual: **logística (ideia 3) e transparência do tempo de atendimento (ideia 4)**. As perguntas das ideias 1 e 2 (avisos e previsão de estoque) saíram com o corte.
+
 Cada pergunta traz o contexto: por que perguntamos e o que já sabemos. Anote a resposta e quem respondeu.
 
 Links das notícias citadas:
@@ -154,98 +158,79 @@ Links das notícias citadas:
 - **[RC 31/08]** [Radiocom: Reconstrução começa com entrega de telhas na Z3 e no Barro Duro](https://www.radiocom.org.br/2026/08/31/reconstrucao-apos-temporal-de-granizo-comeca-com-entrega-de-telhas-na-z3-e-no-barro-duro/)
 - **[RC 09/09]** [Radiocom: Entrega de telhas no Barro Duro deve terminar até quinta](https://www.radiocom.org.br/2026/09/09/entrega-de-telhas-a-familias-do-barro-duro-deve-terminar-ate-quinta-feira/)
 - **[RC 14/09]** [Radiocom: Voluntários ajudam a distribuir telhas antes de nova chuva](https://www.radiocom.org.br/2026/09/14/voluntarios-ajudam-defesa-civil-a-distribuir-telhas-antes-de-nova-chuva-atingir-o-barro-duro/)
-- **[RS alertas]** [Estado do RS: como se cadastrar para receber alertas](https://estado.rs.gov.br/como-se-cadastrar-para-receber-avisos-e-alertas-da-defesa-civil-no-celular)
-- **[PL]** [Brasil em Folhas: comissão aprova inclusão de pessoas com deficiência na gestão de desastres](https://brasilemfolhas.com.br/2026/12/comissao-aprova-inclusao-de-pessoas-com-deficiencia-na-gestao-de-desastres/)
 
 ### Gerais
 **1. Que dados a Coinpel vai extrair das mensagens do WhatsApp (endereço, tipo de pedido, quantidade, urgência)? Podemos assumir esse formato como entrada?**
-- *Contexto:* na abertura disseram que a triagem das cerca de 2 mil mensagens em 4 h já está sendo feita com a Coinpel, e o instrutor confirmou que a Coinpel trabalha no processamento das mensagens. A nossa ideia é entrar depois desse ponto. As ideias 3 e 4 partem dos pedidos já estruturados, então precisamos saber quais campos vêm prontos.
+- *Contexto:* na abertura disseram que a triagem das cerca de 2 mil mensagens em 4 h já está sendo feita com a Coinpel, e o instrutor confirmou que a Coinpel trabalha no processamento das mensagens. A nossa ideia é entrar depois desse ponto: a logística e a estimativa de atendimento partem dos pedidos já estruturados, então precisamos saber quais campos vêm prontos.
 - *Resposta:*
 
 **2. Podemos usar a API do Google Maps no produto, ou tem que ser só software livre (OpenStreetMap)?**
-- *Contexto:* a Defesa Civil usa um mapa no Google My Maps. O item 7.4 do edital exige que o sistema rode "sem a necessidade de aquisição de qualquer biblioteca ou componente proprietário", e a API do Google exige chave e cobrança. Afeta as rotas da ideia 3.
+- *Contexto:* a Defesa Civil usa um mapa no Google My Maps. O item 7.4 do edital exige que o sistema rode "sem a necessidade de aquisição de qualquer biblioteca ou componente proprietário", e a API do Google exige chave e cobrança. Afeta as rotas dos caminhões.
 - *Resposta:*
 
-**2b. Qual área da Defesa Civil cuida de cada tarefa: alerta, cadastro de vulneráveis, compra e estoque, entrega e logística, atendimento à população?**
-- *Contexto:* na abertura citaram 3 áreas (monitoramento e capacitação, riscos e desastres, administrativo e gabinete), mas não como as tarefas se dividem. Define o usuário de cada ideia (seção "Problemas por área da Defesa Civil").
+**3. Qual área da Defesa Civil cuida da entrega e da logística, e qual cuida do atendimento à população que pediu ajuda?**
+- *Contexto:* na abertura citaram 3 áreas (monitoramento e capacitação, riscos e desastres, administrativo e gabinete), mas não como as tarefas se dividem. Define quem é o usuário do sistema (seção "Problemas por área da Defesa Civil").
 - *Resposta:*
 
-### Ideia 1: aviso personalizado
-**3. Como vocês mandam o alerta hoje (grupo de WhatsApp, SMS 40199, Cell Broadcast, rádio)? Existe algum alerta diferente para pessoas vulneráveis?**
-- *Contexto:* o Estado do RS tem alertas por SMS 40199, WhatsApp e Cell Broadcast, mas o texto é igual para todos **[RS alertas]**. Não encontramos nada personalizado por vulnerabilidade. Se já existir, a ideia 1 perde a novidade.
+### Quantidade de telhas por casa
+**4. Como vocês sabem hoje quantas telhas cada casa precisa? É vistoria, o morador informa, ou é um número fixo por casa?**
+- *Contexto:* na abertura disseram que "cada casa precisa de uma quantidade". Esse número define a carga de cada caminhão e o prazo de atendimento, e não encontramos de onde ele vem. Pelas notícias, a média foi de cerca de 24 telhas por casa (cerca de 17 mil telhas para cerca de 700 casas) **[HS 30/08]** [estimativa].
 - *Resposta:*
 
-**4. Que cadastro é esse das "famílias previamente cadastradas" de agosto? CadÚnico, cadastro da Defesa Civil ou lista feita na hora?**
-- *Contexto:* a notícia da entrega diz que "o atendimento começou por famílias previamente cadastradas" e que a ação priorizou idosos e pessoas com deficiência **[RC 31/08]**, **[RC 09/09]**. Se já existe um cadastro de vulneráveis, a ideia 1 usa ele em vez de criar outro. Se não existe, é uma lacuna a cobrir.
+**5. Que telha vocês usam (material e medida)?**
+- *Contexto:* a medida da telha transforma a área do telhado em quantidade de telhas. As notícias divergem: uma fala em 2,44 × 1,10 m e outra em 2,10 × 1,44 m, com 6 mm de espessura [confirmar].
 - *Resposta:*
 
-**5. A Defesa Civil tem acesso ao CadÚnico, ou consegue esse acesso pela Assistência Social?**
-- *Contexto:* o CadÚnico é a fonte principal de vulnerabilidade da ideia 1 (renda, composição da família, pessoa com deficiência). Na abertura, a própria Defesa Civil citou o CadÚnico como critério justo para a entrega de telhas.
+**6. O morador manda foto do telhado pelo WhatsApp? A Coinpel processa as fotos?**
+- *Contexto:* uma opção é estimar o percentual de dano pela foto, com IA, e calcular as telhas pela área do telhado (mapeamento aberto de edificações). Isso evitaria a vistoria prévia em toda casa. Se a Coinpel já analisa as fotos, a gente usa o resultado dela.
 - *Resposta:*
 
-**6. Os agentes de saúde ou o Melhor em Casa compartilham a lista de acamados e de quem usa oxigênio?**
-- *Contexto:* na abertura contaram que, na falta de energia de setembro, quem depende de oxigênio precisou de energia e da entrega de cilindros. Essas pessoas são o caso mais grave da ideia 1, e quem sabe onde elas moram é a Saúde.
+### Logística (ideia 3)
+**7. Quantos caminhões a prefeitura usou em agosto, e qual a capacidade de carga de cada um?**
+- *Contexto:* na abertura disseram que a telha é pesada, cada casa precisa de uma quantidade, o caminhão tem limite de carga e os endereços são muitos. São as restrições do cálculo de carga e rota.
 - *Resposta:*
 
-**7. Vocês recebem da CEEE a lista de quem depende de equipamento vital?**
-- *Contexto:* a regra da ANEEL obriga a distribuidora a manter um cadastro de quem depende de equipamento elétrico vital (a confirmar). A lista talvez já exista e só não chegue à Defesa Civil.
-- *Resposta:*
-
-**8. Quais vulnerabilidades mais preocupam vocês num temporal?**
-- *Contexto:* define os perfis de aviso da ideia 1. Os projetos de lei PL 7201/25 e PL 1274/24, aprovados em comissão, preveem cadastrar pessoas com deficiência em área de risco com as necessidades de cada uma **[PL]**.
-- *Resposta:*
-
-### Ideia 2: previsão de estoque
-**9. Existe registro da demanda de eventos anteriores, ou seja, quantas telhas, lonas, cestas e colchões foram pedidos e entregues em cada evento? Em que formato (planilha, papel, sistema)?**
-- *Contexto:* é o dado de treino da ideia 2. Sem ele, o modelo fica todo sintético. Em agosto a imprensa publicou só os totais de telhas (cerca de 6 mil e mais duas compras) **[HS 30/08]**.
-- *Resposta:*
-
-**10. Quantos anos de histórico existem? Inclui o tipo de evento e o bairro?**
-- *Contexto:* para prever por tipo de recurso, o modelo precisa de vários eventos, não só um. Saber o tipo de evento (granizo, vendaval, enchente) e o bairro permite prever por cenário.
-- *Resposta:*
-
-**11. A prefeitura mantém estoque desses recursos? Quanto tem hoje?**
-- *Contexto:* a ideia 2 recomenda quanto ter em estoque. Precisamos saber se existe estoque e qual é o ponto de partida.
-- *Resposta:*
-
-**12. Como é a compra emergencial (licitação, ata de registro de preços)? Quanto tempo o fornecedor leva para entregar?**
-- *Contexto:* em agosto foram três compras de telha (cerca de 6 mil, 5 mil e 6 mil), e a demanda esgotou o estoque do fornecedor **[HS 30/08]**, **[RC 14/09]**. O prazo de compra mostra quanto antes a previsão precisa sair.
-- *Resposta:*
-
-**13. Os registros do S2iD de eventos anteriores, com casas danificadas, são acessíveis?**
-- *Contexto:* o S2iD é o sistema federal onde o município registra o desastre para pedir recurso. O histórico de danos pode ser uma fonte de dados para a ideia 2. Agosto entrou no decreto de situação de emergência de 17/08 **[HS 30/08]**.
-- *Resposta:*
-
-### Ideia 3: logística
-**14. Quantos caminhões a prefeitura usou em agosto, e qual a capacidade de carga de cada um?**
-- *Contexto:* na abertura disseram que a telha é pesada, cada casa precisa de uma quantidade, o caminhão tem limite de carga e os endereços são muitos. São as restrições do cálculo da ideia 3.
-- *Resposta:*
-
-**15. Quem decide hoje o que vai em cada caminhão e a ordem das entregas? Como é feito (planilha, papel, de cabeça)?**
+**8. Quem decide hoje o que vai em cada caminhão e a ordem das entregas? Como é feito (planilha, papel, de cabeça)?**
 - *Contexto:* a entrega levou 15 dias (29/08 a 11/09), e o último lote terminou às 2h da manhã, com voluntários correndo antes de uma nova chuva **[RC 09/09]**, **[RC 14/09]**. Queremos entender onde está o gargalo.
 - *Resposta:*
 
-**16. Como vocês ficam sabendo de vias bloqueadas depois do temporal?**
-- *Contexto:* a rota da ideia 3 precisa evitar vias com árvore caída ou alagamento. Se os moradores já avisam pelo WhatsApp, isso pode vir dos pedidos da Coinpel.
+**9. Que cadastro é esse das "famílias previamente cadastradas" de agosto? CadÚnico, cadastro da Defesa Civil ou lista feita na hora?**
+- *Contexto:* a notícia da entrega diz que "o atendimento começou por famílias previamente cadastradas" e que a ação priorizou idosos e pessoas com deficiência **[RC 31/08]**, **[RC 09/09]**. Isso define a ordem das entregas, que entra no cálculo da rota.
 - *Resposta:*
 
-**17. Além de telha e lona, que outros recursos saem de caminhão no pós (cesta, colchão, água, remédio)?**
-- *Contexto:* define as categorias de carga da ideia 3 e de estoque da ideia 2.
+**10. Como vocês ficam sabendo de vias bloqueadas depois do temporal?**
+- *Contexto:* a rota precisa evitar vias com árvore caída ou alagamento. Se os moradores já avisam pelo WhatsApp, isso pode vir dos pedidos da Coinpel.
 - *Resposta:*
 
-### Ideia 4: tempo de atendimento
-**18. Hoje vocês informam a quem pediu ajuda quando vai ser atendido? Como?**
+**11. Além de telha e lona, que outros recursos saem de caminhão no pós (cesta, colchão, água, remédio)?**
+- *Contexto:* define as categorias de carga dos caminhões e as categorias da estimativa de atendimento.
+- *Resposta:*
+
+**12. Como vocês sabem quanto de cada recurso têm disponível no momento? Existe controle de estoque?**
+- *Contexto:* depois do temporal é difícil saber quais recursos a prefeitura tem para colocar nos caminhões. Sem saber o estoque, não dá para planejar a carga nem estimar o prazo.
+- *Resposta:*
+
+**13. Quanto tempo leva uma compra emergencial até o recurso chegar?**
+- *Contexto:* em agosto foram três compras de telha (cerca de 6 mil, 5 mil e 6 mil), e a demanda esgotou o estoque do fornecedor **[HS 30/08]**, **[RC 14/09]**. Quando o estoque acaba, o prazo de atendimento depende da próxima compra.
+- *Resposta:*
+
+### Transparência do tempo de atendimento (ideia 4)
+**14. Hoje vocês informam a quem pediu ajuda quando vai ser atendido? Como?**
 - *Contexto:* na abertura, a Defesa Civil disse que a pessoa precisa saber que está na lista e que não vai perder a vez. Em agosto, a comunicação pública foi pela imprensa, com prazo por região ("deve terminar até quinta-feira") **[RC 09/09]**.
 - *Resposta:*
 
-**19. Houve reclamação de demora ou de falta de informação em agosto?**
-- *Contexto:* é a evidência do problema da ideia 4 para o pitch. A banca dá 20 pontos para "resolve um problema proposto".
+**15. Houve reclamação de demora ou de falta de informação em agosto?**
+- *Contexto:* é a evidência do problema para o pitch. A banca dá 20 pontos para "resolve um problema proposto".
 - *Resposta:*
 
-**20. Quais categorias de atendimento fazem sentido (telha, lona, árvore, cesta)? Cada uma é de um órgão diferente?**
-- *Contexto:* a ideia 4 mostra a estimativa de atendimento por categoria. Se cada categoria é de um órgão (Defesa Civil, Serviços Urbanos, Assistência Social), a estimativa depende de cada um.
+**16. Quais categorias de atendimento fazem sentido (telha, lona, árvore, cesta)? Cada uma é de um órgão diferente?**
+- *Contexto:* a estimativa de atendimento é mostrada por categoria. Se cada categoria é de um órgão (Defesa Civil, Serviços Urbanos, Assistência Social), a estimativa depende de cada um.
 - *Resposta:*
 
-**21. Quantos pedidos chegaram em agosto, e quanto tempo levou entre o pedido e a entrega?**
-- *Contexto:* a imprensa fala em ao menos 700 casas e 936 famílias atingidas **[HS 30/08]**, **[RC 09/09]**, mas não diz quantos pediram nem quanto cada um esperou. Esse número calibra a estimativa da ideia 4 e vira o slide do problema.
+**17. Quantos pedidos chegaram em agosto, e quanto tempo levou entre o pedido e a entrega?**
+- *Contexto:* a imprensa fala em ao menos 700 casas e 936 famílias atingidas **[HS 30/08]**, **[RC 09/09]**, mas não diz quantos pediram nem quanto cada um esperou. Esse número calibra a estimativa de atendimento e vira o slide do problema.
+- *Resposta:*
+
+**18. Existe a planilha dos pedidos ou das entregas de agosto? Pode ser anonimizada, só bairro, tipo e data.**
+- *Contexto:* com dados reais, a simulação da logística e a estimativa de prazo deixam de ser só sintéticas, e dá para mostrar na banca "com o sistema, agosto teria terminado em X dias em vez de 15".
 - *Resposta:*

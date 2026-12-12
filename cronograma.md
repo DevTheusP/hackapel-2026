@@ -31,7 +31,7 @@ Regras de cada entrega:
 - [ ] Onde entram os requisitos funcionais e o uso de IA no desenvolvimento?
 - [ ] O link do Git precisa ser público ou basta dar acesso?
 - [ ] Qual é o horário do nosso pitch?
-- [ ] À Defesa Civil (do `aqui.md`): existe histórico de ocorrências com data e bairro? A régua do canal em tempo real tem API?
+- [ ] À Defesa Civil (do `docs/historico/ideias-dados-tempo-real.md`): existe histórico de ocorrências com data e bairro? A régua do canal em tempo real tem API?
 
 ## Sábado 12/12
 | Hora | O quê | Sai daqui |
