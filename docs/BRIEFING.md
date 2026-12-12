@@ -1,4 +1,4 @@
-# HACKAPEL 2ª edição — Briefing da equipe
+HACKAPEL 2ª edição — Briefing da equipe
 
 > Fonte: Edital 001/2026 (participação), site oficial hackapel.pelotas.rs.gov.br, edital e resultado da 1ª edição, notícias da Prefeitura/Radiocom, e os 5 áudios de um ganhador de 2025.
 > Gerado em 2026-12-11 (sexta). O evento começa amanhã.
