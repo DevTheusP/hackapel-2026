@@ -27,3 +27,16 @@ coverage/
 .claude/settings.local.json
 # Vinculo local com a biblioteca do Claude
 /.agents/skills
+# Dados da organização (ficam em ~/hackapel-dados/, ver docs/dados.md)
+/hackapel-dados/
+historic-data/
+Dados KML/
+Dados SHP/
+Dados planilhas/
+MDT - Modelo Digital de Terreno/
+*.tif
+*.tiff
+*.ovr
+*.tfw
+*.kmz
+*.zip
