@@ -5,6 +5,7 @@
 |---|---|---|---|
 | filipe | Codex | Compartilhar skills e orientar a retomada no Claude e no Codex | Em andamento |
 | filipe | Codex | Integração Claude/Codex e guia em `docs/skills-how-touse.md` | Concluído. Codex listou 51/51 no Windows. Imports do Claude conferidos sem executar a CLI. |
+| DevTheusP | Claude Code | Análise do kit de dados (`docs/analise-dados.md`, `scripts/analise_dados.py`) | Concluído. Script rodado e números conferidos. Pendente: perguntar à Defesa Civil o referencial da régua x MDT. |
 
 ## Quadro
 - [ ] Desafio registrado em `docs/challenge.md`
