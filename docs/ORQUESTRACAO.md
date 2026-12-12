@@ -7,7 +7,7 @@ Humanos orquestram, IAs executam. Não existe um "agente chefe". O que mantém 5
 3. **Contrato primeiro** (`docs/contract.md`): rotas, formato de dado e fluxo da demo combinados antes de codar.
 4. **Grupo de WhatsApp** para avisos curtos e `docs/status.md` para estado.
 
-Este repo é o template. As regras valem para qualquer ferramenta: `CLAUDE.md` e `GEMINI.md` apontam para o `AGENTS.md`, e o Codex lê o `AGENTS.md` direto. Quem usa ChatGPT no navegador (ou outra ferramenta) cola o `docs/prompt-inicial.md` e o conteúdo do `AGENTS.md` no começo da conversa.
+Este repo é o template. As regras valem para qualquer ferramenta: `CLAUDE.md` e `GEMINI.md` apontam para o `AGENTS.md`, e o Codex lê o `AGENTS.md` direto. O [guia de skills](skills-how-touse.md) inclui a configuração local do Codex. Quem usa ChatGPT no navegador (ou outra ferramenta) cola o `docs/prompt-inicial.md` e o conteúdo do `AGENTS.md` no começo da conversa.
 
 ## Como dividir o trabalho
 Sem papéis fixos: o time se ajusta no desenvolvimento. Áreas de foco que costumam aparecer (cada pessoa escolhe na hora): estratégia/pitch e modelo de negócio, UX/wireframe/UI, backend e dados, recurso de IA, integração e checklist de entregas. Estado em `docs/status.md`.
@@ -17,10 +17,10 @@ Sem papéis fixos: o time se ajusta no desenvolvimento. Áreas de foco que costu
 - Rubricas por critério e roteiro de pitch: `docs/pitch/criterios.md`
 
 ## Uso das IAs (por ferramenta)
-- **Qualquer ferramenta:** sempre começar a sessão com "leia AGENTS.md, docs/challenge.md e docs/contract.md" e colar o prompt de `docs/prompt-inicial.md`.
+- **Ao retomar:** siga a seção de início do `AGENTS.md`. Para ferramentas sem leitura automática, use `docs/prompt-inicial.md`.
 - **Claude Code / Codex / Gemini CLI:** servem para código e arquivos. Se duas ferramentas na mesma máquina, use `git worktree`.
 - **Chat comum (Claude, ChatGPT, Gemini):** ideal para estratégia, roteiro, perguntas da banca, SWOT, personas).
-- Cada um acrescenta uma linha em `docs/ia-utilizada.md` (entrega obrigatória). No **Codex**, quem roda `add`/`commit` é o humano (sandbox sem escrita em `.git`). Chat comum não lê o repo: o humano cola o conteúdo e commita.
+- Cada um acrescenta uma linha em `docs/ia-utilizada.md` (entrega obrigatória). No **Codex**, quem roda `add`/`commit`/`worktree` é o humano por decisão da equipe. Chat comum não lê o repo: o humano cola o conteúdo e commita.
 - A IA **não** substitui "pedir ajuda a alguém de fora": é permitido usar IA, proibido acionar gente externa (professor, amigo, o ganhador).
 
 ## IA da solução vs IA do desenvolvimento
@@ -34,5 +34,5 @@ Sem papéis fixos: o time se ajusta no desenvolvimento. Áreas de foco que costu
 | Rede cai | Dependências e modelos baixados antes |
 | Conflito de git | Anunciar em `docs/status.md`, não editar o mesmo arquivo junto, contrato em `docs/` |
 | Chave/token vaza quando o repo for aberto | `.gitignore` forte, regra de segredos no `AGENTS.md`, `.env.example` |
-| IA roda git destrutivo | Regras no `AGENTS.md`: só `git add <pasta>`, humano faz push |
+| IA roda git destrutivo | Regras no `AGENTS.md`: só `git add <arquivos que você mexeu>`, humano faz push |
 | Pitch estoura 5 min | Ensaio cronometrado (mín. 3x), cortar slides |

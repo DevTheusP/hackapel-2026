@@ -3,6 +3,8 @@
 ## Quem está fazendo o quê
 | Pessoa | Ferramenta de IA | Está fazendo | Estado |
 |---|---|---|---|
+| filipe | Codex | Compartilhar skills e orientar a retomada no Claude e no Codex | Em andamento |
+| filipe | Codex | Integração Claude/Codex e guia em `docs/skills-how-touse.md` | Concluído. Codex listou 51/51 no Windows. Imports do Claude conferidos sem executar a CLI. |
 
 ## Quadro
 - [ ] Desafio registrado em `docs/challenge.md`

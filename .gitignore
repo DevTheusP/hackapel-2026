@@ -25,3 +25,5 @@ coverage/
 .DS_Store
 *.log
 .claude/settings.local.json
+# Vinculo local com a biblioteca do Claude
+/.agents/skills

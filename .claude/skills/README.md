@@ -4,7 +4,8 @@
 
 **Como usar**
 - **Claude Code:** carrega sozinho tudo o que está em `.claude/skills/`. Depois do `git pull`, reinicie a sessão e rode `/skills` para conferir. Chame com `/nome` ou só descreva a tarefa.
-- **Codex, Gemini CLI, chat web:** peça "leia `.claude/skills/<nome>/SKILL.md` e siga" ou cole o arquivo.
+- **Codex:** siga o [guia de configuração](../../docs/skills-how-touse.md) e chame com `$nome`.
+- **Sem configuração, Gemini CLI ou chat web:** peça "leia `.claude/skills/<nome>/SKILL.md` e siga" ou cole o arquivo.
 - As regras do `AGENTS.md` valem mais que qualquer skill (git, licenças Apache/MIT, sem segredo, mínimo produto possível).
 - Só rodam quando você digita `/nome` (a IA não chama sozinha): `/grill-me`, `/handoff`, `/brainstorming`, `/test-driven-development`. Os dois últimos são lentos; use quando valer o tempo.
 

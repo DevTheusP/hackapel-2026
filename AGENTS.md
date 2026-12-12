@@ -1,7 +1,12 @@
 # HACKAPEL 2026: regras para qualquer IA e qualquer pessoa neste repo
 
-Fonte única de verdade. Claude Code lê via `CLAUDE.md`, Gemini CLI via `GEMINI.md` (ambos só apontam para cá) e o Codex lê este arquivo direto. Para mudar as regras, combinem no grupo e editem só este arquivo.
+Fonte única de verdade. Claude Code lê via `CLAUDE.md`, Gemini CLI via `GEMINI.md` (as regras comuns ficam aqui) e o Codex lê este arquivo direto. Para mudar as regras, combinem no grupo e editem só este arquivo.
 Leia também `docs/challenge.md` (desafio), `docs/contract.md` (contrato) e `docs/BRIEFING.md` (resumo do edital e critérios) ANTES de escrever código.
+
+## Início e retomada de sessão
+- Confira `docs/status.md`, `docs/decisions.md` e `git status --short --branch` antes de editar. Retome pelo último registro da atividade. Para o pitch, consulte `docs/pitch/criterios.md`.
+- Escolha as skills pertinentes pelo guia `docs/skills-how-touse.md`. Se a ferramenta não as listar, leia diretamente `.claude/skills/<nome>/SKILL.md`. Respeite as quatro skills manuais. Estas regras prevalecem sobre qualquer skill.
+- Ao concluir ou passar a tarefa, acrescente uma linha na tabela de status com o resultado, a verificação e eventuais pendências. Registre o uso de IA em `docs/ia-utilizada.md`.
 
 ## Contexto
 Hackathon de 36h (sáb 12/12 8h → dom 13/12 20h). Equipe de 5, cada pessoa em um PC. A banca pontua problema (20), inovação (20), protótipo funcional (15), escalabilidade (15), pitch (15), modelo de negócio (10), título (4). Código funcionando é só parte da nota.
@@ -33,11 +38,11 @@ Cada pessoa usa a sua IA e pega o que fizer sentido; o time se ajusta ao longo d
 - **Proibido para IA:** `reset --hard`, `checkout .`, `clean -f`, `rebase -i`, `push --force`, `stash` de trabalho alheio, apagar ou mover arquivo que não é seu, resolver conflito em arquivo de outra pessoa. **Em conflito ou erro de git, PARE e avise o humano.** Quem faz push é o humano.
 - Trabalhar direto em `main`. Algo arriscado vai em `feat/<nome>` e é mesclado rápido.
 - Mais de um agente de IA na mesma máquina: `git worktree add ../wt-<nome> -b feat/<nome>`.
-- No Codex (sandbox sem escrita em `.git`), quem roda `add`/`commit`/`worktree` é o humano.
+- No Codex, por decisão da equipe, quem roda `add`/`commit`/`worktree` é o humano.
 - Commit: `<área>: <o quê>` (ex.: `web: tela de triagem`).
 
 ## Prioridades quando houver dúvida
 1. O fluxo da demo funciona do início ao fim.
 2. O pitch conta uma história clara (problema → solução → público → escala → dinheiro).
-3. Entregas obrigatórias do edital completas (`docs/entregas.md`, `docs/projeto.md`).
+3. Entregas obrigatórias do edital completas (`hackapel-resumo/entregas.md`, `docs/projeto.md`).
 4. Só então polimento e features extras.
