@@ -3,32 +3,34 @@
 Instrução para a pessoa **e para a IA** de cada integrante. Sigam igual para que `DADOS_DIR` aponte para o mesmo layout em todos os PCs.
 
 ## Regras (AGENTS.md, regra 5)
-- Os dados ficam **fora do repo**, em `~/hackapel-dados/historic-data/`. Nunca copie para dentro da pasta do projeto.
+- Os dados ficam em `historic-data/`, na **raiz do repo** (ao lado do `AGENTS.md`). Essa pasta está no `.gitignore` e nunca vai para o GitHub.
 - **Não commitar** e **não colar o conteúdo em IA na nuvem** (ChatGPT, Claude web etc.). A IA pode ler nomes de arquivos, colunas e contagens para escrever código, mas não pode despejar linhas de dado em prompt.
-- O `.gitignore` já bloqueia as pastas abaixo e `*.tif`, `*.ovr`, `*.tfw`, `*.kmz` e `*.zip`, mas isso é só uma rede de segurança.
+- O `.gitignore` bloqueia `historic-data/`, as pastas abaixo e `*.tif`, `*.ovr`, `*.tfw`, `*.kmz` e `*.zip`. Mesmo assim, use só `git add <arquivo>` e confira o `git status` antes de commitar.
 - Sem `DADOS_DIR`, o produto roda com o seed sintético.
 
 ## Passo a passo
 1. Baixe os 4 zips do drive da organização (Dados KML, Dados SHP, Dados planilhas e MDT - Modelo Digital de Terreno).
 2. Extraia todos na mesma pasta:
    ```bash
-   mkdir -p ~/hackapel-dados/historic-data
+   cd <raiz do repo>          # pasta onde está o AGENTS.md
+   mkdir -p historic-data
+   R="$PWD"
    cd ~/Downloads
    for f in "Dados KML-"*.zip "Dados SHP-"*.zip "Dados planilhas-"*.zip "MDT - Modelo Digital de Terreno-"*.zip; do
-     unzip -q -n "$f" -d ~/hackapel-dados/historic-data
+     unzip -q -n "$f" -d "$R/historic-data"
    done
    ```
-   No Windows, extraia em `%USERPROFILE%\hackapel-dados\historic-data\` mantendo os nomes das pastas.
+   No Windows, extraia em `<raiz do repo>\historic-data\` mantendo os nomes das pastas.
 3. No seu `.env`, que é local e não vai ao git:
    ```
-   DADOS_DIR=~/hackapel-dados/historic-data
+   DADOS_DIR=/caminho/absoluto/do/repo/historic-data
    ```
-   No Windows, use o caminho absoluto, por exemplo `C:/Users/<você>/hackapel-dados/historic-data`.
+   Use sempre o caminho absoluto, sem `~`. No Windows, por exemplo, `C:/Users/<você>/<pasta do repo>/historic-data`.
 4. Confira se ficou igual à árvore abaixo, com os mesmos nomes de pasta e de arquivo e sem renomear nada.
 
 ## Layout esperado
 ```
-~/hackapel-dados/historic-data/
+<raiz do repo>/historic-data/
 ├── Dados KML/                                   (15 MB)
 │   ├── areas_baixas_Cota2M.kml (+ .qmd)
 │   ├── areas_baixas_Cota4M.kml
@@ -70,5 +72,5 @@ Instrução para a pessoa **e para a IA** de cada integrante. Sigam igual para q
 
 ## Para a IA de cada um
 - Leia os arquivos sempre via `DADOS_DIR` e nunca com caminho fixo.
-- Se precisar de uma versão leve para a demo (GeoJSON simplificado, CSV agregado por bairro), gere com um script em `scripts/`. A saída derivada vai para `DADOS_DIR` ou para uma pasta ignorada pelo git. Só entra no repo depois de **agregada ou anonimizada**, sem endereço nem nome de pessoa, e com combinação no grupo.
+- Se precisar de uma versão leve para a demo (GeoJSON simplificado, CSV agregado por bairro), gere com um script em `scripts/`. A saída derivada vai para dentro de `historic-data/`, que é ignorada pelo git. Só entra no repo depois de **agregada ou anonimizada**, sem endereço nem nome de pessoa, e com combinação no grupo.
 - Ferramentas livres para ler: `geopandas`/`fiona` (SHP e KML), `rasterio` (TIF), `openpyxl`/`pandas` (XLSX) e Leaflet no front.

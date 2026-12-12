@@ -20,7 +20,7 @@ O 7.4 exige código-fonte aberto, liberdade de uso/distribuição/modificação 
 2. **Tudo roda localmente com um comando**, sem pagar e sem chave secreta. Se usar API externa, precisa de fallback local ou mock. Deploy em nuvem é opcional.
 3. **IA agregada** na solução (requisito obrigatório). Registrar em `docs/ia-utilizada.md` toda IA usada no desenvolvimento (obrigatório).
 4. **Proibido pedir ajuda a pessoas de fora do evento.** IA pode ser usada, mas **a IA nunca posta em fórum, Discord ou Stack Overflow, nunca abre issue em repo de terceiros, nunca envia e-mail ou mensagem.** O grupo de WhatsApp tem só os 5.
-5. **Dados:** sintéticos por padrão. Dados da organização ficam **fora da pasta do repo** (ex.: `~/hackapel-dados/`), lidos via `DADOS_DIR` no `.env`; **não colar em IA na nuvem nem commitar**. Sem `DADOS_DIR`, o produto roda com o seed sintético.
+5. **Dados:** sintéticos por padrão. Dados da organização ficam em `historic-data/` na raiz do repo, **ignorada pelo git** (ver `docs/dados.md`), lidos via `DADOS_DIR` no `.env`; **não colar em IA na nuvem nem commitar**. Sem `DADOS_DIR`, o produto roda com o seed sintético.
 6. **Segredos:** nunca commitar chave, token ou `.env`. **Nunca escrever CPF, PIX, telefone ou documento em arquivo do repo.** Configuração em `.env.example` com valores falsos. Arquivo maior que 50 MB nunca entra no git (pesos de modelo ficam fora, em `models/`, ignorado).
 
 ## Como colaborar (sem papéis fixos)
