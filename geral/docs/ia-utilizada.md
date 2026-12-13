@@ -32,3 +32,4 @@
 | filipe | Codex | Pull 77c0b0d e conferência dos registros locais. |
 | filipe | Codex | Pull 7c70411 e conferência dos arquivos mobile para envio. |
 | filipe | Codex | Criação do script da tarefa 1.4 e teste do webhook na API local com dados sintéticos, incluindo a reutilização das buscas abertas e a recusa de uma fonte desativada. |
+| filipe | Codex | Correção do alerta de visita sem resposta de acordo com a decisão da equipe de 13/12. |

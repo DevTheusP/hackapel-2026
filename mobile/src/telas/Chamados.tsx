@@ -140,7 +140,7 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
   const ninguemAtendeu = () =>
     Alert.alert(
       'Ninguém atendeu?',
-      `${p!.nome} sai do mapa e da busca ativa até a Defesa Civil reativar o cadastro. Confirme só se você foi até a casa.`,
+      `Confirme só se você foi até a casa. ${p!.nome} continua no mapa. A Defesa Civil receberá a sugestão de marcar a visita como inconclusiva e fazer uma nova visita.`,
       [
         { text: 'Voltar', style: 'cancel' },
         {
