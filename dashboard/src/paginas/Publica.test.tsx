@@ -130,7 +130,7 @@ describe('Dados públicos do NUPDEC', () => {
     expect(grupos).toHaveLength(4)
     expect(grupos[0]).toHaveTextContent('Laranjal')
     expect(grupos[0]).toHaveTextContent('Alagamento')
-    expect(grupos[0]).toHaveTextContent('2 chamados')
+    expect(grupos[0]).toHaveTextContent('2 visitas')
     expect(grupos[1]).toHaveTextContent('Areal')
     expect(grupos[2]).toHaveTextContent('Falta de luz')
     expect(grupos[3]).toHaveTextContent('Sem zona')

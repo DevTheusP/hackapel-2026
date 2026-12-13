@@ -399,3 +399,8 @@
 }
 @media (max-width: 1000px) { .fases-lista { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 760px) { .fases-lista { grid-template-columns: 1fr; } }
+
+/* Últimos chamados: a contagem em destaque, ao lado do evento */
+.ultimo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.contagem { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 14px; border-radius: 999px; background: #fff3e6; color: var(--tinta); font-size: 15px; font-weight: 700; border: 1.5px solid #f8c79a; }
+.contagem b { font-size: 22px; color: var(--laranja); line-height: 1; }

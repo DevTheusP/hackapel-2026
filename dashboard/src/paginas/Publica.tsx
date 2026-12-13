@@ -194,9 +194,11 @@ function Distribuicao({ t }: { t: Transparencia }) {
         {Array.from(grupos, ([chave, grupo]) => (
           <article key={chave}>
             <b>{grupo.zona}</b>
-            <div className="lin entre">
+            <div className="ultimo">
               <h3>{maiuscula(grupo.categoria)}</h3>
-              <span>{plural(grupo.quantidade, 'chamado', 'chamados')}</span>
+              <span className="contagem">
+                <b>{grupo.quantidade}</b> {grupo.quantidade === 1 ? 'visita' : 'visitas'}
+              </span>
             </div>
           </article>
         ))}
