@@ -1,5 +1,7 @@
 # FarolPel
 
+> **Desatualizado.** O pitch final é o `roteiro-pitch.md`, nesta mesma pasta.
+
 Roteiro para seis slides da Equipe Quindim. A meta é terminar em 4min30s, com 30 segundos de margem. Os tempos são estimativas para o ensaio da equipe. Antes de apresentar, abrir o PowerPoint e uma das duas tomadas em um player local. Os vídeos ficam fora do Git.
 
 ## 0min00s a 0min25s · Quem precisa de ajuda?
