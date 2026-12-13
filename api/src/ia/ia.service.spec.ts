@@ -20,6 +20,31 @@ describe('IaService', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('tenta de novo uma vez quando a conexão cai antes da resposta', async () => {
+    vi.stubEnv('AI_MODE', 'ollama');
+    const doModelo = {
+      situacao: 'ok',
+      pessoas_no_local: 1,
+      necessidades: [],
+      urgencia_mencionada: false,
+      resumo: 'Bem.',
+    };
+    const fetch = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValue({
+        ok: true,
+        json: () =>
+          Promise.resolve({ message: { content: JSON.stringify(doModelo) } }),
+      });
+    vi.stubGlobal('fetch', fetch);
+
+    const { origem } = await ia.resumir('Ela está bem');
+
+    expect(origem).toBe('ia');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it('usa a resposta do Ollama quando ela é válida', async () => {
     vi.stubEnv('AI_MODE', 'ollama');
     const doModelo = {

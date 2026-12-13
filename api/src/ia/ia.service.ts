@@ -125,22 +125,29 @@ export class IaService implements OnApplicationBootstrap {
     schema: z.ZodType<T>,
   ): Promise<T> {
     const url = process.env.OLLAMA_URL ?? 'http://localhost:11434';
-    const resposta = await fetch(`${url}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      // Primeira chamada com o prompt inteiro é lenta (o Ollama ainda não tem o cache do prompt)
-      signal: AbortSignal.timeout(
-        Number(process.env.OLLAMA_TIMEOUT_MS) || 45_000,
-      ),
-      body: JSON.stringify({
-        model: process.env.OLLAMA_MODEL ?? 'qwen3:4b',
-        stream: false,
-        think: false,
-        format: z.toJSONSchema(schema),
-        // num_predict limita a resposta: sem ele, uma geração sem fim prende a fila do Ollama
-        options: { temperature: 0, num_predict: 300 },
-        messages,
-      }),
+    const pedir = () =>
+      fetch(`${url}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        // Primeira chamada com o prompt inteiro é lenta (o Ollama ainda não tem o cache do prompt)
+        signal: AbortSignal.timeout(
+          Number(process.env.OLLAMA_TIMEOUT_MS) || 45_000,
+        ),
+        body: JSON.stringify({
+          model: process.env.OLLAMA_MODEL ?? 'qwen3:4b',
+          stream: false,
+          think: false,
+          format: z.toJSONSchema(schema),
+          // num_predict limita a resposta: sem ele, uma geração sem fim prende a fila do Ollama
+          options: { temperature: 0, num_predict: 300 },
+          messages,
+        }),
+      });
+    // Conexão que cai antes da resposta (túnel do Colab, IPv6 quebrado) tenta de novo uma vez.
+    // Tempo limite estourado não repete, para não dobrar a espera.
+    const resposta = await pedir().catch((erro: unknown) => {
+      if (erro instanceof TypeError) return pedir();
+      throw erro;
     });
     if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
     const corpo = (await resposta.json()) as { message?: { content?: string } };
