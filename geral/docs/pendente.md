@@ -14,7 +14,7 @@ Escopo congelado: só entra aqui o que já está em `geral/docs/features.md` ou 
 ## Como a demo roda (decidido 13/12 ~01:50)
 - API: `cd api && npm run start:offline` (SQLite + vídeo em disco, seed da demo). Sem Postgres e sem SeaweedFS na gravação.
 - Painel: `cd dashboard && npm run dev` (:5173).
-- App: emulador Android local (`npx expo start` → `a`). No emulador, a API fica em `http://10.0.2.2:8000`.
+- App: celular de verdade com Expo Go, no mesmo Wi-Fi do notebook (`EXPO_PUBLIC_API_URL=http://<ip-do-notebook>:8000`). Emulador só se alguém tiver o SDK Android.
 - Qwen: `qwen3:8b` no Colab (`ai/colab/ollama-colab.ipynb`), ligado só na hora de gravar, via `OLLAMA_URL`. Se o Colab cair, o fallback segura.
   - Ordem na gravação: subir o Colab → aquecer o modelo (a 1ª resposta leva ~2 min: `curl <url>/api/generate -d '{"model":"qwen3:8b","prompt":"oi","stream":false}'`) → só então subir a API com `AI_MODE=ollama OLLAMA_MODEL=qwen3:8b OLLAMA_URL=<url>`. Conferir no log "Ollama aquecido" antes do primeiro relato.
 - Whisper: local na API (`TRANSCRICAO=whisper`). O ffmpeg tira o áudio do vídeo e só o áudio vai para o Whisper.
@@ -40,7 +40,7 @@ Pegue sempre da etapa mais baixa que ainda tem linha livre. Dentro de uma etapa,
 | ID | Tarefa | Pastas | Pronto quando | Depende de | Quem | Estado |
 |---|---|---|---|---|---|---|
 | 1.1 | Whisper local: instalar `@huggingface/transformers` (+ `onnxruntime-node`), baixar o `whisper-small` para `models/whisper`, transcrever um vídeo de teste pela API; corrigir o typecheck que falha sem o pacote | `api/src/ia/`, `api/package.json` | `GET /api/saude` mostra `transcricao: whisper` e um vídeo com fala vira texto no relato | | DevTheusP (Claude Code) | feito: vídeo de 21 s com fala transcrito pela API (`origem_transcricao: whisper`), ~8 s em CPU; typecheck passa sem o pacote |
-| 1.2 | App no emulador Android: conectar na API (`10.0.2.2:8000`), login do voluntário do seed, baixar chamados, gravar vídeo com a câmera virtual e ver o upload chegar. Se a câmera virtual não servir para a demo, adicionar "escolher vídeo da galeria" no relato | `mobile/` | Um vídeo gravado no emulador chega na API (aparece no detalhe do chamado) | | | parcial · filipe (Codex) verificou login e MP4 pela API. Falta gravar no emulador com o roteiro de `mobile/README.md`. Este PC não tem SDK nem AVD. |
+| 1.2 | App num **celular de verdade com Expo Go** (ninguém tem SDK Android; decidido 13/12 ~02:50): no notebook com a API, `cd mobile && EXPO_PUBLIC_API_URL=http://<ip-do-notebook>:8000 npx expo start`, celular no mesmo Wi-Fi escaneia o QR. Login do voluntário do seed, baixar chamados, "Eu vou", gravar vídeo e ver o upload chegar no painel. Gravar a tela do celular com o gravador do Android | `mobile/` | Um vídeo gravado no celular aparece no detalhe do chamado no painel | | | parcial · filipe (Codex) verificou login e MP4 pela API. Falta gravar no emulador com o roteiro de `mobile/README.md`. Este PC não tem SDK nem AVD. |
 | 1.3 | Seed bonito para gravar: nomes, bairros reais de Pelotas, pessoas vulneráveis perto do ponto do chamado simulado, 1 voluntário aprovado e 1 pendente | `api/src/seed/` | A busca ativa do chamado simulado acha pelo menos 3 pessoas | | filipe (Codex) | feito · API com SQLite e seed novo. O webhook criou 5 buscas no Laranjal, com 4 voluntários aprovados e uma pendente no banco. |
 | 1.4 | Disparo do webhook para a gravação: botão "Simular chamado" na tela Integrações **ou** script `geral/scripts/demo-webhook.sh` com curl (conferir antes se já existe). Usar o ponto/bairro do seed (1.3) | `dashboard/src/paginas/Integracoes.tsx` ou `geral/scripts/` | Um clique ou comando cria o chamado de integração e os chamados de busca ativa | | filipe (Codex) | feito · `sh geral/scripts/demo-webhook.sh` retornou 202 e criou 5 buscas no Laranjal. O segundo disparo reutilizou as 5. |
 | 1.5 | App: texto do "Ninguém atendeu" está errado (diz que a pessoa sai do mapa). Regra nova: vira sugestão de inconclusivo e nova visita, e a pessoa continua no mapa | `mobile/src/telas/Chamados.tsx` | Texto do alerta bate com a regra de 13/12 ~00:35 em `decisions.md` | | filipe (Codex) | feito · Texto conferido com a decisão de 13/12. O evento de visita foi mantido. |
@@ -55,7 +55,7 @@ Pegue sempre da etapa mais baixa que ainda tem linha livre. Dentro de uma etapa,
 ### Etapa 3: ensaio ponta a ponta (antes das ~8h)
 | ID | Tarefa | Pastas | Pronto quando | Depende de | Quem | Estado |
 |---|---|---|---|---|---|---|
-| 3.1 | Rodar o roteiro inteiro com as 3 apps juntas (IA em fallback serve) e anotar cada falha na tabela Bugs. Quem achou o bug não precisa corrigir: quem estiver livre pega da tabela | só leitura; bugs na tabela | Roteiro percorrido do 1 ao 8, cada passo ok ou com bug anotado | 1.1 a 1.4, 2.1 | | |
+| 3.1 | Rodar o roteiro inteiro com as 3 apps juntas (IA em fallback serve) e anotar cada falha na tabela Bugs. Quem achou o bug não precisa corrigir: quem estiver livre pega da tabela | só leitura; bugs na tabela | Roteiro percorrido do 1 ao 8, cada passo ok ou com bug anotado | 1.1 a 1.4, 2.1 | DevTheusP (Claude Code) | em andamento (sem o app: script no lugar do celular) |
 
 ### Etapa 4: visual e docs (quem estiver livre, em paralelo com as etapas 2 e 3)
 Só o visual das telas que já existem. Nada de tela nova (o cadastro direto pelo painel do Figma fica para o pitch).

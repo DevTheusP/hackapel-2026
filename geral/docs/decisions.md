@@ -32,3 +32,4 @@
 | 13/12 | O app é a central do NUPDEC. A visita a idosos exemplifica um chamado na maratona. Um vídeo de até 1 minuto substitui foto e áudio separados na comprovação da visita. | garyt |
 | 13/12 | Chamadas da Defesa Civil passa a ser a tela inicial do MVP. A busca ativa inclui pessoas vulneráveis sem celular de qualquer idade. Equipe e doações saem do protótipo. | garyt |
 | 13/12 ~02:40 | Sugestão da IA nunca contradiz o resumo: urgência nunca conclui e pessoa bem ou removida, sem necessidade, nunca vira inconclusivo (cai na regra). Tempo limite do Ollama passa para 45 s (`OLLAMA_TIMEOUT_MS`) | DevTheusP |
+| 13/12 ~02:50 | App da demo roda num celular de verdade com Expo Go (ninguém tem SDK Android; baixar não compensa). Substitui o emulador da decisão de 13/12 ~01:50 | DevTheusP |
