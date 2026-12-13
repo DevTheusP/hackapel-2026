@@ -47,8 +47,8 @@ const relato = {
   texto: null,
   video_url: '/api/arquivos/relatos/r1/video.mp4?sig=1',
   video_segundos: 20,
-  transcricao: 'Ela está sem o remédio',
-  origem_transcricao: 'whisper',
+  transcricao: null,
+  origem_transcricao: null,
   resumo: {
     situacao: 'precisa_ajuda',
     pessoas_no_local: 1,
@@ -293,7 +293,7 @@ describe('Painel', () => {
     expect(sessao.token()).toBeNull()
   })
 
-  it('mostra o resumo da IA no relato e conclui o chamado', async () => {
+  it('mostra as palavras-chave do texto (sem IA) no relato e conclui o chamado', async () => {
     sessao.entrar('t1')
     let concluido = false
     simularApi({
@@ -306,7 +306,8 @@ describe('Painel', () => {
       },
     })
     abrir('/admin/chamados/7')
-    expect(await screen.findByText('Resumo da IA')).toBeInTheDocument()
+    expect(await screen.findByText('Palavras-chave do texto do voluntário (sem IA)')).toBeInTheDocument()
+    expect(screen.queryByText(/Transcrição|Whisper|IA está lendo/)).not.toBeInTheDocument()
     expect(screen.getByText('Precisa de ajuda')).toBeInTheDocument()
     expect(screen.getByText('remédio')).toBeInTheDocument()
 

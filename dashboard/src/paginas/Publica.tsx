@@ -393,7 +393,7 @@ function Inicio() {
           <li><h3>Primeiro, uma ligação</h3>O voluntário recebe no app. Se a pessoa tem um apoio (familiar ou vizinho), ele liga antes; se ninguém atender, vai.</li>
           <li><h3>A visita</h3>Na porta, grava um vídeo de até 1 minuto, mesmo sem sinal. O vídeo sobe quando a internet volta.</li>
           <li><h3>Quem foi decide</h3>O voluntário diz se foi resolvido, se precisa da Defesa Civil ou se não deu para ver a pessoa.</li>
-          <li><h3>A IA resume, todos acompanham</h3>A IA resume o vídeo para a Defesa Civil e escreve o resultado para a população, logo abaixo.</li>
+          <li><h3>Todos acompanham</h3>A Defesa Civil assiste ao vídeo. Com os chamados finalizados, a IA escreve o resultado para a população, logo abaixo.</li>
         </ol>
       </section>
     </>

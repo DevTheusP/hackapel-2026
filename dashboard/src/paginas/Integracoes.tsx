@@ -188,12 +188,7 @@ function Estado() {
   const itens: [string, boolean, string][] = [
     ['API', Boolean(s?.ok) && !erro, erro ? 'fora do ar' : 'no ar'],
     ['Banco', Boolean(s) && !erro, s?.banco === 'postgres' ? 'Postgres' : 'SQLite'],
-    ['IA do resumo', s?.ia === 'ollama', s?.ia === 'ollama' ? 'no ar' : 'usando palavras-chave'],
-    [
-      'Transcrição da fala',
-      s?.transcricao === 'whisper',
-      s?.transcricao === 'whisper' ? 'no ar' : 'indisponível',
-    ],
+    ['IA do boletim público', s?.ia === 'ollama', s?.ia === 'ollama' ? 'no ar' : 'usando texto automático'],
   ]
   return (
     <section aria-label="Estado do sistema" className="estado">

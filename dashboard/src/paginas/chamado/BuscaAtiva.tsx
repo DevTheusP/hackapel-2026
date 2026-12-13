@@ -14,8 +14,6 @@ function ehDetalhe(v: unknown): v is Detalhe {
 function textoRelatos(det: Detalhe | undefined): string | null {
   if (!det) return null
   if (!det.relatos.length) return 'Nenhum relato ainda'
-  if (det.relatos.some((r) => r.status === 'pendente'))
-    return `${plural(det.relatos.length, 'relato', 'relatos')} (IA lendo vídeo…)`
   return plural(det.relatos.length, 'relato recebido', 'relatos recebidos')
 }
 

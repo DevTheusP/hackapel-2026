@@ -34,13 +34,12 @@ export function CartaoRelato({ r }: { r: Relato }) {
         />
       )}
       {r.texto && <p className="quebra">{r.texto}</p>}
-      {r.status === 'pendente' ? (
-        <p className="ia">A IA está lendo o vídeo…</p>
-      ) : (
+      {!video && !r.texto && <p className="sec">Relato sem vídeo nem texto.</p>}
+      {r.status !== 'pendente' && (
         <>
           {s && (
             <div className="ia">
-              <strong>{r.origem_resumo === 'ia' ? 'Resumo da IA' : 'Resumo por palavras-chave'}</strong>
+              <strong>Palavras-chave do texto do voluntário (sem IA)</strong>
               {(s.situacao || s.urgencia_mencionada || s.necessidades.length > 0) && (
                 <p className="lin">
                   {s.situacao && <span className="selo azul">{SITUACAO[s.situacao]}</span>}
@@ -52,22 +51,13 @@ export function CartaoRelato({ r }: { r: Relato }) {
                   ))}
                 </p>
               )}
-              <p className="quebra">{s.resumo}</p>
+              {s.resumo && <p className="quebra">{s.resumo}</p>}
               {!!s.pessoas_no_local && <p className="sec">Pessoas no local: {s.pessoas_no_local}</p>}
-              <p className="sec">A IA só resume o relato. Quem diz se foi resolvido é o voluntário; confira no vídeo.</p>
+              <p className="sec">
+                Destaques tirados do texto por palavras-chave. Quem diz se foi resolvido é o voluntário; assista
+                ao vídeo.
+              </p>
             </div>
-          )}
-          {r.transcricao && (
-            <details>
-              <summary>
-                Transcrição da fala
-                {r.origem_transcricao === 'whisper' ? ' (Whisper)' : ''}
-              </summary>
-              <p className="quebra">{r.transcricao}</p>
-            </details>
-          )}
-          {r.origem_transcricao === 'falhou' && (
-            <p className="sec">Não deu para ler o vídeo: assista.</p>
           )}
         </>
       )}

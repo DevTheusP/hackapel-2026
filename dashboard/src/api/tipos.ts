@@ -21,8 +21,8 @@ export type Area = { type: 'Polygon' | 'MultiPolygon'; coordinates: unknown[] }
 
 export type Saude = {
   ok: boolean
+  /** IA local que escreve o boletim público (o vídeo não passa por IA). */
   ia: 'ollama' | 'fallback'
-  transcricao: 'whisper' | 'indisponivel'
   banco: 'postgres' | 'sqlite'
 }
 
@@ -77,6 +77,7 @@ export type Relato = {
   texto: string | null
   video_url: string | null
   video_segundos: number | null
+  /** Sempre nulos: o vídeo não passa por IA nem por transcrição. */
   transcricao: string | null
   origem_transcricao: 'whisper' | 'sem_video' | 'falhou' | null
   resumo: {
