@@ -232,3 +232,41 @@ export type Transparencia = {
   }[]
   atualizado_em: string
 }
+
+export type Necessidade =
+  | 'remocao'
+  | 'remedio'
+  | 'agua'
+  | 'alimento'
+  | 'energia'
+  | 'abrigo'
+  | 'atendimento_saude'
+  | 'outro'
+
+/** GET /transparencia/insights: o código calcula; a IA (local) só escreve o boletim. */
+export type Insights = {
+  visitas: number
+  resolvidos: number
+  encaminhados: number
+  inconclusivos: number
+  em_aberto: number
+  pct_resolvidos: number
+  pct_encaminhados: number
+  pct_inconclusivos: number
+  urgencias: number
+  horas_ate_visita: number | null
+  por_zona: {
+    zona: string
+    visitas: number
+    resolvidos: number
+    encaminhados: number
+    inconclusivos: number
+    em_aberto: number
+  }[]
+  por_categoria: { categoria: string; visitas: number; em_aberto: number }[]
+  necessidades: { necessidade: Necessidade; pessoas: number }[]
+  necessidades_por_zona: { zona: string; necessidades: { necessidade: Necessidade; pessoas: number }[] }[]
+  boletim: { texto: string; origem: 'ia' | 'regra'; modelo: string | null }
+  boletim_atualizando: boolean
+  atualizado_em: string
+}

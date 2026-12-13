@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../api/cliente.ts'
+import { useDadoInicial } from './dadosIniciais.ts'
 
 /**
  * Lê uma rota e, com `aCada`, atualiza sozinho. Em caso de erro mantém o último dado na tela.
  * `rota` nula não busca nada.
  */
 export function useDados<T>(rota: string | null, aCada?: number) {
-  const [estado, setEstado] = useState<{ rota: string | null; dados?: T; erro?: string }>({ rota })
+  // Página pública renderizada no servidor: começa com o dado que veio no HTML
+  const inicial = useDadoInicial<T>(rota)
+  const [estado, setEstado] = useState<{ rota: string | null; dados?: T; erro?: string }>({
+    rota,
+    dados: inicial,
+  })
   const rotaAtual = useRef(rota)
 
   const recarregar = useCallback(async () => {

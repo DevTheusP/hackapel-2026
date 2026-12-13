@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation, useNavigationType } from 'react-router'
-import type { Transparencia } from '../api/tipos.ts'
+import type { Insights, Necessidade, Transparencia } from '../api/tipos.ts'
 import casas from '../comum/casas.svg'
 import visita from '../comum/visita.svg'
 import { dataCurta, maiuscula, plural } from '../comum/textos.ts'
@@ -27,6 +27,9 @@ export default function Publica() {
   const transparencia = pathname === '/transparencia'
   const { dados, erro, recarregar } = useDados<Transparencia>(
     inicio || transparencia ? '/transparencia' : null, 15000,
+  )
+  const { dados: insights } = useDados<Insights>(
+    inicio || transparencia ? '/transparencia/insights' : null, 15000,
   )
   return (
     <div ref={topo} className={inicio ? 'publica inicio' : 'publica'}>
@@ -84,6 +87,7 @@ export default function Publica() {
             {inicio && <strong>Pelotas &nbsp; / &nbsp; Dados de demonstração</strong>}
           </section>
         )}
+        {insights?.boletim && (inicio || transparencia) && <DepoisDosEventos i={insights} completo={transparencia} />}
         {dados && (inicio || transparencia) && <Distribuicao t={dados} />}
         {inicio && dados && (
           <div className="chamada">
@@ -254,5 +258,81 @@ function Balanco({ t }: { t: Transparencia }) {
         <Link className="botao" to="/participar">Como participar</Link>
       </div>
     </>
+  )
+}
+
+const NECESSIDADE: Record<Necessidade, string> = {
+  remocao: 'Retirada de casa',
+  remedio: 'Remédio',
+  agua: 'Água',
+  alimento: 'Comida',
+  energia: 'Energia',
+  abrigo: 'Abrigo',
+  atendimento_saude: 'Atendimento de saúde',
+  outro: 'Outras necessidades',
+}
+
+/**
+ * "Recuperar: registrar e aprender". Os números são contados pelo sistema; o boletim
+ * é escrito por um modelo de IA local e aberto, que só pode citar esses números.
+ */
+function DepoisDosEventos({ i, completo }: { i: Insights; completo: boolean }) {
+  const maior = Math.max(1, ...i.necessidades.map((n) => n.pessoas))
+  return (
+    <section className="insights" aria-label="Resultado das visitas">
+      <div className="boletim">
+        <strong>Depois dos eventos · resultado das visitas</strong>
+        <p>{i.boletim.texto}</p>
+        <small>
+          {i.boletim.origem === 'ia'
+            ? `Texto escrito por IA local e aberta (${i.boletim.modelo ?? 'Qwen3'}) a partir dos números abaixo. O sistema confere cada número antes de publicar.`
+            : 'Texto montado pelo sistema a partir dos números abaixo.'}
+        </small>
+      </div>
+      <div className="indicadores resultado">
+        <div><b>{i.resolvidos}</b>{i.resolvidos === 1 ? 'resolvido na visita' : 'resolvidos na visita'}</div>
+        <div><b>{i.encaminhados}</b>{i.encaminhados === 1 ? 'encaminhado à Defesa Civil' : 'encaminhados à Defesa Civil'}</div>
+        <div><b>{i.inconclusivos}</b>{i.inconclusivos === 1 ? 'sem conseguir ver a pessoa' : 'sem conseguir ver a pessoa'}</div>
+        <div><b>{i.em_aberto}</b>{i.em_aberto === 1 ? 'esperando visita' : 'esperando visita'}</div>
+      </div>
+      {completo && (
+        <div className="detalhes">
+          <div>
+            <h2>O que mais faltou nas casas</h2>
+            {i.necessidades.length === 0 && <p>Nenhuma necessidade registrada nas visitas.</p>}
+            {i.necessidades.map((n) => (
+              <div key={n.necessidade} className="zona">
+                <div className="lin entre">
+                  <b>{NECESSIDADE[n.necessidade]}</b>
+                  <span>{plural(n.pessoas, 'pessoa', 'pessoas')}</span>
+                </div>
+                <div className="barra" aria-hidden="true">
+                  <i style={{ width: `${Math.round((n.pessoas / maior) * 100)}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div>
+            <h2>Visitas por zona</h2>
+            {i.por_zona.length === 0 && <p>Nenhuma visita registrada.</p>}
+            {i.por_zona.map((z) => (
+              <div key={z.zona} className="visita-zona">
+                <b>{z.zona}</b>
+                <p>
+                  {plural(z.visitas, 'visita', 'visitas')} · {z.resolvidos} resolvidas ·{' '}
+                  {z.encaminhados} encaminhadas · {z.inconclusivos} sem ver a pessoa
+                  {z.em_aberto > 0 && ` · ${z.em_aberto} esperando`}
+                </p>
+              </div>
+            ))}
+            {i.horas_ate_visita !== null && (
+              <p className="recorte">
+                Tempo típico entre o chamado e a visita: {i.horas_ate_visita.toLocaleString('pt-BR')} h (mediana).
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
   )
 }

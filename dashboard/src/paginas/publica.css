@@ -141,6 +141,20 @@
 .balanco { padding: 0 var(--margem) 22px; }
 .balanco summary { cursor: pointer; color: var(--azul); font-weight: 700; }
 .balanco p { margin-top: 8px; }
+/* Resultado das visitas (insights): números do sistema e boletim da IA local */
+.insights { padding: 40px var(--margem); background: white; display: grid; gap: 28px; }
+.boletim { border-left: 8px solid var(--laranja); padding-left: 22px; max-width: 900px; }
+.boletim strong { color: var(--azul); font-size: 14px; margin-bottom: 10px; }
+.boletim p { font-size: 21px; line-height: 1.45; }
+.boletim small { display: block; margin-top: 10px; color: #4a3a4b; font-size: 14px; }
+.indicadores.resultado div { background: var(--creme); border-radius: 12px; padding: 14px; font-weight: 700; }
+.indicadores.resultado b { color: var(--azul); }
+.insights .detalhes { display: grid; grid-template-columns: 1fr 1fr; gap: 5%; }
+.insights h2 { font-size: 28px; margin-bottom: 20px; }
+.visita-zona { padding-left: 16px; border-left: 6px solid var(--vivo); margin-bottom: 18px; }
+.visita-zona > b { color: var(--azul); }
+.barra { height: 18px; margin: 10px 0 4px; background: var(--creme); border-radius: 6px; overflow: hidden; }
+.barra i { display: block; height: 100%; background: var(--laranja); }
 @media (min-width: 1001px) and (max-width: 1160px) {
   .resultados .indicadores div { gap: 10px; padding: 10px; }
   .resultados .indicadores b { min-width: 0; font-size: 36px; }
@@ -161,7 +175,8 @@
   .marca img { width: 30px; }
   .publica header .botao { padding: 7px 10px; min-height: 40px; font-size: 14px; }
   .publica nav { justify-content: space-between; gap: 6px; font-size: clamp(12px,3.75vw,16px); }
-  .capa, .como, .regioes, .participar, .caminho { grid-template-columns: 1fr; gap: 24px; }
+  .capa, .como, .regioes, .participar, .caminho, .insights .detalhes { grid-template-columns: 1fr; gap: 24px; }
+  .boletim p { font-size: 18px; }
   .capa > div { padding: 0 var(--margem) 0 0; }
   .capa img { max-width: 460px; justify-self: end; }
   .publica h1 { font-size: clamp(33px,10vw,54px); }

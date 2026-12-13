@@ -1,6 +1,10 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { hydrateRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
-import type { Transparencia } from '../api/tipos.ts'
+import { Rotas } from '../App.tsx'
+import { DadosIniciaisContexto } from '../comum/dadosIniciais.ts'
+import type { Insights, Transparencia } from '../api/tipos.ts'
+import { render as renderNoServidor } from '../entrada-servidor.tsx'
 import Publica from './Publica.tsx'
 
 const chamado = {
@@ -34,9 +38,82 @@ const dados: Transparencia = {
   atualizado_em: '2026-12-13T13:00:00Z',
 }
 
+const insights: Insights = {
+  visitas: 3,
+  resolvidos: 1,
+  encaminhados: 1,
+  inconclusivos: 1,
+  em_aberto: 2,
+  pct_resolvidos: 33,
+  pct_encaminhados: 33,
+  pct_inconclusivos: 33,
+  urgencias: 0,
+  horas_ate_visita: 2.5,
+  por_zona: [{ zona: 'Centro', visitas: 2, resolvidos: 1, encaminhados: 1, inconclusivos: 0, em_aberto: 0 }],
+  por_categoria: [{ categoria: 'vendaval', visitas: 3, em_aberto: 2 }],
+  necessidades: [{ necessidade: 'remedio', pessoas: 2 }],
+  necessidades_por_zona: [],
+  boletim: { texto: 'Os voluntários visitaram 3 pessoas que não usam celular.', origem: 'ia', modelo: 'qwen3:1.7b' },
+  boletim_atualizando: false,
+  atualizado_em: '2026-12-13T13:00:00Z',
+}
+
+/** Os insights têm rota própria; o resto vai para o mock de cada teste. */
+const comInsights = (consultar: (url: string, init?: RequestInit) => Promise<Response>) =>
+  (url: string, init?: RequestInit) =>
+    url.includes('/transparencia/insights') ? Promise.resolve(Response.json(insights)) : consultar(url, init)
+
 function abrir(rota = '/') {
   render(<MemoryRouter initialEntries={[rota]}><Publica /></MemoryRouter>)
 }
+
+describe('Resultado das visitas (insights) e SSR', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('mostra o boletim da IA, os resultados e o que faltou em /transparencia', async () => {
+    vi.stubGlobal('fetch', comInsights(() => Promise.resolve(Response.json(dados))))
+    abrir('/transparencia')
+    expect(await screen.findByText(/visitaram 3 pessoas/)).toBeInTheDocument()
+    expect(screen.getByText(/IA local e aberta \(qwen3:1.7b\)/)).toBeInTheDocument()
+    expect(screen.getByText('encaminhado à Defesa Civil')).toHaveTextContent('1')
+    expect(screen.getByText('Remédio')).toBeInTheDocument()
+    expect(screen.getByText(/2,5 h/)).toBeInTheDocument()
+  })
+
+  it('o servidor devolve o HTML pronto com os números e o boletim', () => {
+    const html = renderNoServidor('/transparencia', {
+      '/transparencia': dados,
+      '/transparencia/insights': insights,
+    })
+    expect(html).toContain('A rede em Pelotas')
+    expect(html).toContain('visitaram 3 pessoas')
+    expect(html).toContain('Remédio')
+    expect(html).not.toContain('Carregando indicadores')
+  })
+
+  it('o navegador hidrata o HTML do servidor sem diferença', async () => {
+    vi.stubGlobal('fetch', comInsights(() => Promise.resolve(Response.json(dados))))
+    const iniciais = { '/transparencia': dados, '/transparencia/insights': insights }
+    const raiz = document.createElement('div')
+    raiz.innerHTML = renderNoServidor('/transparencia', iniciais)
+    document.body.appendChild(raiz)
+    const erros: unknown[] = []
+    await act(async () => {
+      hydrateRoot(
+        raiz,
+        <MemoryRouter initialEntries={['/transparencia']}>
+          <DadosIniciaisContexto.Provider value={iniciais}>
+            <Rotas />
+          </DadosIniciaisContexto.Provider>
+        </MemoryRouter>,
+        { onRecoverableError: (e) => erros.push(e) },
+      )
+    })
+    expect(erros).toEqual([])
+    expect(raiz).toHaveTextContent('visitaram 3 pessoas')
+    raiz.remove()
+  })
+})
 
 describe('Dados públicos do NUPDEC', () => {
   afterEach(() => {
@@ -46,7 +123,7 @@ describe('Dados públicos do NUPDEC', () => {
 
   it.each(['/', '/transparencia'])('mostra só totais e grupos de categoria e zona em %s', async rota => {
     const consultar = vi.fn().mockResolvedValueOnce(Response.json(dados))
-    vi.stubGlobal('fetch', consultar)
+    vi.stubGlobal('fetch', comInsights(consultar))
     abrir(rota)
 
     const grupos = await screen.findAllByRole('article')
@@ -74,7 +151,7 @@ describe('Dados públicos do NUPDEC', () => {
       .mockResolvedValueOnce(Response.json(dados))
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValueOnce(Response.json({ ...dados, voluntarios_aprovados: 5 }))
-    vi.stubGlobal('fetch', consultar)
+    vi.stubGlobal('fetch', comInsights(consultar))
     await act(async () => abrir())
     expect(screen.getByText('voluntários aprovados')).toHaveTextContent('4')
     await act(async () => vi.advanceTimersByTimeAsync(15000))
@@ -92,7 +169,7 @@ describe('Dados públicos do NUPDEC', () => {
         ...dados, voluntarios_aprovados: 0, ultimos_chamados: [],
         por_zona: [{ ...dados.por_zona[0], voluntarios_aprovados: 0 }],
       }))
-    vi.stubGlobal('fetch', consultar)
+    vi.stubGlobal('fetch', comInsights(consultar))
     abrir('/transparencia')
     const tentar = await screen.findByRole('button', { name: 'Tentar novamente' })
     expect(screen.queryByText('Detalhe interno')).not.toBeInTheDocument()
