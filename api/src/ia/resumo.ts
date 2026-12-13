@@ -72,7 +72,7 @@ function falta(n: Necessidade, re: RegExp, t: string): boolean {
   return false;
 }
 
-/** Palavras de risco imediato. Também é a rede de segurança da IA (ia.service.ts). */
+/** Palavras de risco imediato (urgência na prioridade da busca ativa). Regra, sem IA. */
 export const URGENCIA =
   /passando mal|passou mal|desmai|sangr|falta de ar|sem ar\b|dor no peito|inconsciente|convuls|urgente|socorro/;
 

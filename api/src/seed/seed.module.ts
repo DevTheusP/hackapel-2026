@@ -22,6 +22,7 @@ import { VoluntariosModule } from '../voluntarios/voluntarios.module.js';
 import { VoluntariosService } from '../voluntarios/voluntarios.service.js';
 import { VulneraveisModule } from '../vulneraveis/vulneraveis.module.js';
 import { VulneraveisService } from '../vulneraveis/vulneraveis.service.js';
+import { semearMassa } from './massa.js';
 
 /** Só para desenvolvimento e demonstração. */
 export const SENHA_DO_SEED = 'voluntario-local';
@@ -338,6 +339,20 @@ export class SeedService implements OnApplicationBootstrap {
     );
     await this.chamadosEmCadaFase(voluntario, pessoa);
     await this.recebidoHojePendente(pessoa);
+    // Massa para a página pública ter números (SEED_MORADORES=0 desliga)
+    await semearMassa(
+      {
+        voluntarios: this.voluntarios,
+        vulneraveis: this.vulneraveis,
+        integracoes: this.integracoes,
+        chamados: this.chamados,
+        relatos: this.relatos,
+        chamadosRepo: this.chamadosRepo,
+        token: TOKEN_DO_SEED,
+        senha: SENHA_DO_SEED,
+      },
+      Number(process.env.SEED_MORADORES ?? 187),
+    );
     this.logger.log('Banco de demonstração criado (dados inventados)');
   }
 
