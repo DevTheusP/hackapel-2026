@@ -52,3 +52,5 @@
 | DevTheusP | Claude Code (Opus 5.5) | Crítica de UX do app e do painel (prints do emulador e do Playwright), primeira parte do redesenho do app, separação mecânica do detalhe do chamado e escrita das tarefas U1 a U8 |
 | DevTheusP | Claude Code (Opus 5.5) | U5: bloco de decisão da IA no detalhe do chamado do painel (relato de origem, aviso de divergência, 3 botões, próximo da fila), testes e print com Playwright |
 | Celina | Codex | Diagnóstico e correção do login automático no painel, testes no Edge com SQLite em memória, ajuste do prompt e das regras para falas sem informação de visita, testes com relatos sintéticos e respostas simuladas do Ollama. |
+
+| DevTheusP | Antigravity | U4: redesenho da lista de chamados do painel (`dashboard/src/paginas/Chamados.tsx`) como fila de trabalho com abas e contagens, coluna "A IA sugere", concordância discreta, teste em `dashboard/src/App.test.tsx` e validação visual em Chromium com API local. |
