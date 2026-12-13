@@ -70,7 +70,7 @@ Só o visual das telas que já existem. Nada de tela nova (o cadastro direto pel
 | ID | Tarefa | Pastas | Pronto quando | Depende de | Quem | Estado |
 |---|---|---|---|---|---|---|
 | 5.1 | Alertas do INMET no painel (opcional no `features.md`) | `dashboard/src/paginas/Alertas.tsx` | Aviso ativo aparece, ou "indisponível" se o INMET cair | | filipe (Codex) | feito · Testes do painel cobrem aviso ativo, consulta sem avisos e INMET indisponível na tabela e na janela de consulta. |
-| 5.2 | Rodar com Postgres + SeaweedFS (instalação oficial, fora da demo) | `api/` | `npm run db:up && npm run start:dev` sobe e o roteiro passa | | | |
+| 5.2 | Rodar com Postgres + SeaweedFS (instalação oficial, fora da demo) | `api/` | `npm run db:up && npm run start:dev` sobe e o roteiro passa | | filipe (Codex) | em andamento |
 
 ### Etapa 6: 11h, code freeze (só bug daqui em diante)
 | ID | Tarefa | Pronto quando | Depende de | Quem | Estado |
