@@ -3,6 +3,8 @@
 ## Quem está fazendo o quê
 | Pessoa | Ferramenta de IA | Está fazendo | Estado |
 |---|---|---|---|
+| filipe | Codex | Ordem das visitas com fusos diferentes e pontos de visita sem resposta | Em andamento. Reproduzir os dois casos na API. |
+| filipe | Codex | Prioridade de visita sem resposta | Concluído. O cálculo compara instantes e preserva os 60 pontos com relógio adiantado. A diferença de fuso afetava apenas a função isolada, pois as rotas já convertem para UTC. Passaram 77 testes unitários, 20 de ponta a ponta, tipos, build e lint sem avisos na API. |
 | filipe | Codex | Urgência pendente após vídeo sem transcrição e seis avisos de lint da API | Em andamento. Verificar a fila de decisão, a prioridade e o comportamento após decisão humana. |
 | filipe | Codex | Urgência na fila de decisão e lint da API | Concluído. Passaram 75 testes unitários e 18 de ponta a ponta da API, tipos, build e lint sem avisos. No Chrome, com dados sintéticos e transcrição desligada, o vídeo manteve o chamado em Precisa de decisão com prioridade máxima e link para o relato urgente. O teste da API confirma que um novo vídeo após a decisão não reabre a sugestão. |
 | filipe | Codex | Pendências da revisão de bugs · Demora na consulta do INMET e falha intermitente no teste do token de integração | Em andamento. Reproduzir com fontes simuladas, validar a recuperação dos alertas e conferir a exibição única do token. |

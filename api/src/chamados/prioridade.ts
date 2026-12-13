@@ -108,12 +108,14 @@ export function calcularPrioridade(e: EntradaDaPrioridade): Prioridade {
     somar(PESOS.precisaAjuda, 'Precisa de ajuda (último relato)');
   }
   const semResposta =
-    e.ninguem_atendeu_em && (!ultimoEm || ultimoEm < e.ninguem_atendeu_em)
+    e.ninguem_atendeu_em &&
+    (!ultimoEm || Date.parse(ultimoEm) < Date.parse(e.ninguem_atendeu_em))
       ? e.ninguem_atendeu_em
       : null;
   if (semResposta) {
     vida = true;
-    const m = minutos(semResposta);
+    // O relógio do celular pode estar adiantado em relação ao servidor.
+    const m = Math.max(0, minutos(semResposta));
     const horas = Math.min(PESOS.ninguemAtendeuMaxHoras, Math.floor(m / 60));
     somar(
       PESOS.ninguemAtendeu + horas * PESOS.ninguemAtendeuPorHora,

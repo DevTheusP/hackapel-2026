@@ -37,6 +37,22 @@ const pessoa = {
 };
 
 describe('calcularPrioridade', () => {
+  it('não desconta pontos se o celular estiver adiantado', () => {
+    const p = calcularPrioridade(base({ ninguem_atendeu_em: antes(-1) }));
+    expect(p.pontos).toBe(60);
+    expect(p.nivel).toBe('vida');
+  });
+
+  it('compara instantes de visita e relato mesmo com fusos diferentes', () => {
+    const relato = { resumo: resumo({ situacao: 'ok' }), criado_em: antes(30) };
+    const nivel = (hora: string) =>
+      calcularPrioridade(base({ relatos: [relato], ninguem_atendeu_em: hora }))
+        .nivel;
+    expect(nivel('2026-12-13T08:45:00-03:00')).toBe('vida');
+    expect(nivel('2026-12-13T08:30:00-03:00')).toBe('baixa');
+    expect(nivel('2026-12-13T12:15:00+01:00')).toBe('baixa');
+  });
+
   it('urgência no último relato passa na frente de qualquer vulnerabilidade', () => {
     const urgente = calcularPrioridade(
       base({
