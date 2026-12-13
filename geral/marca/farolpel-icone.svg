@@ -2,8 +2,8 @@
   <!-- Ícone FarolPel: o "P" é um farol (torre = haste, facho = barriga). Cores do guia visual. -->
   <defs>
     <radialGradient id="brilho" cx="62%" cy="30%" r="70%">
-      <stop offset="0" stop-color="#4f67ff"/>
-      <stop offset="1" stop-color="#263db6"/>
+      <stop offset="0" stop-color="#1f6fd1"/>
+      <stop offset="1" stop-color="#0b3d91"/>
     </radialGradient>
     <linearGradient id="facho" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/>
@@ -12,15 +12,15 @@
   </defs>
   <rect width="1024" height="1024" fill="url(#brilho)"/>
   <path d="M420 300 L1024 130 L1024 470 Z" fill="url(#facho)"/>
-  <path d="M0 860 Q128 830 256 860 T512 860 T768 860 T1024 860 V1024 H0 Z" fill="#19011a" opacity=".35"/>
+  <path d="M0 860 Q128 830 256 860 T512 860 T768 860 T1024 860 V1024 H0 Z" fill="#0b1f3a" opacity=".35"/>
   <g transform="translate(229 135) scale(5.2)">
-    <path d="M50 30 H58 A26 26 0 0 1 58 82 H52" fill="none" stroke="#ff7f00" stroke-width="12" stroke-linecap="round"/>
-    <path d="M22 22 L35 9 L48 22 Z" fill="#19011a"/>
-    <rect x="24" y="22" width="22" height="15" rx="2" fill="#19011a"/>
+    <path d="M50 30 H58 A26 26 0 0 1 58 82 H52" fill="none" stroke="#f58220" stroke-width="12" stroke-linecap="round"/>
+    <path d="M22 22 L35 9 L48 22 Z" fill="#0b1f3a"/>
+    <rect x="24" y="22" width="22" height="15" rx="2" fill="#0b1f3a"/>
     <rect x="28" y="25" width="14" height="9" rx="1.5" fill="#ffd27a"/>
     <path d="M24 39 H46 L51 136 H19 Z" fill="#fff"/>
-    <path d="M22.9 62 H47.1 L47.8 76 H22.2 Z" fill="#ff7f00"/>
-    <path d="M21.2 96 H48.8 L49.5 110 H20.5 Z" fill="#ff7f00"/>
-    <path d="M24 39 H46 L51 136 H19 Z" fill="none" stroke="#19011a" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M22.9 62 H47.1 L47.8 76 H22.2 Z" fill="#f58220"/>
+    <path d="M21.2 96 H48.8 L49.5 110 H20.5 Z" fill="#f58220"/>
+    <path d="M24 39 H46 L51 136 H19 Z" fill="none" stroke="#0b1f3a" stroke-width="4" stroke-linejoin="round"/>
   </g>
 </svg>

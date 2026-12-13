@@ -20,11 +20,11 @@ import { Icone, type NomeIcone } from './icones';
 import { useNavegacao } from './navegacao';
 
 export const cor = {
-  azul: '#263db6',
-  acao: '#263db6',
+  azul: '#0b3d91',
+  acao: '#0b3d91',
   fundo: '#f6f7fc',
   papel: '#ffffff',
-  tinta: '#19011a',
+  tinta: '#0b1f3a',
   sec: '#595e77',
   linha: '#d9dff4',
   borda: '#787e9c',
@@ -688,14 +688,14 @@ const s = StyleSheet.create({
 function GlifoFarol() {
   return (
     <Svg width={17} height={30} viewBox="0 0 80 140" style={{ marginBottom: 3 }}>
-      <Path d="M50 30 H58 A26 26 0 0 1 58 82 H52" fill="none" stroke="#ff7f00" strokeWidth={12} strokeLinecap="round" />
-      <Path d="M22 22 L35 9 L48 22 Z" fill="#19011a" />
-      <Rect x={24} y={22} width={22} height={15} rx={2} fill="#19011a" />
+      <Path d="M50 30 H58 A26 26 0 0 1 58 82 H52" fill="none" stroke="#f58220" strokeWidth={12} strokeLinecap="round" />
+      <Path d="M22 22 L35 9 L48 22 Z" fill="#0b1f3a" />
+      <Rect x={24} y={22} width={22} height={15} rx={2} fill="#0b1f3a" />
       <Rect x={28} y={25} width={14} height={9} rx={1.5} fill="#ffd27a" />
       <Path d="M24 39 H46 L51 136 H19 Z" fill="#fff" />
-      <Path d="M22.9 62 H47.1 L47.8 76 H22.2 Z" fill="#ff7f00" />
-      <Path d="M21.2 96 H48.8 L49.5 110 H20.5 Z" fill="#ff7f00" />
-      <Path d="M24 39 H46 L51 136 H19 Z" fill="none" stroke="#19011a" strokeWidth={4} strokeLinejoin="round" />
+      <Path d="M22.9 62 H47.1 L47.8 76 H22.2 Z" fill="#f58220" />
+      <Path d="M21.2 96 H48.8 L49.5 110 H20.5 Z" fill="#f58220" />
+      <Path d="M24 39 H46 L51 136 H19 Z" fill="none" stroke="#0b1f3a" strokeWidth={4} strokeLinejoin="round" />
     </Svg>
   );
 }

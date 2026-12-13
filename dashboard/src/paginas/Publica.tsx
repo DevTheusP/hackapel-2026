@@ -340,6 +340,13 @@ function DepoisDosEventos({ i }: { i: Insights }) {
   )
 }
 
+const FASES: [string, string][] = [
+  ['Prevenir', 'Vizinhos e familiares cadastram antes da chuva quem não usa celular. A Defesa Civil sabe onde essas pessoas moram.'],
+  ['Alertar', 'Quando chega um aviso de enchente, temporal ou falta de luz, o voluntário do bairro liga ou vai até a porta.'],
+  ['Responder', 'Se a pessoa precisa de ajuda, o caso vai direto para a Defesa Civil, com o registro da visita.'],
+  ['Recuperar', 'Depois do evento, todo mundo vê quem foi atendido, o que faltou e onde ainda falta chegar.'],
+]
+
 const PASSOS: [string, string][] = [
   ['Chega um alerta', 'A Defesa Civil recebe um aviso: falta de luz, alagamento, árvore caída.'],
   ['Achamos quem precisa', 'O FarolPel encontra, naquela área, quem não usa celular e foi cadastrado por um vizinho ou familiar.'],
@@ -355,7 +362,7 @@ function Inicio() {
     <>
       <section className="capa-farol">
         <div>
-          <strong>Pelotas · Defesa Civil · NUPDEC</strong>
+          <strong>Defesa Civil de Pelotas</strong>
           <h1>
             Quando o alerta não chega pelo celular, o <em>FarolPel</em> chega na porta.
           </h1>
@@ -391,6 +398,19 @@ function Inicio() {
         <div>
           <PessoasConectadas />
           <small className="sec-claro">Ilustração: cada figura é uma pessoa; não é a proporção real.</small>
+        </div>
+      </section>
+
+      <section className="fases" aria-labelledby="titulo-fases">
+        <strong>Antes, durante e depois do desastre</strong>
+        <h2 id="titulo-fases">Ninguém fica para trás</h2>
+        <div className="fases-lista">
+          {FASES.map(([fase, texto]) => (
+            <div key={fase} className="fase">
+              <b>{fase}</b>
+              <p>{texto}</p>
+            </div>
+          ))}
         </div>
       </section>
 
