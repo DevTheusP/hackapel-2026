@@ -37,6 +37,41 @@ const REGRAS_NECESSIDADE: [Necessidade, RegExp][] = [
   ['atendimento_saude', /ambulancia|samu|medico/],
 ];
 
+/** Necessidades que a pessoa pode já ter ("tem água", "trouxe comida"): aí não é falta. */
+const PODE_TER: ReadonlySet<Necessidade> = new Set(['remedio', 'agua', 'alimento']);
+const TEM =
+  /\b(?:tem|tinha|tava com|esta com|ta com|com|recebeu|ganhou|trouxe|trouxeram|trouxemos|levei|levamos|deixei|deixamos|entreguei|entregamos|tomou|comprou|comprei)\b/g;
+const FALTA =
+  /\b(?:nao tem|nao tinha|nem|sem|falta|faltando|faltou|precisa|precisando|acabou|acabando|pediu)\b/g;
+
+/** Fim da última ocorrência de `re` em `texto` (-1 se não houver). */
+function ultimoFim(re: RegExp, texto: string): number {
+  let fim = -1;
+  for (const m of texto.matchAll(re)) fim = m.index + m[0].length;
+  return fim;
+}
+
+/**
+ * A palavra só conta como falta se, na mesma oração, o último marcador antes dela não for
+ * de posse. "Tem água e remédio" não é falta; "não tem remédio", "sem água" e "o remédio
+ * acabou" são. Sem marcador nenhum, vale como antes: a palavra conta.
+ */
+function falta(n: Necessidade, re: RegExp, t: string): boolean {
+  const global = new RegExp(re.source, 'g');
+  for (const m of t.matchAll(global)) {
+    if (!PODE_TER.has(n)) return true;
+    const antes = t.slice(0, m.index);
+    const inicio = Math.max(
+      ...[/[.;!?]/g, /\b(?:mas|porem|so que)\b/g].map((r) => ultimoFim(r, antes)),
+      antes.length - 60,
+      0,
+    );
+    const oracao = antes.slice(inicio);
+    if (ultimoFim(FALTA, oracao) >= ultimoFim(TEM, oracao)) return true;
+  }
+  return false;
+}
+
 /** Palavras de risco imediato. Também é a rede de segurança da IA (ia.service.ts). */
 export const URGENCIA =
   /passando mal|passou mal|desmai|sangr|falta de ar|sem ar\b|dor no peito|inconsciente|convuls|urgente|socorro/;
@@ -67,9 +102,9 @@ export function indicaAusencia(resumo: Resumo): boolean {
  */
 export function resumirPorRegra(texto: string): Resumo {
   const t = semAcento(texto);
-  const necessidades = REGRAS_NECESSIDADE.filter(([, re]) => re.test(t)).map(
-    ([n]) => n,
-  );
+  const necessidades = REGRAS_NECESSIDADE.filter(([n, re]) =>
+    falta(n, re, t),
+  ).map(([n]) => n);
   const urgencia_mencionada = URGENCIA.test(t);
   const naoEncontrado = SEM_CONTATO.some((re) => re.test(t));
 

@@ -33,6 +33,24 @@ describe('resumirPorRegra (fallback da IA)', () => {
     expect(resumo.situacao).toBe('precisa_ajuda');
   });
 
+  it.each([
+    ['Cheguei na casa. Ela está bem, tem água e remédio, o filho está junto.', []],
+    ['A filha trouxe comida e ela já tomou o remédio, tá tudo certo.', []],
+    ['Ela tá sem luz, mas tem comida e água.', ['energia']],
+    ['Ela não tem remédio em casa.', ['remedio']],
+    ['Tem comida, mas falta água e o remédio acabou.', ['remedio', 'agua']],
+    ['A filha trouxe comida, falta o remédio.', ['remedio']],
+    ['O remédio dela acabou.', ['remedio']],
+  ])('não conta como falta o que a pessoa tem: "%s"', (texto, esperado) => {
+    expect(resumirPorRegra(texto).necessidades).toEqual(esperado);
+  });
+
+  it('pessoa bem que tem tudo fica ok', () => {
+    expect(
+      resumirPorRegra('Ela está bem, tem água e remédio.'),
+    ).toMatchObject({ situacao: 'ok', necessidades: [] });
+  });
+
   it('não inventa: relato vago vira null', () => {
     expect(resumirPorRegra('Passei na rua.')).toMatchObject({
       situacao: null,
