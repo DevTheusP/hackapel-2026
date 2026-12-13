@@ -14,6 +14,7 @@ import {
   type TextProps,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path, Rect } from 'react-native-svg';
 import { useApp } from './Contexto';
 import { Icone, type NomeIcone } from './icones';
 import { useNavegacao } from './navegacao';
@@ -112,18 +113,11 @@ export function Tela({
             {secao ?? titulo}
           </Texto>
         ) : (
-          <View style={s.marca}>
-            <View accessible={false} style={s.casas}>
-              <View style={s.casa}>
-                <View style={s.telhado} />
-              </View>
-              <View style={[s.casa, s.vizinha]}>
-                <View style={[s.telhado, s.telhadoMenor]} />
-              </View>
-            </View>
-            <TextoRN style={s.nome}>
-              NUPDEC <TextoRN style={s.pelotas}>Pelotas</TextoRN>
-            </TextoRN>
+          <View style={s.marca} accessible accessibilityLabel="FarolPel Pelotas">
+            <TextoRN style={s.nome}>Farol</TextoRN>
+            <GlifoFarol />
+            <TextoRN style={[s.nome, { marginLeft: -2 }]}>el</TextoRN>
+            <TextoRN style={[s.pelotas, { marginLeft: 6 }]}>Pelotas</TextoRN>
           </View>
         )}
         <View style={[s.sinal, { backgroundColor: online ? cor.verdeFundo : cor.amareloFundo }]}>
@@ -507,7 +501,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 6,
   },
-  marca: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  marca: { flex: 1, flexDirection: 'row', alignItems: 'flex-end' },
   casas: { width: 36, height: 26, justifyContent: 'flex-end', paddingLeft: 2 },
   casa: {
     width: 20,
@@ -689,3 +683,19 @@ const s = StyleSheet.create({
   conteudoCartao: { flex: 1, gap: 8 },
   aviso: { gap: 8, padding: 16, borderRadius: 14 },
 });
+
+/** O "P" da marca FarolPel: a torre do farol é a haste e o facho é a barriga da letra. */
+function GlifoFarol() {
+  return (
+    <Svg width={17} height={30} viewBox="0 0 80 140" style={{ marginBottom: 3 }}>
+      <Path d="M50 30 H58 A26 26 0 0 1 58 82 H52" fill="none" stroke="#ff7f00" strokeWidth={12} strokeLinecap="round" />
+      <Path d="M22 22 L35 9 L48 22 Z" fill="#19011a" />
+      <Rect x={24} y={22} width={22} height={15} rx={2} fill="#19011a" />
+      <Rect x={28} y={25} width={14} height={9} rx={1.5} fill="#ffd27a" />
+      <Path d="M24 39 H46 L51 136 H19 Z" fill="#fff" />
+      <Path d="M22.9 62 H47.1 L47.8 76 H22.2 Z" fill="#ff7f00" />
+      <Path d="M21.2 96 H48.8 L49.5 110 H20.5 Z" fill="#ff7f00" />
+      <Path d="M24 39 H46 L51 136 H19 Z" fill="none" stroke="#19011a" strokeWidth={4} strokeLinejoin="round" />
+    </Svg>
+  );
+}

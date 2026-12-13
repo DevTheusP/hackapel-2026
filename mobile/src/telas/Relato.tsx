@@ -194,7 +194,7 @@ const RESULTADOS: { valor: Resultado; titulo: string; ajuda: string }[] = [
   },
 ];
 
-/** Quem decide o resultado da visita é o voluntário. A IA só organiza o relato. */
+/** Quem decide o resultado da visita é o voluntário. O vídeo não passa por IA: a Defesa Civil assiste. */
 function EscolherResultado({
   valor,
   aoMudar,
