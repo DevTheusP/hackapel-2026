@@ -26,7 +26,7 @@ export function Topo({
   const navegar = useNavigate()
   const orientacao = orientacoes[pathname]
   useEffect(() => {
-    document.title = `${titulo} · NUPDEC Pelotas`
+    document.title = `${titulo} · FarolPel`
   }, [titulo])
   return (
     <header className="topo">

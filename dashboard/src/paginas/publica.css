@@ -193,3 +193,99 @@
   .participar li { padding-left: 56px; }
   .chamada { flex-wrap: wrap; font-size: 22px; }
 }
+
+/* ===================== FarolPel ===================== */
+.marca-farolpel { display: inline-flex; align-items: flex-end; font-weight: 800; letter-spacing: -.035em; color: var(--tinta); line-height: 1; }
+.marca-farolpel .glifo-p { height: 1.32em; width: auto; margin: 0 -.06em 0 .02em; overflow: visible; }
+.publica .marca { font-size: 30px; gap: 10px; align-items: flex-end; }
+.publica .marca small { font-size: 14px; font-weight: 600; color: var(--azul); padding-bottom: 3px; }
+.glifo-p .p-facho { fill: none; stroke: var(--laranja); stroke-width: 12; stroke-linecap: round; }
+.glifo-p .p-luz { fill: #ffd27a; animation: pisca 2.4s ease-in-out infinite; }
+@keyframes pisca { 50% { fill: #fff3c4; filter: drop-shadow(0 0 4px #ffd27a); } }
+
+/* Topo: noite em Pelotas e o farol varrendo o bairro */
+.capa-farol {
+  display: grid; grid-template-columns: 1fr min(46vw, 560px); gap: 48px; align-items: center;
+  padding: 56px var(--margem) 64px; background: var(--tinta); color: #fff;
+}
+.capa-farol strong { color: #ffb15c; font-size: 14px; letter-spacing: .06em; }
+.capa-farol h1 { margin: 18px 0 24px; font-size: clamp(38px, 4.6vw, 62px); }
+.capa-farol h1 em { font-style: normal; color: var(--laranja); }
+.capa-farol p { font-size: 19px; max-width: 520px; color: #f3e6f3; }
+.capa-farol .lin { margin-top: 34px; gap: 28px; }
+.publica .link-claro { color: #fff; }
+.cena-farol { width: 100%; height: auto; display: block; border-radius: 28px; box-shadow: 0 30px 80px #00000066; }
+.cena-farol .estrela { fill: #fff; animation: brilha 3s ease-in-out infinite; }
+@keyframes brilha { 50% { opacity: .25; } }
+.cena-farol .facho-gira { transform-origin: 470px 118px; animation: varre 7s ease-in-out infinite alternate; }
+@keyframes varre { from { transform: rotate(-14deg); } to { transform: rotate(22deg); } }
+.cena-farol .lanterna { fill: #ffd27a; animation: pisca 2.4s ease-in-out infinite; }
+.cena-farol .onda { fill: none; stroke: #4f67ff; stroke-width: 3; opacity: .6; animation: mar 6s linear infinite; }
+@keyframes mar { to { transform: translateX(-70px); } }
+.casa path { fill: #2b1a3a; }
+.casa .janela { fill: #3a2a4a; }
+.casa.conectada .janela { fill: #8fb0ff; }
+.casa .sinal path { fill: none; stroke: #8fb0ff; stroke-width: 3; stroke-linecap: round; animation: sinal 2.2s ease-out infinite; }
+.casa .sinal path + path { animation-delay: .35s; }
+@keyframes sinal { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+.casa.excluida .janela { animation: acende 7s ease-in-out infinite alternate; }
+.casa.excluida .alvo { fill: none; stroke: var(--laranja); stroke-width: 3; opacity: 0; transform-origin: 30px 36px; animation: alvo 7s ease-in-out infinite alternate; }
+@keyframes acende { 0%, 35% { fill: #3a2a4a; } 60%, 100% { fill: #ffd27a; } }
+@keyframes alvo { 0%, 40% { opacity: 0; transform: scale(.7); } 65%, 100% { opacity: .9; transform: scale(1); } }
+
+/* Conectados × fora do digital */
+.conectados { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; align-items: center; padding: 64px var(--margem); background: var(--creme); }
+.conectados strong, .passos-farol > strong, .insights-topo strong { color: var(--azul); font-size: 14px; letter-spacing: .06em; }
+.conectados h2, .passos-farol h2, .insights-topo h2 { font-size: clamp(32px, 3.6vw, 48px); letter-spacing: -.035em; line-height: 1.08; margin: 12px 0 18px; }
+.conectados p { font-size: 19px; max-width: 520px; }
+.conectados p b { color: var(--azul); font-size: 1.25em; }
+.conectados p a { font-size: 14px; }
+.legenda-pessoas { display: grid; gap: 14px; margin-top: 28px; font-size: 17px; }
+.legenda-pessoas > div { display: flex; gap: 12px; align-items: center; }
+.ponto { width: 18px; height: 18px; border-radius: 50%; flex: none; display: inline-block; }
+.ponto.azul { background: var(--vivo); }
+.ponto.laranja { background: var(--laranja); box-shadow: 0 0 0 6px #ff7f0033; }
+.pessoas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; background: white; padding: 26px; border-radius: 24px; }
+.pessoa svg { width: 100%; height: auto; display: block; }
+.pessoa circle, .pessoa path { fill: var(--vivo); }
+.pessoa .celular { fill: var(--tinta); stroke: #fff; stroke-width: 2; animation: vibra 2.6s ease-in-out infinite; animation-delay: inherit; }
+@keyframes vibra { 0%, 70%, 100% { transform: none; } 75% { transform: translateX(-1px); } 80% { transform: translateX(1px); } 85% { transform: translateX(-1px); } }
+.pessoa.fora circle, .pessoa.fora path { fill: var(--laranja); }
+.pessoa.fora { border-radius: 50%; animation: chamado 2.6s ease-in-out infinite; }
+@keyframes chamado { 0%, 100% { box-shadow: 0 0 0 0 #ff7f0000; } 50% { box-shadow: 0 0 0 10px #ff7f0040; } }
+.sec-claro { display: block; margin-top: 10px; color: #4a3a4b; font-size: 13px; }
+
+/* Passos */
+.passos-farol { padding: 64px var(--margem); background: #fffbf6; }
+.passos-farol ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 40px; margin-top: 28px; }
+.passos-farol li { font-size: 17px; }
+.passos-farol li::before { width: 56px; height: 56px; font-size: 22px; margin-bottom: 14px; background: var(--tinta); }
+.passos-farol li:nth-child(2)::before, .passos-farol li:nth-child(5)::before { background: var(--laranja); color: var(--tinta); }
+.passos-farol h3 { font-size: 21px; margin-bottom: 6px; }
+
+/* Resultado para a população */
+.insights-topo { display: grid; grid-template-columns: 1fr 1.2fr; gap: 6%; align-items: end; }
+.como-ia { font-size: 16px; background: var(--creme); padding: 18px 20px; border-radius: 14px; }
+.como-ia b { color: var(--azul); }
+.tempo-tipico { margin-top: 8px; color: var(--azul); font-size: 15px; }
+
+/* Entradas ao rolar (só onde o navegador sabe animar pela rolagem) */
+@supports (animation-timeline: view()) {
+  .conectados > *, .passos-farol li, .insights > *, .regioes > * {
+    animation: surge linear both; animation-timeline: view(); animation-range: entry 0% entry 45%;
+  }
+  @keyframes surge { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .publica *, .publica *::before { animation: none !important; }
+}
+@media (max-width: 1000px) {
+  .capa-farol, .conectados, .insights-topo { grid-template-columns: 1fr; }
+  .passos-farol ol { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  .publica .marca { font-size: 22px; }
+  .passos-farol ol { grid-template-columns: 1fr; }
+  .pessoas { gap: 8px; padding: 16px; }
+  .capa-farol { padding-top: 32px; }
+}

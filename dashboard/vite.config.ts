@@ -51,7 +51,7 @@ function paginaPublicaNoServidor(): Plugin {
         res.setHeader('Content-Type', 'text/html; charset=utf-8')
         res.end(
           modelo
-            .replace('<title>Painel NUPDEC</title>', `<title>NUPDEC Pelotas</title>${css}`)
+            .replace('<title>FarolPel</title>', `<title>FarolPel · Pelotas</title>${css}`)
             .replace(
               '<div id="root"></div>',
               `<div id="root">${corpo}</div><script>window.__NUPDEC__=${json}</script>`,

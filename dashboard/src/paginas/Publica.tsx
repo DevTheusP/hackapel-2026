@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation, useNavigationType } from 'react-router'
 import type { Insights, Necessidade, Transparencia } from '../api/tipos.ts'
-import casas from '../comum/casas.svg'
-import visita from '../comum/visita.svg'
+import { CenaFarol, MarcaFarolPel, PessoasConectadas } from '../comum/Farol.tsx'
 import { dataCurta, maiuscula, plural } from '../comum/textos.ts'
 import { useDados } from '../comum/useDados.ts'
 import './publica.css'
@@ -19,7 +18,7 @@ export default function Publica() {
   const navegacao = useNavigationType()
   const topo = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    document.title = `${titulos[pathname]} · NUPDEC Pelotas`
+    document.title = `${titulos[pathname]} · FarolPel`
     if (navegacao === 'PUSH') topo.current?.scrollIntoView?.()
   }, [pathname, navegacao])
 
@@ -34,9 +33,9 @@ export default function Publica() {
   return (
     <div ref={topo} className={inicio ? 'publica inicio' : 'publica'}>
       <header>
-        <Link className="marca" to="/">
-          <img width="48" height="40" src={casas} alt="" />
-          <b>NUPDEC</b> Pelotas
+        <Link className="marca" to="/" aria-label="FarolPel, página inicial">
+          <MarcaFarolPel />
+          <small>Pelotas</small>
         </Link>
         <nav>
           <NavLink to="/como-funciona">Como funciona</NavLink>
@@ -46,20 +45,7 @@ export default function Publica() {
         <Link className="botao escuro" to="/login">Defesa Civil</Link>
       </header>
       <main>
-        {inicio && (
-          <section className="capa">
-            <div>
-              <strong>Proteção e Defesa Civil comunitária</strong>
-              <h1>Quem cuida do<br />seu bairro é você.</h1>
-              <p>Nos núcleos comunitários de Pelotas, voluntários ajudam a Defesa Civil a avisar e visitar moradores que não recebem alertas pelo celular.</p>
-              <div className="lin">
-                <Link className="botao" to="/participar">Quero ser voluntário</Link>
-                <Link to="/como-funciona">Como funciona</Link>
-              </div>
-            </div>
-            <img src={visita} alt="Voluntária da Defesa Civil visitando uma moradora" />
-          </section>
-        )}
+        {inicio && <Inicio />}
         {(inicio || transparencia) && (
           <section className={inicio ? 'numeros' : 'resultados'} aria-label="Indicadores de Pelotas">
             {transparencia && (
@@ -87,7 +73,7 @@ export default function Publica() {
             {inicio && <strong>Pelotas &nbsp; / &nbsp; Dados de demonstração</strong>}
           </section>
         )}
-        {insights?.boletim && (inicio || transparencia) && <DepoisDosEventos i={insights} completo={transparencia} />}
+        {insights?.boletim && (inicio || transparencia) && <DepoisDosEventos i={insights} />}
         {dados && (inicio || transparencia) && <Distribuicao t={dados} />}
         {inicio && dados && (
           <div className="chamada">
@@ -276,10 +262,22 @@ const NECESSIDADE: Record<Necessidade, string> = {
  * "Recuperar: registrar e aprender". Os números são contados pelo sistema; o boletim
  * é escrito por um modelo de IA local e aberto, que só pode citar esses números.
  */
-function DepoisDosEventos({ i, completo }: { i: Insights; completo: boolean }) {
+function DepoisDosEventos({ i }: { i: Insights }) {
   const maior = Math.max(1, ...i.necessidades.map((n) => n.pessoas))
   return (
     <section className="insights" aria-label="Resultado das visitas">
+      <div className="insights-topo">
+        <div>
+          <strong>Transparência</strong>
+          <h2>Resultado para a população</h2>
+        </div>
+        <p className="como-ia">
+          <b>Como a IA entra aqui.</b> Os números são contados pelo sistema. Um modelo de IA aberto,
+          rodando nos servidores da própria plataforma, transforma esses números no resumo abaixo, em
+          linguagem simples. Antes de publicar, o sistema confere se cada número do texto existe nos
+          dados; se não existir, publica um texto automático. Nunca aparece nome ou endereço.
+        </p>
+      </div>
       <div className="boletim">
         <strong>Depois dos eventos · resultado das visitas</strong>
         <p>{i.boletim.texto}</p>
@@ -295,8 +293,7 @@ function DepoisDosEventos({ i, completo }: { i: Insights; completo: boolean }) {
         <div><b>{i.inconclusivos}</b>{i.inconclusivos === 1 ? 'sem conseguir ver a pessoa' : 'sem conseguir ver a pessoa'}</div>
         <div><b>{i.em_aberto}</b>{i.em_aberto === 1 ? 'esperando visita' : 'esperando visita'}</div>
       </div>
-      {completo && (
-        <div className="detalhes">
+      <div className="detalhes">
           <div>
             <h2>O que mais faltou nas casas</h2>
             {i.necessidades.length === 0 && <p>Nenhuma necessidade registrada nas visitas.</p>}
@@ -319,20 +316,86 @@ function DepoisDosEventos({ i, completo }: { i: Insights; completo: boolean }) {
               <div key={z.zona} className="visita-zona">
                 <b>{z.zona}</b>
                 <p>
-                  {plural(z.visitas, 'visita', 'visitas')} · {z.resolvidos} resolvidas ·{' '}
-                  {z.encaminhados} encaminhadas · {z.inconclusivos} sem ver a pessoa
-                  {z.em_aberto > 0 && ` · ${z.em_aberto} esperando`}
+                  {[
+                    plural(z.visitas, 'visita', 'visitas'),
+                    z.resolvidos && plural(z.resolvidos, 'resolvida', 'resolvidas'),
+                    z.encaminhados && plural(z.encaminhados, 'encaminhada', 'encaminhadas'),
+                    z.inconclusivos && `${z.inconclusivos} sem ver a pessoa`,
+                    z.em_aberto && `${z.em_aberto} esperando`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </p>
               </div>
             ))}
             {i.horas_ate_visita !== null && (
-              <p className="recorte">
+              <p className="tempo-tipico">
                 Tempo típico entre o chamado e a visita: {i.horas_ate_visita.toLocaleString('pt-BR')} h (mediana).
               </p>
             )}
           </div>
         </div>
-      )}
     </section>
+  )
+}
+
+/** Página inicial: o farol, quem está fora do digital e o caminho do chamado até a porta. */
+function Inicio() {
+  return (
+    <>
+      <section className="capa-farol">
+        <div>
+          <strong>Pelotas · Defesa Civil · NUPDEC</strong>
+          <h1>
+            Quando o alerta não chega pelo celular, o <em>FarolPel</em> chega na porta.
+          </h1>
+          <p>
+            Em enchentes e temporais, o aviso chega pelo celular. Mas tem quem não usa celular: idosos,
+            acamados, quem mora sozinho. O FarolPel cruza cada chamado da Defesa Civil com o endereço
+            dessas pessoas e manda um voluntário do NUPDEC até lá.
+          </p>
+          <div className="lin">
+            <Link className="botao" to="/participar">Quero ser voluntário</Link>
+            <a className="link-claro" href="#como">Como funciona</a>
+          </div>
+        </div>
+        <CenaFarol />
+      </section>
+
+      <section className="conectados" aria-labelledby="titulo-conectados">
+        <div>
+          <strong>Conectados e fora do digital</strong>
+          <h2 id="titulo-conectados">Nem todo mundo recebe o alerta.</h2>
+          <p>
+            Em 2025, <b>17,7 milhões</b> de brasileiros com 10 anos ou mais não usaram a internet
+            (9,5%).{' '}
+            <a href="https://agenciadenoticias.ibge.gov.br/pt/agencia-noticias/47408-proporcao-de-usuarios-da-internet-no-pais-ultrapassou-90-da-populacao-de-10-anos-ou-mais-em-2025.html" rel="noreferrer" target="_blank">
+              IBGE, PNAD Contínua TIC 2025
+            </a>
+          </p>
+          <div className="legenda-pessoas">
+            <div><i className="ponto azul" /> <span><b>Conectados</b> recebem o alerta no celular.</span></div>
+            <div><i className="ponto laranja" /> <span><b>Fora do digital</b> não recebem. <b>O FarolPel existe para essas pessoas.</b></span></div>
+          </div>
+        </div>
+        <div>
+          <PessoasConectadas />
+          <small className="sec-claro">Ilustração: cada figura é uma pessoa; não é a proporção real.</small>
+        </div>
+      </section>
+
+      <section className="passos-farol" id="como" aria-labelledby="titulo-passos">
+        <strong>Como funciona</strong>
+        <h2 id="titulo-passos">Do chamado até a porta</h2>
+        <ol>
+          <li><h3>Chega um chamado</h3>Falta de luz, alagamento ou árvore caída, vindo de outro sistema da Prefeitura.</li>
+          <li><h3>Cruzamos com quem está fora do digital</h3>O sistema acha quem mora na área e não usa celular, cadastrado por vizinhos e familiares.</li>
+          <li><h3>Primeiro, uma ligação</h3>O voluntário recebe no app. Se a pessoa tem um apoio (familiar ou vizinho), ele liga antes; se ninguém atender, vai.</li>
+          <li><h3>A visita</h3>Na porta, grava um vídeo de até 1 minuto, mesmo sem sinal. O vídeo sobe quando a internet volta.</li>
+          <li><h3>Quem foi decide</h3>O voluntário diz se foi resolvido, se precisa da Defesa Civil ou se não deu para ver a pessoa.</li>
+          <li><h3>A IA resume, todos acompanham</h3>A IA resume o vídeo para a Defesa Civil e escreve o resultado para a população, logo abaixo.</li>
+        </ol>
+      </section>
+    </>
   )
 }
