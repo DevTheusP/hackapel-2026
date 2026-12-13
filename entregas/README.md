@@ -45,3 +45,5 @@ node entregas/fonte/gerar.mjs        # PDFs, PNGs e mockup
 bash entregas/fonte/gerar-zip.sh     # código-fonte, a partir do último commit
 ```
 As telas do wireframe, do UX e do mockup saem do mesmo arquivo: `fonte/telas.mjs`.
+
+O ZIP inclui o código e os três documentos de `entrega/` da mesma revisão do Git. Alterações sem commit ficam de fora. Para testar o vídeo com a API local da demo, abra a pasta `codigo-fonte/` extraída e rode `node geral/scripts/enviar-relato.mjs --listar`. Escolha um ID da lista e use `node geral/scripts/enviar-relato.mjs video.mp4 7`, trocando 7 pelo ID escolhido.

@@ -4,16 +4,27 @@
 set -euo pipefail
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 saida="entregas/obrigatorias/4-codigo-fonte.zip"
-git archive --format=zip -o "$saida" \
-  --prefix=codigo-fonte/entrega/ --add-file=entregas/obrigatorias/requisitos-funcionais.md \
-  --add-file=entregas/obrigatorias/uso-de-ia.md --add-file=entregas/obrigatorias/software-livre.md \
-  --prefix=codigo-fonte/ HEAD -- \
+commit=$(git rev-parse HEAD)
+tmp=$(mktemp -d entregas/obrigatorias/.pacote.XXXXXXXX)
+trap 'rm -f "$tmp"/*.md "$tmp/pacote.zip" "$tmp/lista"; rmdir "$tmp"' EXIT
+# --add-file le do disco. Extraia os tres documentos da mesma revisao do codigo.
+extras=()
+for doc in requisitos-funcionais.md uso-de-ia.md software-livre.md; do
+  git show "$commit:entregas/obrigatorias/$doc" > "$tmp/$doc"
+  extras+=("--add-file=$tmp/$doc")
+done
+git archive --format=zip -o "$tmp/pacote.zip" \
+  --prefix=codigo-fonte/entrega/ "${extras[@]}" \
+  --prefix=codigo-fonte/ "$commit" -- \
   api dashboard mobile ai README.md LICENSE \
   geral/docs/arquitetura.md geral/docs/contract.md geral/docs/avaliacao-ia.md \
   geral/docs/ia-utilizada.md geral/docs/mock \
+  geral/scripts/demo-webhook.sh geral/scripts/enviar-relato.sh geral/scripts/enviar-relato.mjs \
   ':(exclude,glob)**/.claude/**' ':(exclude,glob)**/AGENTS.md' ':(exclude,glob)**/CLAUDE.md'
-if unzip -Z1 "$saida" | grep -E '(^|/)(\.env|historic-data|models|node_modules)(/|$)'; then
-  echo "ERRO: arquivo proibido no zip"; rm -f "$saida"; exit 1
+unzip -Z1 "$tmp/pacote.zip" > "$tmp/lista"
+if grep -E '(^|/)(\.env|historic-data|models|node_modules)(/|$)' "$tmp/lista"; then
+  echo "ERRO: arquivo proibido no zip"; exit 1
 fi
-git diff --quiet HEAD -- api dashboard mobile ai || echo "AVISO: ha mudancas sem commit que NAO entraram no zip"
-echo "OK: $saida ($(du -h "$saida" | cut -f1)), commit $(git rev-parse --short HEAD)"
+mv "$tmp/pacote.zip" "$saida"
+git diff --quiet "$commit" -- api dashboard mobile ai entregas/obrigatorias/*.md geral/docs geral/scripts README.md LICENSE || echo "AVISO: ha mudancas sem commit que NAO entraram no zip"
+echo "OK: $saida ($(du -h "$saida" | cut -f1)), commit $(git rev-parse --short "$commit")"
