@@ -110,6 +110,8 @@ Fora do código, em paralelo a qualquer etapa e até 15h30: deck, roteiro do pit
 ## Bugs
 | Passo do roteiro | O que acontece | Pasta provável | Quem corrige | Estado |
 |---|---|---|---|---|
+| 5 a 7 | Horários com fusos diferentes podem inverter a ordem das visitas e manter ou apagar indevidamente o alerta de visita sem resposta. | `api/src/chamados/` | filipe (Codex) | em andamento 05:58 |
+| 5 a 7 | Relógio do celular adiantado reduz os 60 pontos de “Ninguém atendeu” por contar horas negativas. | `api/src/chamados/` | filipe (Codex) | em andamento 05:58 |
 | 6 e 7 | Vídeo sem transcrição nem texto apaga uma sugestão urgente pendente e tira a busca da aba Precisa de decisão. | `api/src/chamados/`, `api/src/relatos/` | filipe (Codex) | corrigido · Dois vídeos consecutivos preservaram a urgência. Após a decisão humana, um terceiro vídeo não reabriu a sugestão. No Chrome, conferidos a fila, a prioridade máxima e o link para o relato original. |
 | — | Seis avisos de lint na API em chamados, integrações e pessoas vulneráveis. | `api/src/` | filipe (Codex) | corrigido · Lint com `--deny-warnings` passou. Os testes conferem os campos públicos de pessoas e integrações, inclusive a ausência do token e do hash na listagem. |
 | — | A consulta de alertas demorava até 8 s a cada tentativa quando o INMET não respondia. | `api/src/alertas/` | filipe (Codex) | corrigido · Com a falha simulada, a espera caiu de 8 s para cerca de 2 s e a segunda consulta foi imediata. Três testes cobrem resposta tardia, falha e recuperação independente das fontes. |
