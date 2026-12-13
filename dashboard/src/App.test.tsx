@@ -173,6 +173,97 @@ describe('Painel', () => {
     expect(pedidos.find((p) => p.rota.startsWith('/chamados'))?.token).toBe('Bearer t1')
   })
 
+  it('organiza os chamados e buscas ativas em abas da fila de trabalho com sugestão da IA', async () => {
+    sessao.entrar('t1')
+    const semBusca = {
+      busca_ativa_total: 0,
+      busca_ativa_aguardando: 0,
+      busca_ativa_em_andamento: 0,
+      busca_ativa_concluidos: 0,
+      busca_ativa_aguardando_aprovacao: 0,
+    }
+    const lista = [
+      {
+        ...chamado,
+        ...semBusca,
+        id: 11,
+        origem: 'busca_ativa',
+        titulo: 'Busca ativa: Iolanda Marques',
+        status: 'em_andamento',
+        sugestao_ia: {
+          decisao: 'concluido_sucesso',
+          motivo: 'Voluntário confirmou que a moradora está bem.',
+          origem: 'ia',
+          relato_id: 'r1',
+          criado_em: '2026-12-13T12:15:00.000Z',
+        },
+      },
+      {
+        ...chamado,
+        ...semBusca,
+        id: 12,
+        origem: 'busca_ativa',
+        titulo: 'Busca ativa: Pedro Nunes',
+        status: 'em_andamento',
+        sugestao_ia: null,
+      },
+      {
+        ...chamado,
+        ...semBusca,
+        id: 13,
+        origem: 'busca_ativa',
+        titulo: 'Busca ativa: Osvaldo Ramos',
+        status: 'aguardando_atendimento',
+        sugestao_ia: null,
+      },
+      {
+        ...chamado,
+        ...semBusca,
+        id: 14,
+        origem: 'busca_ativa',
+        titulo: 'Busca ativa: Teresa Machado',
+        status: 'concluido_sucesso',
+        sugestao_ia: null,
+      },
+    ]
+    simularApi({
+      ...ZONAS,
+      'GET /configuracoes': { corpo: CONFIG },
+      'GET /chamados': { corpo: lista },
+      'GET /ia/concordancia': {
+        corpo: {
+          decisoes: 2,
+          concordou: 2,
+          taxa_concordancia: 100,
+          motivos_editados: 0,
+          sugeridas_pela_ia: 2,
+          sugeridas_pela_regra: 0,
+        },
+      },
+    })
+    abrir('/admin/chamados')
+    expect(await screen.findByRole('link', { name: 'Busca ativa: Iolanda Marques' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Precisa de decisão (1)' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Em campo (1)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sem voluntário (1)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Encerrados (1)' })).toBeInTheDocument()
+    expect(screen.getByText('Concluir com sucesso')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Encerrar' })).not.toBeInTheDocument()
+    const concordancia = screen.getByLabelText('Concordância da IA')
+    expect(concordancia).toHaveTextContent('A IA acertou 100% de 2 decisões da Defesa Civil.')
+    expect(concordancia).not.toHaveClass('destaque')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Em campo (1)' }))
+    expect(screen.getByRole('link', { name: 'Busca ativa: Pedro Nunes' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Busca ativa: Iolanda Marques' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sem voluntário (1)' }))
+    expect(screen.getByRole('link', { name: 'Busca ativa: Osvaldo Ramos' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Encerrados (1)' }))
+    expect(screen.getByRole('link', { name: 'Busca ativa: Teresa Machado' })).toBeInTheDocument()
+  })
+
   it('abre o formulário rápido e envia o chamado para a zona escolhida', async () => {
     sessao.entrar('t1')
     simularApi({
