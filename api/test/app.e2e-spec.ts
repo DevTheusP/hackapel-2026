@@ -288,7 +288,7 @@ describe('API (e2e)', () => {
 
   it('fluxo do voluntário: interesse, vídeo, IA, conclusão e saída', async () => {
     await novaPessoa('Maria');
-    await chamar('post', '/chamados', admin)
+    const { body: geral } = await chamar('post', '/chamados', admin)
       .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
       .expect(201);
     const pendente = await novoVoluntario('(53) 90000-0009', false);
@@ -360,6 +360,9 @@ describe('API (e2e)', () => {
       return r.body;
     });
     expect(detalhe.status).toBe('em_andamento');
+    // O chamado que gerou a busca ativa também sai de "aguardando"
+    const { body: pai } = await chamar('get', `/chamados/${geral.id}`, admin);
+    expect(pai.status).toBe('em_andamento');
     expect(detalhe.relatos).toHaveLength(1);
     expect(detalhe.relatos[0]).toMatchObject({
       voluntario_nome: 'Carla',

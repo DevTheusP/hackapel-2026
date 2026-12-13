@@ -800,12 +800,22 @@ export class ChamadosService {
     return resposta;
   }
 
-  /** Primeiro relato ou "Ninguém atendeu" → em andamento. Nunca reabre chamado concluído. */
+  /**
+   * Primeiro relato ou "Ninguém atendeu" → em andamento. Nunca reabre chamado concluído.
+   * O chamado que gerou a busca ativa também sai de "aguardando" (senão a página pública
+   * mostra 0 em andamento com voluntários já nas casas).
+   */
   async iniciar(id: number) {
     await this.chamados.update(
       { id, status: 'aguardando_atendimento' },
       { status: 'em_andamento' },
     );
+    const chamado = await this.chamados.findOneBy({ id });
+    if (chamado?.chamado_origem_id)
+      await this.chamados.update(
+        { id: chamado.chamado_origem_id, status: 'aguardando_atendimento' },
+        { status: 'em_andamento' },
+      );
   }
 
   // ---------- apoio ----------
