@@ -24,6 +24,7 @@ Tudo em Node 24 LTS. Documentação, entregas e scripts ficam em `geral/`.
 |---|---|
 | `AGENTS.md` | Regras para pessoas e IAs (git, licenças, dados, segredos). Ler primeiro |
 | `geral/docs/projeto.md` | Entregas do edital: título, problema, objetivos, requisitos funcionais, métricas |
+| `geral/docs/arquitetura.md` | Como as apps, os bancos e a IA se encaixam, com diagramas |
 | `geral/docs/contract.md` | Stack, modelo de dados, rotas da API, formato da IA e fluxo da demo. Ler antes de codar |
 | `geral/docs/mock/` | JSON exato de cada rota: mock do front, stub da API e referência do teste de fumaça |
 | `geral/docs/challenge.md` | O desafio como foi apresentado na abertura |
