@@ -181,8 +181,21 @@ export function boletimPorRegra(i: Insights): string {
     return i.em_aberto
       ? `Ainda não há visitas concluídas. ${plural(i.em_aberto, 'pessoa espera', 'pessoas esperam')} a visita de um voluntário.`
       : 'Ainda não há visitas registradas.';
+  // Só cita o que aconteceu: "0 encaminhados" não ajuda quem lê
+  const partes = [
+    i.resolvidos &&
+      `${i.resolvidos} ${i.resolvidos === 1 ? 'caso resolvido' : 'casos resolvidos'} na hora`,
+    i.encaminhados &&
+      `${i.encaminhados} ${i.encaminhados === 1 ? 'encaminhado' : 'encaminhados'} à Defesa Civil`,
+    i.inconclusivos &&
+      `${i.inconclusivos} ${i.inconclusivos === 1 ? 'visita' : 'visitas'} sem conseguir ver a pessoa`,
+  ].filter(Boolean) as string[];
+  const lista =
+    partes.length > 1
+      ? `${partes.slice(0, -1).join(', ')} e ${partes.at(-1)}`
+      : partes[0];
   const frases = [
-    `Os voluntários visitaram ${plural(i.visitas, 'pessoa que não usa celular', 'pessoas que não usam celular')}: ${i.resolvidos} ${i.resolvidos === 1 ? 'caso resolvido' : 'casos resolvidos'} na hora, ${i.encaminhados} ${i.encaminhados === 1 ? 'encaminhado' : 'encaminhados'} à Defesa Civil e ${i.inconclusivos} sem conseguir ver a pessoa.`,
+    `Os voluntários visitaram ${plural(i.visitas, 'pessoa que não usa celular', 'pessoas que não usam celular')}: ${lista}.`,
   ];
   const [n1, n2] = i.necessidades;
   if (n1)
