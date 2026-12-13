@@ -1,16 +1,12 @@
 import { spawn } from 'node:child_process';
-import { resolve } from 'node:path';
-import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
-
-type Transcritor = (
-  audio: Float32Array,
-  opcoes: object,
-) => Promise<{ text: string } | { text: string }[]>;
-
-type Transformers = {
-  env: { cacheDir: string };
-  pipeline: (tarefa: string, modelo: string, opcoes: object) => Promise<unknown>;
-};
+import { MessageChannel, Worker } from 'node:worker_threads';
+import {
+  Injectable,
+  Logger,
+  OnApplicationBootstrap,
+  OnModuleDestroy,
+} from '@nestjs/common';
+import type { PedidoWhisper, RespostaWhisper } from './whisper.worker.js';
 
 const TAXA = 16_000;
 
@@ -20,14 +16,16 @@ const TAXA = 16_000;
  * Sem isso, a Defesa Civil assiste ao vídeo. Nunca lança exceção.
  */
 @Injectable()
-export class TranscricaoService implements OnApplicationBootstrap {
+export class TranscricaoService
+  implements OnApplicationBootstrap, OnModuleDestroy
+{
   private readonly logger = new Logger(TranscricaoService.name);
-  private transcritor?: Promise<Transcritor>;
+  private worker?: Worker;
   private pronta = false;
 
   onApplicationBootstrap() {
     if (process.env.TRANSCRICAO !== 'whisper') return;
-    Promise.all([this.carregar(), rodarFfmpeg(['-version'])]).then(
+    Promise.all([this.whisper(null), rodarFfmpeg(['-version'])]).then(
       () => {
         this.pronta = true;
         this.logger.log('Whisper e ffmpeg prontos');
@@ -35,6 +33,10 @@ export class TranscricaoService implements OnApplicationBootstrap {
       (erro: unknown) =>
         this.logger.warn(`Transcrição indisponível: ${String(erro)}`),
     );
+  }
+
+  async onModuleDestroy() {
+    await this.worker?.terminate();
   }
 
   estado(): 'whisper' | 'indisponivel' {
@@ -47,10 +49,19 @@ export class TranscricaoService implements OnApplicationBootstrap {
     if (process.env.TRANSCRICAO !== 'whisper')
       return { texto: null, origem: 'falhou' };
     try {
-      const transcritor = await this.carregar();
       const bruto = await rodarFfmpeg([
-        ...['-v', 'error', '-i', video, '-vn', '-ac', '1'],
-        ...['-ar', String(TAXA), '-f', 'f32le', 'pipe:1'],
+        '-v',
+        'error',
+        '-i',
+        video,
+        '-vn',
+        '-ac',
+        '1',
+        '-ar',
+        String(TAXA),
+        '-f',
+        'f32le',
+        'pipe:1',
       ]);
       const audio = new Float32Array(
         new Uint8Array(bruto).buffer,
@@ -59,38 +70,57 @@ export class TranscricaoService implements OnApplicationBootstrap {
       );
       // Em silêncio o Whisper inventa frases: melhor não transcrever
       if (volume(audio) < 0.002) return { texto: null, origem: 'whisper' };
-      const saida = await transcritor(audio, {
-        language: 'portuguese',
-        task: 'transcribe',
-        chunk_length_s: 30,
-        stride_length_s: 5,
-      });
-      const texto = [saida].flat().map((s) => s.text.trim());
-      return { texto: texto.join(' ').trim() || null, origem: 'whisper' };
+      const texto = await this.whisper(audio);
+      this.pronta = true;
+      return { texto, origem: 'whisper' };
     } catch (erro) {
       this.logger.warn(`Transcrição falhou: ${String(erro)}`);
       return { texto: null, origem: 'falhou' };
     }
   }
 
-  private carregar(): Promise<Transcritor> {
-    this.transcritor ??= (async () => {
-      // Pacote opcional: o nome numa variável deixa o typecheck passar sem ele instalado
-      const pacote = '@huggingface/transformers';
-      const { env, pipeline } = (await import(pacote)) as Transformers;
-      // Pesos fora do git; baixados uma vez e depois lidos do disco
-      env.cacheDir = resolve(process.env.WHISPER_DIR || '../models/whisper');
-      const modelo =
-        process.env.WHISPER_MODEL || 'onnx-community/whisper-small';
-      const p = await pipeline('automatic-speech-recognition', modelo, {
-        dtype: 'q8',
+  // O ONNX executa a inferência de forma síncrona. Um worker mantém o modelo
+  // em memória sem bloquear as consultas do app e do painel. null só aquece.
+  private async whisper(
+    audio: Float32Array<ArrayBuffer> | null,
+  ): Promise<string | null> {
+    if (!this.worker) {
+      this.worker = new Worker(new URL('./whisper.worker.js', import.meta.url));
+      this.worker.on('error', (erro) =>
+        this.logger.warn(`Whisper: ${String(erro)}`),
+      );
+      this.worker.once('exit', () => {
+        this.pronta = false;
+        this.worker = undefined;
       });
-      return p as unknown as Transcritor;
-    })().catch((erro: unknown) => {
-      this.transcritor = undefined;
+    }
+    const worker = this.worker;
+    const { port1, port2 } = new MessageChannel();
+    const pedido: PedidoWhisper = { audio, resposta: port2 };
+    const fechar = () => port1.close();
+    worker.once('exit', fechar);
+    let resposta: RespostaWhisper;
+    try {
+      resposta = await new Promise<RespostaWhisper>((ok, falha) => {
+        port1.once('messageerror', falha);
+        port1.once('close', () =>
+          falha(new Error('Whisper encerrado antes da resposta')),
+        );
+        port1.once('message', ok);
+        worker.postMessage(pedido, audio ? [port2, audio.buffer] : [port2]);
+      });
+    } catch (erro) {
+      // O canal pode fechar antes do evento exit. Não passe a próxima visita
+      // para uma thread que ainda está encerrando.
+      await worker.terminate();
       throw erro;
-    });
-    return this.transcritor;
+    } finally {
+      worker.off('exit', fechar);
+      port1.removeAllListeners('close');
+      port1.close();
+    }
+    if ('erro' in resposta) throw new Error(resposta.erro);
+    return resposta.texto;
   }
 }
 
