@@ -20,7 +20,7 @@ type Fila = 'encaminhados' | 'em_campo' | 'sem_voluntario' | 'encerrados' | 'tod
 
 const AJUDA_FILA: Record<Fila, string> = {
   encaminhados:
-    'O voluntário foi, não conseguiu resolver e passou para a Defesa Civil. Abra, veja o vídeo e o resumo e conclua ou devolva aos voluntários.',
+    'O voluntário foi, não conseguiu resolver e passou para a Defesa Civil. Só para consulta: abra para ver o vídeo e o resumo.',
   em_campo: 'Um voluntário disse que vai. Ainda não chegou relato.',
   sem_voluntario:
     'Ninguém disse que vai. Os de cima correm mais risco. Se a pessoa tem apoio, ligue antes de mandar voluntários.',
@@ -136,16 +136,8 @@ export default function Chamados() {
   }
   for (const c of todos) contagem[filaDoChamado(c)]++
 
-  // Sem aba escolhida na URL, abre direto em "Encaminhados à Defesa Civil" quando houver algum;
-  // caso contrário, abre a primeira fila aberta com trabalho.
-  const filaPadrao: Fila =
-    contagem.encaminhados > 0
-      ? 'encaminhados'
-      : contagem.em_campo > 0
-        ? 'em_campo'
-        : contagem.sem_voluntario > 0
-          ? 'sem_voluntario'
-          : 'todos'
+  // Sem aba escolhida na URL, abre sempre em "Sem voluntário"
+  const filaPadrao: Fila = 'sem_voluntario'
   const filaAtual: Fila = ehFila(filaParam) ? filaParam : filaPadrao
 
   const visiveis = todos
@@ -187,11 +179,11 @@ export default function Chamados() {
         atual={filaAtual}
         aoMudar={(v) => mudar('fila', v)}
         opcoes={[
-          ['encaminhados', `Encaminhados à Defesa Civil (${contagem.encaminhados})`],
-          ['em_campo', `Em campo (${contagem.em_campo})`],
           ['sem_voluntario', `Sem voluntário (${contagem.sem_voluntario})`],
+          ['em_campo', `Em campo (${contagem.em_campo})`],
           ['encerrados', `Encerrados (${contagem.encerrados})`],
           ['todos', `Todos (${contagem.todos})`],
+          ['encaminhados', `Encaminhados à Defesa Civil (${contagem.encaminhados})`],
         ]}
       />
       <p className="sec" style={{ margin: '-4px 0 10px' }}>

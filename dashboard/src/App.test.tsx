@@ -165,7 +165,7 @@ describe('Painel', () => {
     expect(pedidos.find((p) => p.rota.startsWith('/chamados'))?.token).toBe('Bearer t1')
   })
 
-  it('organiza as buscas ativas em abas, com os encaminhados à Defesa Civil primeiro', async () => {
+  it('organiza as buscas ativas em abas: abre em Sem voluntário e os encaminhados ficam por último', async () => {
     sessao.entrar('t1')
     const semBusca = {
       busca_ativa_total: 0,
@@ -215,11 +215,15 @@ describe('Painel', () => {
       'GET /chamados': { corpo: lista },
     })
     abrir('/admin/chamados')
-    expect(await screen.findByRole('link', { name: 'Busca ativa: Iolanda Marques' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Encaminhados à Defesa Civil (1)' })).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByRole('link', { name: 'Busca ativa: Osvaldo Ramos' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sem voluntário (1)' })).toHaveAttribute('aria-pressed', 'true')
+    const abas = screen.getAllByRole('button', { name: /\(\d+\)$/ }).map((b) => b.textContent)
+    expect(abas.at(-1)).toBe('Encaminhados à Defesa Civil (1)')
     expect(screen.getByRole('button', { name: 'Em campo (1)' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Sem voluntário (1)' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Encerrados (1)' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Encaminhados à Defesa Civil (1)' }))
+    expect(screen.getByRole('link', { name: 'Busca ativa: Iolanda Marques' })).toBeInTheDocument()
     expect(screen.getByText('Não resolvido')).toBeInTheDocument()
     expect(screen.queryByText(/A IA sugere|A IA acertou/)).not.toBeInTheDocument()
 
@@ -315,7 +319,7 @@ describe('Painel', () => {
     expect(screen.queryByRole('button', { name: 'Concluir' })).not.toBeInTheDocument()
   })
 
-  it('encaminhado: mostra o aviso, o apoio e devolve aos voluntários com comentário', async () => {
+  it('encaminhado: mostra o aviso e o apoio, só para consulta, sem nenhuma ação', async () => {
     sessao.entrar('t1')
     let devolvido = false
     const encaminhado = {
@@ -370,19 +374,9 @@ describe('Painel', () => {
     expect(screen.getByText(/Ligue para o apoio antes de mandar voluntários/)).toBeInTheDocument()
     expect(screen.queryByText(/Sugest/)).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Devolver aos voluntários' }))
-    const modal = within(screen.getByRole('dialog'))
-    const botao = modal.getByRole('button', { name: 'Devolver aos voluntários' })
-    expect(botao).toBeDisabled()
-    fireEvent.change(modal.getByLabelText('O que o próximo voluntário precisa saber'), {
-      target: { value: 'Levar o remédio da UBS.' },
-    })
-    fireEvent.click(botao)
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(pedidos.find((p) => p.rota === '/chamados/7/manter-ativo')?.corpo).toEqual({
-      comentario: 'Levar o remédio da UBS.',
-    })
-    expect(await screen.findByText('Levar o remédio da UBS.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Concluir' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Devolver aos voluntários' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Desligar do chamado' })).not.toBeInTheDocument()
   })
 
   it('duplo clique em Desativar envia uma única alteração e permite tentar de novo após erro', async () => {

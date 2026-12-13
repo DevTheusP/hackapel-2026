@@ -106,29 +106,13 @@ function Painel() {
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
-          gap: '4px 26px',
+          gap: '4px 22px',
         }}
       >
-        <details
-          className="menu-painel"
-          style={{ marginRight: 10, paddingBlock: 12 }}
-          onBlur={e => {
-            if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
-          }}
-          onKeyDown={e => {
-            if (e.key === 'Escape') e.currentTarget.open = false
-          }}
-        >
-          <summary title="Mais opções do painel">
-            <img src={simbolo} alt="" width="50" height="46" />
-            <span>Defesa Civil<small>Pelotas &nbsp;/&nbsp; RS</small></span>
-          </summary>
-          <div onClick={e => e.currentTarget.closest('details')?.removeAttribute('open')}>
-            <Link to="integracoes">Integrações</Link>
-            <Link to="configuracoes">Configurações</Link>
-            <button type="button" onClick={encerrarSessao}>Sair</button>
-          </div>
-        </details>
+        <Link to="chamados" className="marca-painel" title="Início do painel">
+          <img src={simbolo} alt="" width="50" height="46" />
+          <span>Defesa Civil<small>Pelotas &nbsp;/&nbsp; RS</small></span>
+        </Link>
         {MENU.map(([rota, texto]) => (
           <NavLink
             key={rota}
@@ -170,13 +154,12 @@ function Painel() {
             ) : null}
           </NavLink>
         ))}
-        <Link
-          className="fim"
-          to="/"
-          style={{ marginLeft: 'auto', marginRight: 0, alignSelf: 'stretch', minHeight: 54, whiteSpace: 'nowrap' }}
-        >
-          Página pública
-        </Link>
+        <div className="nav-fim">
+          <NavLink to="integracoes">Integrações</NavLink>
+          <NavLink to="configuracoes">Configurações</NavLink>
+          <Link to="/">Página pública</Link>
+          <button type="button" className="sair" onClick={encerrarSessao}>Sair</button>
+        </div>
       </nav>
       <main>
         <Outlet />

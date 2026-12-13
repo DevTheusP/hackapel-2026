@@ -11,7 +11,6 @@ import {
   data,
   estaAberto,
   maiuscula,
-  naoEncerrado,
   ORIGEM,
   plural,
   RESULTADO,
@@ -20,7 +19,7 @@ import {
 import { Erro, Espera, SeloStatus, Topo } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 import { BuscaAtiva } from './chamado/BuscaAtiva.tsx'
-import { Concluir, DevolverModal } from './chamado/Acoes.tsx'
+import { Concluir } from './chamado/Acoes.tsx'
 import { CartaoRelato } from './chamado/Relato.tsx'
 import { Apoio } from './VulneravelDetalhe.tsx'
 
@@ -52,9 +51,7 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
     status: 'concluido_sucesso' | 'concluido_inconclusivo'
     observacao: string
   } | null>(null)
-  const [devolvendo, setDevolvendo] = useState(false)
   const aberto = estaAberto(c.status)
-  const pendente = naoEncerrado(c.status)
   const encaminhado = c.status === 'encaminhado'
   const comentarios = c.comentarios ?? []
   const buscasAbertas =
@@ -106,24 +103,18 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
         {c.resultado && (
           <span className={`selo ${COR_RESULTADO[c.resultado]}`}>Voluntário: {RESULTADO[c.resultado]}</span>
         )}
-        {pendente && (
-          <>
-            <button className="bt" onClick={() => setConcluindo({ status: 'concluido_sucesso', observacao: '' })}>
-              Concluir
-            </button>
-            {encaminhado && (
-              <button className="bt sec2" onClick={() => setDevolvendo(true)}>
-                Devolver aos voluntários
-              </button>
-            )}
-          </>
+        {/* Encaminhado à Defesa Civil: só consulta, sem nenhuma ação */}
+        {aberto && (
+          <button className="bt" onClick={() => setConcluindo({ status: 'concluido_sucesso', observacao: '' })}>
+            Concluir
+          </button>
         )}
       </Topo>
       {encaminhado && (
         <div className="destaque" role="status">
           <span>
-            <strong>O voluntário foi, não conseguiu resolver e encaminhou para a Defesa Civil.</strong> Veja o
-            relato abaixo. Conclua quando resolver, ou devolva aos voluntários para outra visita.
+            <strong>O voluntário foi, não conseguiu resolver e encaminhou para a Defesa Civil.</strong> Este
+            chamado agora é só para consulta: veja o relato abaixo.
           </span>
         </div>
       )}
@@ -146,7 +137,7 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
           </button>
         </div>
       )}
-      {c.busca_ativa_aguardando_aprovacao > 0 && (
+      {c.busca_ativa_aguardando_aprovacao > 0 && !encaminhado && (
         <div className="destaque">
           <span>
             <strong>
@@ -233,7 +224,6 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
           recarregar={recarregar}
         />
       )}
-      {devolvendo && <DevolverModal id={c.id} fechar={() => setDevolvendo(false)} recarregar={recarregar} />}
     </>
   )
 }
@@ -313,7 +303,7 @@ function Pessoa({ c, enviando, ligar }: { c: Detalhe; enviando: boolean; ligar: 
           </p>
         )}
       </div>
-      {c.origem !== 'busca_ativa' && (
+      {c.origem !== 'busca_ativa' && estaAberto(c.status) && (
         <button className="liso" disabled={enviando} onClick={() => ligar(null)}>
           Desligar do chamado
         </button>
