@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plataforma NUPDEC: mockup navegável</title>
+<style>:root{--azul:#12355b;--azul2:#1f5a94;--acao:#b93c0a;--fundo:#f3f6f9;--papel:#fff;--tinta:#16212e;--sec:#4d5c6d;--linha:#cfd8e2;--verde:#17693f;--verdef:#e0f2e7;--amarelo:#ffc53d;--amarelof:#fff3d1;--laranjaf:#fde6da;--agua:#a9cfe8;--terra:#e8ede2;--r:10px;--fonte:"Fira Sans","Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}body{font:17px/1.4 var(--fonte);color:var(--tinta);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+button{font:inherit;color:inherit;border:0;background:none;text-align:left;cursor:pointer}[data-ir],[data-fazer]{cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sec{color:var(--sec);font-size:15px}.lin{display:flex;align-items:center;gap:8px}.entre{justify-content:space-between}.nome{font-size:19px;display:block}.grande{font-size:20px;line-height:1.35}
+.bt{background:var(--acao);color:#fff;font-weight:600;border-radius:var(--r);padding:11px 18px;text-align:center;min-height:46px}.bt.largo{display:block;width:100%;min-height:54px;font-size:18px}.bt.sec2{background:var(--papel);color:var(--azul);border:2px solid var(--azul)}.bt.liso{background:none;color:var(--azul);min-height:44px;font-size:16px}.bt.peq{min-height:36px;padding:6px 14px;font-size:15px}.bt.inativo{background:#667482}
+.selo{display:inline-flex;gap:5px;align-items:center;padding:3px 10px;border-radius:99px;background:#e6ebf0;font-size:15px;font-weight:500;white-space:nowrap}.selo.verde{background:var(--verdef);color:var(--verde)}.selo.laranja{background:var(--laranjaf);color:#8f2d06}
+.campo{margin-bottom:14px}.rot{display:block;font-weight:500;margin-bottom:5px;font-size:16px}.cx{border:1.5px solid #8494a5;border-radius:var(--r);padding:10px 12px;background:var(--papel);min-height:46px}.cx i{color:#5f6d7c;font-style:normal}.ops{display:flex;flex-wrap:wrap;gap:8px}.op{display:inline-flex;gap:5px;align-items:center;border:1.5px solid #8494a5;border-radius:99px;padding:7px 13px;background:var(--papel);font-size:16px}.op.on{background:var(--azul);border-color:var(--azul);color:#fff}
+/* celular */
+.fone{width:360px;height:720px;border:9px solid #1b2530;border-radius:38px;overflow:hidden;background:var(--fundo);display:flex;flex-direction:column;flex:none}
+.rede{background:var(--verdef);color:var(--verde);font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 10px 6px}.rede.off{background:var(--amarelo);color:#2b2100}
+.barra{background:var(--azul);color:#fff;display:flex;align-items:center;gap:8px;padding:12px 16px;min-height:60px}.barra h3{font-size:21px;font-weight:600}.volta{margin-left:-8px;padding:6px;display:flex}
+.corpo{flex:1;overflow:auto;padding:18px 16px;display:flex;flex-direction:column;gap:12px}.corpo .campo{margin-bottom:4px}.corpo h4{font-size:16px;font-weight:600}.rodape{padding:12px 16px 18px;background:var(--papel);border-top:1px solid var(--linha);display:grid;gap:6px;text-align:center}
+.cartao{background:var(--papel);border:1px solid var(--linha);border-radius:var(--r);padding:13px 14px;display:grid;gap:5px;font-size:16px}.conta{display:inline-flex;gap:6px;align-items:center;font-weight:500}.conta.zero{color:var(--acao)}
+.item{display:flex;gap:12px;background:var(--papel);border-radius:var(--r);padding:13px 14px;border:1px solid var(--linha)}.item .ic{color:var(--azul2);margin-top:2px}
+.estado{background:#e2ebf4;color:var(--azul);border-radius:var(--r);padding:26px 18px;display:grid;justify-items:center;text-align:center;gap:9px}.estado b{font-size:21px;line-height:1.25}.estado span{color:var(--tinta)}.estado.verde{background:var(--verdef);color:var(--verde)}.estado.amarelo{background:var(--amarelof);color:#5c4300}
+.captura{display:flex;align-items:center;gap:16px;background:var(--papel);border:2px solid var(--azul);border-radius:var(--r);padding:18px;min-height:104px;color:var(--azul);font-size:18px;width:100%}.captura.feito{background:var(--verdef);border-color:var(--verde);color:var(--verde)}
+.foto{width:64px;height:64px;border-radius:8px;flex:none}.foto,.fotona{background:linear-gradient(#9fb4c4 0 55%,#6f7f57 55%)}.duas{display:grid;grid-template-columns:88px 1fr;gap:10px}
+.proto{background:var(--papel);border:2px dashed var(--azul);border-radius:var(--r);padding:16px;text-align:center}.proto b{display:block;font-size:36px;color:var(--azul)}
+/* painel */
+.mesa{width:1160px;height:700px;background:var(--fundo);border:1px solid #93a1b0;border-radius:10px;overflow:hidden;display:grid;grid-template-columns:200px 1fr;flex:none}.mesa nav{background:var(--azul);color:#fff;padding:22px 12px;display:flex;flex-direction:column;gap:6px}.logo{font-size:21px;line-height:1.15}.mesa nav .logo{padding:0 10px 18px}.mesa nav a{padding:11px 12px;border-radius:8px;display:flex;justify-content:space-between;color:#fff}.mesa nav a.on{background:#fff;color:var(--azul);font-weight:600}.mesa nav em{background:var(--amarelo);color:#2b2100;border-radius:99px;min-width:24px;text-align:center;font-style:normal;font-weight:600;font-size:15px}.mesa nav .fim{margin-top:auto}
+.mesa main{padding:24px 28px;display:flex;flex-direction:column;gap:18px;overflow:auto}.topo{display:flex;justify-content:space-between;align-items:center}.topo h3{font-size:27px;color:var(--azul)}
+.destaque{background:var(--amarelof);border:1.5px solid #d99a00;border-radius:var(--r);padding:18px 20px;display:flex;justify-content:space-between;align-items:center}.destaque.vazio{background:none;border:1.5px dashed #8494a5;color:var(--sec)}
+table{border-collapse:collapse;width:100%;background:var(--papel);border-radius:var(--r);overflow:hidden}th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--linha);height:54px}th{font-size:15px;color:var(--sec);font-weight:500;height:auto}tr.novo td{background:var(--laranjaf)}tr.novo .selo{background:#fff}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.dois>div{display:grid;gap:16px}.dois.form>div{gap:2px}.bloco{background:var(--papel);border:1px solid var(--linha);border-radius:var(--r);padding:16px 18px;display:grid;gap:8px;justify-items:start}.bloco .largo{margin-top:6px}.num{font-size:38px;font-weight:600;line-height:1.1;color:var(--azul)}
+.aviso{background:#ffe3b8;border:1.5px solid #c97700;border-radius:var(--r);padding:18px;display:grid;gap:9px;justify-items:start}.ia{background:#e2ebf4;border:1.5px solid var(--azul2);border-radius:var(--r);padding:18px;display:grid;gap:8px}.ia>b{color:var(--azul2)}.ia .nome{font-weight:600;font-size:22px}
+.mapa{height:430px;border-radius:var(--r);overflow:hidden;border:1px solid var(--linha)}.mapa svg{width:100%;height:100%;display:block}.terra{fill:var(--terra)}.agua{fill:var(--agua)}.rua{stroke:#fff;stroke-width:7;fill:none}.zona{fill:#1f5a9433;stroke:var(--azul2);stroke-width:3}.pt{fill:var(--acao);stroke:#fff;stroke-width:2}.mapa text{font:600 19px var(--fonte);fill:var(--azul)}.leg{display:flex;align-items:center;gap:8px}.pt2{width:13px;height:13px;border-radius:50%;background:var(--acao)}
+.nums{display:flex;gap:16px}.nums>div{flex:1;background:var(--papel);border:1px solid var(--linha);border-radius:var(--r);padding:12px 18px}.nums b{display:block;font-size:34px;line-height:1.15;color:var(--azul)}
+.fotona{height:190px;border-radius:var(--r);display:flex;align-items:end}.fotona span{background:#16212ecc;color:#fff;font-size:14px;padding:5px 10px;width:100%;border-radius:0 0 var(--r) var(--r)}.player{display:flex;gap:12px;align-items:center;background:var(--papel);border:1px solid var(--linha);border-radius:99px;padding:9px 18px;color:var(--azul)}.player i{flex:1;height:5px;border-radius:9px;background:var(--linha)}
+.mesa.pub{display:flex;flex-direction:column;gap:22px;background:var(--papel)}.pub header{background:var(--azul);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:16px 36px}.pub .capa{display:grid;grid-template-columns:1.5fr 1fr;gap:36px;padding:12px 36px;align-items:center}.pub .capa>div{display:grid;gap:14px;justify-items:start}.pub h2{font-size:33px;line-height:1.2;color:var(--azul);text-wrap:balance}.pub .nums,.pub .dois{margin:0 36px}.pub section{display:grid;gap:8px}
+body{background:#dfe6ed;padding:18px 24px}.cab{display:flex;justify-content:space-between;align-items:center;gap:20px}.cab h1{font-size:24px;color:var(--azul)}
+#passos{list-style:none;counter-reset:p;padding:0;margin:14px 0 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px 18px}#passos li{counter-increment:p;font-size:15px;color:var(--sec);padding-left:26px;position:relative}#passos li:before{content:counter(p);position:absolute;left:0;font-weight:600}#passos .atual{color:var(--tinta);font-weight:600}#passos .feito{color:var(--verde)}#passos .feito:before{content:"✓"}
+#palco{display:flex;gap:36px;align-items:flex-start;width:max-content;margin:0 auto}
+@media(max-width:899px){#passos{grid-template-columns:1fr}#palco{flex-direction:column;width:100%}#app{margin:auto}#painel{width:100%;overflow-x:auto}}
+</style></head><body>
+<header class="cab"><div><h1>Plataforma NUPDEC: mockup navegável</h1><p>Demonstração com dados fictícios. A resposta da IA está simulada nesta página.</p></div><button class="bt sec2" id="zerar">Recomeçar</button></header>
+<ol id="passos"></ol><div id="palco"><div id="app"></div><div id="painel"></div></div>
+<script>// Fonte única das telas. Usada no wireframe, no UX/Design e no mockup navegável.
+// Pessoas, contatos e números são fictícios (mesmos dados de geral/docs/mock/).
+const inicial = () => ({
+  app: 'inicio', painel: 'voluntarios', sinal: true, aprovado: false, enviouCadastro: false,
+  interesse: false, foto: false, audio: false, fila: 0, recebido: false, concluida: false,
+  neusa: false, chamadoNovo: false, recusado: false,
+});
+
+const I = {
+  voltar: 'M15 5l-7 7 7 7', sinal: 'M2 9a15 15 0 0 1 20 0M5.5 13a10 10 0 0 1 13 0M9 16.5a5 5 0 0 1 6 0M12 20h.01',
+  semsinal: 'M3 3l18 18M2 9a15 15 0 0 1 5-3M11 5a15 15 0 0 1 11 4M5.5 13a10 10 0 0 1 4-2.300M15 11.500a10 10 0 0 1 3.500 1.500M9 16.500a5 5 0 0 1 6 0M12 20h.01',
+  pessoas: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.500a4 4 0 0 1 0 7M18 14.500a7 7 0 0 1 4 6.500',
+  casa: 'M3 11l9-8 9 8M5 9.500V21h14V9.500M10 21v-6h4v6', foto: 'M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM5 11a7 7 0 0 0 14 0M12 18v4', local: 'M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
+  ok: 'M4 12.500l5.500 5.500L20 6.500', alerta: 'M12 3L2 20h20zM12 10v4M12 17h.01', relogio: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', tocar: 'M7 4l13 8-13 8z',
+};
+const ic = (n, t = 22) => `<svg class="ic" width="${t}" height="${t}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+const ir = (d) => `data-ir="${d}"`;
+const fazer = (d) => `data-fazer="${d}"`;
+const campo = (rot, val, dica = '') => `<div class="campo"><span class="rot">${rot}</span><div class="cx">${val || `<i>${dica}</i>`}</div></div>`;
+const opcoes = (rot, lista, marcadas) => `<div class="campo"><span class="rot">${rot}</span><div class="ops">${lista.map((o) => `<span class="op ${marcadas.includes(o) ? 'on' : ''}">${marcadas.includes(o) ? ic('ok', 15) : ''}${o}</span>`).join('')}</div></div>`;
+
+/* ---------- app do voluntário ---------- */
+const fone = (s, titulo, corpo, { volta, rodape = '' } = {}) => `<div class="fone">
+  <div class="rede ${s.sinal ? '' : 'off'}" ${fazer('sinal')}>${ic(s.sinal ? 'sinal' : 'semsinal', 17)}<span>${s.sinal ? 'Com sinal' : 'Sem sinal. Pode continuar, nada se perde'}</span></div>
+  <div class="barra">${volta ? `<button class="volta" aria-label="Voltar" ${ir(volta)}>${ic('voltar')}</button>` : ''}<h3>${titulo}</h3></div>
+  <div class="corpo">${corpo}</div>${rodape ? `<div class="rodape">${rodape}</div>` : ''}</div>`;
+
+const cartao = (nome, idade, info, end, n, meu, destino) => `<div class="cartao" ${destino ? ir(destino) : ''}>
+  <div class="lin"><b class="nome">${nome}, ${idade} anos</b></div>
+  <div>${info}</div><div class="sec">${end}</div>
+  <div class="lin entre"><span class="conta ${n === 0 ? 'zero' : ''}">${ic('pessoas', 18)}${n === 0 ? 'Ninguém vai ainda' : n === 1 ? '1 pessoa vai' : `${n} pessoas vão`}</span>${meu ? `<span class="selo verde">${ic('ok', 15)}Você vai</span>` : ''}</div></div>`;
+
+const app = {
+  inicio: (s) => fone(s, 'NUPDEC Pelotas', `
+    <p class="grande">Voluntários e vizinhos cuidando de quem não pode sair sozinho.</p>
+    <button class="bt largo" ${ir(s.aprovado ? 'app:ocorrencias' : s.enviouCadastro ? 'app:situacao' : 'app:cadastro')}>Quero ser voluntário</button>
+    <p class="sec">A Defesa Civil confere e aprova o seu cadastro.</p>
+    <button class="bt sec2 largo" ${ir('app:pessoa')}>Cadastrar alguém que precisa de ajuda</button>
+    <p class="sec">Um idoso, acamado ou pessoa com deficiência que não usa celular. Não precisa ser voluntário.</p>`,
+    { rodape: '<p class="sec">Em emergência, ligue 199 (Defesa Civil).</p>' }),
+  cadastro: (s) => fone(s, 'Ser voluntário', `
+    ${campo('Seu nome', 'Carla')}${campo('Telefone para contato', '(53) 9XXXX-0005')}
+    <div class="campo"><span class="rot">Onde você mora</span><div class="cx lin">${ic('local', 20)}Barro Duro</div></div>
+    <p class="sec">Achamos a zona pela localização do celular.</p>`,
+    { volta: 'app:inicio', rodape: `<button class="bt largo" ${fazer('cadastrar')}>Enviar cadastro</button>` }),
+  situacao: (s) => s.recusado ? fone(s, 'Seu cadastro', `
+    <div class="estado">${ic('alerta', 40)}<b>Cadastro não aprovado</b><span>Motivo: não conseguimos confirmar o seu telefone.</span></div>`,
+    { volta: 'app:inicio', rodape: `<button class="bt largo" ${ir('app:cadastro')}>Corrigir e enviar de novo</button>` }) : fone(s, 'Seu cadastro', s.aprovado ? `
+    <div class="estado verde">${ic('ok', 40)}<b>Cadastro aprovado</b><span>Você já pode ver as ocorrências.</span></div>` : `
+    <div class="estado">${ic('relogio', 40)}<b>Aguardando a Defesa Civil</b><span>Seu cadastro foi recebido às 10h02. Você não precisa fazer mais nada.</span></div>`,
+    { volta: 'app:inicio', rodape: s.aprovado ? `<button class="bt largo" ${ir('app:ocorrencias')}>Ver ocorrências</button>` : '' }),
+  ocorrencias: (s) => !s.chamadoNovo ? fone(s, 'Ocorrências', `
+    <div class="estado">${ic('casa', 40)}<b>Nenhuma visita agora</b><span>Quando a Defesa Civil abrir um chamado, as casas aparecem aqui.</span></div>`, { volta: 'app:inicio' }) : fone(s, 'Ocorrências', `
+    <div class="lin entre"><b>${s.neusa ? 7 : 6} salvas no celular</b><span class="sec">às 12h40</span></div>
+    <h4>Checagem pós-temporal: Barro Duro</h4>
+    ${cartao('Dona Maria', 80, 'Mora sozinha, anda de bengala', 'Rua Fictícia, 101', s.interesse ? 1 : 0, s.interesse, 'app:detalhe')}
+    ${s.neusa ? cartao('Dona Neusa', 84, 'Mora sozinha, anda com dificuldade', 'Casa dos fundos', 0, false) : ''}
+    ${cartao('Seu Pedro', 77, 'Acamado, mora com a filha', 'Rua Fictícia, 102', 4, false)}<p class="sec">E mais 4 pessoas</p>`,
+    { volta: 'app:inicio', rodape: s.fila ? `<button class="bt largo" ${ir('app:fila')}>1 relato esperando sinal</button>` : `<button class="bt sec2 largo" ${fazer('nada')}>Atualizar lista</button>` }),
+  detalhe: (s) => fone(s, 'Dona Maria', `
+    <p class="grande">80 anos. Mora sozinha e anda de bengala.</p>
+    <div class="item">${ic('local')}<span>Rua Fictícia, 101<br><span class="sec">Barro Duro</span></span></div>
+    <div class="item">${ic('relogio')}<span>Pode ir a partir das 12h30<br><span class="sec">Antes disso ainda há risco de temporal</span></span></div>
+    <div class="item">${ic('pessoas')}<span>${s.interesse ? '1 pessoa vai (você)' : 'Ninguém vai ainda'}<br><span class="sec">Escolha quem tem menos gente indo</span></span></div>`,
+    { volta: 'app:ocorrencias', rodape: s.interesse
+      ? `<button class="bt largo" ${ir('app:relato')}>Cheguei, registrar visita</button><button class="bt liso largo" ${fazer('desistir')}>Não vou mais</button>`
+      : `<button class="bt largo" ${fazer('interesse')}>Eu vou</button><p class="sec">Se não puder ir, é só desmarcar.</p>` }),
+  relato: (s) => fone(s, 'Visita à Dona Maria', `
+    <button class="captura ${s.foto ? 'feito' : ''}" ${fazer('foto')}>${s.foto ? '<span class="foto"></span>' : ic('foto', 34)}<span><b>${s.foto ? 'Foto pronta' : 'Tirar foto'}</b><br><span class="sec">${s.foto ? 'Toque para trocar' : 'Da casa ou do problema'}</span></span></button>
+    <button class="captura ${s.audio ? 'feito' : ''}" ${fazer('audio')}>${ic(s.audio ? 'tocar' : 'mic', 34)}<span><b>${s.audio ? 'Áudio pronto, 14 s' : 'Gravar áudio'}</b><br><span class="sec">${s.audio ? 'Toque para gravar de novo' : 'Conte como a pessoa está e o que falta'}</span></span></button>
+    ${campo('Quer escrever algo? (opcional)', '', 'Ex.: portão dos fundos está aberto')}`,
+    { volta: 'app:detalhe', rodape: `<button class="bt largo ${s.foto || s.audio ? '' : 'inativo'}" ${fazer('salvar')}>Salvar visita</button>` }),
+  fila: (s) => fone(s, 'Envio', s.fila ? `
+    <div class="estado amarelo">${ic('semsinal', 40)}<b>1 relato esperando sinal</b><span>Está guardado neste celular. Enviamos sozinho quando o sinal voltar.</span></div>
+    <div class="cartao"><b class="nome">Dona Maria</b><div class="sec">Foto e áudio de 14 s, às 12h41</div></div>` : `
+    <div class="estado verde">${ic('ok', 40)}<b>Relato enviado</b><span>A Defesa Civil já recebeu.</span></div>
+    <div class="cartao"><span class="sec">A IA entendeu assim:</span><b class="nome">Precisa de ajuda: remédio</b><div>Se estiver errado, não se preocupe: a Defesa Civil ouve o seu áudio.</div></div>`,
+    { volta: 'app:ocorrencias', rodape: s.fila ? `<button class="bt sec2 largo" ${fazer('sinal')}>Tentar agora</button>` : `<button class="bt largo" ${ir('app:ocorrencias')}>Voltar às ocorrências</button>` }),
+  pessoa: (s) => fone(s, 'Quem precisa de ajuda', `
+    ${campo('Nome da pessoa', 'Neusa')}<div class="duas">${campo('Idade', '84')}${campo('Contato de alguém', '(53) 9XXXX-0113')}</div>
+    ${opcoes('Marque o que for verdade', ['Mora sozinha', 'Anda com dificuldade', 'Acamada', 'Tem deficiência'], ['Mora sozinha', 'Anda com dificuldade'])}
+    ${opcoes('Você é', ['Família', 'Vizinho', 'Voluntário'], ['Vizinho'])}
+    <div class="campo"><span class="rot">Onde ela mora</span><div class="cx lin">${ic('local', 20)}Estou na casa dela agora</div></div>`,
+    { volta: 'app:inicio', rodape: `<button class="bt largo" ${fazer('neusa')}>Cadastrar</button>` }),
+  protocolo: (s) => fone(s, 'Cadastro feito', `
+    <div class="estado verde">${ic('ok', 40)}<b>Dona Neusa está na lista do Barro Duro</b><span>Quando houver um chamado na zona, um voluntário poderá ir até ela.</span></div>
+    <div class="proto"><span>Protocolo</span><b>NP-0013</b></div>`,
+    { volta: 'app:inicio', rodape: `<button class="bt largo" ${ir('app:inicio')}>Concluir</button>` }),
+};
+
+/* ---------- painel da Defesa Civil ---------- */
+const menu = [['voluntarios', 'Voluntários'], ['alertas', 'Avisos e mapa'], ['chamados', 'Chamados']];
+const mesa = (s, ativo, titulo, corpo, acao = '') => `<div class="mesa"><nav><b class="logo">NUPDEC<br>Pelotas</b>
+  ${menu.map(([id, r]) => `<a class="${id === ativo ? 'on' : ''}" ${ir('painel:' + id)}>${r}${id === 'voluntarios' && s.enviouCadastro && !s.aprovado ? '<em>1</em>' : ''}${id === 'chamados' && s.recebido && !s.concluida ? '<em>1</em>' : ''}</a>`).join('')}
+  <a class="fim" ${ir('painel:publica')}>Página pública</a></nav>
+  <main><div class="topo"><h3>${titulo}</h3>${acao}</div>${corpo}</main></div>`;
+const mapa = (s) => `<div class="mapa"><svg viewBox="0 0 560 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa esquemático das zonas">
+  <rect class="terra" width="560" height="400"/><path class="agua" d="M470 0C430 90 500 150 440 230S360 330 300 400H560V0z"/>
+  <path class="rua" d="M0 110L450 60M0 250L420 210M0 340L330 320M120 0L150 400M290 0L270 400"/>
+  <path class="zona" d="M60 130L250 110 265 270 75 290z"/><path class="zona" d="M300 60L440 50 425 205 310 200z"/>
+  ${[[110, 170], [150, 230], [205, 150], [225, 225], [100, 250], [180, 190], ...(s.neusa ? [[140, 145]] : []), [330, 90], [370, 75], [405, 110], [345, 150], [390, 170], [325, 185]].map(([x, y]) => `<circle class="pt" cx="${x}" cy="${y}" r="7"/>`).join('')}
+  <text x="84" y="315">Barro Duro</text><text x="315" y="230">Laranjal</text></svg></div>`;
+
+const painel = {
+  voluntarios: (s) => mesa(s, 'voluntarios', 'Voluntários', `
+    ${s.aprovado ? '' : s.enviouCadastro ? `<section class="destaque"><div><b class="nome">Carla quer ser voluntária</b><div>Barro Duro, (53) 9XXXX-0005. Pedido às 10h02.</div></div>
+    <div class="lin"><button class="bt sec2" ${fazer('recusar')}>Recusar</button><button class="bt" ${fazer('aprovar')}>Aprovar</button></div></section>` : '<section class="destaque vazio">Nenhum cadastro esperando. Os pedidos feitos no app aparecem aqui.</section>'}
+    <table><tr><th>Nome</th><th>Zona</th><th>Contato</th><th>Situação</th></tr>
+    ${[...(s.aprovado ? [['Carla', 'Barro Duro', '0005']] : []), ['Ana', 'Barro Duro', '0001'], ['Bruno', 'Barro Duro', '0002'], ['Diego', 'Barro Duro', '0003'], ['Elisa', 'Laranjal', '0004']].map(([n, z, c]) => `<tr><td><b>${n}</b></td><td>${z}</td><td>(53) 9XXXX-${c}</td><td><span class="selo verde">${ic('ok', 15)}Aprovado</span></td></tr>`).join('')}</table>`),
+  alertas: (s) => mesa(s, 'alertas', 'Avisos e mapa', `<div class="dois"><div>
+    <section class="aviso"><div class="lin">${ic('alerta', 28)}<b class="nome">Tempestade: perigo</b></div><div>Hoje, da 0h às 12h. Ventos de 60 a 100 km/h e granizo.</div>
+      <div class="sec">Fonte: INMET (dados de exemplo)</div><button class="bt" ${ir('painel:abrir')}>Abrir chamado deste aviso</button></section>
+    <section class="bloco"><span class="sec">Nível do canal às 9h45</span><div class="num">1,42 m</div><div class="sec">Dados de exemplo</div></section></div>
+    <div>${mapa(s)}<div class="sec leg"><span class="pt2"></span>Pessoa cadastrada. Barro Duro: ${s.neusa ? 7 : 6}. Laranjal: 6.</div></div></div>`),
+  abrir: (s) => mesa(s, 'alertas', 'Abrir chamado', `<p class="sec">Preenchido a partir do aviso do INMET. Confira antes de abrir: a decisão é sua.</p><div class="dois form"><div>
+    ${opcoes('Tipo', ['Retirada antecipada (enchente)', 'Checagem depois do temporal'], ['Checagem depois do temporal'])}
+    ${campo('Título', 'Checagem pós-temporal: Barro Duro')}${opcoes('Zonas', ['Barro Duro', 'Laranjal'], ['Barro Duro'])}${campo('Liberar visitas a partir de', '13/12/2026, 12h30')}</div>
+    <section class="bloco"><b class="nome">O que vai acontecer</b><p><b>${s.neusa ? 7 : 6} ocorrências</b>, uma para cada pessoa cadastrada no Barro Duro.</p><p><b>${s.aprovado ? 5 : 4} voluntários aprovados</b> poderão ver a lista e escolher onde ir.</p><p>Visitas só depois das 12h30, quando o risco passar.</p><button class="bt largo" ${fazer('abrir')}>Abrir chamado</button></section></div>`),
+  chamados: (s) => !s.chamadoNovo ? mesa(s, 'chamados', 'Chamados', `<section class="destaque vazio">Nenhum chamado aberto.<button class="bt peq" ${ir('painel:alertas')}>Ver avisos</button></section>`) : mesa(s, 'chamados', 'Checagem pós-temporal: Barro Duro', `
+    <div class="nums"><div><b>${s.neusa ? 7 : 6}</b>pessoas para checar</div><div><b>${s.recebido && !s.concluida ? 1 : 0}</b>relato para ler</div><div><b>${s.concluida ? 1 : 0}</b>concluída</div></div>
+    <table><tr><th>Pessoa</th><th>Condição</th><th>Quem vai</th><th>Situação</th><th></th></tr>
+    <tr class="${s.recebido && !s.concluida ? 'novo' : ''}"><td><b>Maria, 80</b></td><td>Sozinha, bengala</td><td>${s.interesse ? '1' : 'Ninguém'}</td><td>${s.concluida ? `<span class="selo verde">${ic('ok', 15)}Concluída</span>` : s.recebido ? `<span class="selo laranja">Precisa de ajuda</span>` : '<span class="selo">Sem relato</span>'}</td><td>${s.recebido ? `<button class="bt peq" ${ir('painel:detalhe')}>${s.concluida ? 'Ver' : 'Ler relato'}</button>` : ''}</td></tr>
+    ${s.neusa ? '<tr><td><b>Neusa, 84</b></td><td>Sozinha, mobilidade reduzida</td><td>Ninguém</td><td><span class="selo">Sem relato</span></td><td></td></tr>' : ''}
+    <tr><td><b>Pedro, 77</b></td><td>Acamado</td><td>4</td><td><span class="selo">Sem relato</span></td><td></td></tr></table>
+    <p class="sec">Mais 4 pessoas nesta zona.</p>`),
+  detalhe: (s) => mesa(s, 'chamados', 'Maria, 80 anos', `<div class="dois"><div>
+    <div class="fotona"><span>Foto de Carla às 12h41 (imagem ilustrativa)</span></div>
+    <div class="player">${ic('tocar', 24)}<i></i><span>0:14</span></div>
+    <section class="bloco"><span class="sec">Transcrição do áudio</span><p>“Cheguei na casa da Dona Maria, ela está bem, mas caiu uma árvore no pátio, a luz está cortada e ela está sem o remédio da pressão, precisa que alguém traga hoje”</p></section></div>
+    <div><section class="ia"><b>A IA sugere</b><div class="nome">Precisa de ajuda: remédio</div><p>Idosa bem, árvore caída no pátio, sem luz e sem o remédio da pressão.</p><div class="sec">1 pessoa no local. Sem urgência mencionada.</div></section>
+    ${s.concluida ? `<section class="bloco"><span class="selo verde">${ic('ok', 15)}Concluída</span><p><b>Encaminhamento:</b> UBS leva o remédio hoje. Equipe remove a árvore.</p></section>` : `${campo('Encaminhamento da Defesa Civil', 'UBS leva o remédio hoje. Equipe remove a árvore.')}<button class="bt largo" ${fazer('concluir')}>Concluir ocorrência</button>`}</div></div>`,
+    `<button class="bt sec2 peq" ${ir('painel:chamados')}>Voltar ao chamado</button>`),
+  publica: (s) => `<div class="mesa pub"><header><b class="logo">NUPDEC Pelotas</b><a ${ir('painel:voluntarios')}>Entrar (Defesa Civil)</a></header>
+    <div class="capa"><h2>Quando a água sobe ou o temporal passa, um vizinho bate na porta de quem precisa.</h2><div><p>O NUPDEC é um grupo de voluntários da própria comunidade, capacitado pela Defesa Civil.</p><button class="bt" ${fazer('participar')}>Quero participar</button></div></div>
+    <div class="nums"><div><b>${s.aprovado ? 5 : 4}</b>voluntários aprovados</div><div><b>${s.neusa ? 13 : 12}</b>pessoas cadastradas</div><div><b>${s.chamadoNovo ? 1 : 0}</b>${s.chamadoNovo ? 'chamado aberto' : 'chamados abertos'}</div><div><b>${s.concluida ? 1 : 0}</b>${s.concluida ? 'ocorrência atendida' : 'ocorrências atendidas'}</div></div>
+    <div class="dois"><table><tr><th>Zona</th><th>Voluntários</th><th>Pessoas</th></tr><tr><td>Barro Duro</td><td>${s.aprovado ? 4 : 3}</td><td>${s.neusa ? 7 : 6}</td></tr><tr><td>Laranjal</td><td>1</td><td>6</td></tr></table>
+    <section><b class="nome">Como participar</b><p>Cadastre-se no app, espere a aprovação da Defesa Civil e escolha onde ajudar.</p><p class="sec">Esta página mostra só totais. Nomes e endereços nunca aparecem aqui. Números de exemplo.</p></section></div></div>`,
+};
+
+// Interação do mockup: só muda o estado e redesenha. Não chama a API nem a IA.
+let s = inicial();
+const passos = [
+  ['Carla se cadastra como voluntária no celular', () => s.enviouCadastro],
+  ['A Defesa Civil aprova o cadastro no painel', () => s.aprovado],
+  ['A vizinha cadastra a Dona Neusa no celular', () => s.neusa],
+  ['A Defesa Civil abre o chamado a partir do aviso', () => s.chamadoNovo],
+  ['Carla marca que vai à casa da Dona Maria', () => s.interesse],
+  ['Sem sinal, ela registra foto e áudio (toque na faixa do topo do celular)', () => s.fila > 0 || s.recebido],
+  ['O sinal volta e o relato chega ao painel', () => s.recebido],
+  ['A Defesa Civil lê, decide e conclui', () => s.concluida],
+];
+const enviar = () => { s.fila = 0; s.recebido = true; s.app = 'fila'; };
+const acoes = {
+  nada() {}, cadastrar() { s.recusado = false; s.enviouCadastro = true; s.app = 'situacao'; s.painel = 'voluntarios'; },
+  aprovar() { s.aprovado = true; s.app = 'situacao'; },
+  recusar() { s.recusado = true; s.enviouCadastro = false; s.app = 'situacao'; }, interesse() { s.interesse = true; }, desistir() { s.interesse = false; },
+  foto() { s.foto = true; }, audio() { s.audio = true; },
+  sinal() { s.sinal = !s.sinal; if (s.sinal && s.fila) enviar(); },
+  salvar() { if (!s.foto && !s.audio) return; if (s.sinal) enviar(); else { s.fila = 1; s.app = 'fila'; } },
+  neusa() { s.neusa = true; s.app = 'protocolo'; }, abrir() { s.chamadoNovo = true; s.painel = 'chamados'; },
+  concluir() { s.concluida = true; }, participar() { s.app = 'cadastro'; },
+};
+const q = (x) => document.querySelector(x);
+function desenhar() {
+  q('#app').innerHTML = app[s.app](s);
+  q('#painel').innerHTML = painel[s.painel](s);
+  const atual = passos.findIndex(([, f]) => !f());
+  q('#passos').innerHTML = passos.map(([t, f], i) => `<li class="${f() ? 'feito' : i === atual ? 'atual' : ''}">${t}</li>`).join('');
+  document.querySelectorAll('[data-ir],[data-fazer]').forEach((e) => { if (e.tagName !== 'BUTTON') { e.tabIndex = 0; e.setAttribute('role', 'button'); } });
+}
+function agir(e) {
+  const a = e.target.closest('[data-ir],[data-fazer]'); if (!a) return;
+  if (a.dataset.ir) { const [onde, tela] = a.dataset.ir.split(':'); s[onde] = tela; } else acoes[a.dataset.fazer]();
+  desenhar();
+}
+document.addEventListener('click', agir);
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName !== 'BUTTON' && e.target.dataset && (e.target.dataset.ir || e.target.dataset.fazer)) { e.preventDefault(); agir(e); } });
+q('#zerar').onclick = () => { s = inicial(); desenhar(); };
+const caber = () => { q('#palco').style.zoom = innerWidth < 900 ? 1 : Math.min(1, (innerWidth - 48) / 1556); };
+addEventListener('resize', caber); caber(); desenhar();
+</script></body></html>

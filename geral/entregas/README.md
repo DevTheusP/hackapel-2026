@@ -1,0 +1,43 @@
+# Entregas do HACKAPEL 2026
+
+**Prazo: dom 13/12 às 15h30.** Enviar na área da equipe.
+
+## O que vai em cada campo da plataforma
+| Campo | Arquivo | Situação |
+|---|---|---|
+| Nome da solução | | **Equipe decidir.** Os arquivos usam "Plataforma NUPDEC" |
+| 1. Objetivos | `obrigatorias/1-objetivos.txt` | Pronto para colar |
+| 2. Apresentação do pitch | | **Não está nesta pasta.** Dá para usar `opcionais/matriz-swot.png` como slide extra |
+| 3. Links dos repositórios | `obrigatorias/3-links-repositorios.txt` | Pronto. **O repo é privado: a banca precisa de acesso** |
+| 4. Código-fonte | `obrigatorias/4-codigo-fonte.zip` | **Gerar de novo depois do code freeze** (o zip não vai para o git) |
+| 5. Wireframe | `obrigatorias/5-wireframe.pdf` | Pronto, com o fluxograma na página 2 |
+| 6. UX/Design | `obrigatorias/6-ux-design.pdf` | Pronto, com as personas no começo |
+
+## Exigidos pelo edital, sem campo na plataforma
+Citar no pitch. Os três também vão dentro do zip, em `entrega/`.
+- `obrigatorias/requisitos-funcionais.md`
+- `obrigatorias/uso-de-ia.md`
+- `obrigatorias/software-livre.md`
+
+## Opcionais
+| Item | Arquivo |
+|---|---|
+| Matriz SWOT | `opcionais/matriz-swot.pdf` e `.png` |
+| Personas | `opcionais/personas.pdf` |
+| Fluxograma | `opcionais/fluxograma.pdf` e `.png` |
+| Mockup navegável | `opcionais/mockup.html` (abre no navegador, sem internet; a IA é simulada) |
+
+## Antes de enviar
+- [ ] Nome escolhido em `fonte/config.mjs` e arquivos gerados de novo
+- [ ] Coluna "Situação" de `requisitos-funcionais.md` atualizada com o que ficou pronto
+- [ ] Objetivos conferidos com o que a demo mostra
+- [ ] Zip gerado depois do último commit
+- [ ] Acesso da banca ao repositório resolvido
+
+## Gerar de novo
+Rodar na raiz do repo. O primeiro precisa do Chrome ou Chromium.
+```bash
+node geral/entregas/fonte/gerar.mjs        # PDFs, PNGs e mockup
+bash geral/entregas/fonte/gerar-zip.sh     # código-fonte, a partir do último commit
+```
+As telas do wireframe, do UX e do mockup saem do mesmo arquivo: `fonte/telas.mjs`.

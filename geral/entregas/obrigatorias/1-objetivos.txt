@@ -1,0 +1,15 @@
+OBJETIVO GERAL
+
+Prototipar uma plataforma de software livre que ajude a Defesa Civil de Pelotas a mobilizar e coordenar os voluntários dos NUPDECs (Núcleos Comunitários de Proteção e Defesa Civil) antes e depois de eventos climáticos, para que as pessoas vulneráveis que não usam celular sejam retiradas a tempo nas enchentes e checadas depois das tempestades.
+
+OBJETIVOS ESPECÍFICOS
+
+1. Implementar o cadastro de voluntários, com aprovação da Defesa Civil, e o cadastro de pessoas vulneráveis por familiares, vizinhos ou voluntários, organizados por zona da cidade.
+
+2. Integrar ao painel da Defesa Civil os avisos públicos do INMET para Pelotas e o nível do canal, para apoiar a abertura de chamados de retirada antecipada (enchente) ou de checagem pós-evento (tempestade).
+
+3. Prototipar o aplicativo do voluntário com funcionamento sem internet: ele guarda as ocorrências no celular, mostra quantas pessoas já vão a cada casa e registra foto e áudio para enviar quando o sinal voltar.
+
+4. Validar a inteligência artificial que organiza o relato do voluntário em situação, necessidades, urgência e resumo, comparando o acerto dela com o de uma regra de palavras-chave em 148 relatos simulados. A IA sugere; a Defesa Civil decide.
+
+5. Prototipar a página pública de transparência do NUPDEC, com o que é, como participar e os totais de voluntários, pessoas cadastradas, chamados e ocorrências atendidas, sem expor dados pessoais.

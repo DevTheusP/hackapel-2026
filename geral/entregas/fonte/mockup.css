@@ -1,0 +1,4 @@
+body{background:#dfe6ed;padding:18px 24px}.cab{display:flex;justify-content:space-between;align-items:center;gap:20px}.cab h1{font-size:24px;color:var(--azul)}
+#passos{list-style:none;counter-reset:p;padding:0;margin:14px 0 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px 18px}#passos li{counter-increment:p;font-size:15px;color:var(--sec);padding-left:26px;position:relative}#passos li:before{content:counter(p);position:absolute;left:0;font-weight:600}#passos .atual{color:var(--tinta);font-weight:600}#passos .feito{color:var(--verde)}#passos .feito:before{content:"✓"}
+#palco{display:flex;gap:36px;align-items:flex-start;width:max-content;margin:0 auto}
+@media(max-width:899px){#passos{grid-template-columns:1fr}#palco{flex-direction:column;width:100%}#app{margin:auto}#painel{width:100%;overflow-x:auto}}

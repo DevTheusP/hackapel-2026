@@ -1,0 +1,8 @@
+Repositório único da solução (API, painel, aplicativo e IA):
+https://github.com/DevTheusP/hackapel-2026
+
+Pastas:
+api/        API e módulo de IA (NestJS)
+dashboard/  Painel da Defesa Civil e página pública (React)
+mobile/     Aplicativo do voluntário (React Native e Expo)
+ai/         Notebook para rodar o modelo de IA com GPU
