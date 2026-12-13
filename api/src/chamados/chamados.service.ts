@@ -329,9 +329,55 @@ export class ChamadosService {
         { raio_m, area_geojson: local.area as object },
       );
       chamado.raio_m = raio_m;
+      await this.tirarQuemFicouFora(id, local.contem);
       await this.buscaAtiva(chamado, busca_ativa_automatica);
     });
     return this.detalhe(id);
+  }
+
+  /**
+   * Raio menor: a busca deste chamado deixa de incluir quem ficou fora do raio novo, para
+   * o número "N pessoas num raio de X m" bater com o mapa. Só sai quem ninguém tocou ainda
+   * (aguardando, sem "Eu vou", sem relato, sem "ninguém atendeu"); quem já tem atendimento
+   * fica. A busca só é apagada se nenhum outro chamado a usa.
+   */
+  private async tirarQuemFicouFora(
+    origemId: number,
+    contem: (lat: number, lon: number) => boolean,
+  ) {
+    const ligadas = await this.origens.findBy({ origem_id: origemId });
+    if (!ligadas.length) return;
+    const buscas = await this.chamados.find({
+      select: { id: true, lat: true, lon: true, status: true },
+      where: { id: In(ligadas.map((l) => l.busca_id)) },
+    });
+    const fora = buscas.filter(
+      (b) =>
+        b.status === 'aguardando_atendimento' &&
+        b.lat !== null &&
+        b.lon !== null &&
+        !contem(b.lat, b.lon),
+    );
+    if (!fora.length) return;
+    const ids = fora.map((b) => b.id);
+    const [interesses, relatos, semResposta] = await Promise.all([
+      this.interesses.findBy({ chamado_id: In(ids) }),
+      this.relatos.findBy({ chamado_id: In(ids) }),
+      this.semAtendimento.findBy({ chamado_id: In(ids) }),
+    ]);
+    const tocadas = new Set(
+      [...interesses, ...relatos, ...semResposta].map((x) => x.chamado_id),
+    );
+    const soltar = ids.filter((i) => !tocadas.has(i));
+    if (!soltar.length) return;
+    await this.origens.delete({ origem_id: origemId, busca_id: In(soltar) });
+    const aindaUsadas = new Set(
+      (await this.origens.findBy({ busca_id: In(soltar) })).map(
+        (o) => o.busca_id,
+      ),
+    );
+    const apagar = soltar.filter((i) => !aindaUsadas.has(i));
+    if (apagar.length) await this.chamados.delete({ id: In(apagar) });
   }
 
   async aprovarBusca(id: number, aprovado_por: string) {

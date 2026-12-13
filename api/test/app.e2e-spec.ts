@@ -209,6 +209,28 @@ describe('API (e2e)', () => {
       .expect(200);
     expect(refeito.body).toMatchObject({ busca_ativa_total: 3, raio_m: 500 });
 
+    // Raio menor tira quem ninguém atendeu e ficou fora; o número volta a bater
+    const raioInicial = (
+      await chamar('get', `/chamados/${body.chamado_id}`, admin).expect(200)
+    ).body.raio_m;
+    const menor = await chamar(
+      'post',
+      `/chamados/${outro.body.chamado_id}/busca-ativa`,
+      admin,
+    )
+      .send({ raio_m: raioInicial })
+      .expect(200);
+    expect(menor.body).toMatchObject({ busca_ativa_total: 2 });
+    expect(menor.body.vulneraveis).toHaveLength(2);
+    // Volta ao raio maior para o resto do teste
+    await chamar(
+      'post',
+      `/chamados/${outro.body.chamado_id}/busca-ativa`,
+      admin,
+    )
+      .send({ raio_m: 500 })
+      .expect(200);
+
     const { body: lista } = await chamar(
       'get',
       '/chamados?origem=busca_ativa',
