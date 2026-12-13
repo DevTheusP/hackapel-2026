@@ -3,6 +3,7 @@ import type { Chamado, Pessoa } from '../api/tipos';
 import { useApp } from '../Contexto';
 import { Icone } from '../icones';
 import { MapaOffline } from '../mapa/MapaOffline';
+import { EtiquetasPessoa, NivelPrioridade, situacoesGraves } from './EtiquetasPessoa';
 import { ordenarParaVoluntario } from './ordem';
 import { useNavegacao } from '../navegacao';
 import { Aviso, Botao, Cartao, cor, Erro, Secao, Selo, Tela, Texto, useAcao } from '../ui';
@@ -28,15 +29,6 @@ const ACAO = {
 };
 
 const comIdade = (p: Pessoa) => (p.idade === null ? p.nome : `${p.nome}, ${p.idade} anos`);
-
-function condicoes(p: Pessoa): string[] {
-  return [
-    p.mora_sozinho && 'Mora sozinha',
-    p.acamado && 'Acamada',
-    p.mobilidade_reduzida && 'Dificuldade para andar',
-    p.deficiencia && 'Tem deficiência',
-  ].filter((x): x is string => Boolean(x));
-}
 
 /** "Rua X, 12 · Laranjal" já traz o bairro: não repete a zona. */
 function endereco(c: Chamado): string {
@@ -70,42 +62,27 @@ function motivos(c: Chamado): string[] {
   );
 }
 
-function SeloPrioridade({ c }: { c: Chamado }) {
-  const nivel = c.prioridade?.nivel;
-  if (nivel === 'vida')
-    return (
-      <Selo tipo="laranja" icone="alerta">
-        Prioridade máxima
-      </Selo>
-    );
-  if (nivel === 'alta') return <Selo tipo="amarelo">Prioridade alta</Selo>;
-  if (nivel === 'baixa')
-    return (
-      <Selo tipo="verde" icone="certo">
-        Visitada: está bem
-      </Selo>
-    );
-  return null;
-}
-
 const bloqueado = (c: Chamado) => c.liberado_em !== null && new Date(c.liberado_em) > new Date();
 
 function CartaoChamado({ c }: { c: Chamado }) {
   const { ir } = useNavegacao();
   const p = c.vulneravel;
   const busca = c.origem === 'busca_ativa' && p;
-  const porque = motivos(c);
-  const detalhe = porque.length
-    ? porque.join(' · ')
-    : p
-      ? condicoes(p).join(' · ') || ACAO[c.acao]
-      : c.descricao;
+  // Igual ao painel: situação grave em texto, condições nas etiquetas fixas
+  const graves = situacoesGraves(c);
+  const detalhe = graves.length ? graves.join(' · ') : p ? '' : c.descricao;
   return (
     <Cartao onPress={() => ir({ tela: 'chamado', chamado: c })}>
       <Texto tipo="grande" style={{ fontWeight: '700' }}>
         {busca ? comIdade(p) : c.titulo}
       </Texto>
-      {detalhe !== '' && <Texto numberOfLines={2}>{detalhe}</Texto>}
+      <NivelPrioridade c={c} />
+      {detalhe !== '' && (
+        <Texto numberOfLines={2} style={graves.length ? { color: '#a3201a', fontWeight: '700' } : undefined}>
+          {detalhe}
+        </Texto>
+      )}
+      {p && <EtiquetasPessoa p={p} />}
       <View style={s.linhaIcone}>
         <Icone nome="local" cor={cor.sec} tamanho={17} />
         <Texto tipo="sec" style={{ flex: 1 }} numberOfLines={1}>
@@ -113,7 +90,11 @@ function CartaoChamado({ c }: { c: Chamado }) {
         </Texto>
       </View>
       <View style={s.selos}>
-        <SeloPrioridade c={c} />
+        {c.prioridade?.nivel === 'baixa' && (
+          <Selo tipo="verde" icone="certo">
+            Visitada: está bem
+          </Selo>
+        )}
         {(!c.eu_tenho_interesse || c.interessados > 1) && <SeloInteresse c={c} />}
         {bloqueado(c) && (
           <Selo tipo="amarelo" icone="relogio">
@@ -214,7 +195,6 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
   const vou = c.eu_tenho_interesse;
   const marcar = (interesse: boolean) =>
     void executar(() => registrar(c, { tipo: 'interesse', dados: { interesse } }));
-  const lista = p ? condicoes(p) : [];
 
   return (
     <Tela
@@ -279,19 +259,11 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
         </Aviso>
       )}
       {p && <AntesDeIr p={p} />}
-      {p && (p.observacao || lista.length > 0) && (
+      {p && (
         <Cartao>
           <Texto tipo="forte">Antes de bater na porta</Texto>
           {p.observacao && <Texto tipo="grande">{p.observacao}</Texto>}
-          {lista.length > 0 && (
-            <View style={s.selos}>
-              {lista.map((t) => (
-                <Selo key={t} tipo="cinza">
-                  {t}
-                </Selo>
-              ))}
-            </View>
-          )}
+          <EtiquetasPessoa p={p} />
         </Cartao>
       )}
       <Cartao>

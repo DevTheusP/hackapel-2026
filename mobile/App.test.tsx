@@ -333,8 +333,11 @@ describe('App', () => {
       },
     ];
     await render(<App />);
-    expect(await screen.findByText('Prioridade máxima')).toBeOnTheScreen();
-    expect(screen.getByText('Ninguém atendeu há 2 horas · Mora sozinha')).toBeOnTheScreen();
+    // Cartão igual ao painel: nível, situação grave e as 4 condições fixas
+    expect(await screen.findByText('PRIORIDADE MÁXIMA')).toBeOnTheScreen();
+    expect(screen.getByText('Ninguém atendeu há 2 horas')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Sozinha: sim')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Acamada: não')).toBeOnTheScreen();
     await tocar(/Maria, 82 anos/);
     expect(screen.getAllByText('Ninguém atendeu há 2 horas · Mora sozinha')).toHaveLength(1);
     expect(screen.getByText('Prioridade máxima')).toBeOnTheScreen();
