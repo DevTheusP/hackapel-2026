@@ -37,6 +37,7 @@
 | filipe | Codex | Configuração da API do Android, roteiro de ensaio e simulação das chamadas HTTP com vídeo MP4 sintético em banco descartável. Sem gravação nativa. |
 | filipe | Codex | Ajustes visuais do app de campo com a prévia NUPDEC Mobile. Validação em React Native Web com dados fictícios e conferência do fluxo web com Playwright e API local. |
 | filipe | Codex | Diagnóstico e correção da lista offline após uma visita sem resposta. Testes com banco em memória, rede simulada e reconexão. |
+| filipe | Codex | Integração da validação de avisos do INMET ao visual atualizado do painel, com testes de disponibilidade e de abertura manual de chamados. |
 | DevTheusP | Antigravity | Implementação da tarefa 2.1 no painel (`dashboard/src/paginas/ChamadoDetalhe.tsx`, `dashboard/src/api/tipos.ts`, `dashboard/src/App.test.tsx`): bloco `sugestao_ia`, botões "Concluir" e "Manter ativo" pré-preenchidos, histórico de comentários, transcrição e resumo dos relatos. |
 | Equipe web | Codex | Mapeamento das telas do protótipo para componentes React e rotas da API, com prioridades para a demo. |
 | Celina | Codex | 4.1 · Leitura do arquivo Figma local, implementação do visual do painel e comparação por capturas do navegador com dados fictícios. |

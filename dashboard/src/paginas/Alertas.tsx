@@ -7,7 +7,9 @@ import { Erro, Espera, Modal, Topo } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 
 export default function Alertas() {
-  const { dados, erro } = useDados<Dados>('/alertas', 60000)
+  const { dados: ultimaConsulta, erro } = useDados<Dados>('/alertas', 60000)
+  // Não ofereça uma ação sobre um alerta antigo se a atualização falhou.
+  const dados = erro ? undefined : ultimaConsulta
   const { dados: zonas } = useDados<Zonas>('/zonas')
   const [selecionado, selecionar] = useState<string | null>(null)
   const aviso = dados?.avisos.find(a => a.codigo === selecionado)
@@ -32,9 +34,7 @@ export default function Alertas() {
                 ))}
               </tbody>
             </table>
-            {!dados.avisos.length && <p className="sem-avisos">
-              {dados.fonte === 'indisponivel' ? 'INMET indisponível. Consulte alertas2.inmet.gov.br.' : 'Nenhum aviso em vigor para Pelotas.'}
-            </p>}
+            <EstadoDosAvisos dados={dados} />
           </>
         )}
       </section>
@@ -42,7 +42,8 @@ export default function Alertas() {
         <Modal titulo="Alertas do INMET" aoFechar={() => selecionar(null)}>
           {!dados ? <Espera erro={erro} /> : (
             <>
-              <p className="sec">Fonte: INMET. Consultado em {data(dados.atualizado_em)}.</p>
+              <p className="sec">Última consulta ao INMET em {data(dados.atualizado_em)}.</p>
+              <EstadoDosAvisos dados={dados} />
               {dados.avisos.length > 0 && (
                 <select aria-label="Aviso" value={selecionado} onChange={e => selecionar(e.target.value)}>
                   <option value="">Selecione um aviso para abrir um chamado</option>
@@ -62,6 +63,21 @@ export default function Alertas() {
       )}
     </>
   )
+}
+
+function EstadoDosAvisos({ dados }: { dados: Dados }) {
+  if (dados.fonte === 'indisponivel') {
+    return (
+      <p className="sem-avisos" role="alert">
+        INMET indisponível.{' '}
+        <a href="https://alertas2.inmet.gov.br/" target="_blank" rel="noreferrer">
+          Consultar o portal do INMET
+        </a>
+      </p>
+    )
+  }
+  if (dados.avisos.length) return null
+  return <p className="sem-avisos">Nenhum aviso em vigor para Pelotas.</p>
 }
 
 function CartaoAviso({ a, zonas }: { a: Aviso; zonas: Zona[] }) {
