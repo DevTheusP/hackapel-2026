@@ -20,6 +20,17 @@
 | DevTheusP | Claude Code | Urgência = IA OU palavra-chave de risco (`URGENCIA` em `resumo.ts`, lista ampliada com falta de ar, dor no peito etc.) | Concluído. 14 unitários + 5 e2e OK. Reteste nos 148 relatos: 15/15 urgências, 1 alarme falso; relato inteiro 75,7%. Doc atualizado avisando que a lista foi ampliada depois de ver o erro. |
 | edmar | Claude Code | Pasta `geral/entregas/`: objetivos, links, zip, wireframe, UX/Design, RFs, uso de IA, software livre e opcionais (SWOT, personas, fluxograma, mockup navegável) | Concluído, menos a apresentação do pitch. Mockup testado no fluxo inteiro (8 passos); código do zip instalado em pasta limpa com lint, tipos e testes OK. Pendente: nome da solução, acesso da banca ao repo, gerar o zip de novo após o code freeze, atualizar a situação dos RFs. |
 | godinhojoao | Claude Code | `geral/docs/features.md`: funcionalidades e dados de cada tela do dashboard e do mobile (foco: busca ativa automática a partir de chamados por integração), CRUD por entidade, login (admin e voluntário), exclusão definitiva (LGPD) e rotas que faltam na API; termos de uso em `geral/docs/termos-de-uso.md` | Concluído. Conferido com `contract.md`, `geral/docs/mock/` e o código das apps. Pendente: trilha 2 pôr login, `DELETE`, aceite dos termos e mobile em Expo no contrato; Prefeitura preencher os [confirmar] dos termos; **vídeo comprimido com `react-native-compressor` não roda no Expo Go** (build local, regra em `mobile/AGENTS.md`); confirmar licenças do compressor e do ffmpeg. |
+| Celina | Codex | Explorar três conceitos da página pública NUPDEC no Figma | Em andamento |
+| Celina | Codex | [Página pública NUPDEC](https://www.figma.com/design/XExj4CZixqrT3xlkkaaY28) | Três conceitos desktop revisados visualmente no Figma com dados sintéticos. Pendente escolher a direção. |
+| Celina | Codex | Prototipar cadastro e aprovação de voluntários pela Defesa Civil no Figma | Em andamento |
+| Celina | Codex | [Painel da Defesa Civil](https://www.figma.com/design/XExj4CZixqrT3xlkkaaY28?node-id=8-2) | Seis telas revisadas e 15 interações verificadas. Cadastro direto pelo painel é proposta adicional ao RF1, sem implementação. |
+| Celina | Codex | Simplificar a navegação e ligar Voluntários, Alertas e Chamados no Figma | Em andamento |
+| Celina | Codex | Painel simplificado no Figma | Três abas ligadas e fluxos revisados visualmente. Busca, filtros, cadastros, alertas e chamados simulados com dados fictícios. Sem integração com a API. |
+| Celina | Codex | Ficha única no Figma | Mantida a ficha de Ana Costa e verificado o acesso pela lista. |
+| Celina | Codex | Conferência visual do menu público | Três conceitos no Figma, sem conexões no menu. Falta destino para Participar. O frontend local ainda exibe apenas o estado da API. |
+| Celina | Codex | Versão local editável do protótipo em .fig e navegação pública | Em andamento |
+| Celina | Codex | [Protótipo local](wireframe/NUPDEC-Pelotas.fig) e [prévia pública](wireframe/NUPDEC-previa.png) | Reaberto localmente com OpenPencil. 28 quadros e 225 interações com destinos válidos. Menu público conectado, incluindo Participar. Importação no Figma oficial ainda não testada. |
+| Celina | Codex | Integração do wireframe à main | Conflitos resolvidos. Registros dos dois lados preservados e arquivo .fig idêntico ao original. |
 
 ## Quadro
 - [x] Desafio registrado em `docs/challenge.md`
