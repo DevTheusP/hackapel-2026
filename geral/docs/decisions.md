@@ -36,3 +36,4 @@
 | 13/12 ~02:55 | Volta o emulador: a gravação precisa sair de um PC da equipe e ninguém tem celular aqui. SDK Android baixado no PC do DevTheusP. Substitui a decisão de 13/12 ~02:50 | DevTheusP |
 | 13/12 ~03:35 | O painel guarda a sessão na aba para permitir F5 nas telas internas. Entrar por Defesa Civil, `/admin` ou `/login` encerra a sessão anterior e pede as credenciais. | Celina |
 | 13/12 ~03:35 | Para falas sem informação sobre a visita, a sugestão de inconclusivo usa o motivo neutro da regra. O teste com Qwen ligado ficou para o ensaio 6.2. | Celina |
+| 13/12 ~04:40 | Prioridade da busca ativa vira código: risco à vida primeiro (urgência, "Ninguém atendeu", relatos divergentes), depois vulnerabilidade × evento, depois contexto; pesos [estimativa] na U9 do `pendente.md`; raio por categoria também entra. Mesma ordem no app e no painel | DevTheusP |
