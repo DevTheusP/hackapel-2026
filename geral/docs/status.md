@@ -24,9 +24,19 @@
 - [x] Desafio registrado em `docs/challenge.md`
 - [x] Eixo escolhido (Rede Vital)
 - [ ] Contrato congelado
+- [x] Esqueleto das 3 apps com testes (API, painel e app)
 - [ ] Fluxo ponta a ponta funcionando
-- [ ] IA agregada funcionando (com fallback)
+- [x] IA agregada funcionando (com fallback): resumo do relato na API (`POST /ia/resumir`)
+- [x] IA medida contra o fallback (`geral/docs/avaliacao-ia.md`)
+- [ ] Transcrição do áudio (Whisper) na API
 - [ ] Entregas obrigatórias completas
+  - [x] 1. Objetivos
+  - [ ] 2. Apresentação do pitch
+  - [ ] 3. Links dos repositórios (texto pronto; falta o acesso da banca)
+  - [ ] 4. Código-fonte em .zip (script pronto; gerar de novo após o code freeze)
+  - [x] 5. Wireframe
+  - [x] 6. UX/Design
+- [ ] Nome da solução escolhido
 - [ ] Deck pronto
 - [ ] Pitch ensaiado no mínimo 3x cronometrado (<= 5 min)
 - [ ] Vídeo de reserva da demo gravado
