@@ -154,7 +154,8 @@ A IA **organiza** o relato e **sugere a decisão** do chamado. Não prioriza e n
 
 ## Alertas
 - INMET `https://apiprevmet3.inmet.gov.br/avisos/ativos`, filtrando o geocode `4314407` (Pelotas). Citar a fonte.
-- Nível do canal: FURG / Portos RS. Limite de 8 s por fonte, cache de 5 min. Fonte fora do ar vira `indisponivel`.
+- A API consulta o INMET e a FURG / Portos RS em paralelo. O painel espera até 2 s pelas fontes. Se o INMET não responder a tempo, recebe `fonte: indisponivel` e `avisos: []`. Se a medição do canal atrasar, recebe `nivel_canal: null`. A outra fonte continua disponível.
+- Cada consulta externa pode continuar por até 8 s. Uma resposta que chegar depois dos 2 s fica disponível na próxima leitura. A API guarda cada resultado por 5 min. Se a consulta falhar, tenta novamente na primeira leitura após 30 s. Sem resposta do INMET, `POST /alertas/chamado` devolve 502 e não cria chamado.
 
 ## Portas e variáveis
 | Serviço | Porta |

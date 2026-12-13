@@ -22,6 +22,8 @@ const PELOTAS = '4314407';
 const URL_INMET = 'https://apiprevmet3.inmet.gov.br/avisos/ativos';
 const URL_CANAL = 'https://api-medidas-porto-7bni.onrender.com/dados/sensor_7';
 const CACHE_MS = 5 * 60 * 1000;
+const RETENTATIVA_MS = 30_000;
+const ESPERA_PAINEL_MS = 2_000;
 
 const listaOuTexto = z
   .union([z.array(z.string()), z.string()])
@@ -71,24 +73,34 @@ type Alertas = {
 @Injectable()
 export class AlertasService {
   private readonly logger = new Logger(AlertasService.name);
-  private cache?: { ate: number; valor: Promise<Alertas> };
+  private readonly inmet = comCache(
+    () => this.avisosDoInmet(),
+    (erro) => this.logger.warn(`INMET fora do ar: ${String(erro)}`),
+  );
+  private readonly canal = comCache(
+    () => this.nivelDoCanal(),
+    (erro) => this.logger.warn(`Nível do canal fora do ar: ${String(erro)}`),
+  );
 
   constructor(
     private readonly geo: GeoService,
     private readonly integracoes: IntegracoesService,
   ) {}
 
-  ler(): Promise<Alertas> {
-    if (!this.cache || this.cache.ate < Date.now())
-      this.cache = { ate: Date.now() + CACHE_MS, valor: this.buscar() };
-    return this.cache.valor;
+  async ler(): Promise<Alertas> {
+    const [inmet, canal] = await Promise.all([this.inmet(), this.canal()]);
+    return {
+      fonte: inmet.valor === null ? 'indisponivel' : 'inmet',
+      atualizado_em: inmet.consultadoEm,
+      avisos: inmet.valor ?? [],
+      nivel_canal: canal.valor,
+    };
   }
 
   /** Transforma o aviso em chamado para uma zona. Quem decide é a Defesa Civil. */
   async criarChamado(codigo: string, zona_id: number) {
-    const { avisos, fonte } = await this.ler();
-    if (fonte === 'indisponivel')
-      throw new BadGatewayException('O INMET não respondeu');
+    const { valor: avisos } = await this.inmet();
+    if (avisos === null) throw new BadGatewayException('O INMET não respondeu');
     const aviso = avisos.find((a) => a.codigo === codigo);
     if (!aviso) throw new NotFoundException('Aviso não encontrado');
     const zona = this.geo.nomeDaZona(zona_id);
@@ -109,26 +121,6 @@ export class AlertasService {
           aviso.acao_sugerida === 'checagem_pos_evento' ? aviso.fim : null,
       }),
     );
-  }
-
-  private async buscar(): Promise<Alertas> {
-    const [avisos, nivel_canal] = await Promise.all([
-      this.avisosDoInmet().catch((erro: unknown) => {
-        this.logger.warn(`INMET fora do ar: ${String(erro)}`);
-        this.cache = undefined; // tenta de novo na próxima chamada
-        return null;
-      }),
-      this.nivelDoCanal().catch((erro: unknown) => {
-        this.logger.warn(`Nível do canal fora do ar: ${String(erro)}`);
-        return null;
-      }),
-    ]);
-    return {
-      fonte: avisos ? 'inmet' : 'indisponivel',
-      atualizado_em: agora(),
-      avisos: avisos ?? [],
-      nivel_canal,
-    };
   }
 
   private async avisosDoInmet(): Promise<Aviso[]> {
@@ -167,6 +159,43 @@ export class AlertasService {
       fonte: 'FURG / Portos RS',
     };
   }
+}
+
+type Leitura<T> = { valor: T | null; consultadoEm: string };
+
+/** Cada fonte compartilha uma consulta. O painel pode sair antes da resposta
+ * sem cancelar a requisição nem perder um resultado que chegue depois. */
+function comCache<T>(
+  buscar: () => Promise<T>,
+  registrarErro: (erro: unknown) => void,
+) {
+  let ate = 0;
+  let leitura: Promise<Leitura<T>> | undefined;
+  return () => {
+    if (leitura && Date.now() < ate) return leitura;
+
+    const consultadoEm = agora();
+    ate = Date.now() + CACHE_MS;
+    const resultado = buscar()
+      .then((valor) => ({ valor, consultadoEm }))
+      .catch((erro: unknown) => {
+        registrarErro(erro);
+        ate = Date.now() + RETENTATIVA_MS;
+        return { valor: null, consultadoEm };
+      });
+    leitura = new Promise<Leitura<T>>((resolver) => {
+      const limite = setTimeout(
+        () => resolver({ valor: null, consultadoEm }),
+        ESPERA_PAINEL_MS,
+      );
+      void resultado.then((dados) => {
+        clearTimeout(limite);
+        leitura = resultado;
+        resolver(dados);
+      });
+    });
+    return leitura;
+  };
 }
 
 async function lerJson(url: string): Promise<unknown> {
