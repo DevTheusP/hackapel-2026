@@ -240,6 +240,7 @@ def resumir(texto: str) -> tuple[dict, str]: ...                    # (resumo, o
 ```
 - **Transcrição:** `faster-whisper`, modelo `small`, `language="pt"`, CPU com `compute_type="int8"`. Pesos em `models/` (fora do git). Carrega uma vez ao subir. Nunca lança exceção.
 - **Resumo:** Ollama em `OLLAMA_URL`, `qwen3:4b`, `format` = JSON schema do resumo, `temperature 0`, `think: false`, timeout de 20 s. Prompt em `ai/prompt.md` com 3 exemplos e a ordem de **não inventar** (o que o relato não diz vira `null`).
+- **Onde roda o Ollama:** no dev e na demo, em um Colab com GPU (`ai/colab/ollama-colab.ipynb`); o notebook imprime o link do túnel para colocar em `OLLAMA_URL`. A instalação oficial continua local (`ollama pull qwen3:4b`). Só dado sintético vai ao Colab.
 - `AI_MODE=fallback` força o fallback (sem Ollama e sem Whisper). **Nunca lança exceção.**
 - **Fallback do resumo:** palavras-chave e regex (`remédio`, `água`, `sem luz`, `tirar de casa|remover`, `não encontrei|ninguém em casa`, `está bem|tudo certo`, `passando mal|desmaiou|sangrando` → `urgencia_mencionada`). É também a linha de base da avaliação.
 - **Avaliação:** `ai/eval/relatos.jsonl` (40 relatos sintéticos `{texto, esperado}`, com negação, gíria e relato confuso). `ai/eval/avaliar.py` imprime o % de campos corretos da IA e do fallback. Mais 5 áudios gravados pela equipe com o texto de referência para medir a transcrição [a medir]. Os números vão para o pitch.
