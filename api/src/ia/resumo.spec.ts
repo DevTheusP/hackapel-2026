@@ -1,0 +1,43 @@
+import { resumirPorRegra, resumoSchema } from './resumo.js';
+
+// Texto fixo da demo (docs/contract.md, "Textos fixos da demo")
+const AUDIO_DA_CARLA =
+  'Cheguei na casa da Dona Maria, ela está bem, mas caiu uma árvore no pátio, a luz está cortada e ela está sem o remédio da pressão, precisa que alguém traga hoje';
+
+describe('resumirPorRegra (fallback da IA)', () => {
+  it('organiza o relato fixo da demo como o contrato espera', () => {
+    const resumo = resumirPorRegra(AUDIO_DA_CARLA);
+    expect(resumo).toMatchObject({
+      situacao: 'precisa_ajuda',
+      pessoas_no_local: 1,
+      necessidades: ['remedio'],
+      urgencia_mencionada: false,
+    });
+    expect(() => resumoSchema.parse(resumo)).not.toThrow();
+  });
+
+  it('marca ninguém em casa como nao_encontrado', () => {
+    expect(
+      resumirPorRegra('Bati na porta e não encontrei ninguém.'),
+    ).toMatchObject({
+      situacao: 'nao_encontrado',
+      pessoas_no_local: 0,
+      necessidades: [],
+    });
+  });
+
+  it('detecta urgência', () => {
+    const resumo = resumirPorRegra('O seu Pedro desmaiou e está sem água');
+    expect(resumo.urgencia_mencionada).toBe(true);
+    expect(resumo.necessidades).toEqual(['agua']);
+    expect(resumo.situacao).toBe('precisa_ajuda');
+  });
+
+  it('não inventa: relato vago vira null', () => {
+    expect(resumirPorRegra('Passei na rua.')).toMatchObject({
+      situacao: null,
+      pessoas_no_local: null,
+      necessidades: [],
+    });
+  });
+});
