@@ -4,17 +4,30 @@ import { api } from '../api/cliente.ts'
 import type { ChamadoDetalhe as Detalhe, Comentario } from '../api/tipos.ts'
 import BuscaPessoa from '../comum/BuscaPessoa.tsx'
 import Mapa, { type Poligono, type Ponto } from '../comum/Mapa.tsx'
-import { ACAO, condicoes, data, estaAberto, maiuscula, ORIGEM, plural, STATUS } from '../comum/textos.ts'
+import {
+  ACAO,
+  condicoes,
+  COR_RESULTADO,
+  data,
+  estaAberto,
+  maiuscula,
+  naoEncerrado,
+  ORIGEM,
+  plural,
+  RESULTADO,
+  STATUS,
+} from '../comum/textos.ts'
 import { Erro, Espera, SeloStatus, Topo } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 import { BuscaAtiva } from './chamado/BuscaAtiva.tsx'
-import { Concluir, ManterAtivoModal, PainelDecisao } from './chamado/Decisao.tsx'
+import { Concluir, DevolverModal } from './chamado/Acoes.tsx'
 import { CartaoRelato } from './chamado/Relato.tsx'
 import { Apoio } from './VulneravelDetalhe.tsx'
 
 const COR_STATUS = {
   aguardando_atendimento: '#b93c0a',
   em_andamento: '#1f5a94',
+  encaminhado: '#b93c0a',
   concluido_sucesso: '#17693f',
   concluido_inconclusivo: '#667482',
 }
@@ -39,9 +52,10 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
     status: 'concluido_sucesso' | 'concluido_inconclusivo'
     observacao: string
   } | null>(null)
-  const [mantendoAtivo, setMantendoAtivo] = useState(false)
+  const [devolvendo, setDevolvendo] = useState(false)
   const aberto = estaAberto(c.status)
-  const sugestao = c.sugestao_ia ?? null
+  const pendente = naoEncerrado(c.status)
+  const encaminhado = c.status === 'encaminhado'
   const comentarios = c.comentarios ?? []
   const buscasAbertas =
     c.origem === 'busca_ativa' ? 0 : c.busca_ativa_total - c.busca_ativa_concluidos
@@ -89,35 +103,39 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
       <Topo titulo={c.titulo} voltar={{ para: '/admin/chamados', rotulo: 'Chamados' }}>
         <SeloStatus status={c.status} />
         {c.sem_atendimento && aberto && <span className="selo amarelo">Ninguém atendeu</span>}
-        {aberto && !sugestao && (
+        {c.resultado && (
+          <span className={`selo ${COR_RESULTADO[c.resultado]}`}>Voluntário: {RESULTADO[c.resultado]}</span>
+        )}
+        {pendente && (
           <>
             <button className="bt" onClick={() => setConcluindo({ status: 'concluido_sucesso', observacao: '' })}>
               Concluir
             </button>
-            {c.relatos.length > 0 && (
-              <button className="bt sec2" onClick={() => setMantendoAtivo(true)}>
-                Manter ativo
+            {encaminhado && (
+              <button className="bt sec2" onClick={() => setDevolvendo(true)}>
+                Devolver aos voluntários
               </button>
             )}
           </>
         )}
       </Topo>
-      {aberto && !sugestao && buscasAbertas > 0 && (
+      {encaminhado && (
+        <div className="destaque" role="status">
+          <span>
+            <strong>O voluntário foi, não conseguiu resolver e encaminhou para a Defesa Civil.</strong> Veja o
+            relato abaixo. Conclua quando resolver, ou devolva aos voluntários para outra visita.
+          </span>
+        </div>
+      )}
+      {aberto && buscasAbertas > 0 && (
         <p className="sec" aria-label="O que acontece com as buscas">
           <strong>Concluir</strong> fecha só este chamado: as{' '}
           {plural(buscasAbertas, 'busca ativa aberta', 'buscas ativas abertas')} continuam e cada uma
-          é decidida no próprio detalhe.
-          {c.relatos.length > 0 && (
-            <>
-              {' '}
-              <strong>Manter ativo</strong> deixa este chamado em andamento com um comentário.
-            </>
-          )}
+          é resolvida pelo voluntário que for até a casa.
         </p>
       )}
       <Erro>{acao.erro ?? erro}</Erro>
       {state?.semLocal && <Erro>Não achamos esse local no mapa. O chamado foi criado sem busca ativa.</Erro>}
-      <PainelDecisao c={c} recarregar={recarregar} />
       {c.origem === 'busca_ativa' && !c.enviado && aberto && (
         <div className="destaque">
           <span>
@@ -215,7 +233,7 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
           recarregar={recarregar}
         />
       )}
-      {mantendoAtivo && <ManterAtivoModal id={c.id} fechar={() => setMantendoAtivo(false)} recarregar={recarregar} />}
+      {devolvendo && <DevolverModal id={c.id} fechar={() => setDevolvendo(false)} recarregar={recarregar} />}
     </>
   )
 }
@@ -280,9 +298,21 @@ function Pessoa({ c, enviando, ligar }: { c: Detalhe; enviando: boolean; ligar: 
       <p className="sec">
         {v.endereco} · {v.protocolo}
       </p>
-      <p>
-        Apoio: <Apoio nome={v.apoio_nome} contato={v.apoio_contato} />
-      </p>
+      <div className="destaque" style={{ display: 'block' }}>
+        <p style={{ margin: 0 }}>
+          <strong>Apoio:</strong> <Apoio nome={v.apoio_nome} contato={v.apoio_contato} />
+        </p>
+        {v.apoio_contato ? (
+          <p className="sec" style={{ margin: '6px 0 0' }}>
+            Ligue para o apoio antes de mandar voluntários: pode ser que a pessoa já esteja bem. Se ninguém
+            atender, o voluntário vai até a casa. O sistema não liga nem avisa ninguém sozinho.
+          </p>
+        ) : (
+          <p className="sec" style={{ margin: '6px 0 0' }}>
+            Sem apoio cadastrado: só a visita do voluntário confirma como a pessoa está.
+          </p>
+        )}
+      </div>
       {c.origem !== 'busca_ativa' && (
         <button className="liso" disabled={enviando} onClick={() => ligar(null)}>
           Desligar do chamado

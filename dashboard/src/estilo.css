@@ -207,7 +207,7 @@ fieldset {
   gap: 12px;
 }
 .linha.categoria {
-  grid-template-columns: 1fr 1.6fr auto;
+  grid-template-columns: 1fr 1.6fr 8rem auto;
   width: 100%;
 }
 .erro {

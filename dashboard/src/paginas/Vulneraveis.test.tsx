@@ -38,7 +38,6 @@ const busca = (id: number, vulneravel_id: number, extra: Partial<Chamado>) =>
     status: 'em_andamento',
     enviado: true,
     sem_atendimento: false,
-    sugestao_ia: null,
     criado_em: '2026-12-13T02:48:00.000Z',
     ...extra,
   }) as Chamado
@@ -71,15 +70,7 @@ describe('Pessoas vulneráveis (U8)', () => {
       '/chamados': [
         // a busca mais nova (id maior) é a que vale
         busca(5, 1, { status: 'concluido_sucesso' }),
-        busca(9, 1, {
-          sugestao_ia: {
-            decisao: 'concluido_sucesso',
-            motivo: 'Está bem',
-            origem: 'ia',
-            relato_id: 'r1',
-            criado_em: '2026-12-13T03:00:00.000Z',
-          },
-        }),
+        busca(9, 1, { status: 'encaminhado', resultado: 'nao_resolvido' }),
         busca(6, 3, { status: 'aguardando_atendimento' }),
       ],
     })
@@ -90,7 +81,7 @@ describe('Pessoas vulneráveis (U8)', () => {
     )
 
     const maria = (await screen.findByText('Maria, 80 anos')).closest('tr')!
-    expect(await within(maria).findByText('Precisa de decisão')).toBeInTheDocument()
+    expect(await within(maria).findByText('Encaminhada à Defesa Civil')).toBeInTheDocument()
     expect(within(maria).getByRole('link', { name: 'Abrir chamado' })).toHaveAttribute(
       'href',
       '/admin/chamados/9',

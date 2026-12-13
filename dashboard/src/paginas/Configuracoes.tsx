@@ -40,8 +40,8 @@ function Formulario({ inicial }: { inicial: Configuracao }) {
       <section className="bloco">
         <h2>Busca ativa</h2>
         <Campo
-          rotulo="Raio da busca (m)"
-          ajuda="Distância em volta do ponto ou da rua do chamado. Cada chamado pode trazer o seu."
+          rotulo="Raio geral da busca (m)"
+          ajuda="Distância em volta do ponto ou da rua do chamado. Vale para as categorias sem raio próprio (abaixo). Cada chamado pode trazer o seu."
         >
           <input
             className="curto"
@@ -51,6 +51,20 @@ function Formulario({ inicial }: { inicial: Configuracao }) {
             max={5000}
             value={c.busca_ativa_raio_m || ''}
             onChange={(e) => mudar({ busca_ativa_raio_m: Number(e.target.value) })}
+          />
+        </Campo>
+        <Campo
+          rotulo="Intervalo entre visitas (dias)"
+          ajuda="Não mandar nova busca ativa para quem foi visto há menos de X dias (resolvido ou não resolvido). Inconclusivo não conta. 0 = sempre manda."
+        >
+          <input
+            className="curto"
+            type="number"
+            required
+            min={0}
+            max={365}
+            value={c.reatendimento_dias ?? 0}
+            onChange={(e) => mudar({ reatendimento_dias: Number(e.target.value) })}
           />
         </Campo>
         <fieldset>
@@ -76,7 +90,8 @@ function Formulario({ inicial }: { inicial: Configuracao }) {
         </fieldset>
       </section>
       <section className="bloco">
-        <h2>Categorias e o que o voluntário faz em cada uma</h2>
+        <h2>Categorias: o que o voluntário faz e o raio de cada uma</h2>
+        <p className="sec">Raio vazio: usa o raio geral.</p>
         {c.categorias.map((cat, i) => (
           <div key={i} className="linha categoria">
             <input
@@ -97,6 +112,17 @@ function Formulario({ inicial }: { inicial: Configuracao }) {
                 </option>
               ))}
             </select>
+            <input
+              className="curto"
+              type="number"
+              min={10}
+              max={5000}
+              placeholder="Raio geral"
+              aria-label={`Raio da categoria ${cat.nome} (m)`}
+              title="Raio da busca ativa desta categoria, em metros"
+              value={cat.raio_m ?? ''}
+              onChange={(e) => mudarCategoria(i, { raio_m: e.target.value ? Number(e.target.value) : null })}
+            />
             <button
               type="button"
               className="liso"
@@ -111,7 +137,7 @@ function Formulario({ inicial }: { inicial: Configuracao }) {
           type="button"
           className="liso"
           onClick={() =>
-            mudar({ categorias: [...c.categorias, { nome: '', acao: 'checagem_pos_evento' }] })
+            mudar({ categorias: [...c.categorias, { nome: '', acao: 'checagem_pos_evento', raio_m: null }] })
           }
         >
           Incluir categoria

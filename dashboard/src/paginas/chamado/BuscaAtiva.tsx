@@ -1,37 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../../api/cliente.ts'
-import type { ChamadoDetalhe as Detalhe, DecisaoSugerida, Relato, SugestaoIa } from '../../api/tipos.ts'
-import { estaAberto, plural } from '../../comum/textos.ts'
-import { Erro, SeloStatus } from '../../comum/ui.tsx'
-import { useAcao } from '../../comum/useDados.ts'
+import type { ChamadoDetalhe as Detalhe } from '../../api/tipos.ts'
+import { COR_RESULTADO, estaAberto, plural, RESULTADO } from '../../comum/textos.ts'
+import { SeloStatus } from '../../comum/ui.tsx'
 
-const DECISAO: Record<DecisaoSugerida, string> = {
-  concluido_sucesso: 'Concluir com sucesso',
-  concluido_inconclusivo: 'Inconclusivo: nova visita',
-  manter_em_andamento: 'Manter em andamento',
-}
-
-const COR_DECISAO: Record<DecisaoSugerida, string> = {
-  concluido_sucesso: 'verde',
-  concluido_inconclusivo: 'amarelo',
-  manter_em_andamento: 'azul',
-}
-
-type EstadoBusca = 'sem_voluntario' | 'em_campo' | 'decisao' | 'encerradas'
-
-function temAlerta(r: Relato): boolean {
-  const s = r.resumo
-  if (!s) return false
-  return s.urgencia_mencionada || s.situacao === 'precisa_ajuda' || s.necessidades.length > 0
-}
-
-/** Mesma regra da tela de decisão: outro relato com urgência ou pedido de ajuda diverge da conclusão. */
-function temDivergencia(det: Detalhe | undefined): boolean {
-  const s = det?.sugestao_ia
-  if (!s || s.decisao === 'manter_em_andamento') return false
-  return det.relatos.some((r) => r.id !== s.relato_id && temAlerta(r))
-}
+type EstadoBusca = 'sem_voluntario' | 'em_campo' | 'encaminhadas' | 'encerradas'
 
 function ehDetalhe(v: unknown): v is Detalhe {
   return Boolean(v && typeof v === 'object' && !Array.isArray(v) && typeof (v as Detalhe).id === 'number')
@@ -65,8 +39,6 @@ export function BuscaAtiva({
 }) {
   const [raio, setRaio] = useState(String(c.raio_m ?? ''))
   const [detalhes, setDetalhes] = useState<Record<number, Detalhe>>({})
-  const [confirmando, setConfirmando] = useState<number | null>(null)
-  const acao = useAcao()
 
   const ids = c.vulneraveis.map((v) => v.chamado_id)
   const chave = c.vulneraveis
@@ -98,23 +70,6 @@ export function BuscaAtiva({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave])
 
-  const confirmar = (chamadoId: number, s: SugestaoIa) => {
-    setConfirmando(chamadoId)
-    void acao
-      .executar(async () => {
-        if (s.decisao === 'manter_em_andamento')
-          await api(`/chamados/${chamadoId}/manter-ativo`, 'POST', { comentario: s.motivo })
-        else
-          await api(`/chamados/${chamadoId}/concluir`, 'POST', {
-            status: s.decisao,
-            conclusao_observacao: s.motivo,
-          })
-        const atualizado = await api<Detalhe>(`/chamados/${chamadoId}`)
-        if (ehDetalhe(atualizado)) setDetalhes((ant) => ({ ...ant, [chamadoId]: atualizado }))
-      })
-      .finally(() => setConfirmando(null))
-  }
-
   const onde =
     c.local_tipo === 'ponto'
       ? `num raio de ${c.raio_m} m`
@@ -127,26 +82,26 @@ export function BuscaAtiva({
   const contagem: Record<EstadoBusca, number> = {
     sem_voluntario: 0,
     em_campo: 0,
-    decisao: 0,
+    encaminhadas: 0,
     encerradas: 0,
   }
   const itens = c.vulneraveis.map((v) => {
     const det = detalhes[v.chamado_id]
     const status = det?.status ?? v.chamado_status
     const aberto = estaAberto(status)
-    const sugestao = aberto ? (det?.sugestao_ia ?? null) : null
+    const resultado = det?.resultado ?? null
     const voluntarios = voluntariosDaBusca(det)
     const relatoTexto = textoRelatos(det)
-    const divergente = temDivergencia(det)
-    const estado: EstadoBusca = !aberto
-      ? 'encerradas'
-      : sugestao
-        ? 'decisao'
-        : status === 'em_andamento' || voluntarios.length > 0 || (det?.relatos.length ?? 0) > 0
+    const estado: EstadoBusca =
+      status === 'encaminhado'
+        ? 'encaminhadas'
+        : !aberto
+          ? 'encerradas'
+          : status === 'em_andamento' || voluntarios.length > 0 || (det?.relatos.length ?? 0) > 0
           ? 'em_campo'
           : 'sem_voluntario'
     contagem[estado]++
-    return { v, det, status, aberto, sugestao, voluntarios, relatoTexto, divergente, estado }
+    return { v, det, status, aberto, resultado, voluntarios, relatoTexto, estado }
   })
 
   const total = itens.length || c.busca_ativa_total
@@ -165,7 +120,7 @@ export function BuscaAtiva({
         <div className="progresso" aria-label="Progresso da busca ativa">
           <div className="barra" aria-hidden="true" style={{ background: '#e2e6f3' }}>
             <i className="verde" style={{ width: parte(contagem.encerradas) }} />
-            <i style={{ width: parte(contagem.decisao), background: 'var(--acao)' }} />
+            <i style={{ width: parte(contagem.encaminhadas), background: 'var(--acao)' }} />
             <i className="azul" style={{ width: parte(contagem.em_campo) }} />
           </div>
           <div className="sec" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: 6, fontSize: 14 }}>
@@ -179,7 +134,7 @@ export function BuscaAtiva({
             </span>
             <span className="lin" style={{ gap: 5 }}>
               <i aria-hidden="true" style={{ width: 9, height: 9, borderRadius: '50%', background: 'var(--acao)' }} />
-              <strong style={{ color: 'var(--tinta)' }}>Precisa de decisão: {contagem.decisao}</strong>
+              <strong style={{ color: 'var(--tinta)' }}>Encaminhadas à Defesa Civil: {contagem.encaminhadas}</strong>
             </span>
             <span className="lin" style={{ gap: 5 }}>
               <i aria-hidden="true" style={{ width: 9, height: 9, borderRadius: '50%', background: 'var(--verde)' }} />
@@ -188,9 +143,8 @@ export function BuscaAtiva({
           </div>
         </div>
       )}
-      <Erro>{acao.erro}</Erro>
       <ul className="lista">
-        {itens.map(({ v, det, status, aberto, sugestao, voluntarios, relatoTexto, divergente }) => (
+        {itens.map(({ v, det, status, aberto, resultado, voluntarios, relatoTexto }) => (
           <li
             key={v.id}
             style={{
@@ -209,6 +163,9 @@ export function BuscaAtiva({
               <span className="lin">
                 {v.sem_atendimento && aberto && <span className="selo amarelo">Ninguém atendeu</span>}
                 {!v.enviado && <span className="selo amarelo">Esperando aprovação</span>}
+                {resultado && (
+                  <span className={`selo ${COR_RESULTADO[resultado]}`}>Voluntário: {RESULTADO[resultado]}</span>
+                )}
                 <SeloStatus status={status} />
               </span>
             </div>
@@ -229,30 +186,6 @@ export function BuscaAtiva({
                 <span className="sec" style={{ fontSize: 14 }}>
                   {v.prioridade.motivos.slice(0, 3).join(' · ')}
                 </span>
-              </div>
-            )}
-            {sugestao && (
-              <div className="lin entre" style={{ paddingTop: 2 }}>
-                <span className="lin">
-                  <span className={`selo ${COR_DECISAO[sugestao.decisao]}`} title={sugestao.motivo}>
-                    {DECISAO[sugestao.decisao]}
-                  </span>
-                  {divergente && <span className="selo amarelo">Relatos divergem</span>}
-                </span>
-                {divergente ? (
-                  <Link className="bt sec2 peq" to={`/admin/chamados/${v.chamado_id}`}>
-                    Revisar no detalhe
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    className="bt peq"
-                    disabled={acao.enviando}
-                    onClick={() => confirmar(v.chamado_id, sugestao)}
-                  >
-                    {confirmando === v.chamado_id ? 'Salvando…' : 'Confirmar sugestão'}
-                  </button>
-                )}
               </div>
             )}
           </li>

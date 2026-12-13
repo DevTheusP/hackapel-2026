@@ -4,19 +4,12 @@ export type Origem = 'integracao' | 'manual' | 'busca_ativa'
 export type StatusChamado =
   | 'aguardando_atendimento'
   | 'em_andamento'
+  /** O voluntário marcou "não resolvido": está com a Defesa Civil e saiu do app. */
+  | 'encaminhado'
   | 'concluido_sucesso'
   | 'concluido_inconclusivo'
-export type DecisaoSugerida =
-  | 'concluido_sucesso'
-  | 'concluido_inconclusivo'
-  | 'manter_em_andamento'
-export type SugestaoIa = {
-  decisao: DecisaoSugerida
-  motivo: string
-  origem: 'ia' | 'fallback'
-  relato_id: string | null
-  criado_em: string
-}
+/** O voluntário decide como foi a visita (a IA não decide nada). */
+export type Resultado = 'resolvido' | 'nao_resolvido' | 'inconclusivo'
 export type Comentario = {
   id: number
   autor: 'defesa_civil' | 'sistema'
@@ -31,16 +24,6 @@ export type Saude = {
   ia: 'ollama' | 'fallback'
   transcricao: 'whisper' | 'indisponivel'
   banco: 'postgres' | 'sqlite'
-}
-
-/** GET /ia/concordancia: quanto a sugestão da IA bate com a decisão da Defesa Civil */
-export type Concordancia = {
-  decisoes: number
-  concordou: number
-  taxa_concordancia: number | null
-  motivos_editados: number
-  sugeridas_pela_ia: number
-  sugeridas_pela_regra: number
 }
 
 export type Progresso = {
@@ -75,7 +58,8 @@ export type Chamado = Progresso & {
   sem_atendimento: boolean
   conclusao_observacao: string | null
   concluido_em: string | null
-  sugestao_ia?: SugestaoIa | null
+  resultado?: Resultado | null
+  atendido_em?: string | null
   /** Vida primeiro (contract.md, Prioridade). */
   prioridade?: Prioridade
   criado_em: string
@@ -103,8 +87,7 @@ export type Relato = {
     resumo: string
   } | null
   origem_resumo: 'ia' | 'fallback' | null
-  sugestao?: { decisao: DecisaoSugerida; motivo: string } | null
-  origem_sugestao?: 'ia' | 'fallback' | null
+  resultado?: Resultado | null
   status: 'pendente' | 'processado'
   criado_em: string
   sincronizado_em: string
@@ -186,7 +169,10 @@ export type Zonas = { features: { geometry: Area; properties: Zona }[] }
 export type Configuracao = {
   busca_ativa_raio_m: number
   busca_ativa_automatica: boolean
-  categorias: { nome: string; acao: Acao }[]
+  /** Quem foi visto (resolvido ou não resolvido) há menos destes dias não ganha nova busca. 0 = sempre ganha. */
+  reatendimento_dias: number
+  /** `raio_m` nulo: usa o raio geral. */
+  categorias: { nome: string; acao: Acao; raio_m?: number | null }[]
 }
 
 export type Fonte = {

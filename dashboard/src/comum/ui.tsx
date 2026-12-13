@@ -76,6 +76,7 @@ export function Espera({ erro }: { erro?: string }) {
 const COR: Record<StatusChamado, string> = {
   aguardando_atendimento: 'laranja',
   em_andamento: 'azul',
+  encaminhado: 'laranja',
   concluido_sucesso: 'verde',
   concluido_inconclusivo: '',
 }

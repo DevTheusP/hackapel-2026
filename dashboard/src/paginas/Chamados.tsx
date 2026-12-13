@@ -1,30 +1,30 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { api } from '../api/cliente.ts'
-import type { Chamado, Concordancia, Configuracao, DecisaoSugerida, Zonas } from '../api/tipos.ts'
-import { avisoDoRecebido, dataCurta, estaAberto, maiuscula, ORIGEM, plural } from '../comum/textos.ts'
+import type { Chamado, Configuracao, Zonas } from '../api/tipos.ts'
+import {
+  avisoDoRecebido,
+  COR_RESULTADO,
+  dataCurta,
+  estaAberto,
+  maiuscula,
+  naoEncerrado,
+  ORIGEM,
+  plural,
+  RESULTADO,
+} from '../comum/textos.ts'
 import { Abas, Campo, Erro, Espera, Modal, Topo, Vazio } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 
-type Fila = 'decisao' | 'em_campo' | 'sem_voluntario' | 'encerrados' | 'todos'
-
-const DECISAO: Record<DecisaoSugerida, string> = {
-  concluido_sucesso: 'Concluir com sucesso',
-  concluido_inconclusivo: 'Inconclusivo: nova visita',
-  manter_em_andamento: 'Manter em andamento',
-}
-
-const COR_DECISAO: Record<DecisaoSugerida, string> = {
-  concluido_sucesso: 'verde',
-  concluido_inconclusivo: 'amarelo',
-  manter_em_andamento: 'azul',
-}
+type Fila = 'encaminhados' | 'em_campo' | 'sem_voluntario' | 'encerrados' | 'todos'
 
 const AJUDA_FILA: Record<Fila, string> = {
-  decisao: 'A IA leu o relato do voluntário e sugeriu uma decisão. Abra, confira o vídeo e confirme ou troque.',
+  encaminhados:
+    'O voluntário foi, não conseguiu resolver e passou para a Defesa Civil. Abra, veja o vídeo e o resumo e conclua ou devolva aos voluntários.',
   em_campo: 'Um voluntário disse que vai. Ainda não chegou relato.',
-  sem_voluntario: 'Ninguém disse que vai. Os de cima correm mais risco: avise os voluntários da zona.',
-  encerrados: 'Chamados já decididos pela Defesa Civil.',
+  sem_voluntario:
+    'Ninguém disse que vai. Os de cima correm mais risco. Se a pessoa tem apoio, ligue antes de mandar voluntários.',
+  encerrados: 'Resolvidos ou inconclusivos pelo voluntário, ou concluídos pela Defesa Civil.',
   todos: 'Tudo, do que precisa de você agora ao que já foi encerrado.',
 }
 
@@ -36,7 +36,7 @@ const porPrioridade = (a: Chamado, b: Chamado) =>
 
 function Prioridade({ c }: { c: Chamado }) {
   const p = c.prioridade
-  if (!p || !estaAberto(c.status) || !p.motivos.length) return null
+  if (!p || !naoEncerrado(c.status) || !p.motivos.length) return null
   return (
     <div className="lin" style={{ marginTop: 6, gap: 6, flexWrap: 'wrap' }}>
       {p.nivel === 'vida' && <span className="selo laranja">Prioridade máxima</span>}
@@ -49,16 +49,16 @@ function Prioridade({ c }: { c: Chamado }) {
 }
 
 const VAZIO_FILA: Record<Fila, string> = {
-  decisao: 'Nenhum chamado aguardando decisão da Defesa Civil.',
-  em_campo: 'Nenhum chamado em campo sem decisão pendente.',
+  encaminhados: 'Nenhum chamado encaminhado à Defesa Civil.',
+  em_campo: 'Nenhum voluntário em campo agora.',
   sem_voluntario: 'Nenhum chamado aguardando voluntário.',
   encerrados: 'Nenhum chamado encerrado com estes filtros.',
   todos: 'Nenhum chamado com estes filtros.',
 }
 
 function filaDoChamado(c: Chamado): Exclude<Fila, 'todos'> {
+  if (c.status === 'encaminhado') return 'encaminhados'
   if (!estaAberto(c.status)) return 'encerrados'
-  if (c.sugestao_ia) return 'decisao'
   if (c.status === 'em_andamento') return 'em_campo'
   return 'sem_voluntario'
 }
@@ -67,6 +67,7 @@ function situacaoDoChamado(c: Chamado): { texto: string; classe: string } {
   const aberto = estaAberto(c.status)
   if (c.sem_atendimento && aberto) return { texto: 'Ninguém atendeu', classe: 'selo amarelo' }
   if (!c.enviado && c.origem === 'busca_ativa') return { texto: 'A aprovar', classe: 'selo amarelo' }
+  if (c.status === 'encaminhado') return { texto: 'Encaminhado', classe: 'selo laranja' }
   if (c.status === 'em_andamento') return { texto: 'Em andamento', classe: 'selo azul' }
   if (aberto) return { texto: 'Aguardando', classe: 'selo laranja' }
   if (c.status === 'concluido_inconclusivo') return { texto: 'Inconclusivo', classe: 'selo' }
@@ -74,7 +75,7 @@ function situacaoDoChamado(c: Chamado): { texto: string; classe: string } {
 }
 
 function ehFila(v: string | null): v is Fila {
-  return v === 'decisao' || v === 'em_campo' || v === 'sem_voluntario' || v === 'encerrados' || v === 'todos'
+  return v === 'encaminhados' || v === 'em_campo' || v === 'sem_voluntario' || v === 'encerrados' || v === 'todos'
 }
 
 export function Progresso({ c }: { c: Chamado }) {
@@ -95,21 +96,6 @@ export function Progresso({ c }: { c: Chamado }) {
         </span>
       </span>
     </div>
-  )
-}
-
-/** Retroalimentação: a IA só sugere; linha discreta abaixo do título. */
-export function ConcordanciaIa() {
-  const { dados: c } = useDados<Concordancia>('/ia/concordancia', 15000)
-  if (!c?.decisoes || c.taxa_concordancia === null) return null
-  const reescritos = c.motivos_editados
-    ? ` · ${plural(c.motivos_editados, 'motivo editado', 'motivos editados')}`
-    : ''
-  return (
-    <p className="sec" aria-label="Concordância da IA" style={{ marginTop: -26 }}>
-      A IA acertou {c.taxa_concordancia.toLocaleString('pt-BR')}% de{' '}
-      {plural(c.decisoes, 'decisão', 'decisões')} da Defesa Civil{reescritos}.
-    </p>
   )
 }
 
@@ -142,7 +128,7 @@ export default function Chamados() {
 
   const todos = dados ?? []
   const contagem: Record<Fila, number> = {
-    decisao: 0,
+    encaminhados: 0,
     em_campo: 0,
     sem_voluntario: 0,
     encerrados: 0,
@@ -150,11 +136,11 @@ export default function Chamados() {
   }
   for (const c of todos) contagem[filaDoChamado(c)]++
 
-  // Sem aba escolhida na URL, abre direto em "Precisa de decisão" quando houver sugestões;
+  // Sem aba escolhida na URL, abre direto em "Encaminhados à Defesa Civil" quando houver algum;
   // caso contrário, abre a primeira fila aberta com trabalho.
   const filaPadrao: Fila =
-    contagem.decisao > 0
-      ? 'decisao'
+    contagem.encaminhados > 0
+      ? 'encaminhados'
       : contagem.em_campo > 0
         ? 'em_campo'
         : contagem.sem_voluntario > 0
@@ -165,16 +151,16 @@ export default function Chamados() {
   const visiveis = todos
     .filter((c) => filaAtual === 'todos' || filaDoChamado(c) === filaAtual)
     .sort((a, b) => {
-      if (filaAtual === 'decisao') {
-        const ta = a.sugestao_ia?.criado_em ?? ''
-        const tb = b.sugestao_ia?.criado_em ?? ''
+      if (filaAtual === 'encaminhados') {
+        const ta = a.atendido_em ?? ''
+        const tb = b.atendido_em ?? ''
         // Vida primeiro; empate: o que espera há mais tempo
         return porPrioridade(a, b) || ta.localeCompare(tb) || a.id - b.id
       }
       if (filaAtual === 'todos') {
         const peso = (c: Chamado) => {
           const f = filaDoChamado(c)
-          return f === 'decisao' ? 0 : f === 'em_campo' ? 1 : f === 'sem_voluntario' ? 2 : 3
+          return f === 'encaminhados' ? 0 : f === 'em_campo' ? 1 : f === 'sem_voluntario' ? 2 : 3
         }
         return peso(a) - peso(b) || porPrioridade(a, b) || b.id - a.id
       }
@@ -191,7 +177,6 @@ export default function Chamados() {
           Novo chamado
         </button>
       </Topo>
-      <ConcordanciaIa />
       {state?.aviso && (
         <div className="destaque" role="status" style={{ marginBottom: 12 }}>
           <span>{state.aviso}</span>
@@ -202,7 +187,7 @@ export default function Chamados() {
         atual={filaAtual}
         aoMudar={(v) => mudar('fila', v)}
         opcoes={[
-          ['decisao', `Precisa de decisão (${contagem.decisao})`],
+          ['encaminhados', `Encaminhados à Defesa Civil (${contagem.encaminhados})`],
           ['em_campo', `Em campo (${contagem.em_campo})`],
           ['sem_voluntario', `Sem voluntário (${contagem.sem_voluntario})`],
           ['encerrados', `Encerrados (${contagem.encerrados})`],
@@ -225,14 +210,13 @@ export default function Chamados() {
                 <th style={{ width: '15%' }}>Zona</th>
                 <th style={{ width: '12%' }}>Abertura</th>
                 <th style={{ width: '16%', paddingLeft: 0 }}>Situação</th>
-                <th style={{ width: '24%' }}>A IA sugere</th>
+                <th style={{ width: '24%' }}>O voluntário disse</th>
               </tr>
             </thead>
             <tbody>
               {visiveis.map((c) => {
-                const aberto = estaAberto(c.status)
                 const situacao = situacaoDoChamado(c)
-                const sugestao = aberto ? (c.sugestao_ia ?? null) : null
+                const resultado = c.resultado ?? null
                 const enderecoCurto =
                   c.endereco && c.zona_nome && c.endereco.endsWith(` · ${c.zona_nome}`)
                     ? c.endereco.slice(0, -(c.zona_nome.length + 3))
@@ -266,15 +250,8 @@ export default function Chamados() {
                       <span className={situacao.classe}>{situacao.texto}</span>
                     </td>
                     <td>
-                      {sugestao ? (
-                        <div>
-                          <span className={`selo ${COR_DECISAO[sugestao.decisao]}`} title={sugestao.motivo}>
-                            {DECISAO[sugestao.decisao]}
-                          </span>
-                          <div className="sec" style={{ marginTop: 4, paddingLeft: 4, fontSize: 13 }}>
-                            {sugestao.origem === 'ia' ? 'Pela IA' : 'Por regras'}
-                          </div>
-                        </div>
+                      {resultado ? (
+                        <span className={`selo ${COR_RESULTADO[resultado]}`}>{RESULTADO[resultado]}</span>
                       ) : (
                         <span className="sec">—</span>
                       )}

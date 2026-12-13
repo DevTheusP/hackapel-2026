@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import type { ChamadoDetalhe } from '../../api/tipos.ts'
 import { BuscaAtiva } from './BuscaAtiva.tsx'
@@ -97,146 +97,43 @@ const base: ChamadoDetalhe = {
 describe('BuscaAtiva', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('mostra progresso por estado, voluntários, sugestão da IA, divergência e confirmação rápida', async () => {
-    let osvaldoConcluido = false
-    const pedidos: { metodo: string; rota: string; corpo?: unknown }[] = []
-
-    const detalheOsvaldo = (): ChamadoDetalhe => ({
+  it('mostra progresso por estado, voluntários e o resultado que cada voluntário deu', async () => {
+    const detalhe = (id: number, nome: string, extra: Partial<ChamadoDetalhe>): ChamadoDetalhe => ({
       ...base,
-      id: 8,
+      id,
       origem: 'busca_ativa',
-      titulo: 'Busca ativa: Osvaldo Ramos',
-      status: osvaldoConcluido ? 'concluido_sucesso' : 'em_andamento',
-      interessados: [{ id: 1, nome: 'Ana' }],
-      sugestao_ia: osvaldoConcluido
-        ? null
-        : {
-            decisao: 'concluido_sucesso',
-            motivo: 'A pessoa foi encontrada e não precisa de nada.',
-            origem: 'ia',
-            relato_id: 'r8',
-            criado_em: '2026-12-13T06:38:00.000Z',
-          },
-      relatos: [
-        {
-          id: 'r8',
-          voluntario_nome: 'Ana',
-          texto: null,
-          video_url: null,
-          video_segundos: 12,
-          transcricao: 'Ele está bem',
-          origem_transcricao: 'whisper',
-          resumo: {
-            situacao: 'ok',
-            pessoas_no_local: 1,
-            necessidades: [],
-            urgencia_mencionada: false,
-            resumo: 'Morador bem.',
-          },
-          origem_resumo: 'ia',
-          status: 'processado',
-          criado_em: '2026-12-13T06:37:00.000Z',
-          sincronizado_em: '2026-12-13T06:37:00.000Z',
-        },
-      ],
+      titulo: `Busca ativa: ${nome}`,
+      vulneraveis: [],
+      ...extra,
     })
-
-    const detalheIolanda: ChamadoDetalhe = {
-      ...base,
-      id: 7,
-      origem: 'busca_ativa',
-      titulo: 'Busca ativa: Iolanda Marques',
-      status: 'em_andamento',
-      interessados: [
-        { id: 1, nome: 'Ana' },
-        { id: 2, nome: 'Matheus' },
-      ],
-      sugestao_ia: {
-        decisao: 'concluido_sucesso',
-        motivo: 'Moradora atendida.',
-        origem: 'ia',
-        relato_id: 'r7b',
-        criado_em: '2026-12-13T06:49:00.000Z',
-      },
-      relatos: [
-        {
-          id: 'r7b',
-          voluntario_nome: 'Matheus',
-          texto: null,
-          video_url: null,
-          video_segundos: 10,
-          transcricao: 'Tudo certo',
-          origem_transcricao: 'whisper',
-          resumo: { situacao: 'ok', pessoas_no_local: 1, necessidades: [], urgencia_mencionada: false, resumo: 'Bem.' },
-          origem_resumo: 'ia',
-          status: 'processado',
-          criado_em: '2026-12-13T06:48:00.000Z',
-          sincronizado_em: '2026-12-13T06:48:00.000Z',
-        },
-        {
-          id: 'r7a',
-          voluntario_nome: 'Ana',
-          texto: null,
-          video_url: null,
-          video_segundos: 15,
-          transcricao: 'Sem remédio',
-          origem_transcricao: 'whisper',
-          resumo: {
-            situacao: 'precisa_ajuda',
-            pessoas_no_local: 1,
-            necessidades: ['remedio'],
-            urgencia_mencionada: true,
-            resumo: 'Precisa de remédio.',
-          },
-          origem_resumo: 'ia',
-          status: 'processado',
-          criado_em: '2026-12-13T06:20:00.000Z',
-          sincronizado_em: '2026-12-13T06:20:00.000Z',
-        },
-      ],
+    const respostas: Record<string, unknown> = {
+      // Osvaldo: o voluntário não resolveu e encaminhou à Defesa Civil
+      '/chamados/8': detalhe(8, 'Osvaldo Ramos', {
+        status: 'encaminhado',
+        resultado: 'nao_resolvido',
+        interessados: [{ id: 1, nome: 'Ana' }],
+      }),
+      '/chamados/7': detalhe(7, 'Iolanda Marques', {
+        status: 'em_andamento',
+        interessados: [
+          { id: 1, nome: 'Ana' },
+          { id: 2, nome: 'Matheus' },
+        ],
+      }),
+      '/chamados/10': detalhe(10, 'Valdir Cardoso', { status: 'aguardando_atendimento', relatos: [] }),
+      '/chamados/9': detalhe(9, 'Teresa Machado', {
+        status: 'concluido_sucesso',
+        resultado: 'resolvido',
+        interessados: [{ id: 1, nome: 'Ana' }],
+      }),
     }
-
-    const detalheValdir: ChamadoDetalhe = {
-      ...base,
-      id: 10,
-      origem: 'busca_ativa',
-      titulo: 'Busca ativa: Valdir Cardoso',
-      status: 'aguardando_atendimento',
-      interessados: [],
-      sugestao_ia: null,
-      relatos: [],
-    }
-
-    const detalheTeresa: ChamadoDetalhe = {
-      ...base,
-      id: 9,
-      origem: 'busca_ativa',
-      titulo: 'Busca ativa: Teresa Machado',
-      status: 'concluido_sucesso',
-      interessados: [{ id: 1, nome: 'Ana' }],
-      sugestao_ia: null,
-      relatos: [],
-    }
-
     vi.stubGlobal(
       'fetch',
-      vi.fn((url: string, init?: RequestInit) => {
-        const rota = url.replace('/api', '')
-        const metodo = init?.method ?? 'GET'
-        const corpo = init?.body ? JSON.parse(init.body as string) : undefined
-        pedidos.push({ metodo, rota, corpo })
-        if (metodo === 'POST' && rota === '/chamados/8/concluir') {
-          osvaldoConcluido = true
-          return Promise.resolve(new Response(JSON.stringify(detalheOsvaldo()), { status: 200 }))
-        }
-        const respostas: Record<string, unknown> = {
-          '/chamados/8': detalheOsvaldo(),
-          '/chamados/7': detalheIolanda,
-          '/chamados/10': detalheValdir,
-          '/chamados/9': detalheTeresa,
-        }
-        return Promise.resolve(new Response(JSON.stringify(respostas[rota] ?? {}), { status: 200 }))
-      }),
+      vi.fn((url: string) =>
+        Promise.resolve(
+          new Response(JSON.stringify(respostas[url.replace('/api', '')] ?? {}), { status: 200 }),
+        ),
+      ),
     )
 
     render(
@@ -245,31 +142,13 @@ describe('BuscaAtiva', () => {
       </MemoryRouter>,
     )
 
-    expect(await screen.findByText('Precisa de decisão: 2')).toBeInTheDocument()
+    expect(await screen.findByText('Encaminhadas à Defesa Civil: 1')).toBeInTheDocument()
     expect(screen.getByText('Sem voluntário: 1')).toBeInTheDocument()
-    expect(screen.getByText('Em campo: 0')).toBeInTheDocument()
+    expect(screen.getByText('Em campo: 1')).toBeInTheDocument()
     expect(screen.getByText('Encerradas: 1')).toBeInTheDocument()
-
-    expect(screen.getByText(/Voluntário: Ana, Matheus · 2 relatos recebidos/)).toBeInTheDocument()
-    expect(screen.getByText(/Sem voluntário ainda · Nenhum relato ainda/)).toBeInTheDocument()
-
-    // Iolanda tem divergência: abre o detalhe em vez de confirmar na linha
-    expect(screen.getByText('Relatos divergem')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Revisar no detalhe' })).toHaveAttribute('href', '/admin/chamados/7')
-
-    // Osvaldo pode ser confirmado em 1 clique na própria linha
-    fireEvent.click(screen.getByRole('button', { name: 'Confirmar sugestão' }))
-    await waitFor(() =>
-      expect(pedidos).toContainEqual({
-        metodo: 'POST',
-        rota: '/chamados/8/concluir',
-        corpo: {
-          status: 'concluido_sucesso',
-          conclusao_observacao: 'A pessoa foi encontrada e não precisa de nada.',
-        },
-      }),
-    )
-    expect(await screen.findByText('Precisa de decisão: 1')).toBeInTheDocument()
-    expect(screen.getByText('Encerradas: 2')).toBeInTheDocument()
+    expect(screen.getByText(/Voluntário: Ana, Matheus · Nenhum relato ainda/)).toBeInTheDocument()
+    expect(screen.getByText('Voluntário: Não resolvido')).toBeInTheDocument()
+    expect(screen.getByText('Voluntário: Resolvido')).toBeInTheDocument()
+    expect(screen.queryByText(/sugest/i)).toBeNull()
   })
 })

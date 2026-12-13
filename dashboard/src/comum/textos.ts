@@ -1,4 +1,4 @@
-import type { Acao, Origem, StatusChamado, StatusVoluntario, Vulneravel } from '../api/tipos.ts'
+import type { Acao, Origem, Resultado, StatusChamado, StatusVoluntario, Vulneravel } from '../api/tipos.ts'
 
 export const ORIGEM: Record<Origem, string> = {
   integracao: 'Integração',
@@ -8,8 +8,20 @@ export const ORIGEM: Record<Origem, string> = {
 export const STATUS: Record<StatusChamado, string> = {
   aguardando_atendimento: 'Aguardando',
   em_andamento: 'Em andamento',
+  encaminhado: 'Encaminhado à Defesa Civil',
   concluido_sucesso: 'Concluído',
   concluido_inconclusivo: 'Inconclusivo',
+}
+/** O que o voluntário disse da visita. Quem decide é ele, não a IA. */
+export const RESULTADO: Record<Resultado, string> = {
+  resolvido: 'Resolvido',
+  nao_resolvido: 'Não resolvido',
+  inconclusivo: 'Inconclusivo',
+}
+export const COR_RESULTADO: Record<Resultado, string> = {
+  resolvido: 'verde',
+  nao_resolvido: 'laranja',
+  inconclusivo: '',
 }
 export const ACAO: Record<Acao, string> = {
   retirada_antecipada: 'Retirada antecipada (antes da água chegar)',
@@ -47,8 +59,12 @@ export function telefone(texto: string): string {
 
 export const maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
+/** Aberto para os voluntários (aparece no app). */
 export const estaAberto = (s: StatusChamado) =>
   s === 'aguardando_atendimento' || s === 'em_andamento'
+
+/** Ainda não encerrado: os abertos e os encaminhados à Defesa Civil. */
+export const naoEncerrado = (s: StatusChamado) => estaAberto(s) || s === 'encaminhado'
 
 export const data = (iso: string | null) =>
   iso

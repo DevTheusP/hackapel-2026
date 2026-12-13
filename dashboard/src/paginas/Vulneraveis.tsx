@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { Chamado, Vulneravel, Zonas } from '../api/tipos.ts'
-import { condicoes, data, estaAberto } from '../comum/textos.ts'
+import { condicoes, data, estaAberto, naoEncerrado } from '../comum/textos.ts'
 import { Campo, Espera, Topo, Vazio } from '../comum/ui.tsx'
 import { useDados } from '../comum/useDados.ts'
 
 /** Estado da busca ativa mais recente da pessoa, na língua de quem coordena. */
 function estadoDaVisita(c: Chamado): { texto: string; classe: string } {
   const aberto = estaAberto(c.status)
-  if (aberto && c.sugestao_ia) return { texto: 'Precisa de decisão', classe: 'selo laranja' }
+  if (c.status === 'encaminhado') return { texto: 'Encaminhada à Defesa Civil', classe: 'selo laranja' }
   if (aberto && c.sem_atendimento) return { texto: 'Ninguém atendeu', classe: 'selo amarelo' }
   if (aberto && !c.enviado) return { texto: 'A aprovar', classe: 'selo amarelo' }
   if (c.status === 'em_andamento') return { texto: 'Voluntário em campo', classe: 'selo azul' }
@@ -133,7 +133,7 @@ function Visita({ c, carregando }: { c?: Chamado; carregando: boolean }) {
       <span className={classe}>{texto}</span>
       <div className="sec">
         <Link to={`/admin/chamados/${c.id}`} onClick={(e) => e.stopPropagation()}>
-          {estaAberto(c.status) ? 'Abrir chamado' : 'Ver chamado'}
+          {naoEncerrado(c.status) ? 'Abrir chamado' : 'Ver chamado'}
         </Link>{' '}
         · {data(c.criado_em)}
       </div>

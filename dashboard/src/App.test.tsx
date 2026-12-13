@@ -103,7 +103,8 @@ const ZONAS = { 'GET /zonas': { corpo: { features: [] } } }
 const CONFIG = {
   busca_ativa_raio_m: 300,
   busca_ativa_automatica: true,
-  categorias: [{ nome: 'alagamento', acao: 'retirada_antecipada' }],
+  reatendimento_dias: 7,
+  categorias: [{ nome: 'alagamento', acao: 'retirada_antecipada', raio_m: 300 }],
 }
 
 describe('Painel', () => {
@@ -175,7 +176,7 @@ describe('Painel', () => {
     expect(pedidos.find((p) => p.rota.startsWith('/chamados'))?.token).toBe('Bearer t1')
   })
 
-  it('organiza os chamados e buscas ativas em abas da fila de trabalho com sugestão da IA', async () => {
+  it('organiza as buscas ativas em abas, com os encaminhados à Defesa Civil primeiro', async () => {
     sessao.entrar('t1')
     const semBusca = {
       busca_ativa_total: 0,
@@ -191,14 +192,8 @@ describe('Painel', () => {
         id: 11,
         origem: 'busca_ativa',
         titulo: 'Busca ativa: Iolanda Marques',
-        status: 'em_andamento',
-        sugestao_ia: {
-          decisao: 'concluido_sucesso',
-          motivo: 'Voluntário confirmou que a moradora está bem.',
-          origem: 'ia',
-          relato_id: 'r1',
-          criado_em: '2026-12-13T12:15:00.000Z',
-        },
+        status: 'encaminhado',
+        resultado: 'nao_resolvido',
       },
       {
         ...chamado,
@@ -207,7 +202,6 @@ describe('Painel', () => {
         origem: 'busca_ativa',
         titulo: 'Busca ativa: Pedro Nunes',
         status: 'em_andamento',
-        sugestao_ia: null,
       },
       {
         ...chamado,
@@ -216,7 +210,6 @@ describe('Painel', () => {
         origem: 'busca_ativa',
         titulo: 'Busca ativa: Osvaldo Ramos',
         status: 'aguardando_atendimento',
-        sugestao_ia: null,
       },
       {
         ...chamado,
@@ -225,35 +218,21 @@ describe('Painel', () => {
         origem: 'busca_ativa',
         titulo: 'Busca ativa: Teresa Machado',
         status: 'concluido_sucesso',
-        sugestao_ia: null,
       },
     ]
     simularApi({
       ...ZONAS,
       'GET /configuracoes': { corpo: CONFIG },
       'GET /chamados': { corpo: lista },
-      'GET /ia/concordancia': {
-        corpo: {
-          decisoes: 2,
-          concordou: 2,
-          taxa_concordancia: 100,
-          motivos_editados: 0,
-          sugeridas_pela_ia: 2,
-          sugeridas_pela_regra: 0,
-        },
-      },
     })
     abrir('/admin/chamados')
     expect(await screen.findByRole('link', { name: 'Busca ativa: Iolanda Marques' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Precisa de decisão (1)' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Encaminhados à Defesa Civil (1)' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Em campo (1)' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sem voluntário (1)' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Encerrados (1)' })).toBeInTheDocument()
-    expect(screen.getByText('Concluir com sucesso')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Encerrar' })).not.toBeInTheDocument()
-    const concordancia = screen.getByLabelText('Concordância da IA')
-    expect(concordancia).toHaveTextContent('A IA acertou 100% de 2 decisões da Defesa Civil.')
-    expect(concordancia).not.toHaveClass('destaque')
+    expect(screen.getByText('Não resolvido')).toBeInTheDocument()
+    expect(screen.queryByText(/A IA sugere|A IA acertou/)).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Em campo (1)' }))
     expect(screen.getByRole('link', { name: 'Busca ativa: Pedro Nunes' })).toBeInTheDocument()
@@ -314,7 +293,7 @@ describe('Painel', () => {
     expect(sessao.token()).toBeNull()
   })
 
-  it('mostra o relato como sugestão da IA e conclui o chamado', async () => {
+  it('mostra o resumo da IA no relato e conclui o chamado', async () => {
     sessao.entrar('t1')
     let concluido = false
     simularApi({
@@ -327,7 +306,7 @@ describe('Painel', () => {
       },
     })
     abrir('/admin/chamados/7')
-    expect(await screen.findByText('A IA sugere')).toBeInTheDocument()
+    expect(await screen.findByText('Resumo da IA')).toBeInTheDocument()
     expect(screen.getByText('Precisa de ajuda')).toBeInTheDocument()
     expect(screen.getByText('remédio')).toBeInTheDocument()
 
@@ -346,131 +325,74 @@ describe('Painel', () => {
     expect(screen.queryByRole('button', { name: 'Concluir' })).not.toBeInTheDocument()
   })
 
-  it('mostra sugestao_ia com o relato de origem, mantém ativo com comentário e exibe comentários e transcrição', async () => {
+  it('encaminhado: mostra o aviso, o apoio e devolve aos voluntários com comentário', async () => {
     sessao.entrar('t1')
-    let mantido = false
-    const comSugestao = {
+    let devolvido = false
+    const encaminhado = {
       ...detalhe,
-      status: 'em_andamento',
-      sugestao_ia: {
-        decisao: 'manter_em_andamento',
-        motivo: 'Ainda falta entregar o remédio da pressão.',
-        origem: 'ia',
-        relato_id: 'r1',
-        criado_em: '2026-12-13T12:05:00.000Z',
-      },
-      comentarios: [
-        {
-          id: 1,
-          autor: 'sistema',
-          texto: 'Ninguém atendeu na visita anterior.',
-          criado_em: '2026-12-13T11:30:00.000Z',
-        },
-      ],
-    }
-    simularApi({
-      'GET /chamados/7': () => ({
-        corpo: mantido
-          ? {
-              ...comSugestao,
-              sugestao_ia: null,
-              comentarios: [
-                {
-                  id: 2,
-                  autor: 'defesa_civil',
-                  texto: 'Ainda falta entregar o remédio da pressão. UBS avisada.',
-                  criado_em: '2026-12-13T12:10:00.000Z',
-                },
-                ...comSugestao.comentarios,
-              ],
-            }
-          : comSugestao,
-      }),
-      'POST /chamados/7/manter-ativo': () => {
-        mantido = true
-        return { corpo: {} }
-      },
-    })
-    abrir('/admin/chamados/7')
-    const bloco = await screen.findByRole('region', { name: 'Sugestão da IA' })
-    expect(within(bloco).getByText('Manter em andamento')).toBeInTheDocument()
-    expect(within(bloco).getByText('Sugerido pela IA')).toBeInTheDocument()
-    expect(within(bloco).getByRole('link', { name: /Do relato de Carla/ })).toHaveAttribute('href', '#relato-r1')
-    expect(screen.getByText('Ela está sem o remédio')).toBeInTheDocument()
-    expect(screen.getByText('Sem o remédio da pressão.')).toBeInTheDocument()
-    expect(screen.getByText('Ninguém atendeu na visita anterior.')).toBeInTheDocument()
-
-    const campo = within(bloco).getByLabelText(/Comentário \(opcional\)/)
-    expect(campo).toHaveValue('')
-    fireEvent.change(campo, {
-      target: { value: 'Ainda falta entregar o remédio da pressão. UBS avisada.' },
-    })
-    fireEvent.click(within(bloco).getByRole('button', { name: 'Manter em andamento (sugerido)' }))
-
-    await waitFor(() =>
-      expect(screen.queryByRole('region', { name: 'Sugestão da IA' })).not.toBeInTheDocument(),
-    )
-    expect(screen.getByRole('region', { name: 'Decisão registrada' })).toBeInTheDocument()
-    expect(pedidos.find((p) => p.rota === '/chamados/7/manter-ativo')?.corpo).toEqual({
-      comentario: 'Ainda falta entregar o remédio da pressão. UBS avisada.',
-    })
-    expect(
-      screen.getByText('Ainda falta entregar o remédio da pressão. UBS avisada.'),
-    ).toBeInTheDocument()
-  })
-
-  it('decide com um clique usando o motivo da IA, avisa a divergência e leva ao próximo', async () => {
-    sessao.entrar('t1')
-    let concluido = false
-    const novo = {
-      ...relato,
-      id: 'r2',
-      voluntario_nome: 'Davi',
-      transcricao: 'Ninguém em casa',
-      origem_transcricao: 'falhou',
-      resumo: { situacao: null, pessoas_no_local: 0, necessidades: [], urgencia_mencionada: false, resumo: 'Casa fechada.' },
-      criado_em: '2026-12-13T12:30:00.000Z',
-    }
-    const comSugestao = {
-      ...detalhe,
-      status: 'em_andamento',
-      relatos: [novo, relato],
-      sugestao_ia: {
-        decisao: 'concluido_inconclusivo',
-        motivo: 'O relato não permite confirmar a situação da pessoa.',
-        origem: 'fallback',
-        relato_id: 'r2',
-        criado_em: '2026-12-13T12:31:00.000Z',
+      origem: 'busca_ativa',
+      status: 'encaminhado',
+      resultado: 'nao_resolvido',
+      relatos: [{ ...relato, resultado: 'nao_resolvido' }],
+      vulneravel: {
+        id: 3,
+        nome: 'Valdir Cardoso',
+        idade: 81,
+        endereco: 'Travessa dos Ipês, 28',
+        lat: -31.7585,
+        lon: -52.2985,
+        zona_id: 2,
+        mora_sozinho: false,
+        acamado: true,
+        mobilidade_reduzida: true,
+        deficiencia: null,
+        observacao: null,
+        apoio_nome: 'Paulo (filho)',
+        apoio_contato: '(53) 90000-0109',
+        protocolo: 'NP-0009',
+        criado_em: '2026-12-13T05:00:00.000Z',
+        status: 'ativo',
+        visitado_inativo_em: null,
+        visitado_inativo_por: null,
       },
       comentarios: [],
     }
     simularApi({
       'GET /chamados/7': () => ({
-        corpo: concluido ? { ...comSugestao, status: 'concluido_inconclusivo', sugestao_ia: null } : comSugestao,
+        corpo: devolvido
+          ? {
+              ...encaminhado,
+              status: 'em_andamento',
+              comentarios: [
+                { id: 2, autor: 'defesa_civil', texto: 'Levar o remédio da UBS.', criado_em: '2026-12-13T12:10:00.000Z' },
+              ],
+            }
+          : encaminhado,
       }),
-      'POST /chamados/7/concluir': () => {
-        concluido = true
+      'POST /chamados/7/manter-ativo': () => {
+        devolvido = true
         return { corpo: {} }
       },
-      'GET /chamados': { corpo: [{ ...chamado, id: 7, sugestao_ia: comSugestao.sugestao_ia }, { ...chamado, id: 9, sugestao_ia: comSugestao.sugestao_ia }] },
-      'GET /chamados/9': { corpo: { ...detalhe, id: 9, titulo: 'Busca ativa: Iolanda' } },
     })
     abrir('/admin/chamados/7')
-    const bloco = await screen.findByRole('region', { name: 'Sugestão da IA' })
-    expect(within(bloco).getByText('Inconclusivo: nova visita')).toBeInTheDocument()
-    expect(within(bloco).getByText('Sugerido por regras')).toBeInTheDocument()
-    expect(within(bloco).getByRole('alert')).toHaveTextContent(/relato de Carla .* fala em urgência/)
-    expect(screen.getByText('Não deu para ler o vídeo: assista.')).toBeInTheDocument()
-    expect(screen.queryByText('Pessoas no local: 0')).not.toBeInTheDocument()
+    expect(await screen.findByText(/não conseguiu resolver e encaminhou para a Defesa Civil/)).toBeInTheDocument()
+    expect(screen.getByText('Voluntário: Não resolvido')).toBeInTheDocument()
+    expect(screen.getByText(/Ligue para o apoio antes de mandar voluntários/)).toBeInTheDocument()
+    expect(screen.queryByText(/Sugest/)).not.toBeInTheDocument()
 
-    fireEvent.click(within(bloco).getByRole('button', { name: 'Inconclusivo: nova visita (sugerido)' }))
-    const feito = await screen.findByRole('region', { name: 'Decisão registrada' })
-    expect(pedidos.find((p) => p.rota === '/chamados/7/concluir')?.corpo).toEqual({
-      status: 'concluido_inconclusivo',
-      conclusao_observacao: 'O relato não permite confirmar a situação da pessoa.',
+    fireEvent.click(screen.getByRole('button', { name: 'Devolver aos voluntários' }))
+    const modal = within(screen.getByRole('dialog'))
+    const botao = modal.getByRole('button', { name: 'Devolver aos voluntários' })
+    expect(botao).toBeDisabled()
+    fireEvent.change(modal.getByLabelText('O que o próximo voluntário precisa saber'), {
+      target: { value: 'Levar o remédio da UBS.' },
     })
-    fireEvent.click(within(feito).getByRole('button', { name: 'Próximo que precisa de decisão' }))
-    expect(await screen.findByRole('heading', { name: 'Busca ativa: Iolanda' })).toBeInTheDocument()
+    fireEvent.click(botao)
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(pedidos.find((p) => p.rota === '/chamados/7/manter-ativo')?.corpo).toEqual({
+      comentario: 'Levar o remédio da UBS.',
+    })
+    expect(await screen.findByText('Levar o remédio da UBS.')).toBeInTheDocument()
   })
 
   it('duplo clique em Desativar envia uma única alteração e permite tentar de novo após erro', async () => {

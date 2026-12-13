@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Relato } from '../../api/tipos.ts'
-import { data, NECESSIDADE, SITUACAO } from '../../comum/textos.ts'
+import { COR_RESULTADO, data, NECESSIDADE, RESULTADO, SITUACAO } from '../../comum/textos.ts'
 
 export function CartaoRelato({ r }: { r: Relato }) {
   // A URL assinada muda a cada atualização: trocar o src reiniciaria o vídeo
@@ -10,7 +10,12 @@ export function CartaoRelato({ r }: { r: Relato }) {
   return (
     <article className="bloco" id={`relato-${r.id}`}>
       <div className="lin entre">
-        <strong>{r.voluntario_nome}</strong>
+        <span className="lin" style={{ gap: 8 }}>
+          <strong>{r.voluntario_nome}</strong>
+          {r.resultado && (
+            <span className={`selo ${COR_RESULTADO[r.resultado]}`}>{RESULTADO[r.resultado]}</span>
+          )}
+        </span>
         <span className="sec">
           {data(r.criado_em)}
           {r.sincronizado_em.slice(0, 16) !== r.criado_em.slice(0, 16) && ` · enviado ${data(r.sincronizado_em)}`}
@@ -35,7 +40,7 @@ export function CartaoRelato({ r }: { r: Relato }) {
         <>
           {s && (
             <div className="ia">
-              <strong>{r.origem_resumo === 'ia' ? 'A IA sugere' : 'Sugestão por palavras-chave'}</strong>
+              <strong>{r.origem_resumo === 'ia' ? 'Resumo da IA' : 'Resumo por palavras-chave'}</strong>
               {(s.situacao || s.urgencia_mencionada || s.necessidades.length > 0) && (
                 <p className="lin">
                   {s.situacao && <span className="selo azul">{SITUACAO[s.situacao]}</span>}
@@ -49,7 +54,7 @@ export function CartaoRelato({ r }: { r: Relato }) {
               )}
               <p className="quebra">{s.resumo}</p>
               {!!s.pessoas_no_local && <p className="sec">Pessoas no local: {s.pessoas_no_local}</p>}
-              <p className="sec">Confira no vídeo. Quem decide é a Defesa Civil.</p>
+              <p className="sec">A IA só resume o relato. Quem diz se foi resolvido é o voluntário; confira no vídeo.</p>
             </div>
           )}
           {r.transcricao && (
