@@ -129,3 +129,7 @@
 | DevTheusP | Claude Code (Claude Opus 5.5) | Roteiro final do pitch, dados do IBGE (SIDRA) e slides em HTML/PDF no visual FarolPel; transcrição local do áudio da orientação do pitch com faster-whisper (MIT) (`geral/docs/pitch/roteiro-pitch.md`, `entregas/obrigatorias/2-pitch-final.pdf`). |
 | DevTheusP | Claude Code (Claude Opus 5.5) | Atualização do wireframe de baixa fidelidade com as telas atuais do app, do painel e da página pública (`entregas/fonte/telas.mjs`, `gerar.mjs`, `wire.css`). |
 | godinhojoao | Claude Code (Opus 5.5) | Gravação do vídeo da demo (1min18s): app no simulador iOS dirigido por XCUITest e painel por Playwright, sincronizados; boletim da página pública gerado pelo qwen3:4b local. Ferramentas de gravação fora do repo. |
+| garyt | OpenAI Codex (GPT-6) | Reavaliação dos materiais de entrega e conferência do pitch e dos pacotes locais na versão 6179529. |
+| garyt | OpenAI Codex (GPT-6) | Revisão editorial das cinco personas fictícias do FarolPel, criação do gerador dedicado em ReportLab e conferência do PDF com o pitch, fluxograma, mockup e implementação. |
+| garyt | OpenAI Codex (GPT-6) | Revisão do wireframe com base no código do app, painel e site, testes e materiais opcionais. Ajuste do gerador, regeneração do PDF e inspeção visual das 14 páginas. |
+| garyt | OpenAI Codex (GPT-6) | Conferencia dos PDFs e sincronizacao Git das entregas de wireframe e personas. |

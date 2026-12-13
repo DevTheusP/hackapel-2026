@@ -29,7 +29,7 @@ const opcoes = (rot, lista, marcadas) => `<div class="campo"><span class="rot">$
 
 /* ---------- app do voluntário ---------- */
 const fone = (s, titulo, corpo, { volta, rodape = '' } = {}) => `<div class="fone">
-  <div class="rede ${s.sinal ? '' : 'off'}" ${fazer('sinal')}>${ic(s.sinal ? 'sinal' : 'semsinal', 17)}<span>${s.sinal ? 'Online' : 'Sem sinal · guardado no celular'}</span></div>
+  <div class="rede ${s.sinal ? '' : 'off'}" ${fazer('sinal')}>${ic(s.sinal ? 'sinal' : 'semsinal', 17)}<span>${s.sinal ? 'Online' : s.wire ? 'Sem sinal' : 'Sem sinal · guardado no celular'}</span></div>
   <div class="barra">${volta ? `<button class="volta" aria-label="Voltar" ${ir(volta)}>${ic('voltar')}</button>` : ''}<h3>${titulo}</h3></div>
   <div class="corpo">${corpo}</div>${rodape ? `<div class="rodape">${rodape}</div>` : ''}</div>`;
 
@@ -138,7 +138,7 @@ const menu = [
   ['alertas', 'Alertas'],
 ];
 const mesa = (s, ativo, titulo, corpo, acao = '') => `<div class="mesa"><nav><b class="logo">FarolPel</b>
-  ${menu.map(([id, r]) => `<a class="${id === ativo ? 'on' : ''}" ${ir('painel:' + id)}>${r}${id === 'voluntarios' && s.enviouCadastro && !s.aprovado ? '<em>1</em>' : ''}${id === 'chamados' && s.recebido && !s.concluida ? '<em>1</em>' : ''}</a>`).join('')}
+  ${menu.map(([id, r]) => `<a class="${id === ativo ? 'on' : ''}" ${ir('painel:' + id)}>${r}${id === 'pessoas' && s.moradorPendente ? '<em>1</em>' : ''}${id === 'voluntarios' && s.enviouCadastro && !s.aprovado ? '<em>1</em>' : ''}${id === 'chamados' && s.recebido && !s.concluida ? '<em>1</em>' : ''}</a>`).join('')}
   <a class="fim">Integrações</a><a>Configurações</a><a ${ir('painel:publica')}>Página pública</a><a>Sair</a></nav>
   <main><div class="topo"><h3>${titulo}</h3>${acao}</div>${corpo}</main></div>`;
 const mapa = (s) => `<div class="mapa"><svg viewBox="0 0 560 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa esquemático das zonas e raio da busca ativa">
@@ -209,3 +209,4 @@ export const painel = {
     <div class="dois"><table><tr><th>Visitas por zona</th><th>Visitas</th></tr><tr><td>Laranjal</td><td>36</td></tr><tr><td>Centro</td><td>31</td></tr><tr><td>Areal</td><td>30</td></tr></table>
     <section class="bloco"><b class="nome">O que mais faltou nas casas</b><p class="sec">Barras: energia, abrigo, atendimento de saúde, outras. Sem nome, endereço ou vídeo.</p></section></div></div>`,
 };
+export { campo, obr, etiquetas, opcoes, fone, cartao, mesa, topoPub };

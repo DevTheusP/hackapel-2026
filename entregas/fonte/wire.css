@@ -7,4 +7,63 @@
 .wire .quadro,.wire .video-box,.wire .mapa{background:linear-gradient(to top right,#0000 calc(50% - 1px),#666 50%,#0000 calc(50% + 1px)),linear-gradient(to bottom right,#0000 calc(50% - 1px),#666 50%,#0000 calc(50% + 1px)),#f2f2f2;border:1.7px solid #444}.wire .video-top,.wire .video-ctrl{background:#fff;color:#222;border-top:1px solid #444}.wire .video-play{background:#fff;color:#222;border-color:#222}.wire .video-ctrl i{background:#ccc}.wire .video-ctrl i::after{background:#444}.wire .mapa{position:relative}.wire .mapa svg{display:none}.wire .mapa:after{content:"Mapa com as zonas, raio de busca ativa e pessoas cadastradas";position:absolute;inset:auto 70px 195px;background:#fff;text-align:center;padding:6px}.wire .zona{fill:none}
 .wire .fila .ft{position:relative}.wire .fila .ft+.ft::before{content:"→";position:absolute;left:-34px;top:320px;font-size:30px;font-weight:700;color:#222}
 .wire .obr{color:#222}.wire .fila .ft.p .fone{zoom:.84}.wire .capa .quadro{min-width:420px}.wire .inativo{opacity:.55}
-.wire .pg{filter:grayscale(1)}.wire .cam-box{background:#f2f2f2;color:#222;border:1.7px dashed #444}
+.wire .cam-box{background:#f2f2f2;color:#222;border:1.7px dashed #444}
+
+/* Margens para a impressão e recortes dos formulários longos. */
+
+.wire .rede.off,.wire .cx i,.wire .bt.inativo,.wire .quadro{color:#333}
+.wire th{background:#eee}
+.wire .mesa nav{padding:0 14px;gap:2px}
+.wire .mesa nav a{padding:8px 10px}
+.wire .mesa main{gap:13px;padding:18px 26px}
+.wire .mesa .aviso{padding:12px 16px;gap:3px}
+.wire .mesa dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;font-size:15px}
+.wire dd{margin:0}
+.wire dt{font-weight:600}
+.wire .bloco>.lin,.wire .video-box,.wire .bloco>.campo,.wire .barras{width:100%}
+.wire .video-play{margin:auto}
+.wire .quadro span{background:white;padding:3px 9px}
+.wire .filtros>.campo{flex:1;margin:0}
+.wire .form>div{gap:10px}
+.wire .form .campo{margin:0}
+.wire .form .cx{min-height:40px;padding:7px 12px}
+.wire .mesa td{padding:13px}
+.wire .corpo{gap:7px;padding:12px 15px}
+.wire .corpo .bloco{padding:10px 12px;gap:5px}
+.wire .corpo .cartao{padding:10px 12px;gap:4px}
+.wire .mesa:has(dl) .bloco{padding:11px 14px}
+.wire .mesa:has(dl) .dois>div{gap:10px}
+.wire .mesa:has(dl) dl{gap:5px 18px}
+.wire .moradores td{padding:8px 13px}
+.wire .fone .bt.inativo,.wire .convite .bt.inativo{opacity:1;color:#555;border-color:#777;background:#eee}
+.wire .corpo>*{flex-shrink:0}
+.wire .corpo .campo{margin:0}
+.wire .fone .cx{min-height:39px;padding:7px 10px}
+.wire .fone .rot{margin-bottom:3px}
+.wire .fone .rodape{padding:10px 14px}
+.wire .fone .bt.largo{font-size:17px;min-height:48px}
+.wire .fone .selo{font-size:14px;padding:3px 7px}
+.wire .resposta{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:3px 0;border-bottom:1px solid #aaa}
+.wire .resposta b{white-space:nowrap}
+.wire .fila .ft+.ft:before{left:-51px}
+.wire .ft>p{max-width:325px}
+.wire .pub{padding:0 30px 20px;gap:15px}
+.wire .pub header{margin:0 -30px}
+.wire .pub .nums,.wire .pub .dois{margin:0}
+.wire .pub .capa{padding:0}
+.wire .pub .nums b{font-size:26px}
+.wire .pub .nums>div{padding:10px;font-size:15px}
+.wire .pub h3{font-size:21px}
+.wire .pub .convite{margin:28px 0;align-items:center;gap:50px;font-size:18px}
+.wire .convite .bt{justify-self:start}
+.wire .chamada{padding:22px 0 0;border-top:1px solid #888;font-size:18px}
+.wire .barras hr{border:0;height:9px;background:#666;margin:5px 0}
+.wire .etapas{display:grid;grid-template-columns:repeat(4,1fr);gap:48px;margin-top:26px}
+.wire .etapas>div{display:grid;grid-template-rows:auto repeat(3,140px);gap:14px;position:relative}
+.wire .etapas>div+div:before{content:"→";position:absolute;left:-40px;font-size:32px;top:-5px}
+.wire .etapas p,.wire .boletim{display:flex;align-items:center;padding:17px;border:2px solid #555;border-radius:var(--r);font-size:19px}
+.wire .etapas h2{font-size:25px}
+.wire .etapas p:nth-child(odd){background:#f5f5f5}
+.wire .fecho{text-align:center;font-size:21px;font-weight:bold}
+.wire .boletim{justify-content:space-evenly;background:#eee;font-size:20px}
+.wire .boletim b{font-size:30px}

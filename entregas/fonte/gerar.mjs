@@ -4,8 +4,9 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { NOME, SUBTITULO, EQUIPE } from './config.mjs';
+import { montarWireframe } from './wireframe.mjs';
 import { app, painel, inicial } from './telas.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
@@ -14,8 +15,9 @@ const obrig = (f) => join(aqui, '../obrigatorias', f);
 const opc = (f) => join(aqui, '../opcionais', f);
 const chrome = process.env.CHROME ?? ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync);
-if (!chrome) throw new Error('Chrome não encontrado. Defina CHROME=/caminho/do/chrome');
-const tmp = mkdtempSync(join(tmpdir(), 'entregas-'));
+const somenteHtml = process.argv[2] === 'wireframe' && process.env.HTML_SAIDA;
+if (!chrome && !somenteHtml) throw new Error('Chrome não encontrado. Defina CHROME=/caminho/do/chrome');
+const tmp = somenteHtml ? null : mkdtempSync(join(tmpdir(), 'entregas-'));
 const S = (x = {}) => ({ ...inicial(), ...x });
 
 const html = (titulo, corpo, classe = '') => `<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>${titulo}</title>
@@ -23,7 +25,22 @@ const html = (titulo, corpo, classe = '') => `<!DOCTYPE html><html lang="pt-BR">
 const rodar = (args) => execFileSync(chrome, ['--headless', '--disable-gpu', '--hide-scrollbars', `--user-data-dir=${join(tmp, 'perfil')}`, ...args], { stdio: 'pipe' });
 function pdf(destino, titulo, corpo, classe) {
   const f = join(tmp, 'doc.html'); writeFileSync(f, html(titulo, corpo, classe));
-  rodar(['--no-pdf-header-footer', `--print-to-pdf=${destino}`, `file://${f}`]);
+  const saida = join(tmp, 'saida.pdf');
+  rodar(['--no-pdf-header-footer', `--print-to-pdf=${saida}`, pathToFileURL(f).href]);
+  // No Windows o lançador pode terminar antes de o navegador fechar o PDF.
+  const limite = Date.now() + 30000;
+  const espera = new Int32Array(new SharedArrayBuffer(4));
+  do {
+    if (existsSync(saida)) {
+      const dados = readFileSync(saida);
+      if (dados.subarray(0, 5).toString() === '%PDF-' && dados.subarray(-64).includes('%%EOF')) {
+        writeFileSync(destino, dados);
+        return;
+      }
+    }
+    Atomics.wait(espera, 0, 0, 150);
+  } while (Date.now() < limite);
+  throw new Error('PDF incompleto. O arquivo anterior foi preservado.');
 }
 function png(destino, titulo, corpo) {
   const f = join(tmp, 'img.html'); writeFileSync(f, html(titulo, corpo));
@@ -94,20 +111,7 @@ const swot = () => pg('Matriz SWOT', '', `<div class="swot">
   <section class="t"><h2>Ameaças (externas)</h2>${li(['Voluntários podem se afastar em períodos sem evento. Resposta: transparência pública, fluxo sem atrito e reconhecimento.', 'Dados sensíveis (LGPD). Resposta: servidor municipal, exclusão definitiva em cascata, desativação limpa e página pública só com totais.', 'Risco para quem vai a campo. Resposta: visita liberada só após o período de segurança e aviso fixo no detalhe.', 'INMET ou GPU fora do ar. Resposta: exibe “indisponível” sem inventar aviso; travas de segurança e fallback local por regras mantêm tudo no ar.'])}</section></div>`);
 
 /* ---------- documentos ---------- */
-const wireframe = capa('Wireframe de baixa fidelidade', 'Fluxograma, estrutura das telas e rastreabilidade de requisitos (RF1–RF15)')
-  + pgFluxo()
-  + pg('App: virar voluntário', 'O fluxo segue da esquerda para a direita. Campos com * são obrigatórios; o erro diz o nome do campo.', `<div class="fila">${ft('inicio', {}, 'Início em 2 blocos', 'Voluntários no topo; cartão “Conhece alguém que precisa?” sem login.')}${ft('cadastro', {}, 'Seus dados', 'Nome, CPF conferido, telefone e senha.')}${ft('endereco', {}, 'Endereço', '“Usar minha localização atual” no topo preenche rua, número e bairro; CEP conferido.')}${ft('situacao', { enviouCadastro: true }, 'Aguardando aprovação', '“Ler os termos” abre o texto; o aceite só libera depois de “Li os termos”. Depois, a situação aparece em selo.')}</div>`, '', 'RF1 · RF2')
-  + pg('App: cadastrar quem está fora do digital', 'Familiar, vizinho ou apoio cadastra sem criar conta. A Defesa Civil aprova antes de a pessoa entrar nas buscas.', `<div class="fila">${ft('inicio', {}, 'Conhece alguém que precisa?', 'Cartão próprio na tela inicial, sem login.')}${ft('pessoa', {}, 'Quem é e como está', 'As 4 condições fixas: sozinha, pouca mobilidade, acamada, deficiência.')}${ft('pessoaEndereco', {}, 'Onde mora e apoio', 'Mesmo formulário de endereço; apoio opcional para a ligação antes da visita.')}${ft('protocolo', { neusa: true }, 'Protocolo', 'Mostra o protocolo e explica que a Defesa Civil ainda aprova.')}</div>`, '', 'RF3 · RF4')
-  + pg('App: visitar e relatar, com ou sem sinal', 'Funciona sem internet: chamados, visitas e vídeos ficam no celular e sobem sozinhos quando o sinal volta.', `<div class="fila">${ft('chamados', ok, 'Chamados', 'Primeiro os da sua zona e sem ninguém indo; prioridade e as 4 condições com ✓ ou ✕.')}${ft('detalhe', ok, 'Ficha da visita', 'Bloco “Antes de bater na porta”, mapa, telefone e “Eu vou”.')}${ft('relato', { ...ok, sinal: false }, 'Câmera direta (1 min)', 'Gravação imediata (ou texto), GPS em segundo plano sem travar.')}${ft('fila', { ...ok, sinal: false, fila: 1 }, 'Fila com selos e erros', 'Mostra “Esperando sinal” e “Não aceito” com ações lado a lado.')}</div>`, '', 'RF8 · RF9 · RF10')
-  + pg('Painel: voluntários e menu', 'Painel da Defesa Civil. Menu: Chamados, Voluntários, Moradores, Mapa, Alertas; à direita Integrações, Configurações, Página pública e Sair.', lado('voluntarios', { enviouCadastro: true }, [['1. Pendência no topo', 'Pendentes abrem acima da tabela com Aprovar em 1 clique e Recusar com motivo.'], ['2. Menu completo', 'Contador de pendentes ao lado de Voluntários e links diretos para Pessoas e Mapa.'], ['3. Filtros e LGPD', 'Busca + selects de situação e zona; desativação limpa preserva relatos.']]), '', 'RF2')
-  + pg('Painel: integrações, avisos e mapa', '', lado('alertas', ok, [['1. Webhook de integração', 'Recebe chamado externo com token em hash e gera busca ativa no raio.'], ['2. Raio por categoria', 'Árvore 100 m, alagamento 300 m, vendaval 500 m, falta de luz 1.000 m (configurável).'], ['3. Avisos oficiais', 'INMET e nível do canal (ou “indisponível”, sem inventar dado).'], ['4. Mapa Leaflet', 'Zonas, pessoas vulneráveis ativas e círculo da busca ativa.']]), '', 'RF4 · RF5 · RF6')
-  + pg('Painel: disparar busca ativa', '', lado('abrir', ok, [['1. Regra geográfica', 'Busca pessoas ativas no raio por categoria ou polígono da zona/bairro.'], ['2. Prioridade (vida primeiro)', 'Regra auditável ordena risco à vida e vulnerabilidade × evento igual no app e painel.'], ['3. Automático ou com aprovação', 'Sem duplicar buscas abertas; configurável em Configurações.']]), '', 'RF6 · RF7')
-  + pg('Painel: fila de trabalho e prioridade', '', lado('chamados', { ...ok, interesse: true, recebido: true }, [['1. Abas com contagens', 'Encaminhados à Defesa Civil, Em campo, Sem voluntário, Encerrados e Todos.'], ['2. Prioridade na linha', 'Selo de prioridade e as 4 condições com ✓ ou ✕, iguais às do app.'], ['3. Colunas ordenáveis', 'Zona, Abertura, Atualização (hora em que o voluntário salvou a visita) e Situação. Clique na linha abre o chamado.']]), '', 'RF7 · RF13')
-  + pg('Painel: registro da visita e encaminhados', '', lado('detalhe', { ...ok, interesse: true, recebido: true }, [['1. Registro da visita', 'Vídeo curto ou texto do voluntário, com hora e comentários abaixo.'], ['2. Resultado do voluntário', 'Quem foi à casa marcou “não resolvido”: o chamado veio para a Defesa Civil. Apoio da pessoa à vista.'], ['3. Dois botões claros', 'Concluir ou Devolver aos voluntários, com comentário.']]), '', 'RF10 · RF13 · RF14')
-  + pg('Painel: moradores fora do digital', '', lado('pessoas', ok, [['1. Aprovar cadastro', 'Cadastros novos aguardam no topo. “Aprovar cadastro” abre a revisão com todos os dados, CPF e ponto no mapa.'], ['2. Visita atual na lista', 'Estado da última busca ativa e link para o chamado.'], ['3. LGPD', 'Só a Defesa Civil inativa ou exclui; a exclusão apaga chamados, relatos e vídeos.']]), '', 'RF3')
-  + pg('Página pública: início (landing)', 'Site aberto, sem login. Menu: Início → Transparência → Participar.', lado('inicio', ok, [['1. Problema primeiro', 'Título: “Quando o alerta não chega pelo celular, o FarolPel chega na porta.” Ilustração do farol ao lado.'], ['2. Conectados e fora do digital', 'Mostra quem não recebe o alerta, com dado do IBGE.'], ['3. Fases e passos', 'Prevenir, alertar, responder, recuperar; e os 6 passos do chamado até a porta.']]), '', 'RF15')
-  + pg('Página pública: participar', '', lado('participar', ok, [['1. Três passos', 'Cadastro no app, aprovação da Defesa Civil e escolha de onde ajudar.'], ['2. Quem não usa celular', 'Familiar, vizinho ou apoio cadastra pelo app, sem conta.']]), '', 'RF1 · RF3')
-  + pg('Página pública: transparência', '', lado('publica', ok, [['1. Totais', 'Voluntários, moradores, visitas esperando e feitas.'], ['2. Resumo das visitas (IA)', 'Escrito pela IA local e aberta; o sistema confere cada número e cada zona antes de publicar.'], ['3. Sem dado pessoal', 'Só totais por zona e por necessidade. Nenhum nome, endereço ou vídeo.']]), '', 'RF15 · RF17');
+const wireframe = montarWireframe(pg, capa);
 
 const cor = (h, n, u) => `<div class="cor"><i style="background:${h}"></i><span><b>${n}</b> ${h}<br><span class="sec">${u}</span></span></div>`;
 const guia = pg('Guia visual (alinhado ao Figma)', 'Paleta, tipografia e componentes aplicados no painel React e no app React Native, com acessibilidade WCAG AA.', `<div class="guia"><div><h2>Princípios</h2>
@@ -148,7 +152,7 @@ if (process.argv[2] === 'wireframe') {
   // HTML_SAIDA=arquivo.html grava só o HTML (para imprimir com outro navegador)
   if (process.env.HTML_SAIDA) { writeFileSync(process.env.HTML_SAIDA, html(`${NOME}: wireframe`, wireframe, 'wire')); process.exit(0); }
   pdf(obrig('5-wireframe.pdf'), `${NOME}: wireframe`, wireframe, 'wire');
-  rmSync(tmp, { recursive: true, force: true });
+  rmSync(tmp, { recursive: true, force: true, maxRetries: 8 });
   console.log('Gerado entregas/obrigatorias/5-wireframe.pdf');
   process.exit(0);
 }
@@ -161,5 +165,5 @@ png(opc('matriz-swot.png'), 'SWOT', swot());
 png(opc('fluxograma.png'), 'Fluxograma', pgFluxo());
 
 await import('./gerar-mockup.mjs');
-rmSync(tmp, { recursive: true, force: true });
+rmSync(tmp, { recursive: true, force: true, maxRetries: 8 });
 console.log('Gerado em entregas/obrigatorias e entregas/opcionais');
