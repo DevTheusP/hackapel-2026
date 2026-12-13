@@ -67,11 +67,26 @@ export function decidirPorRegra(resumo: Resumo): Sugestao {
 
 /**
  * Rede de segurança depois do modelo: a sugestão não pode contradizer o resumo.
- * Urgência nunca conclui; pessoa bem (ou removida), sem nada faltando, nunca é inconclusivo.
+ * Urgência nunca conclui; pessoa bem (ou removida), sem nada faltando, nunca é inconclusivo;
+ * e não conclui com sucesso se falta algo que o resumo da IA **e** as palavras-chave do
+ * relato apontam juntos (avaliação de 13/12, caso v057: o modelo copiou o exemplo do prompt).
+ * Só a IA apontando a falta não basta: muitas vezes é o que já foi resolvido na visita.
  */
-export function contradizResumo(resumo: Resumo, sugestao: Sugestao): boolean {
+export function contradizResumo(
+  resumo: Resumo,
+  sugestao: Sugestao,
+  /** Necessidades que as palavras-chave acham no relato (`resumirPorRegra(texto).necessidades`). */
+  confirmadas: readonly string[] = [],
+): boolean {
   if (resumo.urgencia_mencionada)
     return sugestao.decisao !== 'manter_em_andamento';
+  if (
+    sugestao.decisao === 'concluido_sucesso' &&
+    resumo.situacao !== 'removido' &&
+    resumo.necessidades.length > 0
+  ) {
+    if (resumo.necessidades.some((n) => confirmadas.includes(n))) return true;
+  }
   const bem =
     (resumo.situacao === 'ok' || resumo.situacao === 'removido') &&
     resumo.necessidades.length === 0;

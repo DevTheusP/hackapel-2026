@@ -1,4 +1,9 @@
-import { decidirPorRegra, mensagensDecisao, MAX_CORRECOES } from './decisao.js';
+import {
+  contradizResumo,
+  decidirPorRegra,
+  mensagensDecisao,
+  MAX_CORRECOES,
+} from './decisao.js';
 import { resumirPorRegra, type Resumo } from './resumo.js';
 
 const base: Resumo = {
@@ -77,5 +82,51 @@ describe('mensagensDecisao', () => {
     expect(ultima).toContain('Histórico deste chamado');
     expect(ultima).toContain('vizinho disse');
     expect(ultima.indexOf('Histórico')).toBeLessThan(ultima.indexOf('Relato:'));
+  });
+});
+
+describe('contradizResumo (trava de coerência depois do modelo)', () => {
+  const sucesso = { decisao: 'concluido_sucesso' as const, motivo: 'ok' };
+  const falta: Resumo = {
+    ...base,
+    situacao: 'precisa_ajuda',
+    necessidades: ['remedio'],
+  };
+
+  it('falta algo e as palavras-chave confirmam: não pode concluir com sucesso (v057)', () => {
+    const texto =
+      'o seu Jorge tá bem, ele tem comida, a filha trouxe ontem, mas pera, ele disse que tá sem o remédio da pressão';
+    expect(
+      contradizResumo(falta, sucesso, resumirPorRegra(texto).necessidades),
+    ).toBe(true);
+  });
+
+  it('resolvido na visita: o modelo pode concluir mesmo se o resumo listou a necessidade', () => {
+    const texto =
+      'a dona Iracema tá bem, tem os remédio da pressão, tá com água também, tá tranquila';
+    expect(
+      contradizResumo(falta, sucesso, resumirPorRegra(texto).necessidades),
+    ).toBe(false);
+  });
+
+  it('removida para lugar seguro pode concluir com sucesso', () => {
+    const removida: Resumo = { ...falta, situacao: 'removido' };
+    expect(
+      contradizResumo(
+        removida,
+        sucesso,
+        resumirPorRegra('levaram ela pro abrigo, tá sem o remédio')
+          .necessidades,
+      ),
+    ).toBe(false);
+  });
+
+  it('continua: urgência nunca conclui e pessoa bem nunca é inconclusivo', () => {
+    expect(
+      contradizResumo({ ...base, urgencia_mencionada: true }, sucesso),
+    ).toBe(true);
+    expect(
+      contradizResumo(base, { decisao: 'concluido_inconclusivo', motivo: 'x' }),
+    ).toBe(true);
   });
 });

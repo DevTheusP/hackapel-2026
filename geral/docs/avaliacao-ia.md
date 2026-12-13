@@ -41,7 +41,9 @@ Data: 13/12/2026 · Modelo: `qwen3:8b` (Apache-2.0, Q4_K_M) via Ollama no Colab 
 - **Tempo:** mediana 2,8 s por relato (resumo + decisão), p90 3,3 s.
 
 ### O erro perigoso (v057) e o que fazer
-"o seu Jorge tá bem, ele tem comida, a filha trouxe ontem, mas pera, ele disse que tá sem o remédio da pressão. então precisa só do remédio". O **resumo** da IA acertou (precisa de ajuda, falta remédio), mas a **decisão** copiou o exemplo do prompt ("O remédio que faltava foi entregue na visita") e sugeriu concluir. A trava de coerência atual não cobre "falta algo e sugeriu sucesso". Correção proposta: incluir esse caso na trava (`contradizResumo` em `api/src/ia/decisao.ts`). **Se for aplicada, o número acima não pode ser trocado pelo de uma nova rodada no mesmo conjunto** (seria ajuste em cima do teste); vale dizer "depois do teste, fechamos esse caso na trava".
+"o seu Jorge tá bem, ele tem comida, a filha trouxe ontem, mas pera, ele disse que tá sem o remédio da pressão. então precisa só do remédio". O **resumo** da IA acertou (precisa de ajuda, falta remédio), mas a **decisão** copiou o exemplo do prompt ("O remédio que faltava foi entregue na visita") e sugeriu concluir. A trava de coerência não cobria "falta algo e sugeriu sucesso".
+
+**Corrigido depois do teste** (`contradizResumo` em `api/src/ia/decisao.ts`): a sugestão não pode ser "concluir com sucesso" quando falta algo que o resumo da IA **e** as palavras-chave do relato apontam juntos; aí quem decide é a regra (manter em andamento). Exigir as duas fontes evita travar o que foi resolvido na visita: nas saídas salvas deste teste, a trava só com o resumo da IA teria trocado 6 acertos por "manter"; com as duas, troca 1 (v013, "a água entrou na casa", que engana as palavras-chave). **Os números acima continuam sendo os oficiais**: são de antes da correção, e medir de novo nas mesmas falas seria ajuste em cima do teste. No pitch: "depois do teste, fechamos esse caso numa trava".
 
 ### Limitações (dizer se perguntarem)
 - **Falas simuladas**, não relatos reais dos NUPDECs. Validar com relatos reais é o próximo passo.
