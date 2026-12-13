@@ -1,3 +1,4 @@
+import { TurboModuleRegistry } from 'react-native';
 import { tamanho } from '../offline/arquivos';
 
 export const LIMITE_BYTES = 10 * 1024 * 1024;
@@ -9,6 +10,9 @@ export const LIMITE_BYTES = 10 * 1024 * 1024;
  */
 export async function comprimir(uri: string): Promise<string> {
   let resultado = uri;
+  // No Expo Go o módulo nativo não existe: nem tenta, senão o aviso vermelho do modo dev
+  // aparece na tela (e na gravação da demo), mesmo com o erro tratado abaixo
+  if (!TurboModuleRegistry.get('NitroModules')) return conferirTamanho(resultado);
   try {
     // require aqui dentro: no Expo Go, importar no topo derrubaria o app
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -26,7 +30,10 @@ export async function comprimir(uri: string): Promise<string> {
   } catch (erro) {
     console.warn('Vídeo sem compressão extra:', String(erro));
   }
-  if (tamanho(resultado) > LIMITE_BYTES)
-    throw new Error('O vídeo ficou grande demais. Grave um mais curto.');
-  return resultado;
+  return conferirTamanho(resultado);
+}
+
+function conferirTamanho(uri: string): string {
+  if (tamanho(uri) > LIMITE_BYTES) throw new Error('O vídeo ficou grande demais. Grave um mais curto.');
+  return uri;
 }
