@@ -56,6 +56,8 @@ export default function Mapa({ pontos, poligonos, enquadrar, aoClicar, alto }: P
     return () => {
       m.remove()
       mapa.current = null
+      // Mapa novo precisa enquadrar de novo (o StrictMode do dev monta o mapa duas vezes)
+      enquadrado.current = undefined
     }
   }, [])
 
