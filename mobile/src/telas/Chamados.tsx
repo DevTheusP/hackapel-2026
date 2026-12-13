@@ -292,7 +292,7 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
               {c.prioridade.nivel === 'vida' ? 'Prioridade máxima' : 'Prioridade alta'}
             </Texto>
           </View>
-          <Texto>{c.prioridade.motivos.join(' · ')}</Texto>
+          <Texto>{motivos(c).join(' · ')}</Texto>
         </Aviso>
       )}
       {p && (p.observacao || lista.length > 0) && (

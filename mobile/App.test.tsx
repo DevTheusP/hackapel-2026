@@ -246,7 +246,8 @@ describe('App', () => {
     expect(await screen.findByText('Prioridade máxima')).toBeOnTheScreen();
     expect(screen.getByText('Ninguém atendeu há 2 horas · Mora sozinha')).toBeOnTheScreen();
     await tocar(/Maria, 82 anos/);
-    expect(screen.getByText('Ninguém atendeu há 2 horas · Mora sozinha · 82 anos')).toBeOnTheScreen();
+    expect(screen.getAllByText('Ninguém atendeu há 2 horas · Mora sozinha')).toHaveLength(1);
+    expect(screen.getByText('Prioridade máxima')).toBeOnTheScreen();
   });
 
   it('cadastro pendente não vê chamados e lê os termos sem sinal', async () => {
