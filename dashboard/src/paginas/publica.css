@@ -247,12 +247,12 @@
 .ponto.laranja { background: var(--laranja); box-shadow: 0 0 0 6px #ff7f0033; }
 .pessoas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; background: white; padding: 26px; border-radius: 24px; }
 .pessoa svg { width: 100%; height: auto; display: block; }
-.pessoa circle, .pessoa path { fill: var(--vivo); }
+.pessoa .cabeca, .pessoa .corpo { fill: var(--vivo); }
 .pessoa .celular { fill: var(--tinta); stroke: #fff; stroke-width: 2; animation: vibra 2.6s ease-in-out infinite; animation-delay: inherit; }
 @keyframes vibra { 0%, 70%, 100% { transform: none; } 75% { transform: translateX(-1px); } 80% { transform: translateX(1px); } 85% { transform: translateX(-1px); } }
-.pessoa.fora circle, .pessoa.fora path { fill: var(--laranja); }
-.pessoa.fora { border-radius: 50%; animation: chamado 2.6s ease-in-out infinite; }
-@keyframes chamado { 0%, 100% { box-shadow: 0 0 0 0 #ff7f0000; } 50% { box-shadow: 0 0 0 10px #ff7f0040; } }
+.pessoa.fora .cabeca, .pessoa.fora .corpo { fill: var(--laranja); }
+.pessoa .halo { fill: #ff7f0026; transform-origin: 24px 28px; animation: chamado 2.6s ease-in-out infinite; }
+@keyframes chamado { 0%, 100% { transform: scale(.85); opacity: .4; } 50% { transform: scale(1.05); opacity: 1; } }
 .sec-claro { display: block; margin-top: 10px; color: #4a3a4b; font-size: 13px; }
 
 /* Passos */
@@ -288,4 +288,38 @@
   .passos-farol ol { grid-template-columns: 1fr; }
   .pessoas { gap: 8px; padding: 16px; }
   .capa-farol { padding-top: 32px; }
+}
+
+/* Números da rede na página inicial: cartões claros em vez da faixa azul */
+.inicio .numeros { background: #fffbf6; color: var(--tinta); padding: 56px var(--margem); min-height: 0; }
+.numeros-topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
+.numeros-topo h2 { font-size: clamp(28px, 3vw, 40px); letter-spacing: -.03em; margin: 0; }
+.selo-demo { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--creme); color: var(--azul); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.inicio .numeros .indicadores { gap: 20px; }
+.inicio .numeros .indicadores div {
+  position: relative; background: white; border-radius: 18px; padding: 22px 22px 20px;
+  border: 1.5px solid #f1dcc8; box-shadow: 0 10px 30px #19011a0d;
+  font-size: 16px; font-weight: 600; color: #4a3a4b;
+}
+.inicio .numeros .indicadores div::first-letter { text-transform: none; }
+.inicio .numeros .indicadores b { color: var(--azul); font-size: 52px; margin: 10px 0 2px; font-variant-numeric: tabular-nums; }
+.inicio .numeros .indicadores div:nth-child(3) b { color: var(--laranja); }
+.icone-numero { width: 34px; height: 34px; padding: 7px; border-radius: 10px; background: var(--creme); fill: none; stroke: var(--azul); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Trilha dos passos: desce em zigue-zague, um rastro tracejado leva de um passo ao outro */
+.passos-farol ol.trilha-passos { grid-template-columns: 1fr; row-gap: 76px; max-width: 1000px; margin: 44px auto 0; }
+.trilha-passos li { position: relative; padding-right: 45%; }
+.trilha-passos li:nth-child(even) { padding: 0 0 0 45%; }
+.trilha { position: absolute; left: 0; top: calc(100% + 6px); width: 100%; height: 64px; overflow: visible; }
+.trilha path { fill: none; stroke: var(--laranja); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 13; vector-effect: non-scaling-stroke; animation: rastro 1.2s linear infinite; }
+@keyframes rastro { to { stroke-dashoffset: -28; } }
+@media (max-width: 760px) {
+  .passos-farol ol.trilha-passos { row-gap: 52px; }
+  .trilha-passos li, .trilha-passos li:nth-child(even) { padding: 0; }
+  .trilha { display: none; }
+  .trilha-passos li:not(:last-child)::after {
+    content: ''; position: absolute; left: 20px; top: calc(100% + 6px); height: 40px;
+    border-left: 4px dotted var(--laranja);
+  }
+  .inicio .numeros .indicadores b { font-size: 40px; }
 }

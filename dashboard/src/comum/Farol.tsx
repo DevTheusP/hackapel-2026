@@ -123,10 +123,11 @@ export function PessoasConectadas() {
         const fora = FORA.has(i)
         return (
           <span key={i} className={fora ? 'pessoa fora' : 'pessoa'} style={{ animationDelay: `${(i % 6) * 0.25}s` }}>
-            <svg viewBox="0 0 40 52" aria-hidden="true">
-              <circle cx="20" cy="12" r="9" />
-              <path d="M4 50 C4 32 36 32 36 50 Z" />
-              {fora ? null : <rect className="celular" x="27" y="26" width="9" height="15" rx="2" />}
+            <svg viewBox="0 0 48 52" aria-hidden="true">
+              {fora && <circle className="halo" cx="24" cy="28" r="23" />}
+              <circle className="cabeca" cx="24" cy="14" r="9.5" />
+              <path className="corpo" d="M9 51 V43 C9 33 15.5 27 24 27 C32.5 27 39 33 39 43 V51 Z" />
+              {fora ? null : <rect className="celular" x="33" y="31" width="9" height="15" rx="2" />}
             </svg>
           </span>
         )

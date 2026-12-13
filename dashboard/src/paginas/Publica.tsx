@@ -48,6 +48,12 @@ export default function Publica() {
         {inicio && <Inicio />}
         {(inicio || transparencia) && (
           <section className={inicio ? 'numeros' : 'resultados'} aria-label="Indicadores de Pelotas">
+            {inicio && (
+              <div className="numeros-topo">
+                <h2>A rede em Pelotas hoje</h2>
+                <span className="selo-demo">Dados de demonstração</span>
+              </div>
+            )}
             {transparencia && (
               <div className="lin entre">
                 <h1>A rede em Pelotas</h1>
@@ -70,7 +76,6 @@ export default function Publica() {
                 <button type="button" onClick={() => void recarregar()}>Tentar novamente</button>
               </div>
             )}
-            {inicio && <strong>Pelotas &nbsp; / &nbsp; Dados de demonstração</strong>}
           </section>
         )}
         {insights?.boletim && (inicio || transparencia) && <DepoisDosEventos i={insights} />}
@@ -98,11 +103,26 @@ function Indicadores({ t }: { t: Transparencia }) {
   const concluidos = t.chamados_concluidos_sucesso + t.chamados_concluidos_inconclusivo
   return (
     <div className="indicadores">
-      <div><b>{t.voluntarios_aprovados}</b>{t.voluntarios_aprovados === 1 ? 'voluntário aprovado' : 'voluntários aprovados'}</div>
-      <div><b>{t.vulneraveis_cadastrados}</b>{t.vulneraveis_cadastrados === 1 ? 'pessoa cadastrada' : 'pessoas cadastradas'}</div>
-      <div><b>{abertos}</b>{abertos === 1 ? 'chamado aberto' : 'chamados abertos'}</div>
-      <div><b>{concluidos}</b>{concluidos === 1 ? 'ocorrência concluída' : 'ocorrências concluídas'}</div>
+      <div><IconeNumero tipo="voluntario" /><b>{t.voluntarios_aprovados}</b>{t.voluntarios_aprovados === 1 ? 'voluntário aprovado' : 'voluntários aprovados'}</div>
+      <div><IconeNumero tipo="pessoa" /><b>{t.vulneraveis_cadastrados}</b>{t.vulneraveis_cadastrados === 1 ? 'pessoa cadastrada' : 'pessoas cadastradas'}</div>
+      <div><IconeNumero tipo="aberto" /><b>{abertos}</b>{abertos === 1 ? 'chamado aberto' : 'chamados abertos'}</div>
+      <div><IconeNumero tipo="concluido" /><b>{concluidos}</b>{concluidos === 1 ? 'ocorrência concluída' : 'ocorrências concluídas'}</div>
     </div>
+  )
+}
+
+/** Ícone pequeno de cada número (traço simples, sem biblioteca). */
+function IconeNumero({ tipo }: { tipo: 'voluntario' | 'pessoa' | 'aberto' | 'concluido' }) {
+  const desenho = {
+    voluntario: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" /><path d="M17 4l1.5 1.5L21 3" /></>,
+    pessoa: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><circle cx="12" cy="14" r="2.5" /></>,
+    aberto: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+    concluido: <><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></>,
+  }[tipo]
+  return (
+    <svg className="icone-numero" viewBox="0 0 24 24" aria-hidden="true">
+      {desenho}
+    </svg>
   )
 }
 
@@ -339,6 +359,15 @@ function DepoisDosEventos({ i }: { i: Insights }) {
   )
 }
 
+const PASSOS: [string, string][] = [
+  ['Chega um chamado', 'Falta de luz, alagamento ou árvore caída, vindo de outro sistema da Prefeitura.'],
+  ['Cruzamos com quem está fora do digital', 'O sistema acha quem mora na área e não usa celular, cadastrado por vizinhos e familiares.'],
+  ['Primeiro, uma ligação', 'O voluntário recebe no app. Se a pessoa tem um apoio (familiar ou vizinho), ele liga antes; se ninguém atender, vai.'],
+  ['A visita', 'Na porta, grava um vídeo de até 1 minuto, mesmo sem sinal. O vídeo sobe quando a internet volta.'],
+  ['Quem foi decide', 'O voluntário diz se foi resolvido, se precisa da Defesa Civil ou se não deu para ver a pessoa.'],
+  ['Todos acompanham', 'A Defesa Civil assiste ao vídeo. Com os chamados finalizados, a IA escreve o resultado para a população, logo abaixo.'],
+]
+
 /** Página inicial: o farol, quem está fora do digital e o caminho do chamado até a porta. */
 function Inicio() {
   return (
@@ -387,13 +416,19 @@ function Inicio() {
       <section className="passos-farol" id="como" aria-labelledby="titulo-passos">
         <strong>Como funciona</strong>
         <h2 id="titulo-passos">Do chamado até a porta</h2>
-        <ol>
-          <li><h3>Chega um chamado</h3>Falta de luz, alagamento ou árvore caída, vindo de outro sistema da Prefeitura.</li>
-          <li><h3>Cruzamos com quem está fora do digital</h3>O sistema acha quem mora na área e não usa celular, cadastrado por vizinhos e familiares.</li>
-          <li><h3>Primeiro, uma ligação</h3>O voluntário recebe no app. Se a pessoa tem um apoio (familiar ou vizinho), ele liga antes; se ninguém atender, vai.</li>
-          <li><h3>A visita</h3>Na porta, grava um vídeo de até 1 minuto, mesmo sem sinal. O vídeo sobe quando a internet volta.</li>
-          <li><h3>Quem foi decide</h3>O voluntário diz se foi resolvido, se precisa da Defesa Civil ou se não deu para ver a pessoa.</li>
-          <li><h3>Todos acompanham</h3>A Defesa Civil assiste ao vídeo. Com os chamados finalizados, a IA escreve o resultado para a população, logo abaixo.</li>
+        <ol className="trilha-passos">
+          {PASSOS.map(([titulo, texto], i) => (
+            <li key={titulo}>
+              <h3>{titulo}</h3>
+              {texto}
+              {i < PASSOS.length - 1 && (
+                // Rastro até o próximo passo: desce trocando de lado (esquerda ↔ direita)
+                <svg className="trilha" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <path d={i % 2 === 0 ? 'M3 0 C3 60, 48 40, 48 100' : 'M48 0 C48 60, 3 40, 3 100'} />
+                </svg>
+              )}
+            </li>
+          ))}
         </ol>
       </section>
     </>
