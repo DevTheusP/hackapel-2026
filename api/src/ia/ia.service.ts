@@ -1,13 +1,5 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { z } from 'zod';
-import {
-  contradizResumo,
-  decidirPorRegra,
-  mensagensDecisao,
-  sugestaoSchema,
-  type Correcao,
-  type Sugestao,
-} from './decisao.js';
 import { mensagens } from './prompt.js';
 import {
   indicaAusencia,
@@ -19,8 +11,8 @@ import {
 export type OrigemResumo = 'ia' | 'fallback';
 
 /**
- * A IA organiza o relato e sugere a decisão do chamado; quem decide é a Defesa Civil.
- * Nunca prioriza a fila.
+ * A IA só organiza o relato (situação, necessidades, urgência e resumo) para a Defesa Civil ler.
+ * Não decide o chamado (quem decide é o voluntário) e nunca prioriza a fila.
  * AI_MODE=ollama tenta o modelo local (Qwen3 via Ollama) e cai no fallback;
  * AI_MODE=fallback (padrão) usa só as regras.
  */
@@ -31,17 +23,12 @@ export class IaService implements OnApplicationBootstrap {
   /** Aquece o modelo ao subir (a 1ª resposta do Ollama é lenta). Não bloqueia a subida e nunca lança. */
   onApplicationBootstrap(): void {
     if (this.modo() !== 'ollama') return;
-    // Os dois prompts (resumo e decisão), para o Ollama guardar o cache de cada um
-    const texto = 'Aquecimento: tudo certo na casa.';
-    this.resumirComOllama(texto)
-      .then((resumo) =>
-        this.chamarOllama(mensagensDecisao(texto, resumo), sugestaoSchema),
-      )
-      .then(
-        () => this.logger.log('Ollama aquecido'),
-        (erro: unknown) =>
-          this.logger.warn(`Aquecimento do Ollama falhou: ${String(erro)}`),
-      );
+    // O Ollama guarda o cache do prompt do resumo
+    this.resumirComOllama('Aquecimento: tudo certo na casa.').then(
+      () => this.logger.log('Ollama aquecido'),
+      (erro: unknown) =>
+        this.logger.warn(`Aquecimento do Ollama falhou: ${String(erro)}`),
+    );
   }
 
   modo(): 'ollama' | 'fallback' {
@@ -97,49 +84,6 @@ export class IaService implements OnApplicationBootstrap {
       }
     }
     return { resumo: resumirPorRegra(texto), origem: 'fallback' };
-  }
-
-  /**
-   * Sugere a decisão do chamado depois de um vídeo processado. As correções da Defesa Civil
-   * (as mais recentes) entram no prompt como exemplo. Nunca lança.
-   */
-  async sugerirDecisao(
-    texto: string,
-    resumo: Resumo,
-    correcoes: Correcao[] = [],
-    historico: string[] = [],
-  ): Promise<{ sugestao: Sugestao; origem: OrigemResumo }> {
-    // Sem informação da visita atual, não preencha o motivo com o histórico.
-    if (
-      resumo.situacao === null &&
-      resumo.pessoas_no_local === null &&
-      !resumo.urgencia_mencionada &&
-      !resumo.necessidades.length
-    )
-      return { sugestao: decidirPorRegra(resumo), origem: 'fallback' };
-
-    if (this.modo() === 'ollama') {
-      try {
-        const sugestao = await this.chamarOllama(
-          mensagensDecisao(texto, resumo, correcoes, historico),
-          sugestaoSchema,
-        );
-        // Rede de segurança: a sugestão não pode contradizer o resumo (ver contradizResumo).
-        // Quem decidiu foi a regra, então a origem é fallback (não infla o acerto da IA).
-        if (
-          contradizResumo(resumo, sugestao, resumirPorRegra(texto).necessidades)
-        ) {
-          this.logger.warn('Sugestão da IA contradiz o resumo: usando a regra');
-          return { sugestao: decidirPorRegra(resumo), origem: 'fallback' };
-        }
-        return { sugestao, origem: 'ia' };
-      } catch (erro) {
-        this.logger.warn(
-          `Ollama falhou na decisão, usando fallback: ${String(erro)}`,
-        );
-      }
-    }
-    return { sugestao: decidirPorRegra(resumo), origem: 'fallback' };
   }
 
   private resumirComOllama(texto: string): Promise<Resumo> {

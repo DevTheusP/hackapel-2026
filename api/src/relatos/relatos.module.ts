@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { z } from 'zod';
+import { RESULTADOS } from '../chamados/chamado.entity.js';
 import {
   SoVoluntario,
   UsuarioAtual,
@@ -48,6 +49,8 @@ const relatoSchema = z
       .transform((t) => t || null),
     video_chave: z.string().nullable().default(null),
     video_segundos: z.number().int().nullable().default(null),
+    // O voluntário diz como foi: resolvido, não resolvido (vai para a Defesa Civil) ou inconclusivo
+    resultado: z.enum(RESULTADOS).nullable().default(null),
   })
   .refine((r) => r.texto || r.video_chave, 'Grave um vídeo ou escreva algo');
 export type EnviarRelato = z.infer<typeof relatoSchema>;

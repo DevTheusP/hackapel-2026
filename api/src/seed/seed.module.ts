@@ -343,7 +343,8 @@ export class SeedService implements OnApplicationBootstrap {
 
   /**
    * Um chamado em cada aba do painel, pelos mesmos caminhos do app e do painel:
-   * em campo (Neli), precisa de decisão (Valdir) e encerrado (Cecília).
+   * em campo (Neli), encaminhado à Defesa Civil (Valdir) e resolvidos (Cecília e Rubens).
+   * Quem decide o resultado é o voluntário, junto com o relato.
    * O Laranjal fica livre para o chamado ao vivo da demonstração.
    */
   private async chamadosEmCadaFase(
@@ -365,7 +366,7 @@ export class SeedService implements OnApplicationBootstrap {
     await this.chamados.marcarInteresse(neli.id, diego, true);
     await this.chamados.iniciar(neli.id);
 
-    // Precisa de decisão: o relato do Diego chegou e a IA sugeriu o que fazer
+    // Encaminhado: o Diego viu que falta o remédio e marcou "Não resolvido" (vai para a Defesa Civil)
     const valdir = await buscaDe('Valdir Cardoso');
     await this.chamados.marcarInteresse(valdir.id, diego, true);
     await this.relatos.enviar(diego, {
@@ -379,6 +380,7 @@ export class SeedService implements OnApplicationBootstrap {
         'Está sem luz desde a madrugada e o remédio da pressão acabou. Precisa de alguém para buscar o remédio hoje.',
       video_chave: null,
       video_segundos: null,
+      resultado: 'nao_resolvido',
     });
 
     // Chegou hoje um chamado do Centro inteiro: reaproveita a busca da Cecília
@@ -406,17 +408,14 @@ export class SeedService implements OnApplicationBootstrap {
         'Ele está bem, tem comida e água, e o sobrinho vem amanhã arrumar a calha.',
       video_chave: null,
       video_segundos: null,
-    });
-    await this.chamados.concluir(buscaRubens.id, {
-      status: 'concluido_sucesso',
-      conclusao_observacao: 'Casa sem dano grave. Pessoa bem.',
+      resultado: 'resolvido',
     });
     await this.chamadosRepo.update(
       { id: buscaRubens.id },
       { criado_em: hoje(235), concluido_em: hoje(120) },
     );
 
-    // Encerrado: a Elisa visitou a Cecília e a Defesa Civil concluiu
+    // Resolvido: a Elisa visitou a Cecília e marcou "Resolvido" (não vai para a Defesa Civil)
     const cecilia = await buscaDe('Cecília Alves');
     await this.chamados.marcarInteresse(cecilia.id, elisa, true);
     await this.relatos.enviar(elisa, {
@@ -430,10 +429,7 @@ export class SeedService implements OnApplicationBootstrap {
         'A vizinha do lado vai passar lá à noite.',
       video_chave: null,
       video_segundos: null,
-    });
-    await this.chamados.concluir(cecilia.id, {
-      status: 'concluido_sucesso',
-      conclusao_observacao: 'Pessoa bem. Vizinha acompanha à noite.',
+      resultado: 'resolvido',
     });
     if (cecilia.chamado_origem_id)
       await this.chamados.concluir(cecilia.chamado_origem_id, {

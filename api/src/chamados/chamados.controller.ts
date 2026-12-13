@@ -130,14 +130,3 @@ export class ChamadosController {
     return this.chamados.ninguemAtendeu(id, eu.id, dados);
   }
 }
-
-/** Retroalimentação: quanto a sugestão da IA bate com a decisão da Defesa Civil. */
-@Controller('ia')
-export class ConcordanciaController {
-  constructor(private readonly chamados: ChamadosService) {}
-
-  @Get('concordancia')
-  concordancia() {
-    return this.chamados.concordancia();
-  }
-}

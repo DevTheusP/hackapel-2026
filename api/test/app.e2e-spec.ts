@@ -563,7 +563,7 @@ describe('API (e2e)', () => {
     expect(JSON.stringify(publico)).not.toMatch(/Maria|Fictícia|Vendaval/);
   });
 
-  it('"Ninguém atendeu" mantém a pessoa na busca e sugere nova visita; só a Defesa Civil inativa', async () => {
+  it('"Ninguém atendeu" encerra como inconclusivo, sem encaminhar; a pessoa pode ganhar outra busca', async () => {
     const maria = await novaPessoa('Maria');
     const novoChamado = () =>
       chamar('post', '/chamados', admin)
@@ -580,369 +580,155 @@ describe('API (e2e)', () => {
     await marcar();
     await marcar(); // reenvio da fila offline não repete o comentário
 
-    const { body: pessoa } = await chamar(
-      'get',
-      `/vulneraveis/${maria.id}`,
-      admin,
-    );
-    expect(pessoa.status).toBe('ativo');
-    expect((await doVoluntario(token)).map((c) => c.id)).toContain(busca.id);
     const { body: detalhe } = await chamar(
       'get',
       `/chamados/${busca.id}`,
       admin,
     );
     expect(detalhe).toMatchObject({
-      status: 'em_andamento',
-      sugestao_ia: { decisao: 'concluido_inconclusivo' },
+      status: 'concluido_inconclusivo',
+      resultado: 'inconclusivo',
+      atendido_em: null,
     });
     expect(detalhe.comentarios).toHaveLength(1);
-    expect(detalhe.comentarios[0].texto).toContain('Ninguém atendeu');
-    expect(detalhe.comentarios[0].texto).toContain('visita de Carla');
-
-    // Família confirmou que ela não mora mais ali: a Defesa Civil inativa
-    await chamar('post', `/vulneraveis/${maria.id}/inativar`, admin).expect(
-      200,
+    expect(detalhe.comentarios[0].texto).toContain('Carla');
+    expect(detalhe.comentarios[0].texto).toContain('inconclusiva');
+    expect(await doVoluntario(token)).toEqual([]);
+    // Inconclusivo não conta como "vista": o próximo chamado gera outra busca
+    const { body: pessoa } = await chamar(
+      'get',
+      `/vulneraveis/${maria.id}`,
+      admin,
     );
-    expect((await doVoluntario(token)).map((c) => c.id)).not.toContain(
-      busca.id,
-    );
-    expect((await novoChamado()).body.busca_ativa_total).toBe(0);
-    await chamar('post', `/vulneraveis/${maria.id}/reativar`, admin).expect(
-      200,
-    );
-    expect((await doVoluntario(token)).map((c) => c.id)).toContain(busca.id);
+    expect(pessoa.status).toBe('ativo');
+    expect((await novoChamado()).body.busca_ativa_total).toBe(1);
   });
 
-  it('IA sugere após cada relato; "manter ativo" vira comentário; correção conta na concordância', async () => {
+  it('o voluntário decide: resolvido encerra; não resolvido vai para a Defesa Civil e sai do app', async () => {
     await novaPessoa('Maria');
+    await novaPessoa('João', 50);
     await chamar('post', '/chamados', admin)
       .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
       .expect(201);
     const { token } = await novoVoluntario('(53) 90000-0002');
-    const [busca] = await doVoluntario(token);
-    const relatar = async (texto: string) => {
-      await chamar('post', '/relatos', token)
+    const lista = await doVoluntario(token);
+    expect(lista).toHaveLength(2);
+    const relatar = (chamado_id: number, texto: string, resultado: string) =>
+      chamar('post', '/relatos', token)
         .send({
           id: randomUUID(),
-          chamado_id: busca.id,
+          chamado_id,
           criado_em: quando,
           texto,
+          resultado,
         })
         .expect(202);
-      return vi.waitFor(async () => {
-        const r = await chamar('get', `/chamados/${busca.id}`, admin);
-        expect(
-          r.body.relatos.every(
-            (x: { status: string }) => x.status === 'processado',
-          ),
-        ).toBe(true);
-        expect(r.body.sugestao_ia).not.toBeNull();
-        return r.body;
-      });
-    };
-
-    const primeiro = await relatar('Ela está bem, tudo certo na casa.');
-    expect(primeiro.sugestao_ia).toMatchObject({
-      decisao: 'concluido_sucesso',
-      origem: 'fallback',
-    });
-    expect(primeiro.relatos[0].sugestao.decisao).toBe('concluido_sucesso');
-
-    // A Defesa Civil discorda: mantém ativo e escreve o comentário
-    const comentario =
-      'Último atendimento inconclusivo: só falou com o vizinho.';
-    const { body: mantido } = await chamar(
-      'post',
-      `/chamados/${busca.id}/manter-ativo`,
-      admin,
-    )
-      .send({ comentario })
-      .expect(200);
-    expect(mantido).toMatchObject({
-      status: 'em_andamento',
-      sugestao_ia: null,
-    });
-    expect(mantido.comentarios[0]).toMatchObject({
-      autor: 'defesa_civil',
-      texto: comentario,
-    });
-
-    // Segundo vídeo no mesmo chamado: não duplica, soma ao histórico
-    const segundo = await relatar('Bati na porta e não encontrei ninguém.');
-    expect(segundo.relatos).toHaveLength(2);
-    expect(segundo.sugestao_ia.decisao).toBe('concluido_inconclusivo');
-
-    await chamar('post', `/chamados/${busca.id}/concluir`, admin)
-      .send({
-        status: 'concluido_inconclusivo',
-        conclusao_observacao: 'Duas tentativas',
-      })
-      .expect(200);
-    await chamar('post', `/chamados/${busca.id}/manter-ativo`, admin)
-      .send({ comentario: 'x' })
-      .expect(409);
-
-    const { body: numeros } = await chamar(
-      'get',
-      '/ia/concordancia',
-      admin,
-    ).expect(200);
-    expect(numeros).toMatchObject({
-      decisoes: 2,
-      concordou: 1,
-      taxa_concordancia: 50,
-      motivos_editados: 1,
-    });
-  });
-
-  const subirVideo = async (token: string, chamado_id: number) => {
-    const id = randomUUID();
-    const { body: upload } = await chamar(
-      'post',
-      `/relatos/${id}/upload`,
-      token,
-    )
-      .send({ chamado_id, content_type: 'video/mp4', bytes: 4, segundos: 5 })
-      .expect(200);
-    await request(app.getHttpServer())
-      .put(upload.url)
-      .set('Content-Type', 'video/mp4')
-      .send(Buffer.from('1234'))
-      .expect(200);
+    const [a, b] = lista;
+    await relatar(a.id, 'Ela está bem, tudo certo na casa.', 'resolvido');
+    await relatar(b.id, 'Falta o remédio da pressão.', 'nao_resolvido');
     await chamar('post', '/relatos', token)
       .send({
-        id,
-        chamado_id,
+        id: randomUUID(),
+        chamado_id: a.id,
         criado_em: quando,
-        video_chave: upload.chave,
-        video_segundos: 5,
+        texto: 'x',
+        resultado: 'talvez',
       })
-      .expect(202);
-  };
+      .expect(422);
 
-  it.each([true, false])(
-    'visita sem resposta anterior ao relato, sincronizada antes dele = %s',
-    async (antes) => {
-      await novaPessoa('Maria');
-      const { body: origem } = await chamar('post', '/chamados', admin)
-        .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
-        .expect(201);
-      const { token } = await novoVoluntario('teste-sincronizacao');
-      const [busca] = await doVoluntario(token);
-      const rota = `/chamados/${busca.id}`;
-      const visita = {
-        id: randomUUID(),
-        criado_em: '2026-12-13T08:45:00-03:00',
-      };
-      const marcar = () =>
-        chamar('post', rota + '/ninguem-atendeu', token)
-          .send(visita)
-          .expect(200);
-      if (antes) {
-        await marcar();
-        expect((await chamar('get', rota, admin)).body.sem_atendimento).toBe(
-          true,
-        );
-      }
-      const id = randomUUID();
-      await chamar('post', '/relatos', token)
-        .send({
-          id,
-          chamado_id: busca.id,
-          criado_em: quando,
-          texto: 'A moradora desmaiou.',
-        })
-        .expect(202);
-      await vi.waitFor(async () => {
-        expect(
-          (await chamar('get', rota, admin)).body.sugestao_ia?.relato_id,
-        ).toBe(id);
-      });
-      await marcar();
-      await marcar();
-      const { body } = await chamar('get', rota, admin);
-      expect(body.sugestao_ia.relato_id).toBe(id);
-      expect(body.sem_atendimento).toBe(false);
-      expect(body.comentarios).toHaveLength(1);
-      if (!antes)
-        expect(body.comentarios[0].texto).not.toContain('Fazer nova visita');
-      const lista = await chamar('get', '/chamados?origem=busca_ativa', admin);
-      expect(lista.body[0].sem_atendimento).toBe(false);
-      const pai = await chamar('get', '/chamados/' + origem.id, admin);
-      expect(pai.body.vulneraveis[0].sem_atendimento).toBe(false);
-    },
-  );
-
-  it('ordena relatos e visitas sem resposta pelo instante, mesmo com fusos diferentes', async () => {
-    await novaPessoa('Maria');
-    await chamar('post', '/chamados', admin)
-      .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
-      .expect(201);
-    const { token } = await novoVoluntario('teste-fuso');
-    const [busca] = await doVoluntario(token);
-    const rota = `/chamados/${busca.id}`;
-    const relatar = async (criado_em: string) => {
-      const id = randomUUID();
-      await chamar('post', '/relatos', token)
-        .send({
-          id,
-          chamado_id: busca.id,
-          criado_em,
-          texto: 'A moradora está bem.',
-        })
-        .expect(202);
-      await vi.waitFor(async () => {
-        const { body } = await chamar('get', rota, admin);
-        expect(body.relatos).toContainEqual(
-          expect.objectContaining({ id, status: 'processado' }),
-        );
-      });
-      return id;
-    };
-    const primeiro = await relatar('2026-12-13T11:00:00Z');
-    const segundo = await relatar('2026-12-13T08:30:00-03:00');
-    for (const criado_em of [
-      '2026-12-13T11:15:00Z',
-      '2026-12-13T08:45:00-03:00',
-    ]) {
-      await chamar('post', rota + '/ninguem-atendeu', token)
-        .send({ id: randomUUID(), criado_em })
-        .expect(200);
-    }
-    const { body } = await chamar('get', rota, admin);
-    expect(body.relatos.map((r: { id: string }) => r.id)).toEqual([
-      segundo,
-      primeiro,
-    ]);
-    expect(body.prioridade.nivel).toBe('vida');
-    expect((await doVoluntario(token))[0].prioridade.nivel).toBe('vida');
-  });
-
-  it('mantém os 60 pontos de visita sem resposta com o celular adiantado', async () => {
-    await novaPessoa('Maria');
-    await chamar('post', '/chamados', admin)
-      .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
-      .expect(201);
-    const { token } = await novoVoluntario('teste-relogio');
-    const [busca] = await doVoluntario(token);
-    const rota = `/chamados/${busca.id}`;
-    await chamar('post', rota + '/ninguem-atendeu', token)
-      .send({
-        id: randomUUID(),
-        criado_em: new Date(Date.now() + 60_000).toISOString(),
-      })
-      .expect(200);
-    const { body } = await chamar('get', rota, admin);
-    expect(body.prioridade.pontos).toBe(busca.prioridade.pontos + 60);
-    expect((await doVoluntario(token))[0].prioridade).toEqual(body.prioridade);
-  });
-
-  it('vídeo sem fala preserva a urgência pendente até a decisão da Defesa Civil', async () => {
-    await novaPessoa('Maria');
-    await chamar('post', '/chamados', admin)
-      .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
-      .expect(201);
-    const { token } = await novoVoluntario('teste-urgencia');
-    const [busca] = await doVoluntario(token);
-    const rota = `/chamados/${busca.id}`;
-    const id = randomUUID();
-    await chamar('post', '/relatos', token)
-      .send({
-        id,
-        chamado_id: busca.id,
-        criado_em: '2026-12-13T08:55:00-03:00',
-        texto: 'A moradora desmaiou e está sem água.',
-      })
-      .expect(202);
-    const antes = await vi.waitFor(async () => {
-      const { body } = await chamar('get', rota, admin);
-      expect(body.sugestao_ia).toMatchObject({
-        relato_id: id,
-        decisao: 'manter_em_andamento',
-      });
-      return body;
+    expect(await doVoluntario(token)).toEqual([]);
+    const { body: ok } = await chamar('get', `/chamados/${a.id}`, admin);
+    expect(ok).toMatchObject({
+      status: 'concluido_sucesso',
+      resultado: 'resolvido',
+      atendido_em: new Date(quando).toISOString(),
     });
-
-    const enviarSemFala = async (total: number) => {
-      await subirVideo(token, busca.id);
-      return vi.waitFor(async () => {
-        const { body } = await chamar('get', rota, admin);
-        expect(body.relatos).toHaveLength(total);
-        expect(
-          body.relatos.every(
-            (r: { status: string }) => r.status === 'processado',
-          ),
-        ).toBe(true);
-        return body;
-      });
-    };
-    const depois = await enviarSemFala(2);
-    expect(depois.relatos[0]).toMatchObject({ resumo: null, sugestao: null });
-    expect(depois.sugestao_ia).toEqual(antes.sugestao_ia);
-    expect(depois.prioridade).toMatchObject({
-      nivel: 'vida',
-      pontos: antes.prioridade.pontos,
-      motivos: expect.arrayContaining(['Urgência pendente em relato anterior']),
+    // A IA só organiza o relato: resumo sim, decisão não
+    await vi.waitFor(async () => {
+      const { body } = await chamar('get', `/chamados/${b.id}`, admin);
+      expect(body.relatos[0].status).toBe('processado');
+      expect(body.relatos[0].resumo.necessidades).toContain('remedio');
+      expect(body.relatos[0].resultado).toBe('nao_resolvido');
+      expect(body).not.toHaveProperty('sugestao_ia');
     });
-    const { body: lista } = await chamar(
+    const { body: encaminhados } = await chamar(
       'get',
-      '/chamados?origem=busca_ativa',
+      '/chamados?status=encaminhado',
       admin,
     );
-    expect(lista[0].sugestao_ia).toEqual(antes.sugestao_ia);
-    expect((await doVoluntario(token))[0].prioridade).toEqual(
-      depois.prioridade,
-    );
-    expect((await enviarSemFala(3)).sugestao_ia).toEqual(antes.sugestao_ia);
+    expect(encaminhados.map((c: { id: number }) => c.id)).toEqual([b.id]);
+    await chamar('get', '/ia/concordancia', admin).expect(404);
 
-    await chamar('post', `${rota}/manter-ativo`, admin)
-      .send({ comentario: 'Equipe acionada.' })
+    // A Defesa Civil devolve aos voluntários com um comentário...
+    const { body: devolvido } = await chamar(
+      'post',
+      `/chamados/${b.id}/manter-ativo`,
+      admin,
+    )
+      .send({ comentario: 'Levar o remédio que a farmácia separou.' })
       .expect(200);
-    const decidido = await enviarSemFala(4);
-    expect(decidido.sugestao_ia).toBeNull();
-    expect(decidido.prioridade.nivel).not.toBe('vida');
+    expect(devolvido.status).toBe('em_andamento');
+    expect((await doVoluntario(token)).map((c) => c.id)).toEqual([b.id]);
+    // ...o voluntário marca não resolvido de novo e a Defesa Civil conclui
+    await relatar(b.id, 'Ainda falta.', 'nao_resolvido');
+    await chamar('post', `/chamados/${b.id}/concluir`, admin)
+      .send({ status: 'concluido_sucesso', conclusao_observacao: 'Entregue' })
+      .expect(200);
+    await chamar('post', `/chamados/${b.id}/concluir`, admin)
+      .send({ status: 'concluido_sucesso' })
+      .expect(409);
   });
 
-  it('vídeo que a IA não consegue ler tira a sugestão anterior sem urgência', async () => {
+  it('quem foi visto há menos de X dias não ganha outra busca; 0 dias desliga a regra', async () => {
     await novaPessoa('Maria');
-    await chamar('post', '/chamados', admin)
-      .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
-      .expect(201);
+    const { body: config } = await chamar('get', '/configuracoes', admin);
+    expect(config.reatendimento_dias).toBe(7);
+    expect(
+      config.categorias.find((c: { nome: string }) => c.nome === 'vendaval')
+        .raio_m,
+    ).toBe(500);
+    const novoChamado = (titulo: string) =>
+      chamar('post', '/chamados', admin)
+        .send({ categoria: 'vendaval', titulo, local: PONTO })
+        .expect(201);
+    await novoChamado('Vendaval 1');
     const { token } = await novoVoluntario('(53) 90000-0003');
     const [busca] = await doVoluntario(token);
-    await chamar('post', `/chamados/${busca.id}/ninguem-atendeu`, token)
-      .send({ id: randomUUID(), criado_em: quando })
-      .expect(200);
-    const antes = await chamar('get', `/chamados/${busca.id}`, admin);
-    expect(antes.body.sugestao_ia.decisao).toBe('concluido_inconclusivo');
-
-    // Sem Whisper (TRANSCRICAO vazio) o vídeo não vira texto: a Defesa Civil assiste
-    await subirVideo(token, busca.id);
-    await vi.waitFor(async () => {
-      const { body } = await chamar('get', `/chamados/${busca.id}`, admin);
-      expect(body.relatos[0].status).toBe('processado');
-      expect(body.sugestao_ia).toBeNull();
-    });
-
-    // Uma sugestão de sucesso também não vale para um vídeo que ninguém leu.
     await chamar('post', '/relatos', token)
       .send({
         id: randomUUID(),
         chamado_id: busca.id,
-        criado_em: quando,
-        texto: 'Ela está bem.',
+        criado_em: new Date().toISOString(),
+        texto: 'Está bem.',
+        resultado: 'resolvido',
       })
       .expect(202);
-    await vi.waitFor(async () => {
-      const { body } = await chamar('get', `/chamados/${busca.id}`, admin);
-      expect(body.sugestao_ia?.decisao).toBe('concluido_sucesso');
-    });
-    await subirVideo(token, busca.id);
-    await vi.waitFor(async () => {
-      const { body } = await chamar('get', `/chamados/${busca.id}`, admin);
-      expect(body.sugestao_ia).toBeNull();
-    });
+    expect((await novoChamado('Vendaval 2')).body.busca_ativa_total).toBe(0);
+
+    await chamar('put', '/configuracoes', admin)
+      .send({ ...config, reatendimento_dias: 0 })
+      .expect(200);
+    expect((await novoChamado('Vendaval 3')).body.busca_ativa_total).toBe(1);
+  });
+
+  it('raio por categoria vem das Configurações', async () => {
+    await novaPessoa('Longe', 400);
+    const { body: config } = await chamar('get', '/configuracoes', admin);
+    const categorias = config.categorias.map(
+      (c: { nome: string; raio_m: number | null }) =>
+        c.nome === 'vendaval' ? { ...c, raio_m: 200 } : c,
+    );
+    const criar = () =>
+      chamar('post', '/chamados', admin)
+        .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
+        .expect(201);
+    expect((await criar()).body.raio_m).toBe(500);
+    await chamar('put', '/configuracoes', admin)
+      .send({ ...config, categorias })
+      .expect(200);
+    const { body } = await criar();
+    expect(body.raio_m).toBe(200);
+    expect(body.busca_ativa_total).toBe(0);
   });
 
   it('todo chamado ligado à mesma busca entra em andamento na primeira visita', async () => {
@@ -1041,33 +827,9 @@ describe('API (e2e)', () => {
       const { body } = await chamar('get', `/chamados/${busca}`, admin);
       expect(body.relatos[0].status).toBe('processado');
     });
-    // No mesmo instante o relato prevalece. Uma nova visita um minuto depois gera a decisão.
-    await chamar('post', `/chamados/${busca}/ninguem-atendeu`, token)
-      .send({ id: randomUUID(), criado_em: quando })
-      .expect(200);
-    const empate = await chamar('get', `/chamados/${busca}`, admin);
-    expect(empate.body.sem_atendimento).toBe(false);
-    expect(empate.body.sugestao_ia).toBeNull();
-    await chamar('post', `/chamados/${busca}/ninguem-atendeu`, token)
-      .send({ id: randomUUID(), criado_em: '2026-12-13T09:01:00-03:00' })
-      .expect(200);
     const { body: antes } = await chamar('get', `/chamados/${busca}`, admin);
-    expect(antes.sem_atendimento).toBe(true);
-    expect(antes.sugestao_ia.decisao).toBe('concluido_inconclusivo');
-    await chamar('post', `/chamados/${busca}/concluir`, admin)
-      .send({
-        status: 'concluido_inconclusivo',
-        conclusao_observacao: 'Sem resposta',
-      })
-      .expect(200);
-    expect((await chamar('get', '/ia/concordancia', admin)).body.decisoes).toBe(
-      1,
-    );
 
     await chamar('delete', `/vulneraveis/${maria.id}`, admin).expect(204);
-    expect((await chamar('get', '/ia/concordancia', admin)).body.decisoes).toBe(
-      0,
-    );
     await chamar('get', `/vulneraveis/${maria.id}`, admin).expect(404);
     await chamar('get', `/chamados/${busca}`, admin).expect(404);
     await request(app.getHttpServer())
@@ -1100,7 +862,7 @@ describe('API (e2e)', () => {
     });
   });
 
-  it('prioridade: acamada em falta de luz na frente; "Ninguém atendeu" passa à frente de todos', async () => {
+  it('prioridade: acamada em falta de luz na frente, igual no app e no painel', async () => {
     await novaPessoa('Ana');
     const { body: novaBea } = await chamar('post', '/vulneraveis')
       .send({
@@ -1130,16 +892,8 @@ describe('API (e2e)', () => {
         (c) => (c.vulneravel as { nome: string } | null)?.nome,
       );
     expect((await nomes()).slice(0, 2)).toEqual(['Bea', 'Ana']);
-    const [bea, ana] = await doVoluntario(token);
+    const [bea] = await doVoluntario(token);
     expect(bea.prioridade.motivos).toContain('Acamada em falta de luz');
-
-    await chamar('post', `/chamados/${ana.id}/ninguem-atendeu`, token)
-      .send({ id: randomUUID(), criado_em: quando })
-      .expect(200);
-    const [primeiro] = await doVoluntario(token);
-    expect(primeiro.vulneravel.nome).toBe('Ana');
-    expect(primeiro.prioridade.nivel).toBe('vida');
-    expect(primeiro.prioridade.motivos[0]).toMatch(/^Ninguém atendeu há/);
 
     // O painel usa a mesma ordem
     const { body: lista } = await chamar(
@@ -1147,6 +901,6 @@ describe('API (e2e)', () => {
       '/chamados?origem=busca_ativa',
       admin,
     ).expect(200);
-    expect(lista[0].id).toBe(ana.id);
+    expect(lista[0].id).toBe(bea.id);
   });
 });

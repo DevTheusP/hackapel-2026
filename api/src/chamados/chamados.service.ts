@@ -12,7 +12,6 @@ import {
   MoreThan,
   MoreThanOrEqual,
   Not,
-  Raw,
   Repository,
   type FindOptionsWhere,
 } from 'typeorm';
@@ -22,12 +21,6 @@ import type { Acao, Categoria } from '../config/configuracao.entity.js';
 import { ConfiguracaoService } from '../config/configuracao.service.js';
 import { GeoService, type LocalInformado } from '../geo/geo.service.js';
 import { distancia } from '../geo/geometria.js';
-import {
-  MAX_CORRECOES,
-  type Correcao,
-  type Decisao,
-  type Sugestao,
-} from '../ia/decisao.js';
 import { Arquivo, Relato } from '../relatos/relato.entity.js';
 import { Voluntario } from '../voluntarios/voluntario.entity.js';
 import { VoluntariosService } from '../voluntarios/voluntarios.service.js';
@@ -37,11 +30,11 @@ import {
   BuscaOrigem,
   Chamado,
   Comentario,
-  DecisaoIa,
   dePessoa,
   Interesse,
+  NAO_ENCERRADOS,
   SemAtendimento,
-  type DecisaoFinal,
+  type Resultado,
 } from './chamado.entity.js';
 import type {
   ChamadoRecebido,
@@ -53,9 +46,7 @@ import type {
 } from './chamados.schemas.js';
 import {
   calcularPrioridade,
-  chaveDaCategoria,
   compararPrioridade,
-  RAIO_DA_CATEGORIA,
   semRespostaAtual,
   type Prioridade,
 } from './prioridade.js';
@@ -96,8 +87,6 @@ export class ChamadosService {
     @InjectRepository(Arquivo) private readonly arquivos: Repository<Arquivo>,
     @InjectRepository(Comentario)
     private readonly comentarios: Repository<Comentario>,
-    @InjectRepository(DecisaoIa)
-    private readonly decisoes: Repository<DecisaoIa>,
     @Inject(STORAGE) private readonly storage: Storage,
     private readonly nomes: VoluntariosService,
     private readonly geo: GeoService,
@@ -175,10 +164,7 @@ export class ChamadosService {
 
       const config = await this.configuracao.ler();
       const categoria = acharCategoria(config.categorias, p.categoria);
-      const raio =
-        p.raio_m ??
-        RAIO_DA_CATEGORIA[chaveDaCategoria(categoria.nome)] ??
-        config.busca_ativa_raio_m;
+      const raio = p.raio_m ?? categoria.raio_m ?? config.busca_ativa_raio_m;
       const resolvido = p.local && this.geo.resolver(p.local, raio);
       const usaRaio = resolvido?.tipo === 'ponto' || resolvido?.tipo === 'rua';
       const chamado = await this.chamados.save(
@@ -209,7 +195,7 @@ export class ChamadosService {
         }),
       );
       const busca = p.gerar_busca_ativa
-        ? await this.buscaAtiva(chamado, config.busca_ativa_automatica)
+        ? await this.buscaAtiva(chamado, config)
         : { criados: 0, existentes: 0 };
       return {
         chamado,
@@ -225,8 +211,9 @@ export class ChamadosService {
   /** Regra geográfica, sem IA: um chamado para cada pessoa ativa dentro da área. */
   private async buscaAtiva(
     origem: Chamado,
-    automatica: boolean,
+    config: { busca_ativa_automatica: boolean; reatendimento_dias: number },
   ): Promise<ResultadoDaBusca> {
+    const automatica = config.busca_ativa_automatica;
     const { lat, lon, rua, bairro, zona_id, local_tipo } = origem;
     if (!local_tipo) return { criados: 0, existentes: 0 };
     const local: LocalInformado = {
@@ -262,10 +249,30 @@ export class ChamadosService {
 
     const abertas = await this.chamados.find({
       select: { id: true, vulneravel_id: true, enviado: true },
-      where: { origem: 'busca_ativa', status: In(ABERTOS) },
+      where: { origem: 'busca_ativa', status: In(NAO_ENCERRADOS) },
     });
     const porPessoa = new Map(abertas.map((c) => [c.vulneravel_id, c]));
-    const novos = pessoas.filter((v) => !porPessoa.has(v.id));
+    // Quem foi visto há menos de `reatendimento_dias` (Configurações) não ganha outra busca
+    const recentes = config.reatendimento_dias
+      ? new Set(
+          (
+            await this.chamados.find({
+              select: { vulneravel_id: true },
+              where: {
+                vulneravel_id: In(pessoas.map((v) => v.id)),
+                atendido_em: MoreThanOrEqual(
+                  new Date(
+                    Date.now() - config.reatendimento_dias * 86_400_000,
+                  ).toISOString(),
+                ),
+              },
+            })
+          ).map((c) => c.vulneravel_id),
+        )
+      : new Set<number | null>();
+    const novos = pessoas.filter(
+      (v) => !porPessoa.has(v.id) && !recentes.has(v.id),
+    );
     const existentes = pessoas.flatMap((v) => porPessoa.get(v.id) ?? []);
 
     const criados = await this.chamados.save(
@@ -310,11 +317,11 @@ export class ChamadosService {
         throw new ConflictException('Este chamado não tem local para buscar');
       if (!ABERTOS.includes(chamado.status))
         throw new ConflictException('Este chamado já foi concluído');
-      const { busca_ativa_automatica, busca_ativa_raio_m } =
-        await this.configuracao.ler();
+      const config = await this.configuracao.ler();
+      const { busca_ativa_raio_m } = config;
       // Bairro e zona usam o polígono: o raio não muda nada, só procura quem entrou depois
       if (chamado.local_tipo === 'bairro' || chamado.local_tipo === 'zona') {
-        await this.buscaAtiva(chamado, busca_ativa_automatica);
+        await this.buscaAtiva(chamado, config);
         return;
       }
       raio_m ??= chamado.raio_m ?? busca_ativa_raio_m;
@@ -331,7 +338,7 @@ export class ChamadosService {
       );
       chamado.raio_m = raio_m;
       await this.tirarQuemFicouFora(id, local.contem);
-      await this.buscaAtiva(chamado, busca_ativa_automatica);
+      await this.buscaAtiva(chamado, config);
     });
     return this.detalhe(id);
   }
@@ -423,7 +430,7 @@ export class ChamadosService {
       this.prioridades(lista),
     ]);
     const aberto = (c: { status: string }) =>
-      (ABERTOS as string[]).includes(c.status);
+      (NAO_ENCERRADOS as string[]).includes(c.status);
     // Abertos pela prioridade (vida primeiro); encerrados depois, do mais novo
     return lista
       .map((c) => ({
@@ -445,7 +452,7 @@ export class ChamadosService {
   /** Chamados abertos de pessoas vulneráveis, no ponto da casa, para o mapa. */
   async mapa() {
     const lista = await this.chamados.find({
-      where: dePessoa({ status: In(ABERTOS), lat: Not(IsNull()) }),
+      where: dePessoa({ status: In(NAO_ENCERRADOS), lat: Not(IsNull()) }),
       order: { id: 'DESC' },
       take: 200,
     });
@@ -547,9 +554,13 @@ export class ChamadosService {
         // Vida primeiro; encerradas no fim
         .sort(
           (a, b) =>
-            Number(!(ABERTOS as readonly string[]).includes(a.chamado_status)) -
+            Number(
+              !(NAO_ENCERRADOS as readonly string[]).includes(a.chamado_status),
+            ) -
               Number(
-                !(ABERTOS as readonly string[]).includes(b.chamado_status),
+                !(NAO_ENCERRADOS as readonly string[]).includes(
+                  b.chamado_status,
+                ),
               ) || compararPrioridade(a.prioridade, b.prioridade),
         ),
       comentarios: await this.comNomes(comentarios),
@@ -571,64 +582,73 @@ export class ChamadosService {
     };
   }
 
+  /** A Defesa Civil encerra o chamado (inclusive o encaminhado por um voluntário). */
   async concluir(id: number, dados: Concluir) {
-    const chamado = await this.exigir(id);
+    await this.exigir(id);
     const { affected } = await this.chamados.update(
-      { id, status: In(ABERTOS) },
-      { ...dados, concluido_em: agora(), sugestao_ia: null },
+      { id, status: In(NAO_ENCERRADOS) },
+      { ...dados, concluido_em: agora() },
     );
     if (!affected) throw new ConflictException('Este chamado já foi concluído');
-    await this.registrarDecisao(
-      chamado,
-      dados.status,
-      dados.conclusao_observacao ?? null,
-    );
     return this.detalhe(id);
   }
 
   /**
-   * "Manter ativo": o atendimento não resolveu (inconclusivo ou ainda falta algo).
-   * O chamado continua aberto, sem duplicar, e o motivo vira comentário para a próxima visita.
+   * "Devolver aos voluntários": a Defesa Civil manda o chamado de volta para o app
+   * (por exemplo, um encaminhado que precisa de outra visita). O comentário vai junto.
    */
   async manterAtivo(id: number, { comentario }: ManterAtivo) {
-    const chamado = await this.exigir(id);
+    await this.exigir(id);
     const { affected } = await this.chamados.update(
-      { id, status: In(ABERTOS) },
-      { status: 'em_andamento', sugestao_ia: null },
+      { id, status: In(NAO_ENCERRADOS) },
+      { status: 'em_andamento' },
     );
     if (!affected) throw new ConflictException('Este chamado já foi concluído');
     await this.comentar(id, 'defesa_civil', comentario);
-    await this.registrarDecisao(chamado, 'manter_ativo', comentario);
     return this.detalhe(id);
   }
 
-  // ---------- IA: sugestão, memória e retroalimentação ----------
-
-  /** Guarda a sugestão da IA depois de um vídeo processado. */
-  async registrarSugestao(
+  /**
+   * O voluntário diz como foi a visita. Quem decide é ele, não a IA:
+   * - resolvido: encerra; a pessoa foi vista;
+   * - nao_resolvido: vai para a Defesa Civil (`encaminhado`) e sai do app; a pessoa foi vista;
+   * - inconclusivo: ninguém atendeu ou não deu para ver; encerra sem encaminhar.
+   * "Foi vista" vale para o período sem nova busca (`reatendimento_dias`).
+   */
+  async registrarResultado(
     chamado_id: number,
-    relato_id: string,
-    sugestao: Sugestao,
-    origem: 'ia' | 'fallback',
-    urgente: boolean,
+    voluntario_id: number,
+    resultado: Resultado,
+    quando: string,
   ) {
-    const sugestao_ia = { ...sugestao, origem, relato_id, criado_em: agora() };
+    const vista = resultado !== 'inconclusivo';
+    const status =
+      resultado === 'resolvido'
+        ? 'concluido_sucesso'
+        : resultado === 'nao_resolvido'
+          ? 'encaminhado'
+          : 'concluido_inconclusivo';
     const { affected } = await this.chamados.update(
-      { id: chamado_id, status: In(ABERTOS) },
-      { sugestao_ia },
+      // Não resolvido passa na frente de um encerramento anterior: alguém precisa ver
+      {
+        id: chamado_id,
+        status: In(
+          resultado === 'nao_resolvido' ? STATUS_ENCAMINHAVEL : ABERTOS,
+        ),
+      },
+      {
+        status,
+        resultado,
+        concluido_em: status === 'encaminhado' ? null : agora(),
+        ...(vista ? { atendido_em: quando } : {}),
+      },
     );
-    if (affected || !urgente) return;
-    // Relato com urgência que chegou depois da conclusão: reabre e avisa
-    const reaberto = await this.chamados.update(
-      { id: chamado_id, status: Not(In(ABERTOS)) },
-      { status: 'em_andamento', concluido_em: null, sugestao_ia },
+    if (!affected) return;
+    await this.comentar(
+      chamado_id,
+      'sistema',
+      `{voluntario:${voluntario_id}} marcou a visita como ${TEXTO_DO_RESULTADO[resultado]}.`,
     );
-    if (reaberto.affected)
-      await this.comentar(
-        chamado_id,
-        'sistema',
-        'Reaberto: chegou um relato com urgência depois da conclusão.',
-      );
   }
 
   /** Troca {voluntario:ID} pelo nome atual ("Voluntário inativo" depois que ele sai). */
@@ -648,101 +668,6 @@ export class ChamadosService {
     }));
   }
 
-  /** Sem informação nova, só a urgência ainda aguardando decisão deve permanecer. */
-  async limparSugestaoNaoUrgente(chamado_id: number) {
-    const chamado = await this.chamados.findOne({
-      select: { sugestao_ia: true },
-      where: { id: chamado_id, status: In(ABERTOS) },
-    });
-    const pendente = chamado?.sugestao_ia;
-    if (!pendente) return;
-    if (pendente.relato_id) {
-      const fonte = await this.relatos.findOne({
-        select: { resumo: true },
-        where: { id: pendente.relato_id, chamado_id },
-      });
-      if (fonte?.resumo?.urgencia_mencionada) return;
-    }
-    // Uma decisão ou uma nova sugestão pode ter chegado durante a leitura.
-    await this.chamados.update(
-      {
-        id: chamado_id,
-        status: In(ABERTOS),
-        // A coluna simple-json guarda texto tanto no SQLite quanto no Postgres.
-        sugestao_ia: Raw((coluna) => `${coluna} = :pendente`, {
-          pendente: JSON.stringify(pendente),
-        }),
-      },
-      { sugestao_ia: null },
-    );
-  }
-
-  /** Memória do chamado para a IA: comentários e relatos anteriores, do mais antigo ao mais novo. */
-  async historicoParaIa(
-    chamado_id: number,
-    exceto_relato: string,
-  ): Promise<string[]> {
-    const [comentarios, relatos] = await Promise.all([
-      this.comentarios.find({ where: { chamado_id }, order: { id: 'ASC' } }),
-      this.relatos.find({
-        where: { chamado_id, status: 'processado', id: Not(exceto_relato) },
-        order: { criado_em: 'ASC' },
-      }),
-    ]);
-    const linhas = [
-      ...relatos.flatMap((r) =>
-        r.resumo?.resumo
-          ? [{ quando: r.criado_em, texto: `Relato: ${r.resumo.resumo}` }]
-          : [],
-      ),
-      ...(await this.comNomes(comentarios)).map((c) => ({
-        quando: c.criado_em,
-        texto: `Comentário: ${c.texto}`,
-      })),
-    ];
-    return linhas
-      .sort((a, b) => a.quando.localeCompare(b.quando))
-      .map((l) => l.texto)
-      .slice(-10);
-  }
-
-  /** Últimas decisões em que a Defesa Civil corrigiu a IA: voltam ao prompt como exemplo. */
-  async correcoesRecentes(): Promise<Correcao[]> {
-    const lista = await this.decisoes.find({
-      where: [
-        { concordou: false, texto: Not(IsNull()) },
-        { motivo_editado: true, texto: Not(IsNull()) },
-      ],
-      order: { id: 'DESC' },
-      take: MAX_CORRECOES,
-    });
-    return lista.reverse().map((d) => ({
-      texto: d.texto ?? '',
-      decisao: decisaoDoExemplo(d.decisao_final, d.sugestao_decisao),
-      ...(d.motivo_final ? { motivo: d.motivo_final.slice(0, 300) } : {}),
-    }));
-  }
-
-  /** Concordância IA × Defesa Civil, para o painel e o pitch. */
-  async concordancia() {
-    const [total, concordou, motivo_editado, porOrigem] = await Promise.all([
-      this.decisoes.count(),
-      this.decisoes.countBy({ concordou: true }),
-      this.decisoes.countBy({ motivo_editado: true }),
-      this.decisoes.countBy({ origem: 'ia' }),
-    ]);
-    return {
-      decisoes: total,
-      concordou,
-      taxa_concordancia: total
-        ? Math.round((concordou / total) * 1000) / 10
-        : null,
-      motivos_editados: motivo_editado,
-      sugeridas_pela_ia: porOrigem,
-      sugeridas_pela_regra: total - porOrigem,
-    };
-  }
-
   private async comentar(
     chamado_id: number,
     autor: Comentario['autor'],
@@ -752,39 +677,6 @@ export class ChamadosService {
       chamado_id,
       autor,
       texto,
-      criado_em: agora(),
-    });
-  }
-
-  /** Só há o que comparar quando havia uma sugestão esperando a decisão. */
-  private async registrarDecisao(
-    chamado: Chamado,
-    decisao_final: DecisaoFinal,
-    motivo_final: string | null,
-  ) {
-    const s = chamado.sugestao_ia;
-    if (!s) return;
-    const relato = s.relato_id
-      ? await this.relatos.findOneBy({ id: s.relato_id })
-      : null;
-    const texto =
-      [relato?.transcricao, relato?.texto].filter(Boolean).join('\n') || null;
-    await this.decisoes.insert({
-      chamado_id: chamado.id,
-      relato_id: s.relato_id,
-      texto,
-      sugestao_decisao: s.decisao,
-      sugestao_motivo: s.motivo,
-      origem: s.origem,
-      decisao_final,
-      motivo_final,
-      concordou:
-        (s.decisao === 'concluido_sucesso') ===
-        (decisao_final === 'concluido_sucesso'),
-      motivo_editado:
-        decisao_final === 'manter_ativo' &&
-        !!motivo_final &&
-        !motivo_final.includes(s.motivo),
       criado_em: agora(),
     });
   }
@@ -951,38 +843,20 @@ export class ChamadosService {
     // Reenvio da fila offline: não desfaz uma reativação feita depois
     if (await this.semAtendimento.existsBy({ id })) return resposta;
 
-    // A pessoa continua ativa e no mapa: quem não atende pode ser quem está em perigo.
-    // Vira sugestão de inconclusivo e pede nova visita; só a Defesa Civil inativa.
+    // Inconclusivo: encerra sem encaminhar e a pessoa não conta como vista, então
+    // o próximo chamado na área gera outra busca para ela.
     if (ABERTOS.includes(chamado.status)) {
-      await this.iniciar(chamado_id);
-      // Uma visita antiga pode sair da fila offline depois do relato da visita seguinte.
+      // Uma visita antiga pode sair da fila offline depois do relato da visita seguinte
       const superada = await this.relatos.existsBy({
         chamado_id,
-        status: 'processado',
         criado_em: MoreThanOrEqual(criado_em),
       });
-      // O nome não fica gravado: é resolvido na leitura (some quando o voluntário sai)
-      await this.comentar(
-        chamado_id,
-        'sistema',
-        `Ninguém atendeu na visita de {voluntario:${voluntario_id}}. ` +
-          (superada
-            ? 'Já há relato do mesmo horário ou posterior.'
-            : 'Fazer nova visita.'),
-      );
       if (!superada)
-        await this.chamados.update(
-          { id: chamado_id, status: In(ABERTOS) },
-          {
-            sugestao_ia: {
-              decisao: 'concluido_inconclusivo',
-              motivo:
-                'Ninguém atendeu: não dá para confirmar como a pessoa está. Pedir nova visita.',
-              origem: 'fallback',
-              relato_id: null,
-              criado_em: criado_em,
-            },
-          },
+        await this.registrarResultado(
+          chamado_id,
+          voluntario_id,
+          'inconclusivo',
+          criado_em,
         );
     }
     await this.chamados.update({ id: chamado_id }, { sem_atendimento: true });
@@ -1057,7 +931,6 @@ export class ChamadosService {
       | 'status'
       | 'liberado_em'
       | 'criado_em'
-      | 'sugestao_ia'
     >[],
   ) {
     const resultado = new Map<
@@ -1124,11 +997,8 @@ export class ChamadosService {
           categoria: c.categoria,
           pessoa: (c.vulneravel_id && pessoa.get(c.vulneravel_id)) || null,
           relatos: visitas,
-          urgenciaPendente: visitas.some(
-            (r) =>
-              r.id === c.sugestao_ia?.relato_id &&
-              r.resumo?.urgencia_mencionada,
-          ),
+          // O último relato fala em urgência (a IA ou a palavra-chave de risco)
+          urgenciaPendente: !!visitas[0]?.resumo?.urgencia_mencionada,
           ninguem_atendeu_em,
           interessados: interesses.filter((i) => i.chamado_id === c.id).length,
           aberto_desde: c.liberado_em ?? c.criado_em,
@@ -1176,6 +1046,19 @@ export class ChamadosService {
   }
 }
 
+const TEXTO_DO_RESULTADO: Record<Resultado, string> = {
+  resolvido: 'resolvida',
+  nao_resolvido: 'não resolvida e encaminhou à Defesa Civil',
+  inconclusivo: 'inconclusiva (não deu para ver a pessoa)',
+};
+/** Não resolvido também vale depois de um "resolvido" ou "inconclusivo" de outro voluntário. */
+const STATUS_ENCAMINHAVEL: Chamado['status'][] = [
+  'aguardando_atendimento',
+  'em_andamento',
+  'concluido_sucesso',
+  'concluido_inconclusivo',
+];
+
 const SEM_BUSCA = {
   busca_ativa_total: 0,
   busca_ativa_aguardando: 0,
@@ -1214,15 +1097,10 @@ const COLUNAS_DA_LISTA = {
   sem_atendimento: true,
   conclusao_observacao: true,
   concluido_em: true,
-  sugestao_ia: true,
+  resultado: true,
+  atendido_em: true,
   criado_em: true,
 } as const;
-
-/** Decisão da Defesa Civil escrita como exemplo para a IA. */
-function decisaoDoExemplo(final: DecisaoFinal, sugerida: Decisao): Decisao {
-  if (final !== 'manter_ativo') return final;
-  return sugerida === 'concluido_sucesso' ? 'manter_em_andamento' : sugerida;
-}
 
 /** Categoria desconhecida não pode derrubar um chamado: vira "outro". */
 function acharCategoria(categorias: Categoria[], nome: string): Categoria {

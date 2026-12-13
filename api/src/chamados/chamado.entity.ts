@@ -11,30 +11,36 @@ import {
 import type { Acao } from '../config/configuracao.entity.js';
 import type { TipoDeLocal } from '../geo/geo.service.js';
 import type { Area } from '../geo/geometria.js';
-import type { Decisao } from '../ia/decisao.js';
-
-/** Última sugestão da IA (ou da regra) esperando a Defesa Civil. */
-export type SugestaoIa = {
-  decisao: Decisao;
-  motivo: string;
-  origem: 'ia' | 'fallback';
-  relato_id: string | null;
-  criado_em: string;
-};
 
 export const ORIGENS = ['integracao', 'manual', 'busca_ativa'] as const;
 export type Origem = (typeof ORIGENS)[number];
 export const STATUS_CHAMADO = [
   'aguardando_atendimento',
   'em_andamento',
+  // O voluntário foi, não resolveu e passou para a Defesa Civil. Sai do app.
+  'encaminhado',
   'concluido_sucesso',
   'concluido_inconclusivo',
 ] as const;
 export type StatusChamado = (typeof STATUS_CHAMADO)[number];
+/** Abertos para os voluntários (aparecem no app). */
 export const ABERTOS: StatusChamado[] = [
   'aguardando_atendimento',
   'em_andamento',
 ];
+/** Ainda não encerrados: os abertos e os encaminhados à Defesa Civil. */
+export const NAO_ENCERRADOS: StatusChamado[] = [...ABERTOS, 'encaminhado'];
+
+/**
+ * O que o voluntário diz da visita. Resolvido encerra; não resolvido encaminha à
+ * Defesa Civil; inconclusivo (ninguém atendeu, não deu para ver) encerra sem encaminhar.
+ */
+export const RESULTADOS = [
+  'resolvido',
+  'nao_resolvido',
+  'inconclusivo',
+] as const;
+export type Resultado = (typeof RESULTADOS)[number];
 
 /**
  * Painel, app e página pública só mostram chamados de uma pessoa vulnerável:
@@ -91,8 +97,13 @@ export class Chamado {
   @Column({ type: 'varchar', nullable: true })
   conclusao_observacao: string | null;
   @Column({ type: 'varchar', nullable: true }) concluido_em: string | null;
-  @Column({ type: 'simple-json', nullable: true })
-  sugestao_ia: SugestaoIa | null;
+  /** Último resultado dado pelo voluntário. */
+  @Column({ type: 'varchar', nullable: true }) resultado: Resultado | null;
+  /**
+   * Quando a pessoa foi vista (resolvido ou não resolvido). Dentro do período das
+   * Configurações (`reatendimento_dias`), ela não ganha outra busca ativa.
+   */
+  @Column({ type: 'varchar', nullable: true }) atendido_em: string | null;
   @Column({ type: 'varchar' }) criado_em: string;
 }
 
@@ -104,36 +115,6 @@ export class Comentario {
   @Column({ type: 'integer' }) chamado_id: number;
   @Column({ type: 'varchar' }) autor: 'defesa_civil' | 'sistema';
   @Column({ type: 'text' }) texto: string;
-  @Column({ type: 'varchar' }) criado_em: string;
-}
-
-export const DECISOES_FINAIS = [
-  'concluido_sucesso',
-  'concluido_inconclusivo',
-  'manter_ativo',
-] as const;
-export type DecisaoFinal = (typeof DECISOES_FINAIS)[number];
-
-/**
- * Retroalimentação: a sugestão da IA ao lado do que a Defesa Civil decidiu.
- * As correções mais recentes voltam ao prompt; o total dá a concordância.
- */
-@Entity('decisao_ia')
-@Index(['concordou'])
-export class DecisaoIa {
-  @PrimaryGeneratedColumn() id: number;
-  @Column({ type: 'integer' }) chamado_id: number;
-  @Column({ type: 'varchar', nullable: true }) relato_id: string | null;
-  /** Texto que a IA leu (transcrição + texto do relato). */
-  @Column({ type: 'text', nullable: true }) texto: string | null;
-  @Column({ type: 'varchar' }) sugestao_decisao: Decisao;
-  @Column({ type: 'text' }) sugestao_motivo: string;
-  @Column({ type: 'varchar' }) origem: 'ia' | 'fallback';
-  @Column({ type: 'varchar' }) decisao_final: DecisaoFinal;
-  @Column({ type: 'text', nullable: true }) motivo_final: string | null;
-  /** Concluir com sucesso × manter aberto: a IA e a Defesa Civil foram para o mesmo lado? */
-  @Column({ type: 'boolean' }) concordou: boolean;
-  @Column({ type: 'boolean' }) motivo_editado: boolean;
   @Column({ type: 'varchar' }) criado_em: string;
 }
 

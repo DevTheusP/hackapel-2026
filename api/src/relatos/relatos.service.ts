@@ -100,10 +100,18 @@ export class RelatosService implements OnApplicationBootstrap {
         criado_em: dados.criado_em,
         sincronizado_em: agora(),
         status: 'pendente',
+        resultado: dados.resultado,
       },
       ['id'],
     );
     await this.chamados.iniciar(chamado_id);
+    if (dados.resultado)
+      await this.chamados.registrarResultado(
+        chamado_id,
+        voluntario_id,
+        dados.resultado,
+        dados.criado_em,
+      );
     this.analisarDepois(id);
     return { id, status: 'pendente' as const };
   }
@@ -131,40 +139,19 @@ export class RelatosService implements OnApplicationBootstrap {
       ? await this.transcreverVideo(video.chave)
       : { texto: null, origem: 'sem_video' as const };
     const texto = [transcricao, relato.texto].filter(Boolean).join('\n');
+    // A IA só organiza o relato para a Defesa Civil ler; quem decide é o voluntário
     const analise = texto ? await this.ia.resumir(texto) : null;
-    // Depois de cada vídeo, a IA sugere a decisão com a memória do chamado e as correções da Defesa Civil
-    const decisao = analise
-      ? await this.ia.sugerirDecisao(
-          texto,
-          analise.resumo,
-          await this.chamados.correcoesRecentes(),
-          await this.chamados.historicoParaIa(relato.chamado_id, id),
-        )
-      : null;
     // update (e não save): se a pessoa foi excluída no meio, o relato não volta
-    const { affected } = await this.relatos.update(
+    await this.relatos.update(
       { id },
       {
         transcricao,
         origem_transcricao: origem,
         resumo: analise?.resumo ?? null,
         origem_resumo: analise?.origem ?? null,
-        sugestao: decisao?.sugestao ?? null,
-        origem_sugestao: decisao?.origem ?? null,
         status: 'processado',
       },
     );
-    // Sem fala nem texto, o vídeo não substitui uma urgência pendente.
-    if (affected && !analise)
-      await this.chamados.limparSugestaoNaoUrgente(relato.chamado_id);
-    if (affected && decisao && analise)
-      await this.chamados.registrarSugestao(
-        relato.chamado_id,
-        id,
-        decisao.sugestao,
-        decisao.origem,
-        analise.resumo.urgencia_mencionada,
-      );
   }
 
   private async transcreverVideo(chave: string) {
