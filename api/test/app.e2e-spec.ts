@@ -606,7 +606,73 @@ describe('API (e2e)', () => {
       .expect(202);
   };
 
-  it('vídeo que a IA não consegue ler tira a sugestão anterior', async () => {
+  it('vídeo sem fala preserva a urgência pendente até a decisão da Defesa Civil', async () => {
+    await novaPessoa('Maria');
+    await chamar('post', '/chamados', admin)
+      .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
+      .expect(201);
+    const { token } = await novoVoluntario('teste-urgencia');
+    const [busca] = await doVoluntario(token);
+    const rota = `/chamados/${busca.id}`;
+    const id = randomUUID();
+    await chamar('post', '/relatos', token)
+      .send({
+        id,
+        chamado_id: busca.id,
+        criado_em: '2026-12-13T08:55:00-03:00',
+        texto: 'A moradora desmaiou e está sem água.',
+      })
+      .expect(202);
+    const antes = await vi.waitFor(async () => {
+      const { body } = await chamar('get', rota, admin);
+      expect(body.sugestao_ia).toMatchObject({
+        relato_id: id,
+        decisao: 'manter_em_andamento',
+      });
+      return body;
+    });
+
+    const enviarSemFala = async (total: number) => {
+      await subirVideo(token, busca.id);
+      return vi.waitFor(async () => {
+        const { body } = await chamar('get', rota, admin);
+        expect(body.relatos).toHaveLength(total);
+        expect(
+          body.relatos.every(
+            (r: { status: string }) => r.status === 'processado',
+          ),
+        ).toBe(true);
+        return body;
+      });
+    };
+    const depois = await enviarSemFala(2);
+    expect(depois.relatos[0]).toMatchObject({ resumo: null, sugestao: null });
+    expect(depois.sugestao_ia).toEqual(antes.sugestao_ia);
+    expect(depois.prioridade).toMatchObject({
+      nivel: 'vida',
+      pontos: antes.prioridade.pontos,
+      motivos: expect.arrayContaining(['Urgência pendente em relato anterior']),
+    });
+    const { body: lista } = await chamar(
+      'get',
+      '/chamados?origem=busca_ativa',
+      admin,
+    );
+    expect(lista[0].sugestao_ia).toEqual(antes.sugestao_ia);
+    expect((await doVoluntario(token))[0].prioridade).toEqual(
+      depois.prioridade,
+    );
+    expect((await enviarSemFala(3)).sugestao_ia).toEqual(antes.sugestao_ia);
+
+    await chamar('post', `${rota}/manter-ativo`, admin)
+      .send({ comentario: 'Equipe acionada.' })
+      .expect(200);
+    const decidido = await enviarSemFala(4);
+    expect(decidido.sugestao_ia).toBeNull();
+    expect(decidido.prioridade.nivel).not.toBe('vida');
+  });
+
+  it('vídeo que a IA não consegue ler tira a sugestão anterior sem urgência', async () => {
     await novaPessoa('Maria');
     await chamar('post', '/chamados', admin)
       .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
@@ -624,6 +690,25 @@ describe('API (e2e)', () => {
     await vi.waitFor(async () => {
       const { body } = await chamar('get', `/chamados/${busca.id}`, admin);
       expect(body.relatos[0].status).toBe('processado');
+      expect(body.sugestao_ia).toBeNull();
+    });
+
+    // Uma sugestão de sucesso também não vale para um vídeo que ninguém leu.
+    await chamar('post', '/relatos', token)
+      .send({
+        id: randomUUID(),
+        chamado_id: busca.id,
+        criado_em: quando,
+        texto: 'Ela está bem.',
+      })
+      .expect(202);
+    await vi.waitFor(async () => {
+      const { body } = await chamar('get', `/chamados/${busca.id}`, admin);
+      expect(body.sugestao_ia?.decisao).toBe('concluido_sucesso');
+    });
+    await subirVideo(token, busca.id);
+    await vi.waitFor(async () => {
+      const { body } = await chamar('get', `/chamados/${busca.id}`, admin);
       expect(body.sugestao_ia).toBeNull();
     });
   });

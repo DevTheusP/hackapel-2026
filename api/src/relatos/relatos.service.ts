@@ -154,10 +154,9 @@ export class RelatosService implements OnApplicationBootstrap {
         status: 'processado',
       },
     );
-    // Sem fala nem texto, a IA não tem o que ler: tira a sugestão anterior para ela não
-    // parecer ser deste vídeo. A Defesa Civil assiste ao vídeo e decide.
+    // Sem fala nem texto, o vídeo não substitui uma urgência pendente.
     if (affected && !analise)
-      await this.chamados.limparSugestao(relato.chamado_id);
+      await this.chamados.limparSugestaoNaoUrgente(relato.chamado_id);
     if (affected && decisao && analise)
       await this.chamados.registrarSugestao(
         relato.chamado_id,

@@ -28,6 +28,8 @@ export type EntradaDaPrioridade = {
   pessoa: PessoaDaPrioridade | null;
   /** Relatos processados, do mais novo para o mais antigo. */
   relatos: { resumo: Resumo | null; criado_em: string }[];
+  /** A sugestão à espera da Defesa Civil veio de uma visita urgente. */
+  urgenciaPendente?: boolean;
   /** Último "Ninguém atendeu" deste chamado. */
   ninguem_atendeu_em: string | null;
   interessados: number;
@@ -99,6 +101,9 @@ export function calcularPrioridade(e: EntradaDaPrioridade): Prioridade {
   if (ultimo?.urgencia_mencionada) {
     vida = true;
     somar(PESOS.urgencia, 'Urgência no último relato');
+  } else if (!ultimo && e.urgenciaPendente) {
+    vida = true;
+    somar(PESOS.urgencia, 'Urgência pendente em relato anterior');
   } else if (ultimo?.situacao === 'precisa_ajuda') {
     somar(PESOS.precisaAjuda, 'Precisa de ajuda (último relato)');
   }
@@ -116,7 +121,7 @@ export function calcularPrioridade(e: EntradaDaPrioridade): Prioridade {
     );
   }
   const divergem =
-    !pede(ultimo) && e.relatos.slice(1).some((r) => pede(r.resumo));
+    !!ultimo && !pede(ultimo) && e.relatos.slice(1).some((r) => pede(r.resumo));
   if (divergem) {
     vida = true;
     somar(PESOS.divergencia, 'Relatos divergem: um pediu ajuda');

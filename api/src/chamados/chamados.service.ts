@@ -11,6 +11,7 @@ import {
   IsNull,
   MoreThan,
   Not,
+  Raw,
   Repository,
   type FindOptionsWhere,
 } from 'typeorm';
@@ -590,10 +591,31 @@ export class ChamadosService {
     }));
   }
 
-  /** Chegou relato que a IA não conseguiu ler (vídeo sem transcrição): a sugestão anterior sai. */
-  async limparSugestao(chamado_id: number) {
+  /** Sem informação nova, só a urgência ainda aguardando decisão deve permanecer. */
+  async limparSugestaoNaoUrgente(chamado_id: number) {
+    const chamado = await this.chamados.findOne({
+      select: { sugestao_ia: true },
+      where: { id: chamado_id, status: In(ABERTOS) },
+    });
+    const pendente = chamado?.sugestao_ia;
+    if (!pendente) return;
+    if (pendente.relato_id) {
+      const fonte = await this.relatos.findOne({
+        select: { resumo: true },
+        where: { id: pendente.relato_id, chamado_id },
+      });
+      if (fonte?.resumo?.urgencia_mencionada) return;
+    }
+    // Uma decisão ou uma nova sugestão pode ter chegado durante a leitura.
     await this.chamados.update(
-      { id: chamado_id, status: In(ABERTOS) },
+      {
+        id: chamado_id,
+        status: In(ABERTOS),
+        // A coluna simple-json guarda texto tanto no SQLite quanto no Postgres.
+        sugestao_ia: Raw((coluna) => `${coluna} = :pendente`, {
+          pendente: JSON.stringify(pendente),
+        }),
+      },
       { sugestao_ia: null },
     );
   }
@@ -967,6 +989,7 @@ export class ChamadosService {
       | 'status'
       | 'liberado_em'
       | 'criado_em'
+      | 'sugestao_ia'
     >[],
   ): Promise<Map<number, Prioridade>> {
     const resultado = new Map<number, Prioridade>();
@@ -976,7 +999,7 @@ export class ChamadosService {
     const [relatos, semResposta, interesses, pessoas, recentes, origens] =
       await Promise.all([
         this.relatos.find({
-          select: { chamado_id: true, resumo: true, criado_em: true },
+          select: { id: true, chamado_id: true, resumo: true, criado_em: true },
           where: { chamado_id: In(ids), status: 'processado' },
           order: { criado_em: 'DESC' },
         }),
@@ -1018,12 +1041,18 @@ export class ChamadosService {
                 !daOrigem.has(r.id) &&
                 distancia([c.lon!, c.lat!], [r.lon!, r.lat!]) <= 1000,
             ).length;
+      const visitas = relatos.filter((r) => r.chamado_id === c.id);
       resultado.set(
         c.id,
         calcularPrioridade({
           categoria: c.categoria,
           pessoa: (c.vulneravel_id && pessoa.get(c.vulneravel_id)) || null,
-          relatos: relatos.filter((r) => r.chamado_id === c.id),
+          relatos: visitas,
+          urgenciaPendente: visitas.some(
+            (r) =>
+              r.id === c.sugestao_ia?.relato_id &&
+              r.resumo?.urgencia_mencionada,
+          ),
           ninguem_atendeu_em:
             semResposta.find((x) => x.chamado_id === c.id)?.criado_em ?? null,
           interessados: interesses.filter((i) => i.chamado_id === c.id).length,
