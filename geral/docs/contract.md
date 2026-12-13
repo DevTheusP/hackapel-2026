@@ -239,11 +239,11 @@ def transcrever(caminho_audio: str) -> tuple[str | None, str]: ...  # (texto, or
 def resumir(texto: str) -> tuple[dict, str]: ...                    # (resumo, origem) origem "ia" ou "fallback"
 ```
 - **Transcrição:** `faster-whisper`, modelo `small`, `language="pt"`, CPU com `compute_type="int8"`. Pesos em `models/` (fora do git). Carrega uma vez ao subir. Nunca lança exceção.
-- **Resumo:** Ollama em `OLLAMA_URL`, `qwen3:4b`, `format` = JSON schema do resumo, `temperature 0`, `think: false`, timeout de 20 s. Prompt em `ai/prompt.md` com 3 exemplos e a ordem de **não inventar** (o que o relato não diz vira `null`).
+- **Resumo:** Ollama em `OLLAMA_URL`, `qwen3:4b`, `format` = JSON schema do resumo, `temperature 0`, `think: false`, timeout de 20 s. Prompt em `api/src/ia/prompt.ts`: definição de cada campo, 5 exemplos e a ordem de **não inventar**. `num_predict: 300`.
 - **Onde roda o Ollama:** no dev e na demo, em um Colab com GPU (`ai/colab/ollama-colab.ipynb`); o notebook usa `qwen3:8b` e imprime o link do túnel para colocar em `OLLAMA_URL` (com `OLLAMA_MODEL=qwen3:8b`). A instalação oficial continua local (`ollama pull qwen3:4b`). Só dado sintético vai ao Colab.
 - `AI_MODE=fallback` força o fallback (sem Ollama e sem Whisper). **Nunca lança exceção.**
 - **Fallback do resumo:** palavras-chave e regex (`remédio`, `água`, `sem luz`, `tirar de casa|remover`, `não encontrei|ninguém em casa`, `está bem|tudo certo`, `passando mal|desmaiou|sangrando` → `urgencia_mencionada`). É também a linha de base da avaliação.
-- **Avaliação:** `ai/eval/relatos.jsonl` (40 relatos sintéticos `{texto, esperado}`, com negação, gíria e relato confuso). `ai/eval/avaliar.py` imprime o % de campos corretos da IA e do fallback. Mais 5 áudios gravados pela equipe com o texto de referência para medir a transcrição [a medir]. Os números vão para o pitch.
+- **Avaliação:** `api/eval/relatos.jsonl` (40 relatos sintéticos `{texto, esperado}`, com negação, gíria e relato confuso). `node eval/avaliar.ts` (na `api/`, com a API rodando em `AI_MODE=ollama`) imprime o % de campos corretos da IA e do fallback. Mais 5 áudios gravados pela equipe com o texto de referência para medir a transcrição [a medir]. Os números vão para o pitch.
 - Aquecimento: a API chama o Whisper e o Ollama uma vez ao subir.
 
 ## Portas e variáveis
@@ -263,7 +263,7 @@ Variáveis em `.env.example`. Os apps Vite usam `envDir: '../../'`. `VITE_USE_MO
 |---|---|
 | API | `ruff check` limpo; `pytest` (relato idempotente, 403 do não aprovado, criação das ocorrências do chamado, fallback da IA); `geral/scripts/smoke.py` OK |
 | Painel e app | `npm run build` e `tsc` strict sem erro; sem `any` nos tipos da API (`src/api/tipos.ts`) |
-| IA | `ai/eval/avaliar.py` roda e imprime o número |
+| IA | `node eval/avaliar.ts` roda e imprime o número |
 | Todos | Nenhum segredo, dado real ou arquivo > 50 MB no git; README da pasta com "como rodar" em 3 linhas |
 
 ## Como subir tudo (alvo do marco de domingo 0h)

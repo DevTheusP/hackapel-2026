@@ -1,14 +1,9 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { z } from 'zod';
+import { mensagens } from './prompt.js';
 import { resumirPorRegra, resumoSchema, type Resumo } from './resumo.js';
 
 export type OrigemResumo = 'ia' | 'fallback';
-
-const PROMPT = `Você organiza relatos de voluntários da Defesa Civil de Pelotas.
-Responda só com o JSON pedido. Não invente: o que o relato não diz vira null.
-situacao: ok | precisa_ajuda | removido | nao_encontrado | null.
-necessidades: remocao, remedio, agua, alimento, energia, abrigo, atendimento_saude, outro.
-resumo: uma frase curta em português.`;
 
 /**
  * A IA só organiza o relato; nunca decide nem prioriza.
@@ -59,10 +54,7 @@ export class IaService implements OnApplicationBootstrap {
         format: z.toJSONSchema(resumoSchema),
         // num_predict limita a resposta: sem ele, uma geração sem fim prende a fila do Ollama
         options: { temperature: 0, num_predict: 300 },
-        messages: [
-          { role: 'system', content: PROMPT },
-          { role: 'user', content: texto },
-        ],
+        messages: mensagens(texto),
       }),
     });
     if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);

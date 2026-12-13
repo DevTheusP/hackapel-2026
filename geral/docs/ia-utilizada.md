@@ -11,3 +11,4 @@
 | DevTheusP | Claude Code (Claude Opus 5.5) | Troca de rumo para os NUPDECs: contrato v2, mocks, objetivos e RFs, divisão em trilhas; pesquisa sobre NUPDECs e teste da API pública de avisos do INMET. |
 | DevTheusP | Claude Code (Claude Opus 5.5) | Leitura do item 7.4 sobre onde a IA pode rodar e notebook `ai/colab/ollama-colab.ipynb` (Ollama + Qwen3 no Colab com túnel). |
 | godinhojoao | Claude Code (Claude Opus 5.5) | Esqueleto das apps `api/`, `dashboard/` e `mobile/` (código, testes, lint, CI), divisão das skills por app e reorganização do repo em `geral/`. |
+| DevTheusP | Claude Code (Claude Opus 5.5) | IA ligada ao Colab, diagnóstico do timeout (`num_predict` e aquecimento), prompt com exemplos e avaliação com 40 relatos sintéticos escritos pela IA. |
