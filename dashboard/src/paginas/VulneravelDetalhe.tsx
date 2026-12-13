@@ -9,6 +9,13 @@ import { useAcao, useDados } from '../comum/useDados.ts'
 const simNao = (v: boolean | null) => (v === null ? 'Não sei' : v ? 'Sim' : 'Não')
 const QUEM = { familia: 'Família', vizinho: 'Vizinho', voluntario: 'Voluntário' }
 
+/** Telefone que liga com um toque; o do seed tem X no lugar dos dígitos e fica como texto. */
+export function Telefone({ numero }: { numero: string }) {
+  const digitos = numero.replace(/\D/g, '')
+  if (/[a-z]/i.test(numero) || digitos.length < 8) return <>{numero}</>
+  return <a href={`tel:+55${digitos.replace(/^0+/, '')}`}>{numero}</a>
+}
+
 export default function VulneravelDetalhe() {
   const { id } = useParams()
   const { dados: v, erro, recarregar } = useDados<Detalhe>(`/vulneraveis/${id}`)
@@ -59,7 +66,10 @@ export default function VulneravelDetalhe() {
             <dd>{v.idade ?? 'Não informada'}</dd>
             <dt>Endereço</dt>
             <dd>
-              {v.endereco} ({v.zona_nome ?? 'fora das zonas'})
+              {v.endereco}
+              {!v.zona_nome
+                ? ' (fora das zonas)'
+                : !v.endereco.includes(v.zona_nome) && ` (${v.zona_nome})`}
             </dd>
             <dt>Mora sozinha</dt>
             <dd>{simNao(v.mora_sozinho)}</dd>
@@ -72,7 +82,7 @@ export default function VulneravelDetalhe() {
             <dt>Cuidados no atendimento</dt>
             <dd className="quebra">{v.observacao ?? 'Nenhum'}</dd>
             <dt>Contato de referência</dt>
-            <dd>{v.contato_referencia ?? 'Não informado'}</dd>
+            <dd>{v.contato_referencia ? <Telefone numero={v.contato_referencia} /> : 'Não informado'}</dd>
             <dt>Cadastro</dt>
             <dd>
               {v.protocolo}, {data(v.criado_em)}, por {QUEM[v.cadastrado_por].toLowerCase()}

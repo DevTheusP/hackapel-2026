@@ -1,9 +1,32 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import type { Vulneravel, Zonas } from '../api/tipos.ts'
-import { condicoes } from '../comum/textos.ts'
+import type { Chamado, Vulneravel, Zonas } from '../api/tipos.ts'
+import { condicoes, data, estaAberto } from '../comum/textos.ts'
 import { Campo, Espera, Topo, Vazio } from '../comum/ui.tsx'
 import { useDados } from '../comum/useDados.ts'
+
+/** Estado da busca ativa mais recente da pessoa, na língua de quem coordena. */
+function estadoDaVisita(c: Chamado): { texto: string; classe: string } {
+  const aberto = estaAberto(c.status)
+  if (aberto && c.sugestao_ia) return { texto: 'Precisa de decisão', classe: 'selo laranja' }
+  if (aberto && c.sem_atendimento) return { texto: 'Ninguém atendeu', classe: 'selo amarelo' }
+  if (aberto && !c.enviado) return { texto: 'A aprovar', classe: 'selo amarelo' }
+  if (c.status === 'em_andamento') return { texto: 'Voluntário em campo', classe: 'selo azul' }
+  if (aberto) return { texto: 'Sem voluntário', classe: 'selo laranja' }
+  if (c.status === 'concluido_inconclusivo') return { texto: 'Inconclusiva', classe: 'selo' }
+  return { texto: 'Atendida', classe: 'selo verde' }
+}
+
+/** Última busca ativa de cada pessoa (a mais nova pelo id). */
+function ultimaVisita(chamados: Chamado[] | undefined) {
+  const porPessoa = new Map<number, Chamado>()
+  for (const c of chamados ?? []) {
+    if (c.origem !== 'busca_ativa' || c.vulneravel_id === null) continue
+    const atual = porPessoa.get(c.vulneravel_id)
+    if (!atual || c.id > atual.id) porPessoa.set(c.vulneravel_id, c)
+  }
+  return porPessoa
+}
 
 export default function Vulneraveis() {
   const [busca, setBusca] = useState('')
@@ -16,6 +39,8 @@ export default function Vulneraveis() {
   if (status) filtro.set('status', status)
   const { dados, erro } = useDados<Vulneravel[]>(`/vulneraveis?${filtro}`, 15000)
   const { dados: zonas } = useDados<Zonas>('/zonas')
+  const { dados: chamados } = useDados<Chamado[]>('/chamados', 15000)
+  const visitas = ultimaVisita(chamados)
 
   return (
     <>
@@ -53,6 +78,7 @@ export default function Vulneraveis() {
               <th>Pessoa</th>
               <th>Condições</th>
               <th>Endereço</th>
+              <th>Visita atual</th>
               <th>Protocolo</th>
             </tr>
           </thead>
@@ -73,7 +99,14 @@ export default function Vulneraveis() {
                 <td>{condicoes(v).join(', ') || 'Não informadas'}</td>
                 <td>
                   {v.endereco}
-                  <div className="sec">{v.zona_nome ?? 'Fora das zonas'}</div>
+                  {!v.zona_nome ? (
+                    <div className="sec">Fora das zonas</div>
+                  ) : (
+                    !v.endereco.includes(v.zona_nome) && <div className="sec">{v.zona_nome}</div>
+                  )}
+                </td>
+                <td>
+                  <Visita c={visitas.get(v.id)} carregando={!chamados} />
                 </td>
                 <td>{v.protocolo}</td>
               </tr>
@@ -81,6 +114,22 @@ export default function Vulneraveis() {
           </tbody>
         </table>
       )}
+    </>
+  )
+}
+
+function Visita({ c, carregando }: { c?: Chamado; carregando: boolean }) {
+  if (!c) return <span className="sec">{carregando ? '…' : 'Nenhuma busca ativa'}</span>
+  const { texto, classe } = estadoDaVisita(c)
+  return (
+    <>
+      <span className={classe}>{texto}</span>
+      <div className="sec">
+        <Link to={`/admin/chamados/${c.id}`} onClick={(e) => e.stopPropagation()}>
+          {estaAberto(c.status) ? 'Abrir chamado' : 'Ver chamado'}
+        </Link>{' '}
+        · {data(c.criado_em)}
+      </div>
     </>
   )
 }

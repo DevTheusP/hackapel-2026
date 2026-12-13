@@ -10,6 +10,7 @@ import { useAcao, useDados } from '../comum/useDados.ts'
 import { BuscaAtiva } from './chamado/BuscaAtiva.tsx'
 import { Concluir, ManterAtivoModal, PainelDecisao } from './chamado/Decisao.tsx'
 import { CartaoRelato } from './chamado/Relato.tsx'
+import { Telefone } from './VulneravelDetalhe.tsx'
 
 const COR_STATUS = {
   aguardando_atendimento: '#b93c0a',
@@ -42,6 +43,8 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
   const aberto = estaAberto(c.status)
   const sugestao = c.sugestao_ia ?? null
   const comentarios = c.comentarios ?? []
+  const buscasAbertas =
+    c.origem === 'busca_ativa' ? 0 : c.busca_ativa_total - c.busca_ativa_concluidos
   const agir = (rota: string, metodo: 'POST' | 'PATCH', corpo?: unknown) =>
     acao.executar(async () => {
       await api(`/chamados/${c.id}${rota}`, metodo, corpo)
@@ -76,6 +79,8 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
     [c.area_geojson],
   )
   const temMapa = pontos.length + poligonos.length > 0
+  const pessoa = <Pessoa c={c} ligar={(v) => void agir('', 'PATCH', { vulneravel_id: v })} />
+  const pessoaDepois = !c.vulneravel && Boolean(c.local_tipo)
 
   return (
     <>
@@ -93,6 +98,14 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
           </>
         )}
       </Topo>
+      {aberto && !sugestao && buscasAbertas > 0 && (
+        <p className="sec" aria-label="O que acontece com as buscas">
+          <strong>Concluir</strong> fecha só este chamado: as{' '}
+          {plural(buscasAbertas, 'busca ativa aberta', 'buscas ativas abertas')} continuam e cada uma
+          é decidida no próprio detalhe. <strong>Manter ativo</strong> deixa este chamado em andamento
+          com um comentário.
+        </p>
+      )}
       <Erro>{acao.erro ?? erro}</Erro>
       {state?.semLocal && <Erro>Não achamos esse local no mapa. O chamado foi criado sem busca ativa.</Erro>}
       <PainelDecisao c={c} recarregar={recarregar} />
@@ -122,7 +135,7 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
               <dt>Local</dt>
               <dd>
                 {c.endereco ?? 'Sem local'}
-                {c.zona_nome && c.zona_nome !== c.endereco && ` (${c.zona_nome})`}
+                {c.zona_nome && !(c.endereco ?? '').includes(c.zona_nome) && ` (${c.zona_nome})`}
               </dd>
               {c.liberado_em && (
                 <>
@@ -163,7 +176,8 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
               )}
             </dl>
           </section>
-          <Pessoa c={c} ligar={(v) => void agir('', 'PATCH', { vulneravel_id: v })} />
+          {/* Chamado por área: a busca ativa vem antes; ligar uma pessoa é exceção, embaixo */}
+          {!pessoaDepois && pessoa}
           {c.origem !== 'busca_ativa' && c.local_tipo && (
             <BuscaAtiva
               c={c}
@@ -171,7 +185,7 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
               refazer={(raio_m) => void agir('/busca-ativa', 'POST', { raio_m })}
             />
           )}
-          <Comentarios comentarios={comentarios} />
+          {pessoaDepois && pessoa}
         </div>
         <div>
           {temMapa && <Mapa pontos={pontos} poligonos={poligonos} enquadrar={`${c.id}-${c.raio_m}`} />}
@@ -182,6 +196,7 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
             ))}
             {!c.relatos.length && <p className="sec">Nenhum relato ainda.</p>}
           </section>
+          <Comentarios comentarios={comentarios} />
         </div>
       </div>
       {concluindo && (
@@ -219,29 +234,54 @@ function Comentarios({ comentarios }: { comentarios: Comentario[] }) {
 function Pessoa({ c, ligar }: { c: Detalhe; ligar: (id: number | null) => void }) {
   const v = c.vulneravel
   if (!v && !estaAberto(c.status)) return null
+  if (!v) {
+    const explicacao = (
+      <p className="sec">
+        Use quando o chamado é sobre uma pessoa específica (ex.: um vizinho ligou avisando dela). O
+        voluntário vê os dados dela na ficha.
+        {c.local_tipo && ' As pessoas cadastradas na área já entram pela busca ativa.'}
+      </p>
+    )
+    // Chamado por área: a busca ativa já cobre as pessoas; ligar uma pessoa é exceção
+    if (c.local_tipo)
+      return (
+        <details className="bloco">
+          <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
+            Este chamado é sobre uma pessoa cadastrada?
+          </summary>
+          {explicacao}
+          <BuscaPessoa aoEscolher={(p) => ligar(p.id)} />
+        </details>
+      )
+    return (
+      <section className="bloco">
+        <h2>Pessoa vulnerável (opcional)</h2>
+        {explicacao}
+        <BuscaPessoa aoEscolher={(p) => ligar(p.id)} />
+      </section>
+    )
+  }
   return (
     <section className="bloco">
       <h2>Pessoa vulnerável</h2>
-      {v ? (
-        <>
-          <Link to={`/admin/pessoas/${v.id}`}>
-            {v.nome}
-            {v.idade !== null && `, ${v.idade} anos`}
-          </Link>
-          <p>{condicoes(v).join(', ')}</p>
-          {v.observacao && <p>{v.observacao}</p>}
-          <p className="sec">
-            {v.endereco} · {v.protocolo}
-            {v.contato_referencia && ` · Contato: ${v.contato_referencia}`}
-          </p>
-          {c.origem !== 'busca_ativa' && (
-            <button className="liso" onClick={() => ligar(null)}>
-              Desligar do chamado
-            </button>
-          )}
-        </>
-      ) : (
-        <BuscaPessoa aoEscolher={(p) => ligar(p.id)} />
+      <Link to={`/admin/pessoas/${v.id}`}>
+        {v.nome}
+        {v.idade !== null && `, ${v.idade} anos`}
+      </Link>
+      <p>{condicoes(v).join(', ')}</p>
+      {v.observacao && <p>{v.observacao}</p>}
+      <p className="sec">
+        {v.endereco} · {v.protocolo}
+      </p>
+      {v.contato_referencia && (
+        <p>
+          Contato: <Telefone numero={v.contato_referencia} />
+        </p>
+      )}
+      {c.origem !== 'busca_ativa' && (
+        <button className="liso" onClick={() => ligar(null)}>
+          Desligar do chamado
+        </button>
       )}
     </section>
   )
