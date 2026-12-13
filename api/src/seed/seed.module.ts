@@ -30,22 +30,24 @@ const VOLUNTARIOS = [
   { nome: 'Elisa', contato: '(53) 9XXXX-0004', lat: -31.764, lon: -52.345 },
 ];
 
-// [nome, idade, lat, lon, mora só, acamado, mobilidade, deficiência, observação]
+// Bairros de Pelotas, com pessoas e endereços fictícios.
 type Linha = [
-  string,
-  number,
-  number,
-  number,
-  boolean | null,
-  boolean | null,
-  boolean | null,
-  boolean | null,
-  string | null,
+  nome: string,
+  endereco: string,
+  idade: number,
+  lat: number,
+  lon: number,
+  moraSozinho: boolean | null,
+  acamado: boolean | null,
+  mobilidadeReduzida: boolean | null,
+  deficiencia: boolean | null,
+  observacao: string | null,
 ];
 const VULNERAVEIS: Linha[] = [
   // A menos de 300 m do ponto da demonstração
   [
-    'Maria',
+    'Maria de Lourdes Silveira',
+    'Rua dos Juncos, 128 · Laranjal',
     80,
     -31.7668,
     -52.2336,
@@ -56,7 +58,8 @@ const VULNERAVEIS: Linha[] = [
     'Anda de bengala; remédio de pressão todo dia',
   ],
   [
-    'Pedro',
+    'Pedro Nunes',
+    'Rua das Garças, 54 · Laranjal',
     77,
     -31.7659,
     -52.2325,
@@ -67,7 +70,8 @@ const VULNERAVEIS: Linha[] = [
     'Passa o dia na cama; a filha sai para trabalhar',
   ],
   [
-    'Iolanda',
+    'Iolanda Marques',
+    'Travessa Lagoa Clara, 17 · Laranjal',
     88,
     -31.7672,
     -52.2318,
@@ -78,7 +82,8 @@ const VULNERAVEIS: Linha[] = [
     'Não ouve bem, bata forte na porta',
   ],
   [
-    'Osvaldo',
+    'Osvaldo Ramos',
+    'Rua das Garças, 182 · Laranjal',
     71,
     -31.7653,
     -52.2334,
@@ -89,7 +94,8 @@ const VULNERAVEIS: Linha[] = [
     'Cego; avise quem é ao chegar',
   ],
   [
-    'Teresa',
+    'Teresa Machado',
+    'Rua dos Juncos, 215 · Laranjal',
     83,
     -31.7676,
     -52.2342,
@@ -100,9 +106,21 @@ const VULNERAVEIS: Linha[] = [
     'Usa cadeira de rodas; 2 degraus na entrada',
   ],
   // Entre 300 m e 600 m
-  ['Jurema', 79, -31.7665, -52.2285, true, false, null, null, null],
   [
-    'Adão',
+    'Jurema Costa',
+    'Alameda dos Salgueiros, 85 · Laranjal',
+    79,
+    -31.7665,
+    -52.2285,
+    true,
+    false,
+    null,
+    null,
+    null,
+  ],
+  [
+    'Adão Pires',
+    'Travessa do Vento Sul, 41 · Laranjal',
     85,
     -31.7625,
     -52.233,
@@ -113,9 +131,21 @@ const VULNERAVEIS: Linha[] = [
     'Usa oxigênio em casa',
   ],
   // Outras regiões
-  ['Neli', 74, -31.7601, -52.3012, true, false, null, null, null],
   [
-    'Valdir',
+    'Neli Monteiro',
+    'Rua das Hortênsias, 112 · Areal',
+    74,
+    -31.7601,
+    -52.3012,
+    true,
+    false,
+    null,
+    null,
+    null,
+  ],
+  [
+    'Valdir Cardoso',
+    'Travessa dos Ipês, 28 · Areal',
     81,
     -31.7585,
     -52.2985,
@@ -126,7 +156,8 @@ const VULNERAVEIS: Linha[] = [
     'Precisa de maca',
   ],
   [
-    'Cecília',
+    'Cecília Alves',
+    'Rua das Figueiras, 318 · Centro',
     90,
     -31.764,
     -52.3421,
@@ -137,7 +168,8 @@ const VULNERAVEIS: Linha[] = [
     'Mora no 2º andar, sem elevador',
   ],
   [
-    'Rubens',
+    'Rubens Ferreira',
+    'Rua dos Pessegueiros, 73 · Centro',
     69,
     -31.7702,
     -52.339,
@@ -148,7 +180,8 @@ const VULNERAVEIS: Linha[] = [
     'Surdo; fale de frente',
   ],
   [
-    'Alzira',
+    'Alzira Duarte',
+    'Rua das Acácias, 205 · Fragata',
     78,
     -31.7551,
     -52.3802,
@@ -186,9 +219,20 @@ export class SeedService implements OnApplicationBootstrap {
       });
       await this.voluntarios.decidir(id, { status: 'aprovado' });
     }
+    // O cadastro começa pendente até a Defesa Civil decidir no painel.
+    await this.voluntarios.criar({
+      nome: 'Luísa Farias',
+      contato: 'DEMO-0005',
+      lat: -31.7652,
+      lon: -52.2324,
+      senha: SENHA_DO_SEED,
+      aceite_termos: true,
+    });
+
     let n = 100;
     for (const [
       nome,
+      endereco,
       idade,
       lat,
       lon,
@@ -204,7 +248,7 @@ export class SeedService implements OnApplicationBootstrap {
         idade,
         lat,
         lon,
-        endereco: `Rua Fictícia, ${n}`,
+        endereco,
         mora_sozinho: so,
         acamado: cama,
         mobilidade_reduzida: anda,

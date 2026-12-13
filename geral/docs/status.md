@@ -49,6 +49,7 @@
 | filipe | Codex | 1.4 · [Simular queda de energia no Laranjal](../scripts/demo-webhook.sh) | Concluído. Com a API em SQLite em memória, o primeiro disparo criou 5 buscas em 300 m e o segundo reutilizou as 5. Conferidos detalhe e mapa pela API. Com a fonte desativada, a API retornou 401 e nenhum chamado foi criado. |
 | filipe | Codex | 1.5 · Corrigir a confirmação de visita sem resposta | Em andamento |
 | filipe | Codex | 1.5 · Ninguém atendeu | Aviso corrigido. Conferidos texto e envio de `ninguem_atendeu` no código. Teste no emulador depende da 1.2. |
+| filipe | Codex | 1.3 · Dados sintéticos para a gravação no Laranjal | Em andamento |
 | DevTheusP | Antigravity | Tarefa 2.1: sugestão da IA (`chamado.sugestao_ia`), botões "Concluir" e "Manter ativo" com motivo pré-preenchido, lista de `comentarios`, transcrição e resumo de cada relato em `dashboard/src/paginas/ChamadoDetalhe.tsx` (+ tipos e testes) | Concluído. `npm run lint`, `npm run typecheck`, `npm run build` e 8/8 testes Vitest OK; verificado chamado 2 via proxy `:5173` → API `:8000` (HTTP 200). Pendente: tarefa 2.3 (cartão de concordância e botão Inativar) e teste com Qwen (`origem: ia`) na 2.2. |
 
 ## Quadro

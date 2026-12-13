@@ -163,7 +163,8 @@ Variáveis da API, com explicação: `api/.env.example`. No celular de verdade, 
 |---|---|
 | Defesa Civil | `ADMIN_EMAIL` e `ADMIN_SENHA` do `.env.example` |
 | Voluntários | 4 aprovados, contatos de `(53) 9XXXX-0001` a `0004`, senha `voluntario-local` |
-| Pessoas vulneráveis | 12, sendo 5 a menos de 300 m do ponto da demo (`-31.7665, -52.233`) e mais 2 a menos de 600 m |
+| Voluntária pendente | 1 cadastro adicional, de Luísa Farias, para testar a aprovação no painel |
+| Pessoas vulneráveis | 12 no Laranjal, Areal, Centro e Fragata, sendo 5 a menos de 300 m do ponto da demo (`-31.7665, -52.233`) e mais 2 a menos de 600 m |
 | Fonte | "Central 199 (exemplo)", token `token-local-de-exemplo` |
 | Chamados | 1 recebido por integração, com as buscas ativas dele |
 
