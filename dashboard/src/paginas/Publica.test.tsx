@@ -177,7 +177,7 @@ describe('Dados públicos do NUPDEC', () => {
     fireEvent.click(tentar)
     expect(await screen.findByText('Nenhum chamado registrado.')).toBeInTheDocument()
     expect(screen.getByText('Nenhum voluntário aprovado')).toBeInTheDocument()
-    expect(screen.queryByRole('meter')).not.toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Dados por categoria e zona' })).queryByRole('meter')).not.toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })

@@ -154,7 +154,8 @@
 .visita-zona { padding-left: 16px; border-left: 6px solid var(--vivo); margin-bottom: 18px; }
 .visita-zona > b { color: var(--azul); }
 .barra { height: 18px; margin: 10px 0 4px; background: var(--creme); border-radius: 6px; overflow: hidden; }
-.barra i { display: block; height: 100%; background: var(--laranja); }
+.barra i { display: block; height: 100%; background: var(--laranja); border-radius: 6px; transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
+.zona .barra { margin: 14px 0 4px; }
 @media (min-width: 1001px) and (max-width: 1160px) {
   .resultados .indicadores div { gap: 10px; padding: 10px; }
   .resultados .indicadores b { min-width: 0; font-size: 36px; }
@@ -367,9 +368,6 @@
   .pessoa { animation: aparece linear both; animation-timeline: view(); animation-range: entry 10% entry 70%; }
   @keyframes aparece { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 
-  /* barras crescem até o tamanho certo */
-  .barra i { animation: cresce linear both; animation-timeline: view(); animation-range: entry 20% cover 40%; transform-origin: left; }
-  @keyframes cresce { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
   /* títulos das seções */
   .conectados h2, .passos-farol h2, .insights-topo h2, .numeros-topo h2 { animation: titulo linear both; animation-timeline: view(); animation-range: entry 0% entry 50%; }

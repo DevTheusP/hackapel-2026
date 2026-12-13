@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation, useNavigationType } from 'react-router'
 import type { Insights, Necessidade, Transparencia } from '../api/tipos.ts'
+import { Barra } from '../comum/Barra.tsx'
 import { Contador } from '../comum/Contador.tsx'
 import { CenaFarol, MarcaFarolPel, PessoasConectadas } from '../comum/Farol.tsx'
 import { dataCurta, maiuscula, plural } from '../comum/textos.ts'
@@ -214,10 +215,10 @@ function Distribuicao({ t }: { t: Transparencia }) {
               </span>
             </div>
             {total > 0 && (
-              <meter
-                aria-label={`Voluntários em ${z.nome}`}
-                aria-valuetext={`${z.voluntarios_aprovados} de ${total}`}
-                value={z.voluntarios_aprovados}
+              <Barra
+                rotulo={`Voluntários em ${z.nome}`}
+                texto={`${z.voluntarios_aprovados} de ${total}`}
+                valor={z.voluntarios_aprovados}
                 max={total}
               />
             )}
@@ -305,9 +306,7 @@ function DepoisDosEventos({ i }: { i: Insights }) {
                   <b>{NECESSIDADE[n.necessidade]}</b>
                   <span>{plural(n.pessoas, 'morador', 'moradores')}</span>
                 </div>
-                <div className="barra" aria-hidden="true">
-                  <i style={{ width: `${Math.round((n.pessoas / maior) * 100)}%` }} />
-                </div>
+                <Barra rotulo={NECESSIDADE[n.necessidade]} valor={n.pessoas} max={maior} texto={plural(n.pessoas, 'morador', 'moradores')} />
               </div>
             ))}
           </div>
