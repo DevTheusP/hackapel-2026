@@ -176,6 +176,30 @@ button:disabled {
   background: #fff3d1;
   color: #5c4300;
 }
+/* Motivos da prioridade: etiquetas discretas ao lado do selo */
+.motivos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.motivo {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #eef2f6;
+  color: var(--sec);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+/* Filtros que não precisam da largura toda */
+.filtros.compactos .campo {
+  flex: 0 1 240px;
+}
 
 .campo {
   display: grid;
@@ -278,6 +302,18 @@ fieldset {
   font-weight: 700;
 }
 .painel > nav > a.marca-painel:hover { box-shadow: none; text-decoration: underline; }
+/* Marca FarolPel no topo azul do painel: mesma da página pública, em branco */
+.marca-painel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+}
+.marca-painel .marca-farolpel {
+  color: white;
+  font-size: 28px;
+}
 .marca-painel small {
   display: block;
   text-transform: uppercase;
@@ -775,14 +811,6 @@ pre,
   border-radius: 15px;
 }
 .estreito h1 { color: inherit; letter-spacing: -.03em; }
-.estreito h1::before {
-  content: '';
-  display: block;
-  width: 50px;
-  height: 46px;
-  margin-bottom: 18px;
-  background: url('./comum/defesa-civil.svg') center/contain no-repeat;
-}
 .estreito .bt { background: #ff7f00; color: inherit; border: 0; min-height: 54px; width: 100%; }
 .estreito .bt:hover { background: #f07000; }
 .termos {
@@ -912,9 +940,6 @@ blockquote {
 .situacao.pendente { color: #894000; }
 .situacao.aprovado { color: #106648; background: #dff3eb; }
 .situacao.rejeitado { background: #ffe5e9; color: #951233; }
-.opcoes-lista { color: var(--sec); }
-.opcoes-lista summary { cursor: pointer; width: fit-content; font-size: 14px; }
-.opcoes-lista > div { color: var(--tinta); margin-top: 16px; }
 .painel .topo h1 { margin: 4px 0 0 -2px; }
 .painel dialog:has(.novo-rapido) { gap: 32px; }
 .painel .novo-rapido { gap: 25px; }
@@ -1056,3 +1081,301 @@ dl.ficha dd { font-weight: 600; overflow-wrap: anywhere; }
 .painel .bt.perigo:not(.sec2) { background: #a3201a; color: #fff; }
 .painel .bt.perigo:not(.sec2):hover { background: #7d1712; }
 .sem-quebra { white-space: nowrap; }
+
+/* Cabeçalho de tabela que ordena ao clicar */
+th .ordenar {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+th .ordenar:hover,
+th .ordenar.ativa {
+  color: var(--tinta);
+}
+th .ordenar:focus-visible {
+  outline: 2px solid var(--azul2);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.ordenar-dica {
+  font-weight: 400;
+}
+.ordenar-seta {
+  font-size: 13px;
+  opacity: 0.35;
+}
+.ordenar.ativa .ordenar-seta {
+  opacity: 1;
+}
+
+/* Ficha do chamado: rótulo pequeno, título forte, fatos em duas colunas */
+.ficha {
+  gap: 14px;
+}
+.rotulo-pequeno {
+  color: var(--sec);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ficha-titulo {
+  margin: 0 0 2px;
+  font-size: 21px;
+  line-height: 1.3;
+}
+.ficha-titulo a {
+  color: var(--tinta);
+  text-decoration: underline;
+  text-decoration-color: var(--linha);
+  text-underline-offset: 4px;
+}
+.ficha-titulo a:hover {
+  text-decoration-color: currentColor;
+}
+.ficha-titulo .sec {
+  font-size: inherit;
+  font-weight: 400;
+}
+.fatos {
+  grid-template-columns: minmax(110px, auto) 1fr;
+  gap: 0;
+  border-top: 1px solid var(--linha);
+}
+.fatos dt,
+.fatos dd {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--linha);
+}
+.fatos dd {
+  padding-left: 16px;
+}
+.fatos > :nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+.apoio {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--azul2);
+  border-radius: 6px;
+  background: #eef4fb;
+}
+.apoio.sem {
+  border-left-color: #d99a00;
+  background: #fff6dc;
+}
+.apoio p {
+  margin: 0;
+}
+.vazio-curto {
+  gap: 4px;
+}
+.motivo.grave {
+  background: #fde6da;
+  color: #8f2d06;
+  font-weight: 600;
+}
+.agora {
+  margin: 0;
+  color: var(--sec);
+  font-size: 15px;
+}
+.agora.grave {
+  color: #8f2d06;
+}
+.motivo.sim {
+  background: #f58220;
+  color: #0b1f3a;
+  font-weight: 700;
+}
+.motivo.nao {
+  background: white;
+  border: 1px solid var(--linha);
+  color: var(--sec);
+}
+.motivo.idade {
+  background: none;
+  border: 1px solid var(--linha);
+  color: var(--tinta);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* O "P" farol fora da página pública (painel e login): a cor do facho não depende de .publica */
+.marca-farolpel {
+  --laranja: #f58220;
+}
+.idade-nome {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 9px;
+  border-radius: 6px;
+  background: #0b1f3a;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+/* Login: marca à esquerda no tom escuro da página pública, formulário à direita */
+.login {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  min-height: 100vh;
+  font-family: Inter, 'Fira Sans', system-ui, sans-serif;
+}
+.login-lado {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  padding: clamp(32px, 7vw, 96px);
+  background: #0b1f3a;
+  color: #dbe5f3;
+}
+.login-marca {
+  font-size: clamp(44px, 5vw, 64px);
+}
+.login-marca .marca-farolpel {
+  color: white;
+}
+.login-frase {
+  max-width: 420px;
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.login-frase strong {
+  color: #ffa24d;
+}
+.login-rodape {
+  color: #9fb2cc;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.login-form {
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 5vw, 64px);
+  background: #f7f9fc;
+}
+.login-form form {
+  display: grid;
+  gap: 20px;
+  width: min(400px, 100%);
+}
+.login-form h1 {
+  margin-top: -12px;
+  color: var(--tinta);
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+.login-form input {
+  min-height: 50px;
+}
+.login-form .bt {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  background: #f58220;
+  color: #0b1f3a;
+  font-weight: 700;
+}
+.login-form .bt:hover {
+  background: #e47312;
+}
+.login-form a {
+  justify-self: start;
+  color: var(--azul2);
+}
+@media (max-width: 760px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+  .login-lado {
+    gap: 14px;
+    padding: 28px 24px;
+  }
+  .login-marca {
+    font-size: 40px;
+  }
+  .login-frase {
+    font-size: 18px;
+  }
+}
+.bt.pequeno {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+/* Janela de revisão do cadastro: dados à esquerda, local no mapa à direita */
+.revisar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.revisar .mapa,
+.revisar .leaflet-container {
+  min-height: 280px;
+}
+@media (max-width: 760px) {
+  .revisar {
+    grid-template-columns: 1fr;
+  }
+}
+.painel dialog:has(.revisar) {
+  width: min(980px, 100% - 32px);
+}
+/* Nível de prioridade: etiqueta reta como as condições, com faixa à esquerda, sem balão */
+.nivel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 6px;
+  border-left: 4px solid currentColor;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nivel.alta {
+  background: #fff1e4;
+  color: #a4480b;
+}
+.nivel.vida {
+  background: #fdeceb;
+  color: #a3201a;
+}
+.ver-chamado {
+  margin-top: 6px;
+  text-decoration: none;
+}
+.nivel.neutro {
+  background: #eef2f6;
+  color: #4a5868;
+}
+.rot.obrigatorio::after {
+  content: ' *';
+  color: #a3201a;
+  font-weight: 700;
+}

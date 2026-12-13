@@ -82,7 +82,7 @@ describe('Pessoas vulneráveis (U8)', () => {
 
     const maria = (await screen.findByText('Maria, 80 anos')).closest('tr')!
     expect(await within(maria).findByText('Encaminhada à Defesa Civil')).toBeInTheDocument()
-    expect(within(maria).getByRole('link', { name: 'Abrir chamado' })).toHaveAttribute(
+    expect(within(maria).getByRole('link', { name: 'Ver chamado' })).toHaveAttribute(
       'href',
       '/admin/chamados/9',
     )

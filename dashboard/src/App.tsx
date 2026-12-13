@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
-import simbolo from './comum/defesa-civil.svg'
 import { encerrarSessao, sessao } from './api/cliente.ts'
 import type { Voluntario, Vulneravel } from './api/tipos.ts'
 import { useDados } from './comum/useDados.ts'
@@ -9,6 +8,7 @@ import Chamados from './paginas/Chamados.tsx'
 import Configuracoes from './paginas/Configuracoes.tsx'
 import Integracoes from './paginas/Integracoes.tsx'
 import Login from './paginas/Login.tsx'
+import { MarcaFarolPel } from './comum/Farol.tsx'
 import Publica from './paginas/Publica.tsx'
 import Termos from './paginas/Termos.tsx'
 import Voluntarios from './paginas/Voluntarios.tsx'
@@ -109,9 +109,9 @@ function Painel() {
           gap: '4px 22px',
         }}
       >
-        <Link to="chamados" className="marca-painel" title="Início do painel">
-          <img src={simbolo} alt="" width="50" height="46" />
-          <span>Defesa Civil<small>Pelotas &nbsp;/&nbsp; RS</small></span>
+        <Link to="chamados" className="marca-painel" title="Início do painel" aria-label="FarolPel, painel da Defesa Civil">
+          <MarcaFarolPel />
+          <small>Defesa Civil · Pelotas</small>
         </Link>
         {MENU.map(([rota, texto]) => (
           <NavLink

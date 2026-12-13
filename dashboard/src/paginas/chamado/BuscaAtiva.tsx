@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../../api/cliente.ts'
 import type { ChamadoDetalhe as Detalhe } from '../../api/tipos.ts'
-import { COR_RESULTADO, estaAberto, plural, RESULTADO } from '../../comum/textos.ts'
+import { EtiquetasPessoa } from '../../comum/EtiquetasPessoa.tsx'
+import { COR_RESULTADO, estaAberto, plural, RESULTADO, separarMotivos, situacaoGrave } from '../../comum/textos.ts'
 import { SeloStatus } from '../../comum/ui.tsx'
 
 type EstadoBusca = 'sem_voluntario' | 'em_campo' | 'encaminhadas' | 'encerradas'
@@ -178,14 +179,17 @@ export function BuscaAtiva({
               )}
             </div>
             {aberto && v.prioridade && v.prioridade.motivos.length > 0 && (
-              <div className="lin" style={{ gap: 6, flexWrap: 'wrap' }}>
-                {v.prioridade.nivel === 'vida' && <span className="selo laranja">Prioridade máxima</span>}
-                {v.prioridade.nivel === 'alta' && <span className="selo amarelo">Prioridade alta</span>}
-                <span className="sec" style={{ fontSize: 14 }}>
-                  {v.prioridade.motivos.slice(0, 3).join(' · ')}
-                </span>
-              </div>
+              <ul className="motivos" aria-label="Motivos da prioridade">
+                {v.prioridade.nivel === 'vida' && <li className="selo laranja">Prioridade máxima</li>}
+                {v.prioridade.nivel === 'alta' && <li className="selo amarelo">Prioridade alta</li>}
+                {separarMotivos(v.prioridade.motivos).situacao.filter(situacaoGrave).map((m) => (
+                  <li key={m} className="motivo grave">
+                    {m}
+                  </li>
+                ))}
+              </ul>
             )}
+            <EtiquetasPessoa pessoa={v.pessoa} />
           </li>
         ))}
       </ul>

@@ -224,7 +224,7 @@ describe('Painel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Encaminhados à Defesa Civil (1)' }))
     expect(screen.getByRole('link', { name: 'Busca ativa: Iolanda Marques' })).toBeInTheDocument()
-    expect(screen.getByText('Não resolvido')).toBeInTheDocument()
+    expect(screen.getAllByText('Encaminhado à Defesa Civil')[0]).toBeInTheDocument()
     expect(screen.queryByText(/A IA sugere|A IA acertou/)).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Em campo (1)' }))
@@ -253,7 +253,7 @@ describe('Painel', () => {
     await modal.findByText('Laranjal')
     fireEvent.change(modal.getByLabelText('Título'), { target: { value: 'Checagem' } })
     fireEvent.change(modal.getByLabelText('Zona de destino'), { target: { value: '3' } })
-    fireEvent.click(modal.getByRole('button', { name: 'Abrir chamado' }))
+    fireEvent.click(modal.getByRole('button', { name: 'Criar chamado' }))
     await waitFor(() => expect(pedidos.find(p => p.metodo === 'POST')?.corpo).toMatchObject({
       titulo: 'Checagem', local: { zona_id: 3 },
     }))
@@ -370,7 +370,7 @@ describe('Painel', () => {
     })
     abrir('/admin/chamados/7')
     expect(await screen.findByText(/não conseguiu resolver e encaminhou para a Defesa Civil/)).toBeInTheDocument()
-    expect(screen.getByText('Voluntário: Não resolvido')).toBeInTheDocument()
+    expect(screen.getByText('Voluntário: Encaminhado à Defesa Civil')).toBeInTheDocument()
     expect(screen.getByText(/Ligue para o apoio antes de mandar voluntários/)).toBeInTheDocument()
     expect(screen.queryByText(/Sugest/)).not.toBeInTheDocument()
 

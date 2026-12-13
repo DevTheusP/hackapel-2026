@@ -107,7 +107,7 @@ export default function Mapa({ pontos, poligonos, enquadrar, aoClicar, alto }: P
     }
     if (enquadrado.current !== enquadrar && limites.isValid()) {
       enquadrado.current = enquadrar
-      m.fitBounds(limites, { padding: [24, 24], maxZoom: 17 })
+      m.fitBounds(limites, { padding: [24, 24], maxZoom: 16 })
     }
   }, [pontos, poligonos, enquadrar])
 

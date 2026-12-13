@@ -15,8 +15,9 @@ export const STATUS: Record<StatusChamado, string> = {
 /** O que o voluntário disse da visita. Quem decide é ele, não a IA. */
 export const RESULTADO: Record<Resultado, string> = {
   resolvido: 'Resolvido',
-  nao_resolvido: 'Não resolvido',
-  inconclusivo: 'Inconclusivo',
+  // Não basta "não resolvido": diz para onde foi
+  nao_resolvido: 'Encaminhado à Defesa Civil',
+  inconclusivo: 'Inconclusivo: não viu a pessoa',
 }
 export const COR_RESULTADO: Record<Resultado, string> = {
   resolvido: 'verde',
@@ -105,3 +106,28 @@ export function dataCurta(iso: string | null) {
   const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
   return `${d.getDate()} ${mes}, ${hora.replace(':', 'h')}`
 }
+
+/** Condições do cadastro, sempre nesta ordem e com o mesmo nome (o formulário é fixo). */
+export const CONDICOES_FIXAS = ['Acamada', 'Dificuldade para andar', 'Mora sozinha', 'Tem deficiência'] as const
+
+/**
+ * Separa os motivos da prioridade (contract.md, Prioridade) em duas partes:
+ * pessoa = etiquetas fixas do cadastro (idade, quando pesa, e condições, sempre na mesma ordem);
+ * situacao = o que está acontecendo agora (urgência, ninguém atendeu, ninguém vai...).
+ */
+export function separarMotivos(motivos: string[]): { pessoa: string[]; situacao: string[] } {
+  const idade = motivos.find((m) => /^\d+ anos$/.test(m))
+  const condicoes = CONDICOES_FIXAS.filter((c) => motivos.some((m) => m.startsWith(c)))
+  const situacao = motivos.filter(
+    (m) => m !== idade && !CONDICOES_FIXAS.some((c) => m.startsWith(c)),
+  )
+  return { pessoa: [...(idade ? [idade] : []), ...condicoes], situacao }
+}
+
+/** Situações que põem a vida em risco: aparecem também na lista. */
+export const situacaoGrave = (m: string) =>
+  /^(Urgência|Ninguém atendeu|Relatos divergem|Precisa de ajuda)/.test(m)
+
+/** 11 dígitos → "XXX.XXX.XXX-XX". */
+export const formatarCpf = (cpf: string | null | undefined) =>
+  cpf ? cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4') : '—'

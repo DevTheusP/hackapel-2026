@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { api } from '../api/cliente.ts'
 import type { Chamado, Configuracao, Zonas } from '../api/tipos.ts'
@@ -12,7 +12,10 @@ import {
   ORIGEM,
   plural,
   RESULTADO,
+  separarMotivos,
+  situacaoGrave,
 } from '../comum/textos.ts'
+import { EtiquetasPessoa } from '../comum/EtiquetasPessoa.tsx'
 import { Abas, Campo, Erro, Espera, Modal, Topo, Vazio } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 
@@ -36,14 +39,24 @@ const porPrioridade = (a: Chamado, b: Chamado) =>
 
 function Prioridade({ c }: { c: Chamado }) {
   const p = c.prioridade
-  if (!p || !naoEncerrado(c.status) || !p.motivos.length) return null
+  const aberto = naoEncerrado(c.status)
+  const graves = p && aberto ? separarMotivos(p.motivos).situacao.filter(situacaoGrave) : []
+  const selo = aberto && (p?.nivel === 'vida' || p?.nivel === 'alta')
+  if (!selo && !graves.length && !c.pessoa) return null
   return (
-    <div className="lin" style={{ marginTop: 6, gap: 6, flexWrap: 'wrap' }}>
-      {p.nivel === 'vida' && <span className="selo laranja">Prioridade máxima</span>}
-      {p.nivel === 'alta' && <span className="selo amarelo">Prioridade alta</span>}
-      <span className="sec" style={{ fontSize: 14 }}>
-        {p.motivos.slice(0, 3).join(' · ')}
-      </span>
+    <div style={{ display: 'grid', gap: 6, marginTop: 8 }}>
+      {(selo || graves.length > 0) && (
+        <ul className="motivos" aria-label="Prioridade">
+          {aberto && p?.nivel === 'vida' && <li className="nivel vida">Prioridade máxima</li>}
+          {aberto && p?.nivel === 'alta' && <li className="nivel alta">Prioridade alta</li>}
+          {graves.map((m) => (
+            <li key={m} className="motivo grave">
+              {m}
+            </li>
+          ))}
+        </ul>
+      )}
+      <EtiquetasPessoa pessoa={c.pessoa} comIdade={false} />
     </div>
   )
 }
@@ -99,6 +112,69 @@ export function Progresso({ c }: { c: Chamado }) {
   )
 }
 
+type Coluna = 'prioridade' | 'zona' | 'abertura' | 'situacao'
+const COLUNAS: Coluna[] = ['prioridade', 'zona', 'abertura', 'situacao']
+/** Primeiro clique: datas mais recentes primeiro; textos de A a Z. */
+const COMECA_DECRESCENTE: Record<Coluna, boolean> = {
+  prioridade: false,
+  zona: false,
+  abertura: true,
+  situacao: false,
+}
+
+function lerOrdem(valor: string | null): { coluna: Coluna; desc: boolean } | null {
+  if (!valor) return null
+  const desc = valor.startsWith('-')
+  const coluna = valor.replace(/^-/, '') as Coluna
+  return COLUNAS.includes(coluna) && !(coluna === 'prioridade' && desc) ? { coluna, desc } : null
+}
+
+function Cabecalho({
+  coluna,
+  rotulo,
+  largura,
+  ordem,
+  aoOrdenar,
+  estilo,
+}: {
+  coluna: Coluna
+  rotulo: string
+  largura: string
+  ordem: { coluna: Coluna; desc: boolean } | null
+  aoOrdenar: (valor: string) => void
+  estilo?: CSSProperties
+}) {
+  const ativa = ordem ? ordem.coluna === coluna : coluna === 'prioridade'
+  // Prioridade: o padrão (sem ordem na URL) já é do mais urgente ao menos urgente
+  const desc = coluna === 'prioridade' ? !ordem : ordem?.coluna === coluna ? ordem.desc : false
+  const proximo = () => {
+    if (coluna === 'prioridade') return ativa && desc ? 'prioridade' : ''
+    if (!ativa) return COMECA_DECRESCENTE[coluna] ? `-${coluna}` : coluna
+    // Segundo clique inverte; terceiro volta à ordem por prioridade
+    return desc === COMECA_DECRESCENTE[coluna] ? (desc ? coluna : `-${coluna}`) : ''
+  }
+  const seta = ativa ? (desc ? '↓' : '↑') : ''
+  return (
+    <th
+      style={{ width: largura, ...estilo }}
+      aria-sort={ativa ? (desc ? 'descending' : 'ascending') : 'none'}
+    >
+      <button
+        type="button"
+        className={`ordenar${ativa ? ' ativa' : ''}`}
+        onClick={() => aoOrdenar(proximo())}
+        title={coluna === 'prioridade' ? 'Ordenar por prioridade (clique de novo para inverter)' : `Ordenar por ${rotulo.toLowerCase()}`}
+      >
+        {rotulo}
+        {coluna === 'prioridade' && <span className="ordenar-dica"> · prioridade</span>}
+        <span className="ordenar-seta" aria-hidden="true">
+          {seta || '↕'}
+        </span>
+      </button>
+    </th>
+  )
+}
+
 export default function Chamados() {
   const [filtro, setFiltro] = useSearchParams()
   const navegar = useNavigate()
@@ -106,6 +182,7 @@ export default function Chamados() {
   const filaParam = filtro.get('fila')
   const categoria = filtro.get('categoria') ?? ''
   const zona = filtro.get('zona') ?? ''
+  const ordem = lerOrdem(filtro.get('ordem'))
   const mudar = (campo: string, valor: string) =>
     setFiltro(
       (f) => {
@@ -159,6 +236,19 @@ export default function Chamados() {
       if (filaAtual === 'encerrados') return b.id - a.id
       return porPrioridade(a, b) || b.id - a.id
     })
+  if (ordem?.coluna === 'prioridade') {
+    // Crescente: do menos urgente ao mais urgente
+    visiveis.sort((a, b) => porPrioridade(b, a) || a.id - b.id)
+  } else if (ordem) {
+    const fator = ordem.desc ? -1 : 1
+    const chave = (c: Chamado) =>
+      ordem.coluna === 'zona'
+        ? (c.zona_nome ?? c.endereco ?? '')
+        : ordem.coluna === 'abertura'
+          ? c.criado_em
+          : situacaoDoChamado(c).texto
+    visiveis.sort((a, b) => chave(a).localeCompare(chave(b), 'pt-BR') * fator)
+  }
 
   const temFiltroExtra = Boolean(categoria || zona)
 
@@ -189,6 +279,46 @@ export default function Chamados() {
       <p className="sec" style={{ margin: '-4px 0 10px' }}>
         {AJUDA_FILA[filaAtual]}
       </p>
+      <div className="filtros compactos" role="search" aria-label="Filtrar chamados" style={{ marginBottom: 14 }}>
+        <Campo rotulo="Categoria">
+          <select value={categoria} onChange={(e) => mudar('categoria', e.target.value)}>
+            <option value="">Todas</option>
+            {config?.categorias.map((c) => (
+              <option key={c.nome} value={c.nome}>
+                {maiuscula(c.nome)}
+              </option>
+            ))}
+          </select>
+        </Campo>
+        <Campo rotulo="Zona">
+          <select value={zona} onChange={(e) => mudar('zona', e.target.value)}>
+            <option value="">Todas</option>
+            {zonas?.features.map(({ properties: z }) => (
+              <option key={z.id} value={z.id}>
+                {z.nome}
+              </option>
+            ))}
+          </select>
+        </Campo>
+        {temFiltroExtra && (
+          <button
+            type="button"
+            className="bt sec2"
+            onClick={() => {
+              setFiltro(
+                (f) => {
+                  f.delete('categoria')
+                  f.delete('zona')
+                  return f
+                },
+                { replace: true },
+              )
+            }}
+          >
+            Limpar filtros
+          </button>
+        )}
+      </div>
       <section className="quadro">
         {!dados ? (
           <Espera erro={erro} />
@@ -198,11 +328,18 @@ export default function Chamados() {
           <table>
             <thead>
               <tr>
-                <th style={{ width: '33%' }}>Chamado</th>
-                <th style={{ width: '15%' }}>Zona</th>
-                <th style={{ width: '12%' }}>Abertura</th>
-                <th style={{ width: '16%', paddingLeft: 0 }}>Situação</th>
-                <th style={{ width: '24%' }}>O voluntário disse</th>
+                <Cabecalho coluna="prioridade" rotulo="Chamado" largura="46%" ordem={ordem} aoOrdenar={(v) => mudar('ordem', v)} />
+                <Cabecalho coluna="zona" rotulo="Zona" largura="12%" ordem={ordem} aoOrdenar={(v) => mudar('ordem', v)} />
+                <Cabecalho coluna="abertura" rotulo="Abertura" largura="12%" ordem={ordem} aoOrdenar={(v) => mudar('ordem', v)} />
+                <Cabecalho
+                  coluna="situacao"
+                  rotulo="Situação"
+                  largura="15%"
+                  estilo={{ paddingLeft: 0 }}
+                  ordem={ordem}
+                  aoOrdenar={(v) => mudar('ordem', v)}
+                />
+                <th style={{ width: '15%' }}>O voluntário disse</th>
               </tr>
             </thead>
             <tbody>
@@ -223,6 +360,7 @@ export default function Chamados() {
                       <Link to={String(c.id)} onClick={(e) => e.stopPropagation()}>
                         {c.titulo}
                       </Link>
+                      {c.pessoa?.idade != null && <span className="idade-nome">{c.pessoa.idade} anos</span>}
                       <div className="sec">{subtitulo}</div>
                       <Prioridade c={c} />
                       {c.busca_ativa_total > 0 && (
@@ -255,49 +393,6 @@ export default function Chamados() {
           </table>
         )}
       </section>
-      <details className="opcoes-lista">
-        <summary>Filtros{temFiltroExtra && ' · filtros aplicados'}</summary>
-        <div className="filtros">
-          <Campo rotulo="Categoria">
-            <select value={categoria} onChange={(e) => mudar('categoria', e.target.value)}>
-              <option value="">Todas</option>
-              {config?.categorias.map((c) => (
-                <option key={c.nome} value={c.nome}>
-                  {maiuscula(c.nome)}
-                </option>
-              ))}
-            </select>
-          </Campo>
-          <Campo rotulo="Zona">
-            <select value={zona} onChange={(e) => mudar('zona', e.target.value)}>
-              <option value="">Todas</option>
-              {zonas?.features.map(({ properties: z }) => (
-                <option key={z.id} value={z.id}>
-                  {z.nome}
-                </option>
-              ))}
-            </select>
-          </Campo>
-          {temFiltroExtra && (
-            <button
-              type="button"
-              className="bt sec2"
-              onClick={() => {
-                setFiltro(
-                  (f) => {
-                    f.delete('categoria')
-                    f.delete('zona')
-                    return f
-                  },
-                  { replace: true },
-                )
-              }}
-            >
-              Limpar filtros
-            </button>
-          )}
-        </div>
-      </details>
       {novo && (
         <Modal titulo="Novo chamado" aoFechar={() => setNovo(false)}>
           <form
@@ -343,7 +438,7 @@ export default function Chamados() {
             <Erro>{acao.erro}</Erro>
             <div className="lin">
               <button className="bt" disabled={acao.enviando}>
-                Abrir chamado
+                Criar chamado
               </button>
               <button className="bt sec2" type="button" onClick={() => setNovo(false)}>
                 Cancelar

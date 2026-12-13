@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api } from '../api/cliente.ts'
 import type { StatusVoluntario, Voluntario } from '../api/tipos.ts'
-import { data, plural, telefone } from '../comum/textos.ts'
+import { data, formatarCpf, plural, telefone } from '../comum/textos.ts'
 import { Campo, Erro, Espera, Modal, Topo, Vazio } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 import { Telefone } from './VulneravelDetalhe.tsx'
@@ -26,7 +26,6 @@ export default function Voluntarios() {
   const [situacao, setSituacao] = useState<StatusVoluntario | ''>('')
   const [busca, setBusca] = useState('')
   const [zona, setZona] = useState('')
-  const [cadastro, setCadastro] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
   const [enviandoId, setEnviandoId] = useState<number | null>(null)
   const { dados: todos, erro, recarregar } = useDados<Voluntario[]>('/voluntarios', 5000)
@@ -65,18 +64,21 @@ export default function Voluntarios() {
           (v.nome ?? '').toLocaleLowerCase().includes(termo) ||
           (v.contato ?? '').toLocaleLowerCase().includes(termo)),
     )
-    .sort((a, b) => ORDEM_STATUS[a.status] - ORDEM_STATUS[b.status] || a.id - b.id)
+    // Pendentes primeiro; dentro de cada situação, por nome
+    .sort(
+      (a, b) =>
+        ORDEM_STATUS[a.status] - ORDEM_STATUS[b.status] ||
+        (a.nome ?? '').localeCompare(b.nome ?? '', 'pt-BR') ||
+        a.id - b.id,
+    )
 
   const temFiltro = Boolean(busca.trim() || situacao || zona)
   const ficha = modal?.tipo === 'ficha' ? modal.v : null
 
   return (
     <>
-      <Topo titulo="Voluntários">
-        <button className="bt adicionar" onClick={() => setCadastro(true)}>
-          Cadastrar voluntário
-        </button>
-      </Topo>
+      {/* A Defesa Civil não cadastra voluntários: ela aprova quem se inscreveu pelo app */}
+      <Topo titulo="Voluntários" />
       {contagem.pendente > 0 && (
         <p className="sec" style={{ marginTop: -18 }}>
           {plural(contagem.pendente, 'inscrição aguardando', 'inscrições aguardando')} aprovação no topo da lista.
@@ -246,31 +248,6 @@ export default function Voluntarios() {
           </table>
         )}
       </section>
-      {cadastro && (
-        <Modal titulo="Cadastrar voluntário" aoFechar={() => setCadastro(false)}>
-          <p>
-            O voluntário faz o cadastro no aplicativo, informa a localização e aceita os termos. A inscrição
-            aparece em Pendentes para revisão.
-          </p>
-          <div className="lin">
-            <button
-              type="button"
-              className="bt"
-              onClick={() => {
-                setCadastro(false)
-                setSituacao('pendente')
-                setBusca('')
-                setZona('')
-              }}
-            >
-              Ver pendentes
-            </button>
-            <button type="button" className="bt sec2" onClick={() => setCadastro(false)}>
-              Fechar
-            </button>
-          </div>
-        </Modal>
-      )}
       {ficha && (
         <Modal titulo={ficha.nome ?? `Voluntário nº ${ficha.id}`} aoFechar={() => setModal(null)}>
           <dl className="ficha">
@@ -280,6 +257,10 @@ export default function Voluntarios() {
             </dd>
             <dt>Contato</dt>
             <dd>{ficha.contato ? <Telefone numero={ficha.contato} /> : 'Apagado'}</dd>
+            <dt>Endereço</dt>
+            <dd>{ficha.endereco ?? (ficha.status === 'inativo' ? 'Apagado' : '—')}</dd>
+            <dt>CPF</dt>
+            <dd>{ficha.cpf ? formatarCpf(ficha.cpf) : ficha.status === 'inativo' ? 'Apagado' : '—'}</dd>
             <dt>Zona</dt>
             <dd>{ficha.zona_nome ?? 'Fora das zonas'}</dd>
             <dt>Cadastro</dt>

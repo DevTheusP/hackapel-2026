@@ -34,6 +34,15 @@ export type Progresso = {
   busca_ativa_aguardando_aprovacao: number
 }
 
+/** Campos fixos do cadastro do morador (contract.md, Prioridade). */
+export type PessoaFixa = {
+  idade: number | null
+  acamado: boolean | null
+  mobilidade_reduzida: boolean | null
+  mora_sozinho: boolean | null
+  deficiencia: boolean | null
+}
+
 export type Chamado = Progresso & {
   id: number
   origem: Origem
@@ -62,6 +71,7 @@ export type Chamado = Progresso & {
   atendido_em?: string | null
   /** Vida primeiro (contract.md, Prioridade). */
   prioridade?: Prioridade
+  pessoa?: PessoaFixa | null
   criado_em: string
 }
 
@@ -105,6 +115,7 @@ export type PessoaAchada = {
   enviado: boolean
   sem_atendimento: boolean
   prioridade?: Prioridade
+  pessoa?: PessoaFixa | null
 }
 
 export type ChamadoDetalhe = Chamado & {
@@ -127,6 +138,10 @@ export type Voluntario = {
   id: number
   nome: string | null
   contato: string | null
+  /** Só os 11 dígitos; nulo para quem saiu da plataforma. Só o painel recebe. */
+  cpf?: string | null
+  /** Rua, número, bairro e CEP digitados no cadastro. Só o painel recebe. */
+  endereco?: string | null
   zona_nome: string | null
   status: StatusVoluntario
   motivo_rejeicao: string | null
@@ -151,6 +166,8 @@ export type Vulneravel = {
   /** Apoio: vizinho, familiar ou conhecido. Opcional. */
   apoio_nome: string | null
   apoio_contato: string | null
+  /** Só os 11 dígitos (nulo em cadastros antigos). Só o painel recebe. */
+  cpf?: string | null
   protocolo: string
   criado_em: string
   /** `pendente`: aguarda a Defesa Civil, fora do mapa e da busca ativa. */

@@ -47,7 +47,7 @@ export default function MapaGeral() {
             condicoes(v).join(', '),
             v.protocolo,
           ],
-          link: { texto: 'Abrir cadastro', aoClicar: () => void navegar(`/admin/pessoas/${v.id}`) },
+          link: { texto: 'Ver cadastro', aoClicar: () => void navegar(`/admin/pessoas/${v.id}`) },
         })),
       ...(chamados ?? [])
         .filter((c) => filtro(c.zona_id))
@@ -59,7 +59,7 @@ export default function MapaGeral() {
           forma: 'chamado' as const,
           linhas: [c.titulo, STATUS[c.status]],
           link: {
-            texto: 'Abrir busca ativa',
+            texto: 'Ver busca ativa',
             aoClicar: () => void navegar(`/admin/chamados/${c.id}`),
           },
         })),

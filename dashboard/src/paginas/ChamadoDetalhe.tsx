@@ -6,7 +6,6 @@ import BuscaPessoa from '../comum/BuscaPessoa.tsx'
 import Mapa, { type Poligono, type Ponto } from '../comum/Mapa.tsx'
 import {
   ACAO,
-  condicoes,
   COR_RESULTADO,
   data,
   estaAberto,
@@ -14,8 +13,11 @@ import {
   ORIGEM,
   plural,
   RESULTADO,
+  separarMotivos,
+  situacaoGrave,
   STATUS,
 } from '../comum/textos.ts'
+import { EtiquetasPessoa } from '../comum/EtiquetasPessoa.tsx'
 import { Erro, Espera, SeloStatus, Topo } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 import { BuscaAtiva } from './chamado/BuscaAtiva.tsx'
@@ -70,7 +72,7 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
       cor: COR_STATUS[v.chamado_status],
       linhas: [v.idade === null ? v.nome : `${v.nome}, ${v.idade} anos`, v.endereco, STATUS[v.chamado_status]],
       link: {
-        texto: 'Abrir busca ativa',
+        texto: 'Ver busca ativa',
         aoClicar: () => void navegar(`/admin/chamados/${v.chamado_id}`),
       },
     }))
@@ -152,48 +154,18 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
       )}
       <div className="dois">
         <div>
-          <section className="bloco">
-            <p className="sec">
-              {maiuscula(c.categoria)} · {c.fonte_nome ?? ORIGEM[c.origem]} · {data(c.criado_em)}
-            </p>
-            {c.descricao && <p className="quebra">{c.descricao}</p>}
-            <dl>
-              <dt>O que fazer</dt>
-              <dd>{ACAO[c.acao]}</dd>
-              <dt>Local</dt>
-              <dd>
-                {c.endereco ?? 'Sem local'}
-                {c.zona_nome && !(c.endereco ?? '').includes(c.zona_nome) && ` (${c.zona_nome})`}
-              </dd>
-              {c.liberado_em && (
-                <>
-                  <dt>Liberado a partir de</dt>
-                  <dd>{data(c.liberado_em)}</dd>
-                </>
-              )}
-              {c.aprovado_em && (
-                <>
-                  <dt>Busca aprovada por</dt>
-                  <dd>
-                    {c.aprovado_por}, {data(c.aprovado_em)}
-                  </dd>
-                </>
-              )}
-              <dt>Interessados</dt>
-              <dd>{c.interessados.map((i) => i.nome).join(', ') || 'Ninguém ainda'}</dd>
-              {c.concluido_em && (
-                <>
-                  <dt>Concluído em</dt>
-                  <dd>
-                    {data(c.concluido_em)}
-                    {c.conclusao_observacao && <div className="quebra">{c.conclusao_observacao}</div>}
-                  </dd>
-                </>
-              )}
-            </dl>
-          </section>
-          {/* Chamado por área: a busca ativa vem antes; ligar uma pessoa é exceção, embaixo */}
-          {!pessoaDepois && pessoa}
+          {/* Busca ativa: quem é a pessoa vem primeiro; chamado por área: o atendimento primeiro */}
+          {c.origem === 'busca_ativa' ? (
+            <>
+              {pessoa}
+              <Atendimento c={c} />
+            </>
+          ) : (
+            <>
+              <Atendimento c={c} />
+              {!pessoaDepois && pessoa}
+            </>
+          )}
           {c.origem !== 'busca_ativa' && c.local_tipo && (
             <BuscaAtiva
               c={c}
@@ -205,14 +177,25 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
         </div>
         <div>
           {temMapa && <Mapa pontos={pontos} poligonos={poligonos} enquadrar={`${c.id}-${c.raio_m}`} />}
-          <section>
-            <h2>Relatos</h2>
-            {c.relatos.map((r) => (
-              <CartaoRelato key={r.id} r={r} />
-            ))}
-            {!c.relatos.length && <p className="sec">Nenhum relato ainda.</p>}
-          </section>
-          <Comentarios comentarios={comentarios} />
+          {c.relatos.length || comentarios.length ? (
+            <>
+              <section>
+                <h2>Relatos</h2>
+                {c.relatos.map((r) => (
+                  <CartaoRelato key={r.id} r={r} />
+                ))}
+                {!c.relatos.length && <p className="sec">Nenhum relato ainda.</p>}
+              </section>
+              {comentarios.length > 0 && <Comentarios comentarios={comentarios} />}
+            </>
+          ) : (
+            <section className="bloco vazio-curto">
+              <h2>Relatos</h2>
+              <p className="sec">
+                Nenhum relato ainda. Quando o voluntário registrar a visita, o vídeo ou o texto aparece aqui.
+              </p>
+            </section>
+          )}
         </div>
       </div>
       {concluindo && (
@@ -225,6 +208,84 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
         />
       )}
     </>
+  )
+}
+
+/** "Retirada antecipada (antes da água chegar)" → título e complemento. */
+function partesDaAcao(texto: string): [string, string | null] {
+  const m = /^(.*?) \((.*)\)$/.exec(texto)
+  return m ? [m[1], m[2]] : [texto, null]
+}
+
+function Atendimento({ c }: { c: Detalhe }) {
+  const [acao, quando] = partesDaAcao(ACAO[c.acao])
+  // A busca ativa traz "Orientação: ...\nMotivo: ...": separa para não repetir a ação
+  const linhas = (c.descricao ?? '').split('\n').map((l) => l.trim()).filter(Boolean)
+  const motivo = c.origem === 'busca_ativa' ? linhas.find((l) => l.startsWith('Motivo:'))?.slice(7).trim() : null
+  const orientacao =
+    c.origem === 'busca_ativa'
+      ? linhas.find((l) => !l.startsWith('Motivo:'))?.replace(/^[^:]+:\s*/, '')
+      : null
+  const local = [c.endereco, c.zona_nome && !(c.endereco ?? '').includes(c.zona_nome) ? c.zona_nome : null]
+    .filter(Boolean)
+    .join(' · ')
+  return (
+    <section className="bloco ficha">
+      <p className="rotulo-pequeno">O que fazer</p>
+      <div>
+        <h2 className="ficha-titulo">
+          {acao}
+          {quando && <span className="sec"> · {quando}</span>}
+        </h2>
+        {orientacao && <p>{maiuscula(orientacao)}</p>}
+        {c.origem !== 'busca_ativa' && c.descricao && <p className="quebra">{c.descricao}</p>}
+      </div>
+      <dl className="fatos">
+        <dt>Evento</dt>
+        <dd>
+          {maiuscula(c.categoria)}
+          {motivo && <span className="sec"> · {motivo}</span>}
+        </dd>
+        <dt>Local</dt>
+        <dd>{local || 'Sem local'}</dd>
+        <dt>Aberto em</dt>
+        <dd>
+          {data(c.criado_em)}
+          <span className="sec"> · {c.fonte_nome ?? ORIGEM[c.origem]}</span>
+        </dd>
+        {c.liberado_em && (
+          <>
+            <dt>Liberado a partir de</dt>
+            <dd>{data(c.liberado_em)}</dd>
+          </>
+        )}
+        <dt>Voluntários</dt>
+        <dd>
+          {c.interessados.length ? (
+            c.interessados.map((i) => i.nome).join(', ')
+          ) : (
+            <span className="sec">Ninguém disse que vai ainda</span>
+          )}
+        </dd>
+        {c.aprovado_em && (
+          <>
+            <dt>Aprovada por</dt>
+            <dd>
+              {c.aprovado_por}, {data(c.aprovado_em)}
+            </dd>
+          </>
+        )}
+        {c.concluido_em && (
+          <>
+            <dt>Concluído em</dt>
+            <dd>
+              {data(c.concluido_em)}
+              {c.conclusao_observacao && <div className="quebra">{c.conclusao_observacao}</div>}
+            </dd>
+          </>
+        )}
+      </dl>
+    </section>
   )
 }
 
@@ -276,33 +337,47 @@ function Pessoa({ c, enviando, ligar }: { c: Detalhe; enviando: boolean; ligar: 
       </section>
     )
   }
+  const p = c.prioridade
+  const mostrarPrioridade = Boolean(p && estaAberto(c.status) && p.motivos.length)
+  const situacao = mostrarPrioridade && p ? separarMotivos(p.motivos).situacao : []
   return (
-    <section className="bloco">
-      <h2>Morador fora do digital</h2>
-      <Link to={`/admin/pessoas/${v.id}`}>
-        {v.nome}
-        {v.idade !== null && `, ${v.idade} anos`}
-      </Link>
-      <p>{condicoes(v).join(', ')}</p>
-      {v.observacao && <p>{v.observacao}</p>}
-      <p className="sec">
-        {v.endereco} · {v.protocolo}
-      </p>
-      <div className="destaque" style={{ display: 'block' }}>
-        <p style={{ margin: 0 }}>
-          <strong>Apoio:</strong> <Apoio nome={v.apoio_nome} contato={v.apoio_contato} />
-        </p>
-        {v.apoio_contato ? (
-          <p className="sec" style={{ margin: '6px 0 0' }}>
-            Ligue para o apoio antes de mandar voluntários: pode ser que a pessoa já esteja bem. Se ninguém
-            atender, o voluntário vai até a casa. O sistema não liga nem avisa ninguém sozinho.
+    <section className="bloco ficha">
+      <p className="rotulo-pequeno">Morador fora do digital</p>
+      <div className="lin entre" style={{ alignItems: 'start', gap: 12 }}>
+        <div>
+          <h2 className="ficha-titulo">
+            <Link to={`/admin/pessoas/${v.id}`}>{v.nome}</Link>
+          </h2>
+          <p className="sec">
+            {v.endereco} · {v.protocolo}
           </p>
-        ) : (
-          <p className="sec" style={{ margin: '6px 0 0' }}>
-            Sem apoio cadastrado: só a visita do voluntário confirma como a pessoa está.
-          </p>
-        )}
+        </div>
+        {mostrarPrioridade && p?.nivel === 'vida' && <span className="nivel vida">Prioridade máxima</span>}
+        {mostrarPrioridade && p?.nivel === 'alta' && <span className="nivel alta">Prioridade alta</span>}
       </div>
+      <EtiquetasPessoa pessoa={v} />
+      {situacao.length > 0 && (
+        <p className={situacao.some(situacaoGrave) ? 'agora grave' : 'agora'}>
+          <strong>Agora:</strong> {situacao.join(' · ')}
+        </p>
+      )}
+      {v.observacao && <p className="quebra">{v.observacao}</p>}
+      {v.apoio_contato ? (
+        <div className="apoio">
+          <p>
+            <strong>Apoio:</strong> <Apoio nome={v.apoio_nome} contato={v.apoio_contato} />
+          </p>
+          <p className="sec">
+            Ligue para o apoio antes de mandar voluntários: a pessoa pode já estar bem. O sistema não liga sozinho.
+          </p>
+        </div>
+      ) : (
+        <div className="apoio sem">
+          <p>
+            <strong>Sem contato de apoio.</strong> Só a visita do voluntário confirma como a pessoa está.
+          </p>
+        </div>
+      )}
       {c.origem !== 'busca_ativa' && estaAberto(c.status) && (
         <button className="liso" disabled={enviando} onClick={() => ligar(null)}>
           Desligar do chamado

@@ -147,7 +147,7 @@ describe('BuscaAtiva', () => {
     expect(screen.getByText('Em campo: 1')).toBeInTheDocument()
     expect(screen.getByText('Encerradas: 1')).toBeInTheDocument()
     expect(screen.getByText(/Voluntário: Ana, Matheus · Nenhum relato ainda/)).toBeInTheDocument()
-    expect(screen.getByText('Voluntário: Não resolvido')).toBeInTheDocument()
+    expect(screen.getByText('Voluntário: Encaminhado à Defesa Civil')).toBeInTheDocument()
     expect(screen.getByText('Voluntário: Resolvido')).toBeInTheDocument()
     expect(screen.queryByText(/sugest/i)).toBeNull()
   })

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api/cliente.ts'
 import type { VulneravelDetalhe as Detalhe } from '../api/tipos.ts'
-import { data, ORIGEM, telefone } from '../comum/textos.ts'
+import { data, formatarCpf, ORIGEM, telefone } from '../comum/textos.ts'
 import { Erro, Espera, Modal, SeloStatus, Topo } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 
@@ -112,6 +112,8 @@ export default function VulneravelDetalhe() {
           <dl>
             <dt>Idade</dt>
             <dd>{v.idade ?? 'Não informada'}</dd>
+            <dt>CPF</dt>
+            <dd>{formatarCpf(v.cpf)}</dd>
             <dt>Endereço</dt>
             <dd>
               {v.endereco}

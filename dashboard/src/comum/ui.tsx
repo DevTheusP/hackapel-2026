@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, isValidElement } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import type { StatusChamado } from '../api/tipos.ts'
 import { STATUS } from './textos.ts'
@@ -95,7 +95,14 @@ export function Campo({
 }) {
   return (
     <label className="campo">
-      <span className="rot">{rotulo}</span>
+      {/* Asterisco (pelo CSS) em todo campo com `required`; o leitor de tela já ouve "obrigatório" */}
+      <span
+        className={
+          isValidElement<{ required?: boolean }>(children) && children.props.required ? 'rot obrigatorio' : 'rot'
+        }
+      >
+        {rotulo}
+      </span>
       {children}
       {ajuda && <span className="sec">{ajuda}</span>}
     </label>
