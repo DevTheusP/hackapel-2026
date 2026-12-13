@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useApp } from '../Contexto';
 import { useNavegacao } from '../navegacao';
-import { Botao, Campo, Erro, Tela, Texto, useAcao } from '../ui';
+import { Botao, Campo, Cartao, Erro, Secao, Tela, Texto, useAcao } from '../ui';
+import { mascaraTelefone } from './telefone';
 
 export function Inicio() {
   const { ir } = useNavegacao();
@@ -15,20 +16,25 @@ export function Inicio() {
       }
     >
       <Texto tipo="grande">Voluntários e vizinhos cuidando de quem não consegue pedir ajuda.</Texto>
-      <Botao onPress={() => ir({ tela: 'cadastro' })}>Quero ser voluntário</Botao>
+      <Secao
+        titulo="Para voluntários"
+        ajuda="Vá até as pessoas perto de você quando a Defesa Civil chamar."
+      />
+      <Botao icone="pessoa" onPress={() => ir({ tela: 'cadastro' })}>
+        Quero ser voluntário
+      </Botao>
       <Botao tipo="secundario" onPress={() => ir({ tela: 'login' })}>
         Já sou voluntário
       </Botao>
-      <Texto tipo="titulo" style={{ marginTop: 16 }}>
-        Conhece alguém que precisa?
-      </Texto>
-      <Texto>
-        Um idoso que mora só, uma pessoa acamada ou com deficiência. Você não precisa ser
-        voluntário para cadastrar.
-      </Texto>
-      <Botao tipo="secundario" onPress={() => ir({ tela: 'pessoa' })}>
-        Cadastrar alguém que precisa de ajuda
-      </Botao>
+      <Cartao>
+        <Secao
+          titulo="Conhece alguém que precisa?"
+          ajuda="Um idoso que mora só, uma pessoa acamada ou com deficiência. Você não precisa ser voluntário para cadastrar."
+        />
+        <Botao tipo="secundario" icone="local" onPress={() => ir({ tela: 'pessoa' })}>
+          Cadastrar alguém que precisa de ajuda
+        </Botao>
+      </Cartao>
       <Botao tipo="liso" onPress={() => ir({ tela: 'termos' })}>
         Termos de uso e privacidade
       </Botao>
@@ -50,7 +56,7 @@ export function Login() {
         keyboardType="phone-pad"
         autoComplete="tel"
         value={contato}
-        onChangeText={setContato}
+        onChangeText={(t) => setContato(mascaraTelefone(t))}
       />
       <Campo
         rotulo="Senha"

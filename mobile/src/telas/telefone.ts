@@ -1,0 +1,16 @@
+/**
+ * Formata o telefone enquanto a pessoa digita: `(53) 99999-9999` (ou `(53) 3222-2222`).
+ * Só mexe quando o texto tem apenas dígitos e pontuação de telefone: o seed usa
+ * `(53) 9XXXX-0001`, com X literal, e esse texto entra como foi escrito.
+ */
+export function mascaraTelefone(texto: string): string {
+  if (!/^[\d\s()-]*$/.test(texto)) return texto;
+  const d = texto.replace(/\D/g, '').slice(0, 11);
+  if (!d) return '';
+  if (d.length <= 2) return `(${d}`;
+  const ddd = d.slice(0, 2);
+  const resto = d.slice(2);
+  if (resto.length <= 4) return `(${ddd}) ${resto}`;
+  const corte = resto.length === 9 ? 5 : 4;
+  return `(${ddd}) ${resto.slice(0, corte)}-${resto.slice(corte)}`;
+}

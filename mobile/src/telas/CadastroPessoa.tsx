@@ -3,7 +3,9 @@ import { api } from '../api/cliente';
 import { CampoLocal } from '../mapa/CampoLocal';
 import type { Ponto } from '../mapa/pagina';
 import { useNavegacao } from '../navegacao';
-import { Aviso, Botao, Campo, Erro, Marcar, Opcoes, Tela, Texto, useAcao } from '../ui';
+import { Aviso, Botao, Campo, Erro, Marcar, Opcoes, Secao, Tela, Texto, useAcao } from '../ui';
+import { useFalha } from './formulario';
+import { mascaraTelefone } from './telefone';
 
 type Condicao = 'mora_sozinho' | 'acamado' | 'mobilidade_reduzida' | 'deficiencia';
 type Criado = { protocolo: string; zona_nome: string | null };
@@ -30,7 +32,8 @@ const SIM_NAO: [boolean | null, string][] = [
 
 export function CadastroPessoa() {
   const { ir, voltar } = useNavegacao();
-  const { ocupado, erro, setErro, executar } = useAcao();
+  const { ocupado, erro, executar } = useAcao();
+  const f = useFalha<'nome' | 'idade' | 'endereco' | 'ponto' | 'quem' | 'aceite'>();
   const [nome, setNome] = useState('');
   const [idade, setIdade] = useState('');
   const [endereco, setEndereco] = useState('');
@@ -57,27 +60,29 @@ export function CadastroPessoa() {
           para corrigir ou excluir o cadastro.
         </Texto>
         <Texto>
-          Se houver um chamado perto da casa, um voluntário pode ir até lá. Em emergência, ligue 199.
+          Se houver um chamado perto da casa, um voluntário pode ir até lá. Em emergência, ligue
+          199.
         </Texto>
       </Tela>
     );
 
   const enviar = () => {
     const anos = idade.trim() ? Number(idade) : null;
-    const falta = !nome.trim()
-      ? 'Escreva o nome da pessoa.'
+    const parou = !nome.trim()
+      ? f.marcar('nome', 'Escreva o nome da pessoa.')
       : anos !== null && !(Number.isInteger(anos) && anos >= 0 && anos <= 130)
-        ? 'Confira a idade.'
+        ? f.marcar('idade', 'Confira a idade.')
         : !endereco.trim()
-          ? 'Escreva o endereço ou uma referência.'
+          ? f.marcar('endereco', 'Escreva o endereço ou uma referência.')
           : !ponto
-            ? 'Marque a localização da casa. Sem ela, a pessoa não é achada.'
+            ? f.marcar('ponto', 'Marque a localização da casa. Sem ela, a pessoa não é achada.')
             : !quem
-              ? 'Diga quem está cadastrando.'
+              ? f.marcar('quem', 'Diga quem está cadastrando.')
               : !aceite
-                ? 'Para continuar, é preciso aceitar os termos.'
-                : null;
-    if (falta) return setErro(falta);
+                ? f.marcar('aceite', 'Para continuar, é preciso aceitar os termos.')
+                : false;
+    if (parou) return;
+    f.limpar();
     void executar(async () =>
       setCriado(
         await api<Criado>('/vulneraveis', {
@@ -104,41 +109,60 @@ export function CadastroPessoa() {
       aoVoltar={voltar}
       rodape={
         <>
-          <Erro>{erro}</Erro>
+          <Erro>{erro ?? f.noRodape}</Erro>
           <Botao ocupado={ocupado} onPress={enviar}>
             Enviar cadastro
           </Botao>
         </>
       }
     >
+      <Secao titulo="Quem é a pessoa" />
       <Campo
         rotulo="Nome da pessoa"
         placeholder="Ex.: Maria"
         maxLength={120}
         value={nome}
-        onChangeText={setNome}
+        onChangeText={(t) => {
+          setNome(t);
+          f.mexeu('nome');
+        }}
       />
+      {f.erroDe('nome')}
       <Campo
         rotulo="Idade"
         placeholder="Ex.: 82"
         keyboardType="number-pad"
         maxLength={3}
         value={idade}
-        onChangeText={setIdade}
+        onChangeText={(t) => {
+          setIdade(t);
+          f.mexeu('idade');
+        }}
       />
+      {f.erroDe('idade')}
+      <Secao titulo="Onde ela mora" ajuda="É por aqui que o voluntário chega até a casa." />
       <Campo
         rotulo="Endereço ou referência"
         placeholder="Ex.: Rua X, 123, casa dos fundos, portão azul"
         maxLength={300}
         value={endereco}
-        onChangeText={setEndereco}
+        onChangeText={(t) => {
+          setEndereco(t);
+          f.mexeu('endereco');
+        }}
       />
+      {f.erroDe('endereco')}
       <CampoLocal
         rotulo="Localização da casa"
         ajuda="Use o GPS estando na casa da pessoa, ou arraste o ponto no mapa."
         valor={ponto}
-        aoMudar={setPonto}
+        aoMudar={(p) => {
+          setPonto(p);
+          f.mexeu('ponto');
+        }}
       />
+      {f.erroDe('ponto')}
+      <Secao titulo="Como ela está" ajuda="Ajuda a Defesa Civil a saber quem visitar primeiro." />
       {CONDICOES.map(([campo, rotulo, ajuda]) => (
         <Opcoes
           key={campo}
@@ -158,14 +182,15 @@ export function CadastroPessoa() {
         value={observacao}
         onChangeText={setObservacao}
       />
+      <Secao titulo="Quem cadastra" />
       <Campo
         rotulo="Telefone de um familiar ou vizinho"
         ajuda="Peça permissão a essa pessoa antes."
-        placeholder="(53) 9XXXX-XXXX"
+        placeholder="(53) 99999-9999"
         keyboardType="phone-pad"
         maxLength={40}
         value={contato}
-        onChangeText={setContato}
+        onChangeText={(t) => setContato(mascaraTelefone(t))}
       />
       <Opcoes
         rotulo="Quem está cadastrando?"
@@ -175,12 +200,23 @@ export function CadastroPessoa() {
           ['voluntario', 'Voluntário'],
         ]}
         valor={quem}
-        aoMudar={setQuem}
+        aoMudar={(v) => {
+          setQuem(v);
+          f.mexeu('quem');
+        }}
       />
-      <Marcar marcado={aceite} aoMudar={setAceite}>
+      {f.erroDe('quem')}
+      <Marcar
+        marcado={aceite}
+        aoMudar={(v) => {
+          setAceite(v);
+          f.mexeu('aceite');
+        }}
+      >
         Aceito os termos. A pessoa, ou quem responde por ela, está de acordo com o cadastro, ou ele
         é necessário para proteger a vida dela.
       </Marcar>
+      {f.erroDe('aceite')}
       <Botao tipo="liso" onPress={() => ir({ tela: 'termos' })}>
         Ler os termos
       </Botao>
