@@ -5,6 +5,7 @@ import { Icone } from '../icones';
 import { MapaOffline } from '../mapa/MapaOffline';
 import { useNavegacao } from '../navegacao';
 import { Aviso, Botao, Cartao, cor, Secao, Selo, Tela, Texto } from '../ui';
+import { mascaraTelefone } from './telefone';
 
 const quando = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', {
@@ -216,7 +217,7 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
         },
       ],
     );
-  const contato = p?.contato_referencia;
+  const contato = p?.apoio_contato;
   const lista = p ? condicoes(p) : [];
 
   return (
@@ -314,6 +315,16 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
       <Cartao>
         <Texto tipo="forte">Onde</Texto>
         <Texto tipo="grande">{endereco(c)}</Texto>
+        {p && (
+          <Texto tipo="sec">
+            Apoio:{' '}
+            {p.apoio_nome || p.apoio_contato
+              ? [p.apoio_nome, p.apoio_contato && mascaraTelefone(p.apoio_contato)]
+                  .filter(Boolean)
+                  .join(' · ')
+              : 'Sem apoio'}
+          </Texto>
+        )}
         {ponto && ponto.lat !== null && ponto.lon !== null && (
           <MapaOffline lat={ponto.lat} lon={ponto.lon} />
         )}
@@ -336,7 +347,7 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
                 icone="telefone"
                 onPress={() => void Linking.openURL(`tel:${contato.replace(/[^0-9+]/g, '')}`)}
               >
-                Ligar ao contato
+                Ligar para o apoio
               </Botao>
             )}
           </View>

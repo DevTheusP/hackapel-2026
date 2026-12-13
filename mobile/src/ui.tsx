@@ -557,7 +557,7 @@ const s = StyleSheet.create({
   conexao: { fontSize: 13, fontWeight: '600' },
   tituloBarra: { flex: 1, fontSize: 17 },
   tituloPagina: { fontSize: 32, lineHeight: 39, letterSpacing: -0.6 },
-  voltar: { width: 40, height: 46, marginLeft: -10, justifyContent: 'center' },
+  voltar: { width: 28, height: 46, marginLeft: -6, justifyContent: 'center' },
   rede: {
     flexDirection: 'row',
     alignItems: 'center',

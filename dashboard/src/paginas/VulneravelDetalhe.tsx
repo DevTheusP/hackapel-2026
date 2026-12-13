@@ -2,18 +2,33 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api/cliente.ts'
 import type { VulneravelDetalhe as Detalhe } from '../api/tipos.ts'
-import { data, ORIGEM } from '../comum/textos.ts'
+import { data, ORIGEM, telefone } from '../comum/textos.ts'
 import { Erro, Espera, Modal, SeloStatus, Topo } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 
 const simNao = (v: boolean | null) => (v === null ? 'Não sei' : v ? 'Sim' : 'Não')
-const QUEM = { familia: 'Família', vizinho: 'Vizinho', voluntario: 'Voluntário' }
 
 /** Telefone que liga com um toque; o do seed tem X no lugar dos dígitos e fica como texto. */
 export function Telefone({ numero }: { numero: string }) {
   const digitos = numero.replace(/\D/g, '')
   if (/[a-z]/i.test(numero) || digitos.length < 8) return <>{numero}</>
-  return <a href={`tel:+55${digitos.replace(/^0+/, '')}`}>{numero}</a>
+  return <a href={`tel:+55${digitos.replace(/^0+/, '').replace(/^55(?=\d{10,11}$)/, '')}`}>{telefone(numero)}</a>
+}
+
+/** Apoio da pessoa (vizinho, familiar ou conhecido). Sem nome nem contato, mostra "Sem apoio". */
+export function Apoio({ nome, contato }: { nome: string | null; contato: string | null }) {
+  if (!nome && !contato) return <span className="sec">Sem apoio</span>
+  return (
+    <>
+      {nome ?? 'Sem nome'}
+      {contato && (
+        <>
+          {' · '}
+          <Telefone numero={contato} />
+        </>
+      )}
+    </>
+  )
 }
 
 export default function VulneravelDetalhe() {
@@ -21,22 +36,54 @@ export default function VulneravelDetalhe() {
   const { dados: v, erro, recarregar } = useDados<Detalhe>(`/vulneraveis/${id}`)
   const [excluindo, setExcluindo] = useState(false)
   const [inativando, setInativando] = useState(false)
+  const [recusando, setRecusando] = useState(false)
   const navegar = useNavigate()
   const acao = useAcao()
   if (!v) return <Espera erro={erro} />
 
   return (
     <>
-      <Topo titulo={v.nome}>
-        {v.status === 'ativo' && (
-          <button className="bt sec2" onClick={() => setInativando(true)}>
-            Inativar
-          </button>
+      <Topo titulo={v.nome} voltar={{ para: '/admin/pessoas', rotulo: 'Pessoas' }}>
+        {v.status === 'pendente' ? (
+          <>
+            <button className="bt sec2 perigo" onClick={() => setRecusando(true)}>
+              Recusar
+            </button>
+            <button
+              className="bt"
+              disabled={acao.enviando}
+              onClick={() =>
+                void acao.executar(async () => {
+                  await api(`/vulneraveis/${v.id}/aprovar`, 'POST')
+                  window.dispatchEvent(new Event('pessoas-atualizadas'))
+                  await recarregar()
+                })
+              }
+            >
+              Aprovar cadastro
+            </button>
+          </>
+        ) : (
+          <>
+            {v.status === 'ativo' && (
+              <button className="bt sec2" onClick={() => setInativando(true)}>
+                Inativar
+              </button>
+            )}
+            <button className="bt sec2 perigo" onClick={() => setExcluindo(true)}>
+              Excluir cadastro
+            </button>
+          </>
         )}
-        <button className="bt sec2" onClick={() => setExcluindo(true)}>
-          Excluir a pedido
-        </button>
       </Topo>
+      {v.status === 'pendente' && (
+        <div className="destaque">
+          <span>
+            <strong>Aguardando aprovação.</strong> Cadastro feito por vizinho, familiar ou conhecido.
+            Confira os dados: ao aprovar, a pessoa entra no mapa e nas buscas ativas.
+          </span>
+        </div>
+      )}
       {v.status === 'visitado_inativo' && (
         <div className="destaque">
           <span>
@@ -58,9 +105,10 @@ export default function VulneravelDetalhe() {
           </button>
         </div>
       )}
-      {!excluindo && !inativando && <Erro>{acao.erro}</Erro>}
+      {!excluindo && !inativando && !recusando && <Erro>{acao.erro}</Erro>}
       <div className="dois">
         <section className="bloco">
+          <h2>Dados</h2>
           <dl>
             <dt>Idade</dt>
             <dd>{v.idade ?? 'Não informada'}</dd>
@@ -81,15 +129,17 @@ export default function VulneravelDetalhe() {
             <dd>{simNao(v.deficiencia)}</dd>
             <dt>Cuidados no atendimento</dt>
             <dd className="quebra">{v.observacao ?? 'Nenhum'}</dd>
-            <dt>Contato (familiar ou vizinho)</dt>
-            <dd>{v.contato_referencia ? <Telefone numero={v.contato_referencia} /> : 'Não informado'}</dd>
+            <dt>Apoio</dt>
+            <dd>
+              <Apoio nome={v.apoio_nome} contato={v.apoio_contato} />
+            </dd>
             <dt>Cadastro</dt>
             <dd>
-              {v.protocolo}, {data(v.criado_em)}, por {QUEM[v.cadastrado_por].toLowerCase()}
+              {v.protocolo}, {data(v.criado_em)}
             </dd>
           </dl>
         </section>
-        <section>
+        <section className="bloco">
           <h2>Chamados desta pessoa</h2>
           <ul className="lista">
             {v.chamados.map((c) => (
@@ -157,6 +207,34 @@ export default function VulneravelDetalhe() {
             </button>
             <button className="bt sec2" onClick={() => setExcluindo(false)}>
               Voltar
+            </button>
+          </div>
+        </Modal>
+      )}
+      {recusando && (
+        <Modal titulo={`Recusar o cadastro de ${v.nome}?`} aoFechar={() => setRecusando(false)}>
+          <p>
+            O cadastro é apagado na hora e não fica guardado. Se a pessoa precisar, alguém pode
+            cadastrar de novo pelo aplicativo.
+          </p>
+          <p className="sec">Não dá para desfazer.</p>
+          <Erro>{acao.erro}</Erro>
+          <div className="lin rodape">
+            <button className="bt sec2" onClick={() => setRecusando(false)}>
+              Voltar
+            </button>
+            <button
+              className="bt perigo"
+              disabled={acao.enviando}
+              onClick={() =>
+                void acao.executar(async () => {
+                  await api(`/vulneraveis/${v.id}/recusar`, 'POST')
+                  window.dispatchEvent(new Event('pessoas-atualizadas'))
+                  void navegar('/admin/pessoas')
+                })
+              }
+            >
+              {acao.enviando ? 'Recusando…' : 'Recusar e apagar'}
             </button>
           </div>
         </Modal>

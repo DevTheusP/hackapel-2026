@@ -9,7 +9,7 @@ export default function Configuracoes() {
   const { dados, erro } = useDados<Configuracao>('/configuracoes')
   return (
     <>
-      <Topo titulo="Configurações" />
+      <Topo titulo="Configurações" voltar={{ para: '/admin/chamados', rotulo: 'Voltar' }} />
       {dados ? <Formulario inicial={dados} /> : <Espera erro={erro} />}
     </>
   )

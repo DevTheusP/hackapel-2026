@@ -2,7 +2,7 @@
 
 > **Desatualizado desde 13/12:** estes arquivos são do modelo antigo (ocorrências por zona, foto e áudio). As três apps já usam a API de verdade e não leem esta pasta. O formato atual está em `geral/docs/contract.md`.
 
-Cada arquivo é a resposta (ou entrada) **exata** de uma rota de `geral/docs/contract.md`. Dados 100% inventados, coerentes com o seed (zonas 1 Barro Duro e 2 Laranjal, Maria = vulnerável 1, protocolo NP-0001, chamados 1 e 2). Contatos no formato `(53) 9XXXX-0000`, nunca número real. Coordenadas e polígonos são ilustrativos.
+Cada arquivo é a resposta (ou entrada) **exata** de uma rota de `geral/docs/contract.md`. Dados 100% inventados, coerentes com o seed (zonas 1 Barro Duro e 2 Laranjal, Maria = vulnerável 1, protocolo NP-0001, chamados 1 e 2). Contatos na faixa `(53) 90000-xxxx`, que não existe no Brasil: nunca número real. Coordenadas e polígonos são ilustrativos.
 
 As listas mostram o estado **depois** dos passos 2, 3 e 6 da demo: Carla cadastrada, Dona Neusa cadastrada, relato da Maria processado.
 

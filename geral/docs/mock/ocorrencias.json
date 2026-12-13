@@ -20,7 +20,8 @@
       "mobilidade_reduzida": true,
       "deficiencia": null,
       "observacao": "anda de bengala",
-      "contato_referencia": "(53) 9XXXX-0101"
+      "apoio_nome": "Paulo (filho)",
+      "apoio_contato": "(53) 90000-0101"
     },
     "interessados": 0,
     "eu_tenho_interesse": false
@@ -46,7 +47,8 @@
       "mobilidade_reduzida": true,
       "deficiencia": null,
       "observacao": "não consegue andar direito",
-      "contato_referencia": "(53) 9XXXX-0113"
+      "apoio_nome": "Carla (filha)",
+      "apoio_contato": "(53) 90000-0113"
     },
     "interessados": 0,
     "eu_tenho_interesse": false
@@ -72,7 +74,8 @@
       "mobilidade_reduzida": null,
       "deficiencia": null,
       "observacao": "acamado, mora com a filha",
-      "contato_referencia": "(53) 9XXXX-0102"
+      "apoio_nome": "Seu Jorge (vizinho)",
+      "apoio_contato": "(53) 90000-0102"
     },
     "interessados": 4,
     "eu_tenho_interesse": false

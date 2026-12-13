@@ -85,5 +85,6 @@ export class RelatosController {
   ],
   controllers: [RelatosController],
   providers: [RelatosService],
+  exports: [RelatosService],
 })
 export class RelatosModule {}

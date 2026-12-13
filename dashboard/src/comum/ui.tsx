@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import type { StatusChamado } from '../api/tipos.ts'
 import { STATUS } from './textos.ts'
 
@@ -10,15 +10,43 @@ const orientacoes: Record<string, string> = {
   '/admin/alertas': 'Consulte os avisos para Pelotas e o nível do canal.',
 }
 
-export function Topo({ titulo, children }: { titulo: string; children?: ReactNode }) {
+/** Para onde o "voltar" leva quando a tela foi aberta direto (sem histórico no painel). */
+type Voltar = { para: string; rotulo: string }
+
+export function Topo({
+  titulo,
+  voltar,
+  children,
+}: {
+  titulo: string
+  voltar?: Voltar
+  children?: ReactNode
+}) {
   const { pathname } = useLocation()
+  const navegar = useNavigate()
   const orientacao = orientacoes[pathname]
   useEffect(() => {
     document.title = `${titulo} · NUPDEC Pelotas`
   }, [titulo])
   return (
     <header className="topo">
-      <p className="contexto">Painel interno <span>/</span> Pelotas</p>
+      {voltar ? (
+        <button
+          type="button"
+          className="voltar"
+          onClick={() => {
+            // Volta pelo histórico (mantém aba e filtros da lista); aberto direto, vai para a lista
+            const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0
+            if (idx > 0) navegar(-1)
+            else navegar(voltar.para)
+          }}
+        >
+          <span aria-hidden="true" className="seta" />
+          {voltar.rotulo}
+        </button>
+      ) : (
+        <p className="contexto">Painel interno <span>/</span> Pelotas</p>
+      )}
       <div className="lin entre">
         <h1>{titulo}</h1>
         {children && <div className="lin">{children}</div>}

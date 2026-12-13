@@ -87,7 +87,8 @@ const BUSCA: Chamado = {
     mobilidade_reduzida: true,
     deficiencia: false,
     observacao: 'Bata forte na porta',
-    contato_referencia: '(53) 9XXXX-0002',
+    apoio_nome: 'Carla (filha)',
+    apoio_contato: '(53) 90000-0002',
   },
   interessados: 0,
   eu_tenho_interesse: false,
@@ -140,7 +141,9 @@ describe('App', () => {
     await escrever('Endereço ou referência', 'Rua X, 123');
     await tocar('Usar minha localização');
     expect(await screen.findByText(/Zona: Laranjal/)).toBeOnTheScreen();
-    for (const opcao of ['Mora sozinha? Sim', 'Fica acamada? Não sei', 'Quem está cadastrando? Vizinho'])
+    await escrever('Nome do apoio', 'Rosa');
+    await escrever('Telefone do apoio', '53900000104');
+    for (const opcao of ['Mora sozinha? Sim', 'Fica acamada? Não sei'])
       await act(async () => {
         fireEvent.press(screen.getByRole('radio', { name: opcao }));
       });
@@ -157,7 +160,8 @@ describe('App', () => {
       lon: -52.34,
       mora_sozinho: true,
       acamado: null,
-      cadastrado_por: 'vizinho',
+      apoio_nome: 'Rosa',
+      apoio_contato: '(53) 90000-0104',
       aceite_termos: true,
     });
   });

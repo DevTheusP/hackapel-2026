@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { STORAGE, type Storage } from '../arquivos/storage.js';
@@ -16,7 +21,7 @@ import { TERMOS_VERSAO } from '../config/termos.js';
 import { GeoService } from '../geo/geo.service.js';
 import { Arquivo, Relato } from '../relatos/relato.entity.js';
 import { VoluntariosService } from '../voluntarios/voluntarios.service.js';
-import { Vulneravel } from './vulneravel.entity.js';
+import { type StatusVulneravel, Vulneravel } from './vulneravel.entity.js';
 import type {
   CriarVulneravel,
   FiltroVulneraveis,
@@ -45,7 +50,8 @@ export class VulneraveisService {
     private readonly geo: GeoService,
   ) {}
 
-  async criar(entrada: CriarVulneravel) {
+  /** Cadastro público entra `pendente`; o seed da demonstração já cria `ativo`. */
+  async criar(entrada: CriarVulneravel, status: StatusVulneravel = 'pendente') {
     const { aceite_termos: _, ...dados } = entrada;
     const zona = this.geo.zonaDe(dados.lat, dados.lon);
     const { id } = await this.vulneraveis.save(
@@ -55,7 +61,7 @@ export class VulneraveisService {
         protocolo: randomUUID(), // troca pelo número logo abaixo
         termos_versao: TERMOS_VERSAO,
         criado_em: agora(),
-        status: 'ativo',
+        status,
       }),
     );
     const protocolo = `NP-${String(id).padStart(4, '0')}`;
@@ -101,6 +107,28 @@ export class VulneraveisService {
     });
     const [dados] = await this.saida([v]);
     return { ...dados, chamados };
+  }
+
+  async aprovar(id: number) {
+    const { affected } = await this.vulneraveis.update(
+      { id, status: 'pendente' },
+      { status: 'ativo' },
+    );
+    if (!affected) await this.exigirPendente(id);
+    return this.buscar(id);
+  }
+
+  /** Recusar = exclusão definitiva na hora (não guarda cadastro recusado). */
+  async recusar(id: number) {
+    await this.exigirPendente(id);
+    await this.excluir(id);
+  }
+
+  private async exigirPendente(id: number) {
+    const v = await this.vulneraveis.findOneBy({ id });
+    if (!v) throw new NotFoundException('Pessoa não encontrada');
+    if (v.status !== 'pendente')
+      throw new ConflictException('Este cadastro já foi decidido');
   }
 
   async inativar(id: number) {

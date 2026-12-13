@@ -2,7 +2,7 @@
   {
     "id": 5,
     "nome": "Carla",
-    "contato": "(53) 9XXXX-0005",
+    "contato": "(53) 90000-0005",
     "lat": -31.7758,
     "lon": -52.2401,
     "zona_id": 1,
@@ -15,7 +15,7 @@
   {
     "id": 1,
     "nome": "Ana",
-    "contato": "(53) 9XXXX-0001",
+    "contato": "(53) 90000-0001",
     "lat": -31.776,
     "lon": -52.24,
     "zona_id": 1,
@@ -28,7 +28,7 @@
   {
     "id": 2,
     "nome": "Bruno",
-    "contato": "(53) 9XXXX-0002",
+    "contato": "(53) 90000-0002",
     "lat": -31.776,
     "lon": -52.24,
     "zona_id": 1,
@@ -41,7 +41,7 @@
   {
     "id": 3,
     "nome": "Diego",
-    "contato": "(53) 9XXXX-0003",
+    "contato": "(53) 90000-0003",
     "lat": -31.776,
     "lon": -52.24,
     "zona_id": 1,
@@ -54,7 +54,7 @@
   {
     "id": 4,
     "nome": "Elisa",
-    "contato": "(53) 9XXXX-0004",
+    "contato": "(53) 90000-0004",
     "lat": -31.764,
     "lon": -52.22,
     "zona_id": 2,

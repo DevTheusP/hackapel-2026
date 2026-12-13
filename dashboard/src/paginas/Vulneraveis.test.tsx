@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { Rotas } from '../App.tsx'
 import { sessao } from '../api/cliente.ts'
 import type { Chamado, Vulneravel } from '../api/tipos.ts'
-import { Telefone } from './VulneravelDetalhe.tsx'
+import { Apoio, Telefone } from './VulneravelDetalhe.tsx'
 
 vi.mock('../comum/Mapa.tsx', () => ({ default: () => <div>mapa</div> }))
 
@@ -21,8 +21,8 @@ const pessoa = (id: number, nome: string, endereco: string, zona_nome: string | 
   mobilidade_reduzida: null,
   deficiencia: null,
   observacao: null,
-  contato_referencia: null,
-  cadastrado_por: 'vizinho',
+  apoio_nome: null,
+  apoio_contato: null,
   protocolo: `NP-000${id}`,
   criado_em: '2026-12-13T02:00:00.000Z',
   status: 'ativo',
@@ -113,5 +113,26 @@ describe('Pessoas vulneráveis (U8)', () => {
     )
     render(<Telefone numero="(53) 9XXXX-0002" />)
     expect(screen.getByText('(53) 9XXXX-0002').tagName).not.toBe('A')
+  })
+
+  it('apoio vazio aparece como "Sem apoio"; com contato, vira link', () => {
+    render(<Apoio nome={null} contato={null} />)
+    expect(screen.getByText('Sem apoio')).toBeInTheDocument()
+    render(<Apoio nome="Rosa (vizinha)" contato="(53) 90000-0104" />)
+    expect(screen.getByText(/Rosa \(vizinha\)/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '(53) 90000-0104' })).toBeInTheDocument()
+  })
+
+  it('telefone digitado sem máscara aparece formatado', () => {
+    render(<Telefone numero="53900000003" />)
+    expect(screen.getByRole('link', { name: '(53) 90000-0003' })).toHaveAttribute(
+      'href',
+      'tel:+5553900000003',
+    )
+    render(<Telefone numero="+55 53 3222-2222" />)
+    expect(screen.getByRole('link', { name: '(53) 3222-2222' })).toHaveAttribute(
+      'href',
+      'tel:+555332222222',
+    )
   })
 })

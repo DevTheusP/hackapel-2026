@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
 import simbolo from './comum/defesa-civil.svg'
 import { encerrarSessao, sessao } from './api/cliente.ts'
-import type { Voluntario } from './api/tipos.ts'
+import type { Voluntario, Vulneravel } from './api/tipos.ts'
 import { useDados } from './comum/useDados.ts'
 import Alertas from './paginas/Alertas.tsx'
 import Chamados from './paginas/Chamados.tsx'
@@ -84,6 +84,17 @@ function Painel() {
     window.addEventListener('voluntarios-atualizados', atualizar)
     return () => window.removeEventListener('voluntarios-atualizados', atualizar)
   }, [logado, recarregarPendentes])
+  // Cadastros de pessoas feitos por vizinhos e familiares, esperando a Defesa Civil
+  const { dados: pessoasPendentes, recarregar: recarregarPessoas } = useDados<Vulneravel[]>(
+    logado ? '/vulneraveis?status=pendente' : null,
+    5000,
+  )
+  useEffect(() => {
+    if (!logado) return
+    const atualizar = () => void recarregarPessoas()
+    window.addEventListener('pessoas-atualizadas', atualizar)
+    return () => window.removeEventListener('pessoas-atualizadas', atualizar)
+  }, [logado, recarregarPessoas])
   if (!logado) return <Navigate to="/login" replace />
 
   return (
@@ -124,6 +135,15 @@ function Painel() {
             style={{ alignSelf: 'stretch', minHeight: 54, whiteSpace: 'nowrap' }}
           >
             {texto}
+            {rota === 'pessoas' && pessoasPendentes?.length ? (
+              <span
+                className="contador"
+                aria-label={`${pessoasPendentes.length} aguardando`}
+                title={`${pessoasPendentes.length} cadastro(s) aguardando aprovação`}
+              >
+                {pessoasPendentes.length}
+              </span>
+            ) : null}
             {rota === 'voluntarios' && pendentes?.length ? (
               <span
                 aria-label={`${pendentes.length} aguardando`}

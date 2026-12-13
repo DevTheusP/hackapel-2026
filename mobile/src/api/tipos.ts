@@ -20,7 +20,9 @@ export type Pessoa = {
   mobilidade_reduzida: boolean | null;
   deficiencia: boolean | null;
   observacao: string | null;
-  contato_referencia: string | null;
+  /** Apoio: vizinho, familiar ou conhecido. Opcional. */
+  apoio_nome: string | null;
+  apoio_contato: string | null;
 };
 
 export type Chamado = {

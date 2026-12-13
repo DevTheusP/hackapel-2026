@@ -1,7 +1,11 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-export const CADASTRADO_POR = ['familia', 'vizinho', 'voluntario'] as const;
-export const STATUS_VULNERAVEL = ['ativo', 'visitado_inativo'] as const;
+/** `pendente`: cadastrado por vizinho ou familiar, aguarda a Defesa Civil (fora do mapa e da busca). */
+export const STATUS_VULNERAVEL = [
+  'pendente',
+  'ativo',
+  'visitado_inativo',
+] as const;
 export type StatusVulneravel = (typeof STATUS_VULNERAVEL)[number];
 
 @Entity('vulneravel')
@@ -20,14 +24,13 @@ export class Vulneravel {
   mobilidade_reduzida: boolean | null;
   @Column({ type: 'boolean', nullable: true }) deficiencia: boolean | null;
   @Column({ type: 'varchar', nullable: true }) observacao: string | null;
-  @Column({ type: 'varchar', nullable: true })
-  contato_referencia: string | null;
-  @Column({ type: 'varchar' })
-  cadastrado_por: (typeof CADASTRADO_POR)[number];
+  /** Apoio: vizinho, familiar ou conhecido que a Defesa Civil pode procurar. Opcional. */
+  @Column({ type: 'varchar', nullable: true }) apoio_nome: string | null;
+  @Column({ type: 'varchar', nullable: true }) apoio_contato: string | null;
   @Column({ type: 'varchar', unique: true }) protocolo: string;
   @Column({ type: 'varchar' }) termos_versao: string;
   @Column({ type: 'varchar' }) criado_em: string;
-  @Column({ type: 'varchar', default: 'ativo' }) status: StatusVulneravel;
+  @Column({ type: 'varchar', default: 'pendente' }) status: StatusVulneravel;
   @Column({ type: 'varchar', nullable: true })
   visitado_inativo_em: string | null;
   @Column({ type: 'integer', nullable: true })

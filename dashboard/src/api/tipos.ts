@@ -166,11 +166,13 @@ export type Vulneravel = {
   mobilidade_reduzida: boolean | null
   deficiencia: boolean | null
   observacao: string | null
-  contato_referencia: string | null
-  cadastrado_por: 'familia' | 'vizinho' | 'voluntario'
+  /** Apoio: vizinho, familiar ou conhecido. Opcional. */
+  apoio_nome: string | null
+  apoio_contato: string | null
   protocolo: string
   criado_em: string
-  status: 'ativo' | 'visitado_inativo'
+  /** `pendente`: aguarda a Defesa Civil, fora do mapa e da busca ativa. */
+  status: 'pendente' | 'ativo' | 'visitado_inativo'
   visitado_inativo_em: string | null
   visitado_inativo_por: string | null
 }

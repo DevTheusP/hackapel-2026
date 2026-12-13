@@ -33,15 +33,15 @@ const SIM_NAO: [boolean | null, string][] = [
 export function CadastroPessoa() {
   const { ir, voltar } = useNavegacao();
   const { ocupado, erro, executar } = useAcao();
-  const f = useFalha<'nome' | 'idade' | 'endereco' | 'ponto' | 'quem' | 'aceite'>();
+  const f = useFalha<'nome' | 'idade' | 'endereco' | 'ponto' | 'aceite'>();
   const [nome, setNome] = useState('');
   const [idade, setIdade] = useState('');
   const [endereco, setEndereco] = useState('');
   const [ponto, setPonto] = useState<Ponto | null>(null);
   const [condicoes, setCondicoes] = useState<Partial<Record<Condicao, boolean | null>>>({});
   const [observacao, setObservacao] = useState('');
-  const [contato, setContato] = useState('');
-  const [quem, setQuem] = useState<string>();
+  const [apoioNome, setApoioNome] = useState('');
+  const [apoioContato, setApoioContato] = useState('');
   const [aceite, setAceite] = useState(false);
   const [criado, setCriado] = useState<Criado | null>(null);
 
@@ -56,12 +56,12 @@ export function CadastroPessoa() {
           <Texto>Zona: {criado.zona_nome ?? 'fora das zonas de Pelotas'}</Texto>
         </Aviso>
         <Texto>
-          Anote o protocolo. Com ele, a pessoa ou quem responde por ela pode pedir à Defesa Civil
-          para corrigir ou excluir o cadastro.
+          A Defesa Civil vai conferir o cadastro. Depois de aprovado, se houver um chamado perto da
+          casa, um voluntário pode ir até lá.
         </Texto>
         <Texto>
-          Se houver um chamado perto da casa, um voluntário pode ir até lá. Em emergência, ligue
-          199.
+          Anote o protocolo. Com ele, a pessoa ou quem responde por ela pode pedir à Defesa Civil
+          para corrigir ou excluir o cadastro. Em emergência, ligue 199.
         </Texto>
       </Tela>
     );
@@ -76,11 +76,9 @@ export function CadastroPessoa() {
           ? f.marcar('endereco', 'Escreva o endereço ou uma referência.')
           : !ponto
             ? f.marcar('ponto', 'Marque a localização da casa. Sem ela, a pessoa não é achada.')
-            : !quem
-              ? f.marcar('quem', 'Diga quem está cadastrando.')
-              : !aceite
-                ? f.marcar('aceite', 'Para continuar, é preciso aceitar os termos.')
-                : false;
+            : !aceite
+              ? f.marcar('aceite', 'Para continuar, é preciso aceitar os termos.')
+              : false;
     if (parou) return;
     f.limpar();
     void executar(async () =>
@@ -94,8 +92,8 @@ export function CadastroPessoa() {
             ...ponto,
             ...condicoes,
             observacao,
-            contato_referencia: contato,
-            cadastrado_por: quem,
+            apoio_nome: apoioNome,
+            apoio_contato: apoioContato,
             aceite_termos: aceite,
           },
         }),
@@ -182,30 +180,25 @@ export function CadastroPessoa() {
         value={observacao}
         onChangeText={setObservacao}
       />
-      <Secao titulo="Quem cadastra" />
+      <Secao
+        titulo="Apoio (opcional)"
+        ajuda="Um vizinho, familiar ou conhecido que a Defesa Civil pode procurar para saber da pessoa. Pode ser você. Peça permissão antes."
+      />
       <Campo
-        rotulo="Telefone de um familiar ou vizinho"
-        ajuda="Peça permissão a essa pessoa antes."
+        rotulo="Nome do apoio"
+        placeholder="Ex.: Rosa, vizinha da frente"
+        maxLength={120}
+        value={apoioNome}
+        onChangeText={setApoioNome}
+      />
+      <Campo
+        rotulo="Telefone do apoio"
         placeholder="(53) 99999-9999"
         keyboardType="phone-pad"
         maxLength={40}
-        value={contato}
-        onChangeText={(t) => setContato(mascaraTelefone(t))}
+        value={apoioContato}
+        onChangeText={(t) => setApoioContato(mascaraTelefone(t))}
       />
-      <Opcoes
-        rotulo="Quem está cadastrando?"
-        opcoes={[
-          ['familia', 'Família'],
-          ['vizinho', 'Vizinho'],
-          ['voluntario', 'Voluntário'],
-        ]}
-        valor={quem}
-        aoMudar={(v) => {
-          setQuem(v);
-          f.mexeu('quem');
-        }}
-      />
-      {f.erroDe('quem')}
       <Marcar
         marcado={aceite}
         aoMudar={(v) => {

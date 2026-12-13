@@ -23,11 +23,7 @@ import {
 import { idSchema, latSchema, lonSchema } from '../comum/comum.js';
 import { Arquivo, Relato } from '../relatos/relato.entity.js';
 import { VoluntariosModule } from '../voluntarios/voluntarios.module.js';
-import {
-  CADASTRADO_POR,
-  STATUS_VULNERAVEL,
-  Vulneravel,
-} from './vulneravel.entity.js';
+import { STATUS_VULNERAVEL, Vulneravel } from './vulneravel.entity.js';
 import { VulneraveisService } from './vulneraveis.service.js';
 
 const simNaoNaoSei = z.boolean().nullable().default(null);
@@ -48,13 +44,19 @@ const criarSchema = z.object({
     .max(300)
     .nullish()
     .transform((t) => t || null),
-  contato_referencia: z
+  // Apoio (vizinho, familiar ou conhecido): opcional; quem cadastrou não é guardado
+  apoio_nome: z
+    .string()
+    .trim()
+    .max(120)
+    .nullish()
+    .transform((t) => t || null),
+  apoio_contato: z
     .string()
     .trim()
     .max(40)
     .nullish()
     .transform((t) => t || null),
-  cadastrado_por: z.enum(CADASTRADO_POR),
   aceite_termos: z.literal(true, 'É preciso aceitar os termos'),
 });
 export type CriarVulneravel = z.infer<typeof criarSchema>;
@@ -70,7 +72,10 @@ export type FiltroVulneraveis = z.infer<typeof filtroSchema>;
 export class VulneraveisController {
   constructor(private readonly vulneraveis: VulneraveisService) {}
 
-  /** Família ou vizinho cadastra sem login e recebe só o protocolo e a zona. */
+  /**
+   * Vizinho, familiar ou conhecido cadastra sem login e recebe só o protocolo e a zona.
+   * O cadastro entra pendente: só vai para o mapa e a busca ativa depois da Defesa Civil.
+   */
   @Publico()
   @Post()
   criar(@Body({ schema: criarSchema }) dados: CriarVulneravel) {
@@ -85,6 +90,19 @@ export class VulneraveisController {
   @Get(':id')
   buscar(@Param('id', { schema: idSchema }) id: number) {
     return this.vulneraveis.buscar(id);
+  }
+
+  @Post(':id/aprovar')
+  @HttpCode(200)
+  aprovar(@Param('id', { schema: idSchema }) id: number) {
+    return this.vulneraveis.aprovar(id);
+  }
+
+  /** Recusar apaga o cadastro na hora (exclusão definitiva). */
+  @Post(':id/recusar')
+  @HttpCode(204)
+  async recusar(@Param('id', { schema: idSchema }) id: number) {
+    await this.vulneraveis.recusar(id);
   }
 
   /** Só a Defesa Civil, depois que família ou vizinho confirmou que a pessoa não mora mais ali. */

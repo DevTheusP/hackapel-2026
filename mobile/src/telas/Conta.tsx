@@ -5,6 +5,7 @@ import { useApp } from '../Contexto';
 import type { NomeIcone } from '../icones';
 import { useNavegacao } from '../navegacao';
 import { Aviso, Botao, Cartao, cor, Erro, Secao, Selo, Tela, Texto, useAcao } from '../ui';
+import { mascaraTelefone } from './telefone';
 
 type TipoSelo = Parameters<typeof Selo>[0]['tipo'];
 
@@ -80,7 +81,7 @@ export function Conta() {
               </Selo>
             </LinhaDado>
             <LinhaDado rotulo="Nome" valor={eu.nome} />
-            <LinhaDado rotulo="Telefone" valor={eu.contato} />
+            <LinhaDado rotulo="Telefone" valor={mascaraTelefone(eu.contato)} />
             <LinhaDado rotulo="Zona" valor={eu.zona_nome ?? 'Fora das zonas de Pelotas'} />
             <LinhaDado
               rotulo="Termos aceitos em"
@@ -127,9 +128,6 @@ export function Conta() {
         </Botao>
       </View>
       <View style={s.encerrar}>
-        <Texto tipo="sec" style={s.avisoPlataforma}>
-          Apaga seus dados pessoais; relatos enviados continuam salvos sem o seu nome.
-        </Texto>
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ disabled: ocupado }}
@@ -150,6 +148,9 @@ export function Conta() {
         >
           <Texto style={s.textoPlataforma}>Sair da plataforma</Texto>
         </Pressable>
+        <Texto tipo="sec" style={s.avisoPlataforma}>
+          Apaga seus dados pessoais. Os relatos enviados continuam salvos, sem o seu nome.
+        </Texto>
       </View>
     </Tela>
   );
@@ -162,10 +163,10 @@ const s = StyleSheet.create({
   acoes: { gap: 6 },
   encerrar: {
     marginTop: 4,
-    paddingTop: 14,
+    paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: cor.linha,
-    gap: 4,
+    gap: 0,
   },
   avisoPlataforma: { fontSize: 14, lineHeight: 19 },
   botaoPlataforma: {

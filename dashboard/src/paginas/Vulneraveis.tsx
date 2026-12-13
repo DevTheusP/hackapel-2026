@@ -62,6 +62,7 @@ export default function Vulneraveis() {
         <Campo rotulo="Situação do cadastro">
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="ativo">Ativos</option>
+            <option value="pendente">Aguardando aprovação</option>
             <option value="visitado_inativo">Inativados</option>
             <option value="">Todos</option>
           </select>
@@ -83,7 +84,8 @@ export default function Vulneraveis() {
             </tr>
           </thead>
           <tbody>
-            {dados.map((v) => (
+            {/* Cadastros aguardando aprovação no topo */}
+            {[...dados].sort((a, b) => Number(b.status === 'pendente') - Number(a.status === 'pendente')).map((v) => (
               <tr key={v.id} className="clicavel" onClick={() => void navegar(String(v.id))}>
                 <td>
                   <Link to={String(v.id)} onClick={(e) => e.stopPropagation()}>
@@ -93,6 +95,11 @@ export default function Vulneraveis() {
                   {v.status === 'visitado_inativo' && (
                     <div>
                       <span className="selo amarelo">Inativada</span>
+                    </div>
+                  )}
+                  {v.status === 'pendente' && (
+                    <div>
+                      <span className="selo laranja">Aguardando aprovação</span>
                     </div>
                   )}
                 </td>
@@ -108,7 +115,7 @@ export default function Vulneraveis() {
                 <td>
                   <Visita c={visitas.get(v.id)} carregando={!chamados} />
                 </td>
-                <td>{v.protocolo}</td>
+                <td className="sem-quebra">{v.protocolo}</td>
               </tr>
             ))}
           </tbody>

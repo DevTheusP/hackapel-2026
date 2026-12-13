@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { api } from '../api/cliente.ts'
 import type { StatusVoluntario, Voluntario } from '../api/tipos.ts'
-import { data, plural } from '../comum/textos.ts'
+import { data, plural, telefone } from '../comum/textos.ts'
 import { Campo, Erro, Espera, Modal, Topo, Vazio } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
+import { Telefone } from './VulneravelDetalhe.tsx'
 
 type Acao = { tipo: 'rejeitar' | 'desativar' | 'ficha'; v: Voluntario }
 
@@ -177,7 +178,7 @@ export default function Voluntarios() {
                       </button>
                       {v.contato && (
                         <div className="sec" style={{ paddingLeft: 51, fontSize: 13 }}>
-                          {v.contato}
+                          {telefone(v.contato)}
                         </div>
                       )}
                     </td>
@@ -271,63 +272,77 @@ export default function Voluntarios() {
         </Modal>
       )}
       {ficha && (
-        <Modal titulo="Dados do voluntário" aoFechar={() => setModal(null)}>
-          <Campo rotulo="Nome completo">
-            <input readOnly value={ficha.nome ?? 'Inativo'} />
-          </Campo>
-          <Campo rotulo="Contato">
-            <input readOnly value={ficha.contato ?? 'Apagado'} />
-          </Campo>
-          <Campo rotulo="Zona">
-            <input readOnly value={ficha.zona_nome ?? 'Fora das zonas'} />
-          </Campo>
-          <p className="sec">
-            Cadastro em {data(ficha.criado_em)}
-            {ficha.decidido_em && ` · Decisão em ${data(ficha.decidido_em)}`}
-          </p>
-          {ficha.motivo_rejeicao && <p>{ficha.motivo_rejeicao}</p>}
+        <Modal titulo={ficha.nome ?? `Voluntário nº ${ficha.id}`} aoFechar={() => setModal(null)}>
+          <dl className="ficha">
+            <dt>Situação</dt>
+            <dd>
+              <span className={`situacao ${ficha.status}`}>{SITUACOES[ficha.status]}</span>
+            </dd>
+            <dt>Contato</dt>
+            <dd>{ficha.contato ? <Telefone numero={ficha.contato} /> : 'Apagado'}</dd>
+            <dt>Zona</dt>
+            <dd>{ficha.zona_nome ?? 'Fora das zonas'}</dd>
+            <dt>Cadastro</dt>
+            <dd>{data(ficha.criado_em)}</dd>
+            {ficha.decidido_em && (
+              <>
+                <dt>{ficha.status === 'rejeitado' ? 'Recusado em' : 'Aprovado em'}</dt>
+                <dd>{data(ficha.decidido_em)}</dd>
+              </>
+            )}
+            {ficha.motivo_rejeicao && (
+              <>
+                <dt>Motivo da recusa</dt>
+                <dd>{ficha.motivo_rejeicao}</dd>
+              </>
+            )}
+          </dl>
           <Erro>{acao.erro}</Erro>
-          <div className="lin">
-            {(ficha.status === 'pendente' || ficha.status === 'rejeitado') && (
+          <div className="lin entre rodape">
+            {ficha.status === 'aprovado' || ficha.status === 'rejeitado' ? (
               <button
                 type="button"
-                className="bt"
-                disabled={acao.enviando}
-                onClick={async () => {
-                  const ok = await agir(
-                    ficha.id,
-                    String(ficha.id),
-                    'PATCH',
-                    { status: 'aprovado' },
-                    `${ficha.nome ?? `Voluntário nº ${ficha.id}`} aprovado no painel.`,
-                  )
-                  if (ok) setModal(null)
-                }}
-              >
-                Aprovar
-              </button>
-            )}
-            {ficha.status === 'pendente' && (
-              <button
-                type="button"
-                className="bt sec2"
-                onClick={() => setModal({ tipo: 'rejeitar', v: ficha })}
-              >
-                Recusar
-              </button>
-            )}
-            {(ficha.status === 'aprovado' || ficha.status === 'rejeitado') && (
-              <button
-                type="button"
-                className="bt sec2"
+                className="liso perigo"
                 onClick={() => setModal({ tipo: 'desativar', v: ficha })}
               >
-                Desativar a pedido
+                Excluir cadastro
               </button>
+            ) : (
+              <span />
             )}
-            <button type="button" className="bt sec2" onClick={() => setModal(null)}>
-              Fechar
-            </button>
+            <div className="lin">
+              <button type="button" className="bt sec2" onClick={() => setModal(null)}>
+                Fechar
+              </button>
+              {ficha.status === 'pendente' && (
+                <button
+                  type="button"
+                  className="bt sec2"
+                  onClick={() => setModal({ tipo: 'rejeitar', v: ficha })}
+                >
+                  Recusar
+                </button>
+              )}
+              {(ficha.status === 'pendente' || ficha.status === 'rejeitado') && (
+                <button
+                  type="button"
+                  className="bt"
+                  disabled={acao.enviando}
+                  onClick={async () => {
+                    const ok = await agir(
+                      ficha.id,
+                      String(ficha.id),
+                      'PATCH',
+                      { status: 'aprovado' },
+                      `${ficha.nome ?? `Voluntário nº ${ficha.id}`} aprovado no painel.`,
+                    )
+                    if (ok) setModal(null)
+                  }}
+                >
+                  Aprovar
+                </button>
+              )}
+            </div>
           </div>
         </Modal>
       )}
@@ -350,16 +365,21 @@ export default function Voluntarios() {
         />
       )}
       {modal?.tipo === 'desativar' && (
-        <Modal titulo={`Desativar ${modal.v.nome}?`} aoFechar={() => setModal(null)}>
+        <Modal titulo={`Excluir o cadastro de ${modal.v.nome}?`} aoFechar={() => setModal(null)}>
           <p>
-            Apaga nome, telefone, senha, localização e interesses. Os relatos que a pessoa fez continuam
-            guardados, sem o nome. Não dá para desfazer.
+            Use quando a pessoa pedir para sair da plataforma. Nome, telefone, senha, localização e
+            interesses são apagados e a conta fica inativa. Os relatos que ela fez continuam guardados, sem
+            o nome.
           </p>
+          <p className="sec">Não dá para desfazer.</p>
           <Erro>{acao.erro}</Erro>
-          <div className="lin">
+          <div className="lin rodape">
+            <button type="button" className="bt sec2" onClick={() => setModal({ tipo: 'ficha', v: modal.v })}>
+              Voltar
+            </button>
             <button
               type="button"
-              className="bt"
+              className="bt perigo"
               disabled={acao.enviando}
               onClick={async () => {
                 const ok = await agir(
@@ -367,15 +387,12 @@ export default function Voluntarios() {
                   `${modal.v.id}/desativar`,
                   'POST',
                   undefined,
-                  'Conta desativada.',
+                  'Cadastro excluído.',
                 )
                 if (ok) setModal(null)
               }}
             >
-              Desativar conta
-            </button>
-            <button type="button" className="bt sec2" onClick={() => setModal(null)}>
-              Voltar
+              {acao.enviando ? 'Excluindo…' : 'Excluir cadastro'}
             </button>
           </div>
         </Modal>

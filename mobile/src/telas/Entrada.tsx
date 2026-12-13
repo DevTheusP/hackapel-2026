@@ -29,7 +29,7 @@ export function Inicio() {
       <Cartao>
         <Secao
           titulo="Conhece alguém que precisa?"
-          ajuda="Um idoso que mora só, uma pessoa acamada ou com deficiência. Você não precisa ser voluntário para cadastrar."
+          ajuda="Um vizinho, familiar ou conhecido que mora só, fica acamado ou tem deficiência e não consegue pedir ajuda. A Defesa Civil confere o cadastro antes."
         />
         <Botao tipo="secundario" icone="local" onPress={() => ir({ tela: 'pessoa' })}>
           Cadastrar alguém que precisa de ajuda
@@ -52,7 +52,7 @@ export function Login() {
     <Tela titulo="Entrar" aoVoltar={voltar}>
       <Campo
         rotulo="Seu telefone"
-        placeholder="(53) 9XXXX-XXXX"
+        placeholder="(53) 99999-9999"
         keyboardType="phone-pad"
         autoComplete="tel"
         value={contato}

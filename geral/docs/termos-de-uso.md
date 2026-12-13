@@ -32,7 +32,7 @@ Pedidos sobre os seus dados vão para o encarregado (ver item 9).
 | De quem | Dados |
 |---|---|
 | Voluntário | nome, telefone, senha (guardada de forma que ninguém consegue ler), localização informada no cadastro, zona e data do aceite destes termos |
-| Pessoa vulnerável | nome, idade, endereço ou referência, localização, se mora sozinha, se é acamada, se tem mobilidade reduzida ou deficiência, observação, contato de referência e quem fez o cadastro |
+| Pessoa vulnerável | nome, idade, endereço ou referência, localização, se mora sozinha, se é acamada, se tem mobilidade reduzida ou deficiência, observação e, se informado, nome e telefone de um apoio (vizinho, familiar ou conhecido). Não guardamos quem fez o cadastro |
 | Relato do voluntário | vídeo de até 1 minuto (imagem e voz), texto, localização, data e hora, e a transcrição e o resumo feitos pela IA |
 
 As informações sobre saúde e deficiência são **dados pessoais sensíveis** (LGPD, art. 5º, II) e recebem cuidado extra.
@@ -62,7 +62,7 @@ Não usamos os dados para propaganda, não os vendemos e não montamos perfis pa
 
 ## 8. Quem vê os dados
 - **Defesa Civil:** todos os dados, para coordenar o atendimento.
-- **Voluntários aprovados:** nome, idade, condições, endereço e contato de referência das pessoas com chamado aberto. Só o necessário para chegar até elas.
+- **Voluntários aprovados:** nome, idade, condições, endereço e apoio das pessoas com chamado aberto. Só o necessário para chegar até elas.
 - **Página pública:** apenas números totais. Nunca nome, endereço ou localização de alguém.
 
 Fora isso, só compartilhamos dados com órgãos de socorro durante uma emergência, ou quando a lei exigir.
@@ -92,7 +92,9 @@ Faça o pedido pelo canal do encarregado (item 2). Se o pedido for sobre uma pes
 - Se a lei obrigar a guardar algum dado, ele fica guardado só pelo prazo legal (art. 16) [confirmar com o jurídico].
 
 ## 11. Cadastro feito por outra pessoa
-Quem cadastra uma pessoa vulnerável declara duas coisas:
+O cadastro de uma pessoa vulnerável é feito por um vizinho, familiar ou conhecido, sem login. Ele só entra no mapa e nas buscas ativas depois que a Defesa Civil confere e aprova. Se for recusado, é apagado na hora.
+
+Quem cadastra declara duas coisas:
 - que ela, ou quem responde por ela, está de acordo com o cadastro, ou que o cadastro é necessário para proteger a vida dela;
 - que as informações são verdadeiras.
 
