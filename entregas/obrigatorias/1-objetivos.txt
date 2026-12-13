@@ -10,6 +10,6 @@ OBJETIVOS ESPECÍFICOS
 
 3. Prototipar o aplicativo do voluntário com funcionamento sem internet (SQLite local): ele baixa os chamados abertos, destaca as buscas ativas, mostra quantas pessoas já vão a cada casa e registra o relato em vídeo de até 1 minuto (ou "Ninguém atendeu") em fila local para envio automático quando o sinal voltar.
 
-4. Implementar e validar a inteligência artificial que extrai a fala do vídeo e transcreve localmente (Whisper), organiza o relato em situação, pessoas no local, necessidades, urgência e resumo (Qwen3 com fallback por regras) e sugere a decisão do chamado com base no histórico e nas últimas correções da Defesa Civil, comparando o acerto com a regra de palavras-chave em 148 relatos simulados. A IA sugere; a Defesa Civil sempre decide.
+4. Implementar e validar a inteligência artificial que extrai a fala do vídeo e transcreve localmente (Whisper), organiza o relato em situação, pessoas no local, necessidades, urgência e resumo (Qwen3 com fallback por regras) e sugere a decisão do chamado com base no histórico e nas últimas correções da Defesa Civil, comparando o acerto com a regra de palavras-chave em 150 falas de visita simuladas. A IA sugere; a Defesa Civil sempre decide.
 
 5. Prototipar a página pública de transparência do NUPDEC, com o que é, como participar e os totais agregados de voluntários aprovados, pessoas cadastradas, chamados e buscas ativas atendidas por zona e categoria, sem expor dados pessoais.

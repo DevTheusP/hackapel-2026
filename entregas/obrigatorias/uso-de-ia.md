@@ -10,23 +10,24 @@ A IA roda **exclusivamente na API** (`api/src/ia/`), em segundo plano após o en
 **Limite humano claro:** a busca ativa é uma regra geográfica (raio ou polígono), não é IA. A IA **não abre chamado, não prioriza e não conclui**: o painel exibe "A IA sugere" ao lado do vídeo e da transcrição originais, e a Defesa Civil sempre confirma ou altera a decisão.
 
 ### Resultados medidos
-- **Organização do relato (teste cego com 148 relatos simulados, `qwen3:8b` em GPU L4, mediana 1,7 s por relato):**
+- **Relato da visita: resumo + decisão sugerida (teste cego com 150 falas de visita simuladas, `qwen3:8b` no Colab, mediana 2,8 s por visita):**
 
 | O que foi medido | IA (`qwen3:8b`) | Regra de palavras-chave (fallback) | McNemar p |
 |---|---|---|---|
-| Situação da casa | **93,2%** [88,0–96,3] | 32,4% [25,4–40,3] | < 0,001 |
-| Pessoas no local | **85,1%** [78,5–90,0] | 35,8% [28,5–43,8] | < 0,001 |
-| Necessidades (conjunto exato) | **91,9%** [86,4–95,3] | 53,4% [45,4–61,2] | < 0,001 |
-| Urgência | **99,3%** [96,3–99,9] | 98,0% [94,2–99,3] | 0,625 |
-| **Relato inteiro certo** | **75,7%** [68,2–81,9] | 10,1% [6,2–16,0] | < 0,001 |
-| Urgências detectadas | **15 de 15** (1 alarme falso)* | 12 de 15 (regra anterior: 5/15) | — |
+| **Decisão sugerida do chamado** | **88,0%** [81,8–92,3] | 57,3% [49,3–65,0] | < 0,001 |
+| Situação da pessoa | **79,2%** [72,0–84,9] | 46,3% [38,5–54,3] | < 0,001 |
+| Pessoas no local | **89,9%** [84,1–93,8] | 65,8% [57,8–72,9] | < 0,001 |
+| Necessidades (conjunto exato) | **85,1%** [78,5–90,0] | 60,1% [52,1–67,7] | < 0,001 |
+| Urgência | 90,0% [84,2–93,8] | 92,0% [86,5–95,4] | 0,549 |
+| **Relato inteiro certo** | **60,3%** [52,2–67,9] | 19,2% [13,6–26,3] | — |
+| Urgências mantidas abertas | **19 de 19** (15 falsos alarmes)* | 15 de 19 | — |
 
-*\*Na 1ª rodada cega, só a IA detectou 14 de 15 urgências (93,3%); a lista de palavras-chave de risco foi ampliada após esse erro e combinada com a IA (IA ou palavra-chave).*
+*\*A urgência é IA **ou** palavra-chave de risco: erra de propósito para o lado do alarme. Os falsos alarmes são, em geral, falas como "achei que ela tava passando mal, mas era susto". Erro perigoso (devia ficar aberto e a IA sugeriu concluir): 1 em 69.*
 
 - **Transcrição local (Whisper `small`):** vídeo de 21 s com fala em português transcrito localmente na API (`origem_transcricao: whisper`) em ~8 s em CPU.
-- **Sugestão de decisão (`qwen3:8b` via Colab):** validada ponta a ponta nos cenários da demo (urgência → manter ativo, remoção/hospital → concluído com sucesso, melhora após histórico ruim → concluído com sucesso), todos com `origem: ia` em ~4 s.
+- **Sugestão de decisão na demo (`qwen3:8b` via Colab):** além do teste acima, validada ponta a ponta nos cenários da demo (urgência → manter ativo, remoção/hospital → concluído com sucesso, melhora após histórico ruim → concluído com sucesso), todos com `origem: ia` em ~4 s.
 
-**Limites do teste:** os 148 relatos foram escritos e rotulados por IA (não por voluntários reais), o modelo menor (`qwen3:4b`, sem GPU) e a acurácia formal do Whisper em amostra rotulada ainda não foram medidos. Método completo e resultados brutos em `geral/docs/avaliacao-ia.md`.
+**Limites do teste:** as 150 falas foram escritas e rotuladas por IA (não por voluntários reais; os dois rotuladores concordaram quase sempre, kappa ≥ 0,98), o modelo menor (`qwen3:4b`, sem GPU) e a acurácia formal do Whisper em amostra rotulada ainda não foram medidos. Método completo e resultados brutos em `geral/docs/avaliacao-ia.md`.
 
 ## 2. IA usada no desenvolvimento
 | Ferramenta | Para que a equipe usou |
