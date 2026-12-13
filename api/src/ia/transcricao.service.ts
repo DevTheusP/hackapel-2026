@@ -7,6 +7,11 @@ type Transcritor = (
   opcoes: object,
 ) => Promise<{ text: string } | { text: string }[]>;
 
+type Transformers = {
+  env: { cacheDir: string };
+  pipeline: (tarefa: string, modelo: string, opcoes: object) => Promise<unknown>;
+};
+
 const TAXA = 16_000;
 
 /**
@@ -70,7 +75,9 @@ export class TranscricaoService implements OnApplicationBootstrap {
 
   private carregar(): Promise<Transcritor> {
     this.transcritor ??= (async () => {
-      const { env, pipeline } = await import('@huggingface/transformers');
+      // Pacote opcional: o nome numa variável deixa o typecheck passar sem ele instalado
+      const pacote = '@huggingface/transformers';
+      const { env, pipeline } = (await import(pacote)) as Transformers;
       // Pesos fora do git; baixados uma vez e depois lidos do disco
       env.cacheDir = resolve(process.env.WHISPER_DIR || '../models/whisper');
       const modelo =
