@@ -1,6 +1,6 @@
 # O que enviar na plataforma (até dom 13/12, 15h30)
 
-Revisado em 13/12 às 12h20 com o código atual. Um arquivo por campo.
+Revisado em 13/12 com o código atual. A plataforma tem 10 campos: 6 obrigatórios e 4 opcionais. Um arquivo por campo.
 
 - [x] **Nome da solução**: FarolPel
 - [x] **1. Objetivo geral e específicos** (texto): colar [`obrigatorias/1-objetivos.txt`](obrigatorias/1-objetivos.txt)
@@ -10,13 +10,19 @@ Revisado em 13/12 às 12h20 com o código atual. Um arquivo por campo.
 - [x] **5. Wireframe** (arquivo): [`obrigatorias/5-wireframe.pdf`](obrigatorias/5-wireframe.pdf)
 - [x] **6. UX/Design** (arquivo): `obrigatorias/6-ux-design-figma.zip`, com os dois Figma do Filipe ([web](obrigatorias/6-FarolPel-Web.fig), 24 quadros, e [app](obrigatorias/6-FarolPel-App.fig), 22 quadros). O zip fica fora do git; para gerar de novo, veja o README.
 
+## Opcionais (também têm campo na plataforma)
+- [x] **Matriz SWOT**: [`opcionais/matriz-swot-farolpel.pdf`](opcionais/matriz-swot-farolpel.pdf)
+- [x] **Descrição das personas**: [`opcionais/personas-farolpel.pdf`](opcionais/personas-farolpel.pdf)
+- [x] **Mockup**: [`opcionais/mockup.html`](opcionais/mockup.html) (abre no navegador, sem internet)
+- [x] **Fluxograma**: [`opcionais/fluxograma-farolpel.pdf`](opcionais/fluxograma-farolpel.pdf)
+
 ## Sem campo próprio (vão no zip, no README e no pitch)
 - [x] Requisitos funcionais e onde está a IA: [`obrigatorias/requisitos-funcionais.md`](obrigatorias/requisitos-funcionais.md)
 - [x] IA usada no desenvolvimento: [`obrigatorias/uso-de-ia.md`](obrigatorias/uso-de-ia.md)
 - [x] Software livre (licença MIT, roda sem nada pago): [`obrigatorias/software-livre.md`](obrigatorias/software-livre.md)
 
 ## Não enviar (versões antigas)
-`2-pitch.pptx` (antigo), `2-pitch.pdf` (LaTeX do Edmar, anterior ao roteiro final), `5-wireframe-farolpel.pdf` (Figma, sem as telas de hoje), `6-ux-design.pdf` (gerado às 9h) e `6-ux-design-farolpel.pdf` (PDF anterior aos Figma).
+`2-pitch.pptx` (antigo), `2-pitch.pdf` (LaTeX do Edmar, anterior ao roteiro final), `5-wireframe-farolpel.pdf` (Figma, sem as telas de hoje), `6-ux-design.pdf` (gerado às 9h) e `6-ux-design-farolpel.pdf` (PDF anterior aos Figma), `opcionais/personas.pdf` e `opcionais/fluxograma.pdf` (versões das 9h).
 
 ## Fora da plataforma
 - [ ] Termo de Cessão assinado pelos 5 (sem ele, desclassifica)
