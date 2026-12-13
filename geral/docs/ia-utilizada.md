@@ -24,3 +24,10 @@
 | Celina | Codex | Resolução dos conflitos nas tabelas de status e uso de IA durante o rebase do wireframe. |
 | edmar | Claude Code (Claude Opus 5.5) | Implementação de `features.md`: API (login, webhook, busca ativa, relatos em vídeo, storage, alertas, transparência, seed), painel da Defesa Civil, app do voluntário com fila offline, testes das três apps, contrato v3 e atualização dos guias. |
 | DevTheusP | Claude Code | Debate sobre IA que sugere a decisão do chamado e busca ativa por proximidade; código da sugestão de decisão (`api/src/ia/decisao.ts`) com testes. |
+| garyt | Codex | Comparação do contrato NUPDEC com o código de mobile e API, elaboração do [guia de implementação mobile](mobile.md) e conferência de links e mocks. |
+| garyt | Codex | Inspeção do Figma web, criação de protótipo de campo em .fig e HTML e testes de navegação e persistência local com dados sintéticos. Sugestões de IA simuladas na demo. |
+| garyt | Codex | Revisão do protótipo para central do NUPDEC, vídeo de exemplo e testes de duração, reprodução e armazenamento offline. A análise do vídeo pela IA é simulada. |
+| garyt | Codex | Simplificação da interface de emergência, classificação das chamadas e testes dos percursos, da persistência e do ajuste de tela da demo. |
+| filipe | Codex | Pull a9eb181 e conferência dos registros locais. |
+| filipe | Codex | Pull 77c0b0d e conferência dos registros locais. |
+| filipe | Codex | Pull 7c70411 e conferência dos arquivos mobile para envio. |
