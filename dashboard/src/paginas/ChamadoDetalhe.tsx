@@ -259,6 +259,17 @@ function Atendimento({ c }: { c: Detalhe }) {
             <dd>{data(c.liberado_em)}</dd>
           </>
         )}
+        <dt>Última atualização</dt>
+        <dd>
+          {c.ultima_visita_em ? (
+            <>
+              {data(c.ultima_visita_em)}
+              <span className="sec"> · hora em que o voluntário salvou a visita</span>
+            </>
+          ) : (
+            <span className="sec">Nenhuma visita registrada</span>
+          )}
+        </dd>
         <dt>Voluntários</dt>
         <dd>
           {c.interessados.length ? (

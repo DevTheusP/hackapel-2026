@@ -224,7 +224,7 @@ describe('Painel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Encaminhados à Defesa Civil (1)' }))
     expect(screen.getByRole('link', { name: 'Busca ativa: Iolanda Marques' })).toBeInTheDocument()
-    expect(screen.getAllByText('Encaminhado à Defesa Civil')[0]).toBeInTheDocument()
+    expect(screen.getAllByText('Encaminhado')[0]).toBeInTheDocument()
     expect(screen.queryByText(/A IA sugere|A IA acertou/)).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Em campo (1)' }))
@@ -286,7 +286,7 @@ describe('Painel', () => {
     expect(sessao.token()).toBeNull()
   })
 
-  it('mostra as palavras-chave do texto (sem IA) no relato e conclui o chamado', async () => {
+  it('mostra o relato do voluntário, sem bloco de palavras-chave, e conclui o chamado', async () => {
     sessao.entrar('t1')
     let concluido = false
     simularApi({
@@ -299,10 +299,8 @@ describe('Painel', () => {
       },
     })
     abrir('/admin/chamados/7')
-    expect(await screen.findByText('Palavras-chave do texto do voluntário (sem IA)')).toBeInTheDocument()
-    expect(screen.queryByText(/Transcrição|Whisper|IA está lendo/)).not.toBeInTheDocument()
-    expect(screen.getByText('Precisa de ajuda')).toBeInTheDocument()
-    expect(screen.getByText('remédio')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Concluir' })).toBeInTheDocument()
+    expect(screen.queryByText(/Palavras-chave|sem IA|Transcrição|Whisper|IA está lendo/)).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Concluir' }))
     const modal = within(screen.getByRole('dialog'))

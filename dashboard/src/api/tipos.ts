@@ -72,6 +72,8 @@ export type Chamado = Progresso & {
   /** Vida primeiro (contract.md, Prioridade). */
   prioridade?: Prioridade
   pessoa?: PessoaFixa | null
+  /** Hora em que o voluntário tocou em salvar o último registro de visita (relógio do celular). */
+  ultima_visita_em?: string | null
   criado_em: string
 }
 

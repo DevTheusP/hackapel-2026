@@ -4,14 +4,12 @@ import { api } from '../api/cliente.ts'
 import type { Chamado, Configuracao, Zonas } from '../api/tipos.ts'
 import {
   avisoDoRecebido,
-  COR_RESULTADO,
   dataCurta,
   estaAberto,
   maiuscula,
   naoEncerrado,
   ORIGEM,
   plural,
-  RESULTADO,
   separarMotivos,
   situacaoGrave,
 } from '../comum/textos.ts'
@@ -112,13 +110,14 @@ export function Progresso({ c }: { c: Chamado }) {
   )
 }
 
-type Coluna = 'prioridade' | 'zona' | 'abertura' | 'situacao'
-const COLUNAS: Coluna[] = ['prioridade', 'zona', 'abertura', 'situacao']
+type Coluna = 'prioridade' | 'zona' | 'abertura' | 'atualizacao' | 'situacao'
+const COLUNAS: Coluna[] = ['prioridade', 'zona', 'abertura', 'atualizacao', 'situacao']
 /** Primeiro clique: datas mais recentes primeiro; textos de A a Z. */
 const COMECA_DECRESCENTE: Record<Coluna, boolean> = {
   prioridade: false,
   zona: false,
   abertura: true,
+  atualizacao: true,
   situacao: false,
 }
 
@@ -246,8 +245,14 @@ export default function Chamados() {
         ? (c.zona_nome ?? c.endereco ?? '')
         : ordem.coluna === 'abertura'
           ? c.criado_em
-          : situacaoDoChamado(c).texto
-    visiveis.sort((a, b) => chave(a).localeCompare(chave(b), 'pt-BR') * fator)
+          : ordem.coluna === 'atualizacao'
+            ? (c.ultima_visita_em ?? '')
+            : situacaoDoChamado(c).texto
+    // Sem visita registrada fica sempre no fim, nos dois sentidos
+    const vazio = (c: Chamado) => (ordem.coluna === 'atualizacao' && !c.ultima_visita_em ? 1 : 0)
+    visiveis.sort(
+      (a, b) => vazio(a) - vazio(b) || chave(a).localeCompare(chave(b), 'pt-BR') * fator,
+    )
   }
 
   const temFiltroExtra = Boolean(categoria || zona)
@@ -328,24 +333,29 @@ export default function Chamados() {
           <table>
             <thead>
               <tr>
-                <Cabecalho coluna="prioridade" rotulo="Chamado" largura="46%" ordem={ordem} aoOrdenar={(v) => mudar('ordem', v)} />
-                <Cabecalho coluna="zona" rotulo="Zona" largura="12%" ordem={ordem} aoOrdenar={(v) => mudar('ordem', v)} />
-                <Cabecalho coluna="abertura" rotulo="Abertura" largura="12%" ordem={ordem} aoOrdenar={(v) => mudar('ordem', v)} />
+                <Cabecalho coluna="prioridade" rotulo="Chamado" largura="44%" ordem={ordem} aoOrdenar={(v) => mudar('ordem', v)} />
+                <Cabecalho coluna="zona" rotulo="Zona" largura="13%" ordem={ordem} aoOrdenar={(v) => mudar('ordem', v)} />
+                <Cabecalho coluna="abertura" rotulo="Abertura" largura="13%" ordem={ordem} aoOrdenar={(v) => mudar('ordem', v)} />
+                <Cabecalho
+                  coluna="atualizacao"
+                  rotulo="Atualização"
+                  largura="14%"
+                  ordem={ordem}
+                  aoOrdenar={(v) => mudar('ordem', v)}
+                />
                 <Cabecalho
                   coluna="situacao"
                   rotulo="Situação"
-                  largura="15%"
+                  largura="16%"
                   estilo={{ paddingLeft: 0 }}
                   ordem={ordem}
                   aoOrdenar={(v) => mudar('ordem', v)}
                 />
-                <th style={{ width: '15%' }}>O voluntário disse</th>
               </tr>
             </thead>
             <tbody>
               {visiveis.map((c) => {
                 const situacao = situacaoDoChamado(c)
-                const resultado = c.resultado ?? null
                 const enderecoCurto =
                   c.endereco && c.zona_nome && c.endereco.endsWith(` · ${c.zona_nome}`)
                     ? c.endereco.slice(0, -(c.zona_nome.length + 3))
@@ -376,15 +386,11 @@ export default function Chamados() {
                     </td>
                     <td>{c.zona_nome ?? c.endereco ?? 'Sem zona'}</td>
                     <td>{dataCurta(c.criado_em)}</td>
-                    <td>
-                      <span className={situacao.classe}>{situacao.texto}</span>
+                    <td title="Hora em que o voluntário salvou a visita no celular">
+                      {c.ultima_visita_em ? dataCurta(c.ultima_visita_em) : <span className="sec">—</span>}
                     </td>
                     <td>
-                      {resultado ? (
-                        <span className={`selo ${COR_RESULTADO[resultado]}`}>{RESULTADO[resultado]}</span>
-                      ) : (
-                        <span className="sec">—</span>
-                      )}
+                      <span className={situacao.classe}>{situacao.texto}</span>
                     </td>
                   </tr>
                 )
