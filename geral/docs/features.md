@@ -22,15 +22,18 @@ Regras gerais:
 | Conteúdo | `categoria`, `titulo`, `descricao` e local opcional. Pode ser ligado a uma pessoa vulnerável (`vulneravel_id`, opcional) |
 | Local (tudo opcional) | Do mais preciso para o menos preciso: ponto (`lat`, `lon`), rua (+ número), bairro, zona. Sem local, o chamado vai para todos, sem busca ativa |
 | Onde busca as pessoas | Ponto: círculo de raio R. Rua: faixa de R metros dos dois lados da rua. Bairro ou zona: dentro do polígono |
-| Raio R | Padrão 300 m, configurável no painel. Cada chamado pode trazer o seu (`raio_m`) |
+| Raio R | Por categoria, nas Configurações (ex.: árvore 100 m, alagamento 300 m, vendaval 500 m, falta de luz 1.000 m [estimativa]); sem raio na categoria, vale o raio geral (padrão 300 m). Cada chamado pode trazer o seu (`raio_m`) |
 | Achar a rua e o bairro | Feito localmente, com as ruas (`logradouros`) e os bairros do GeoPelotas lidos via `DADOS_DIR`. Nada de geocodificador externo. Sem esses dados, só funcionam ponto e zona |
 | Quem entra | Só pessoas com `status: ativo`. `visitado_inativo` fica de fora |
-| Sem repetir | Se a pessoa já tem um chamado de busca ativa aguardando ou em andamento, o sistema não cria outro: liga o novo chamado de origem ao que já existe |
+| Sem repetir | Se a pessoa já tem um chamado de busca ativa aguardando, em andamento ou encaminhado, o sistema não cria outro: liga o novo chamado de origem ao que já existe |
+| Já atendida | Quem foi visto (resolvido ou não resolvido) há menos de `reatendimento_dias` (Configurações, padrão 7 [estimativa]) não ganha outra busca. Inconclusivo não conta. 0 desliga a regra |
 | Envio | Automático por padrão. Nas Configurações, a Defesa Civil pode exigir aprovação antes de mandar para os voluntários |
 | Status | `aguardando_atendimento` ao criar |
-| | `em_andamento`, sozinho, no primeiro relato ou "Ninguém atendeu" |
-| | `concluido_sucesso` ou `concluido_inconclusivo`, escolhido pela Defesa Civil |
-| IA | Não decide nada aqui. A busca ativa é regra geográfica, e a IA só organiza o relato do voluntário |
+| | `em_andamento`, sozinho, no primeiro relato |
+| | O **voluntário** escolhe o resultado no relato: **resolvido** → `concluido_sucesso`; **não resolvido** → `encaminhado` (vai para a Defesa Civil e sai do app); **inconclusivo** ou "Ninguém atendeu" → `concluido_inconclusivo` (não vai para a Defesa Civil) |
+| | A Defesa Civil conclui o encaminhado ou devolve aos voluntários (`em_andamento`, com comentário) |
+| Apoio | Contato opcional de familiar ou vizinho. O voluntário (ou a Defesa Civil) liga antes de ir; se ninguém atender, vai. O app não liga nem avisa ninguém sozinho: o botão só abre o discador |
+| IA | Não decide nada aqui. A busca ativa é regra geográfica, quem decide a visita é o voluntário, e a IA só organiza o relato para a Defesa Civil ler |
 
 ## dashboard
 
@@ -56,7 +59,9 @@ Regras gerais:
 ### Configurações
 | Funcionalidade | Dados |
 |---|---|
-| Raio da busca ativa, em metros (padrão 300) | `busca_ativa_raio_m` |
+| Raio geral da busca ativa, em metros (padrão 300) | `busca_ativa_raio_m` |
+| Raio por categoria (vazio = raio geral) | `categorias[].raio_m` |
+| Dias sem nova busca para quem já foi visto (padrão 7 [estimativa]; 0 = sempre manda) | `reatendimento_dias` |
 | Ação da busca ativa por categoria. Ex.: enchente → retirada antecipada; vendaval → checagem pós-evento | `categoria` → `acao` (`retirada_antecipada` ou `checagem_pos_evento`) |
 | Envio automático ou com aprovação da Defesa Civil | `busca_ativa_automatica` (padrão `true`) |
 | Lista de categorias | `categorias[]` (ex.: alagamento, enchente, vendaval, queda de árvore, falta de luz, deslizamento, outro) |
@@ -70,8 +75,9 @@ Regras gerais:
 | Refazer a busca ativa com outro raio | `raio_m` → novos chamados `busca_ativa` |
 | Criar chamado à mão (secundário) | os mesmos campos do webhook, mais `gerar_busca_ativa` |
 | Ligar uma pessoa vulnerável a um chamado geral (busca por nome ou protocolo) | `vulneravel_id` |
-| Vira "Em andamento" sozinho no primeiro relato ou "Ninguém atendeu" | `status: em_andamento` |
-| Concluir com resultado e encaminhamento | `status` (`concluido_sucesso` ou `concluido_inconclusivo`), `conclusao_observacao`, `concluido_em` |
+| Abas: **Encaminhados à Defesa Civil** (o voluntário marcou não resolvido), Em campo, Sem voluntário, Encerrados, Todos | `status`, `resultado` |
+| Vira "Em andamento" sozinho no primeiro relato | `status: em_andamento` |
+| Concluir o encaminhado ou devolver aos voluntários com comentário | `status` (`concluido_sucesso` ou `concluido_inconclusivo`), `conclusao_observacao`, `concluido_em` · `POST /chamados/{id}/manter-ativo` |
 | Chamado concluído sai do app dos voluntários na próxima atualização. Relato que ainda estava na fila offline é aceito e salvo, sem reabrir | |
 | Atualização automática a cada 5 s | polling |
 
@@ -95,7 +101,8 @@ Regras gerais:
 | Ver descrição, local, pessoa ligada, chamado de origem e interessados | `descricao`, `endereco`, `lat`, `lon`, `vulneravel{...}`, `chamado_origem{id, titulo}`, `interessados[]` (`id`, `nome`) |
 | Selo "Ninguém atendeu" | `sem_atendimento` |
 | Assistir o vídeo do relato (até 1 min) e ler a transcrição e o texto | `video_url` (URL assinada, 15 min), `video_segundos`, `transcricao`, `origem_transcricao`, `texto`, `voluntario_nome` ("Voluntário inativo" se saiu), `criado_em`, `sincronizado_em` |
-| Ver o resumo "a IA sugere" | `situacao`, `pessoas_no_local`, `necessidades`, `urgencia_mencionada`, `resumo`, `origem_resumo` |
+| Ver o resultado escolhido pelo voluntário e o resumo feito pela IA (a IA não decide) | `resultado`, `situacao`, `pessoas_no_local`, `necessidades`, `urgencia_mencionada`, `resumo`, `origem_resumo` |
+| Ver o apoio da pessoa para ligar antes de mandar voluntários | `vulneravel.apoio_nome`, `vulneravel.apoio_contato` |
 | "Analisando…" enquanto a IA não termina | `status: pendente` → `processado` |
 | Relato é **só leitura**: o painel assiste e lê, mas não edita nem apaga vídeo ou relato | |
 
@@ -213,14 +220,15 @@ Feito por vizinho, familiar ou conhecido; o voluntário não cadastra. Entra `pe
 ### Chamados (só aprovado)
 | Funcionalidade | Dados |
 |---|---|
-| Baixar para o SQLite todos os chamados aguardando atendimento ou em andamento | `id`, `origem`, `categoria`, `titulo`, `descricao`, `acao`, `endereco`, `lat`, `lon`, `zona_id`, `liberado_em`, `status`, `vulneravel` (opcional: `nome`, `idade`, `endereco`, `lat`, `lon`, condições, `observacao`, `contato_referencia`), `chamado_origem_titulo`, `interessados`, `eu_tenho_interesse` |
+| Baixar para o SQLite todos os chamados aguardando atendimento ou em andamento | `id`, `origem`, `categoria`, `titulo`, `descricao`, `acao`, `endereco`, `lat`, `lon`, `zona_id`, `liberado_em`, `status`, `vulneravel` (opcional: `nome`, `idade`, `endereco`, `lat`, `lon`, condições, `observacao`, `apoio_nome`, `apoio_contato`), `chamado_origem_titulo`, `interessados`, `eu_tenho_interesse` |
 | Selo **"Busca ativa: esta pessoa não pediu ajuda"** | `origem: busca_ativa` |
 | Chamado sem endereço mostra a descrição e a zona | `descricao`, `zona_id` |
 | Ordem: primeiro a zona do voluntário, depois a busca ativa, depois quem tem menos interessados | |
 | Ver a lista sem sinal | SQLite `chamado` (`id`, `dados`, `baixado_em`) |
 | Aviso "liberado a partir de" | `liberado_em` |
-| **Ninguém atendeu** (só em chamado com pessoa ligada): a pessoa vira `visitado_inativo`, sai do mapa e da busca ativa, mas continua salva. Funciona offline e entra na fila | `chamado_id`, `voluntario_id`, `criado_em` → `sem_atendimento: true` |
-| Chamado concluído, ou pessoa `visitado_inativo`, some da lista na próxima atualização | a lista inteira é trocada no SQLite |
+| **Antes de ir:** com apoio, "Ligue para o apoio antes de ir. Se ninguém atender, vá até a casa." e o botão "Ligar para o apoio" (só abre o discador). Sem apoio, "Sem apoio: vá direto até a casa." | `vulneravel.apoio_nome`, `vulneravel.apoio_contato` |
+| **Ninguém atendeu** (só em chamado com pessoa ligada): encerra a visita como inconclusiva, sem encaminhar. A pessoa continua ativa e pode ganhar outra busca. Funciona offline e entra na fila | `chamado_id`, `voluntario_id`, `criado_em` → `sem_atendimento: true`, `status: concluido_inconclusivo` |
+| Chamado com resultado (ou concluído, encaminhado, pessoa `visitado_inativo`) some da lista | a lista inteira é trocada no SQLite |
 
 ### Interesse
 | Funcionalidade | Dados |
@@ -236,6 +244,7 @@ Feito por vizinho, familiar ou conhecido; o voluntário não cadastra. Entra `pe
 | Comprimir antes de salvar: alvo 480p, H.264 ~800 kbps, áudio AAC mono 64 kbps (≈ 6,5 MB/min). Se passar de 10 MB, comprime de novo | `react-native-compressor` (MIT) [confirmar licença; precisa de build de desenvolvimento, **não roda no Expo Go**; ver `mobile/AGENTS.md`] |
 | Rever o vídeo e regravar antes de salvar | arquivo local |
 | Texto opcional | `texto` |
+| **Como foi a visita?** (obrigatório para salvar): Resolvido · Não resolvido, encaminhar à Defesa Civil · Inconclusivo, não consegui ver a pessoa | `resultado` |
 | Registrar GPS e hora | `lat`, `lon`, `criado_em` |
 | Salvar na fila offline. O vídeo fica na pasta do app até o envio | `id` (UUID), `chamado_id`, `voluntario_id`, `video_local`, `video_segundos` → SQLite `fila_relato` |
 

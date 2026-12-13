@@ -6,10 +6,10 @@ O que o produto faz, tela por tela: `geral/docs/features.md`. Este arquivo diz c
 
 ## Fluxo da demo
 1. **Chega um chamado** de outro sistema (webhook). Exemplo: "sem luz" num ponto do Laranjal. Para disparar na hora, use o `curl` da tela Integrações ou do `api/README.md`.
-2. **O sistema acha quem mora perto** (raio de 300 m, configurável) e cria um chamado de busca ativa por pessoa vulnerável. O painel mostra o mapa, o raio e as pessoas achadas.
-3. **O voluntário** recebe a busca ativa no app, marca "Eu vou", fica sem sinal, grava o vídeo (até 1 min) e salva. Fica "Offline · 1 na fila".
-4. **O sinal volta:** o vídeo sobe, a IA transcreve a fala e organiza em situação, necessidades e resumo. O painel mostra "A IA sugere".
-5. **A Defesa Civil decide** e conclui. A página pública soma, sem dado pessoal.
+2. **O sistema cruza o local com quem está fora do digital** (raio por categoria ou polígono, configuráveis) e cria um chamado de busca ativa por pessoa, direto no app e no painel. Quem foi visto há menos de `reatendimento_dias` não entra.
+3. **O voluntário** vê a busca ativa no app. Se a pessoa tem apoio (familiar ou vizinho), liga antes; se ninguém atender, vai. Marca "Eu vou", fica sem sinal, grava o vídeo (até 1 min) e escolhe o resultado: **resolvido**, **não resolvido** (encaminha à Defesa Civil) ou **inconclusivo**. Fica "Offline · 1 na fila".
+4. **O sinal volta:** o vídeo sobe e a IA transcreve a fala e organiza em situação, necessidades, urgência e resumo, para a Defesa Civil ler.
+5. **A Defesa Civil** vê os encaminhados (não resolvidos), conclui ou devolve aos voluntários. A página pública soma, sem dado pessoal.
 
 Frase do relato usada na avaliação da IA: `Cheguei na casa da Dona Maria, ela está bem, mas caiu uma árvore no pátio, a luz está cortada e ela está sem o remédio da pressão, precisa que alguém traga hoje`.
 
@@ -27,7 +27,8 @@ Frase do relato usada na avaliação da IA: `Cheguei na casa da Dona Maria, ela 
 |---|---|
 | `chamado.origem` | `integracao` · `manual` · `busca_ativa` |
 | `chamado.acao` | `retirada_antecipada` (antes do evento) · `checagem_pos_evento` (depois) |
-| `chamado.status` | `aguardando_atendimento` → `em_andamento` (primeiro relato ou "Ninguém atendeu") → `concluido_sucesso` ou `concluido_inconclusivo` (observação obrigatória) |
+| `chamado.status` | `aguardando_atendimento` → `em_andamento` (primeiro relato ou "Eu vou") → pelo `resultado` do voluntário: `concluido_sucesso` (resolvido), `encaminhado` (não resolvido: vai para a Defesa Civil e sai do app) ou `concluido_inconclusivo` (inconclusivo ou "Ninguém atendeu"). A Defesa Civil conclui (`concluido_*`) ou devolve (`em_andamento`) |
+| `relato.resultado` · `chamado.resultado` | `resolvido` · `nao_resolvido` · `inconclusivo` (quem escolhe é o voluntário; a IA não decide). Resolvido e não resolvido gravam `chamado.atendido_em` |
 | `chamado.local_tipo` | `ponto` · `rua` · `bairro` · `zona` · `null` |
 | `voluntario.status` | `pendente` · `aprovado` · `rejeitado` · `inativo` |
 | `vulneravel.status` | `pendente` (aguarda a Defesa Civil; fora do mapa e da busca ativa) → `ativo` · `visitado_inativo`. Recusar apaga o cadastro na hora |
@@ -103,10 +104,10 @@ Todo chamado da lista do voluntário, da lista do painel e de `vulneraveis` no d
 | `DELETE /voluntarios/eu` | sair da plataforma: apaga os dados pessoais, conta `inativo`, relatos ficam. 204 |
 | `GET /chamados/voluntario` | chamados abertos, já ordenados (ver Prioridade): risco à vida, minha zona, busca ativa, prioridade, menos interessados. Cada um com `prioridade`. 403 se não aprovado |
 | `PUT /chamados/{id}/interesse` | `{interesse: true\|false}` → total atualizado |
-| `POST /chamados/{id}/ninguem-atendeu` | `{id: uuid, criado_em}`. A pessoa **continua ativa**. Em chamado aberto, a visita gera comentário e sugestão de inconclusivo. Se já existe relato processado no mesmo instante ou depois, a visita entra apenas no histórico, sem alterar a sugestão nem pedir nova visita. |
+| `POST /chamados/{id}/ninguem-atendeu` | `{id: uuid, criado_em}`. Encerra como `concluido_inconclusivo` (resultado `inconclusivo`), sem encaminhar; a pessoa continua ativa e pode ganhar outra busca. Reenviar o mesmo `id` não repete. Se já existe relato no mesmo instante ou depois, só registra |
 | `POST /relatos/{id}/upload` | passo 1: `{chamado_id, content_type: "video/mp4", bytes, segundos}` → `{url, chave}` |
 | `PUT <url>` | passo 2: o arquivo, com `Content-Type: video/mp4`. URL assinada, vale 15 min. Se começar com `/`, é relativa ao endereço da API (modo disco) |
-| `POST /relatos` | passo 3: `{id, chamado_id, criado_em, lat, lon, texto (≤ 500), video_chave, video_segundos}` → **202** `{id, status}`. Precisa de texto ou vídeo. 409 se o vídeo não chegou ou se o `id` é de relato de outra pessoa (o `detail` diz qual) |
+| `POST /relatos` | passo 3: `{id, chamado_id, criado_em, lat, lon, texto (≤ 500), video_chave, video_segundos, resultado}` → **202** `{id, status}`. `resultado`: `resolvido` · `nao_resolvido` · `inconclusivo` (o app sempre manda). Precisa de texto ou vídeo. 409 se o vídeo não chegou ou se o `id` é de relato de outra pessoa (o `detail` diz qual) |
 
 No painel, `sem_atendimento` indica uma visita sem resposta ainda sem relato processado do mesmo instante ou posterior. O selo segue a mesma regra da prioridade, inclusive quando a fila offline chega fora de ordem.
 
@@ -119,9 +120,9 @@ Vídeo: 1 por relato, até **60 s** e **10 MB**, MP4. Repetir o mesmo `id` não 
 | `GET /chamados/mapa` · `GET /chamados/{id}` | buscas ativas abertas no ponto da casa (`area_geojson` nulo) · detalhe com pessoas achadas, interessados e relatos |
 | `POST /chamados` | chamado manual: campos do webhook, sem `id_externo`, + `vulneravel_id` e `gerar_busca_ativa` |
 | `PATCH /chamados/{id}` | `{vulneravel_id}`: liga ou desliga uma pessoa |
-| `POST /chamados/{id}/concluir` | `{status, conclusao_observacao}` |
-| `POST /chamados/{id}/manter-ativo` | `{comentario}` (o painel preenche com o motivo da IA; editável). O chamado segue `em_andamento`, sem duplicar, e o comentário entra no histórico |
-| `GET /ia/concordancia` | `{decisoes, concordou, taxa_concordancia, motivos_editados, sugeridas_pela_ia, sugeridas_pela_regra}` |
+| `POST /chamados/{id}/concluir` | `{status, conclusao_observacao}`; vale também para `encaminhado` |
+| `POST /chamados/{id}/manter-ativo` | `{comentario}`: "Devolver aos voluntários". O chamado volta a `em_andamento` (aparece de novo no app) e o comentário entra no histórico |
+
 | `POST /chamados/{id}/aprovar` · `/busca-ativa` | numa busca ativa, envia só ela (409 se já foi); num chamado de origem, envia todas as buscas dele aguardando aprovação · busca de novo com `{raio_m}` (opcional; bairro e zona ignoram o raio). Quem já teve busca deste chamado, aberta ou concluída, não ganha outra |
 | `GET /voluntarios?status=` · `GET /voluntarios/{id}` | lista e ficha |
 | `PATCH /voluntarios/{id}` · `POST /voluntarios/{id}/desativar` | aprovar ou rejeitar (`motivo_rejeicao`) · apagar dados a pedido |
@@ -130,16 +131,15 @@ Vídeo: 1 por relato, até **60 s** e **10 MB**, MP4. Repetir o mesmo `id` não 
 | `POST /vulneraveis/{id}/aprovar` · `POST /vulneraveis/{id}/recusar` | aprovar: `pendente` → `ativo` (entra no mapa e na busca ativa). Recusar: exclusão definitiva, 204. 409 se não estiver `pendente` |
 | `GET` e `POST /integracoes` · `PATCH /integracoes/{id}` | fontes; criar devolve o token · `{ativa}` |
 | `POST /integracoes/{id}/token` · `GET /integracoes/{id}/recebimentos` | gera outro token (o antigo para de valer) · últimos recebimentos, com erro |
-| `GET` e `PUT /configuracoes` | `{busca_ativa_raio_m, busca_ativa_automatica, categorias: [{nome, acao}]}` |
+| `GET` e `PUT /configuracoes` | `{busca_ativa_raio_m, busca_ativa_automatica, reatendimento_dias, categorias: [{nome, acao, raio_m}]}`. `raio_m` da categoria vale para ponto e rua (nulo = raio geral). `reatendimento_dias` (0 a 365, padrão 7 [estimativa]): quem foi visto (resolvido ou não resolvido) há menos que isso não ganha outra busca; 0 desliga |
 | `GET /zonas` | polígonos e contagens |
 | `GET /locais?busca=` | `{ruas, bairros}`. A API remove espaços das pontas. Se `busca` faltar ou tiver menos de 2 caracteres, devolve duas listas vazias. Se aparecer mais de uma vez, devolve 422. |
 | `GET /alertas` | avisos do INMET para Pelotas e nível do canal |
 | `POST /alertas/chamado` | `{codigo, zona_id}`: abre um chamado a partir do aviso. Decisão humana, nunca automática |
 | `POST /ia/resumir` | testa a IA com um texto |
-| `POST /ia/analisar` | `{texto, correcoes?}` → `{resumo, origem, sugestao, origem_sugestao}`: testa o resumo e a sugestão de decisão |
 
 ## IA
-A IA **organiza** o relato e **sugere a decisão** do chamado. Não prioriza e não conclui: a Defesa Civil confirma ou troca. Nunca lança exceção.
+A IA só **organiza** o relato para a Defesa Civil ler. Não decide o chamado (quem decide é o voluntário), não prioriza e não conclui. Nunca lança exceção. A sugestão de decisão e a concordância (`/ia/concordancia`, `/ia/analisar`) foram retiradas em 13/12.
 ```json
 {
   "situacao": "precisa_ajuda",
@@ -153,7 +153,6 @@ A IA **organiza** o relato e **sugere a decisão** do chamado. Não prioriza e n
 - **Transcrição** (`TRANSCRICAO=whisper`). O ffmpeg extrai o áudio e o Whisper `small` transcreve localmente em uma thread dedicada. A API reutiliza o modelo entre vídeos e continua atendendo o app e o painel durante a transcrição. Se a transcrição estiver desligada ou falhar, `origem_transcricao` recebe `falhou` e o vídeo continua disponível. Se a thread cair, a API cria outra no próximo relato com fala.
 - **Resumo** (`AI_MODE=ollama`): Qwen3 (Apache-2.0) com saída validada por Zod, limite de `OLLAMA_TIMEOUT_MS` (45 s). Se falhar, regras por palavra-chave (`fallback`).
 - **Qualidade medida:** `geral/docs/avaliacao-ia.md`. O acerto da transcrição ainda não foi medido.
-- **Sugestão de decisão** (`api/src/ia/decisao.ts`, 13/12): depois de cada vídeo processado, `{"decisao": "concluido_sucesso" | "concluido_inconclusivo" | "manter_em_andamento", "motivo": "..."}`. Segunda chamada ao Qwen com o relato + o resumo; as últimas 5 correções da Defesa Civil (`{texto, decisao, motivo?}`) entram como exemplo. Com urgência, nunca sugere concluir; quando a trava de coerência troca a resposta do modelo pela regra, a origem é `fallback`. Vídeo sem transcrição nem texto limpa a sugestão anterior, exceto se o relato que a originou mencionar urgência e a Defesa Civil ainda não tiver decidido. Nesse caso, a sugestão mantém o `relato_id` original, a data e o motivo. O novo vídeo continua sem sugestão própria. Uma decisão já tomada não é desfeita. Fallback por regra a partir do resumo: urgência ou necessidade → manter; `ok`/`removido` → sucesso; `nao_encontrado` ou `null` → inconclusivo (nova visita, a pessoa continua no mapa). Roda depois do resumo, na fila da IA, com a **memória do chamado** (comentários e resumos dos relatos anteriores). Fica em `relato.sugestao` e em `chamado.sugestao_ia` (`{decisao, motivo, origem, relato_id, criado_em}`, `null` depois da decisão); o detalhe do chamado traz `comentarios` (`{autor: defesa_civil | sistema, texto, criado_em}`). Relato com urgência que chega depois da conclusão reabre o chamado. Cada decisão da Defesa Civil com sugestão pendente grava `decisao_ia` (sugestão × decisão final; `concordou` compara concluir com sucesso × manter aberto; `motivo_editado` quando o comentário não contém o motivo da IA). Detalhes: `geral/docs/pitch/ia-decisao-e-busca-ativa.md`.
 
 ## Alertas
 - INMET `https://apiprevmet3.inmet.gov.br/avisos/ativos`, filtrando o geocode `4314407` (Pelotas). Citar a fonte.
@@ -178,6 +177,6 @@ Variáveis da API, com explicação: `api/.env.example`. No celular de verdade, 
 | Voluntária pendente | 1 cadastro adicional, de Luísa Farias, para testar a aprovação no painel |
 | Pessoas vulneráveis | 12 no Laranjal, Areal, Centro e Fragata, sendo 5 a menos de 300 m do ponto da demo (`-31.7665, -52.233`) e mais 2 a menos de 600 m |
 | Fonte | "Central 199 (exemplo)", token `token-local-de-exemplo` |
-| Chamados | 4 recebidos por integração, todos de hoje, que só aparecem pelas buscas ativas que geraram: falta de luz no Areal e árvore no Centro (por ponto), **vendaval no Centro** (zona, concluído: reaproveita a busca da Cecília e abre a do Rubens, já concluída) e **alagamento na Fragata** (zona, pendente: busca da Alzira sem voluntário). Um em cada aba do painel: **em campo** (Neli, Diego a caminho), **precisa de decisão** (Valdir, relato do Diego com sugestão da IA) e **encerrado** (Cecília, relato da Elisa, concluído). O Laranjal fica livre para o chamado ao vivo |
+| Chamados | 4 recebidos por integração, todos de hoje, que só aparecem pelas buscas ativas que geraram: falta de luz no Areal e árvore no Centro (por ponto), **vendaval no Centro** (zona, concluído: reaproveita a busca da Cecília e abre a do Rubens, já concluída) e **alagamento na Fragata** (zona, pendente: busca da Alzira sem voluntário). Um em cada aba do painel: **em campo** (Neli, Diego a caminho), **encaminhado** (Valdir: o Diego marcou não resolvido, falta remédio) e **encerrados** (Cecília e Rubens, resolvidos pela Elisa). O Laranjal fica livre para o chamado ao vivo |
 
 Recomeçar do zero: `npm run demo:zerar` na `api/`.

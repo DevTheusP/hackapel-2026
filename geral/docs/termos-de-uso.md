@@ -58,7 +58,7 @@ Não usamos os dados para propaganda, não os vendemos e não montamos perfis pa
 - A IA transcreve a fala do vídeo do relato e organiza o texto em situação, necessidades e resumo.
 - Ela roda nos servidores da própria plataforma, com modelos de código aberto. Os dados não são enviados a empresas de IA.
 - A imagem do vídeo não passa por IA. Só a fala é transcrita.
-- A IA só faz sugestões. Toda decisão (aprovar voluntário, abrir chamado, encaminhar ou concluir um atendimento) é tomada por uma pessoa da Defesa Civil.
+- A IA não toma decisões. Quem diz se a visita foi resolvida, não resolvida (e por isso encaminhada à Defesa Civil) ou inconclusiva é o voluntário que foi até a casa. Aprovar voluntários e cadastros e concluir os atendimentos encaminhados cabe a uma pessoa da Defesa Civil.
 
 ## 8. Quem vê os dados
 - **Defesa Civil:** todos os dados, para coordenar o atendimento.

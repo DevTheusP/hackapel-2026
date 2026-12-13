@@ -1,31 +1,27 @@
 # A IA no pitch: números e respostas
 
-Fonte de tudo aqui: `geral/docs/avaliacao-ia.md`, seção "Visitas de busca ativa" (teste de 13/12 ~05h30, escopo atual: fala do vídeo da visita → resumo + decisão sugerida). Os números do teste antigo (93%, 15 de 15, relatos de WhatsApp) **não valem mais**. Não arredondar para cima nem tirar os "simulados".
+Fonte de tudo aqui: `geral/docs/avaliacao-ia.md`, seção "Visitas de busca ativa" (teste de 13/12 ~05h30: fala do vídeo da visita → resumo). Os números do teste antigo (93%, 15 de 15, relatos de WhatsApp) **não valem mais**. Não arredondar para cima nem tirar os "simulados".
+
+**Mudança de 13/12 ~08h:** a IA **não sugere mais a decisão** do chamado. Quem decide é o voluntário que foi até a casa (resolvido, não resolvido → encaminhado à Defesa Civil, ou inconclusivo). O número "88% de decisão sugerida" **saiu do pitch**; usar só os números do resumo abaixo.
 
 ## Slide (1 só, logo depois da demo)
 
-Título: **A IA ouve a visita e sugere o próximo passo. A Defesa Civil decide.**
+Título: **O voluntário decide na porta. A IA resume o vídeo para a Defesa Civil.**
 
-Visual: a fala transcrita do vídeo em cima e duas colunas embaixo.
+Visual: a fala transcrita do vídeo em cima e o resumo da IA embaixo (situação, necessidades, urgência), com o resultado que o voluntário escolheu ao lado.
 
 > "a dona Geni tá tá precisando de luz o aparelho de oxigênio dela parou [inaudível] tá usando o cilindro pequeno"
 
-| Só palavras-chave | Nossa IA |
-|---|---|
-| Inconclusivo: "não dá para confirmar a situação" ❌ | Manter em andamento: "precisa de energia para o aparelho de oxigênio" ✅ |
-
-(Saída real dos dois para essa fala, caso v089 do teste.)
-
 Rodapé com 3 números grandes:
-- **88%** decisão sugerida certa (palavras-chave: 57%)
-- **19 de 19** urgências mantidas abertas
+- **85%** necessidades certas (palavras-chave: 60%)
+- **19 de 19** urgências marcadas
 - **~3 s** por visita, modelo aberto (Qwen3, Apache-2.0), sem nuvem paga
 
-Nota pequena: *150 falas de visita simuladas (transcrição limpa, com ruído e visita confusa), teste cego, McNemar p < 0,001.*
+Nota pequena: *150 falas de visita simuladas (transcrição limpa, com ruído e visita confusa), teste cego, McNemar p < 0,001. Situação da pessoa: 79% × 46%.*
 
 ## Fala (15–20 s)
 
-"O voluntário não preenche formulário: grava um vídeo de um minuto na porta. A IA transcreve, entende como a pessoa está e sugere o que fazer com o chamado: concluir, pedir nova visita ou manter aberto. Testamos com 150 falas de visita simuladas, escritas sem ver o nosso prompt: ela acerta a sugestão em 88% das vezes, contra 57% de um sistema de palavras-chave, e manteve abertas todas as 19 urgências. E ela só sugere: quem decide é a Defesa Civil, com o vídeo do lado."
+"O voluntário não preenche formulário: grava um vídeo de um minuto na porta e diz se resolveu, se precisa da Defesa Civil ou se não conseguiu ver a pessoa. Quem decide é quem esteve lá. A IA transcreve o vídeo e resume para a Defesa Civil: como a pessoa está, o que falta e se é urgente. Testamos com 150 falas de visita simuladas: ela acerta o que falta em 85% das vezes, contra 60% de um sistema de palavras-chave, e marcou todas as 19 urgências."
 
 ## Perguntas prováveis da banca
 

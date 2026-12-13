@@ -1,5 +1,7 @@
 # IA que sugere a decisão e busca ativa por proximidade
 
+> **Atualização 13/12 ~08h:** a sugestão de decisão do chamado pela IA foi **retirada do produto**. Quem decide é o voluntário (resolvido, não resolvido → encaminhado à Defesa Civil, ou inconclusivo). A IA só transcreve e resume o relato. As partes deste documento sobre decisão sugerida, correções e concordância ficam só como histórico (`geral/docs/decisions.md`).
+
 Debate de 13/12 (DevTheusP). Decisões registradas em `geral/docs/decisions.md`. O que não ficar pronto até o code freeze (dom 11h) entra no pitch como próximo passo.
 
 ## 1. A IA sugere a decisão do chamado
