@@ -825,6 +825,10 @@ export class ChamadosService {
           z !== null && z === voluntario.zona_id ? 0 : 1;
         return (
           vida(a) - vida(b) ||
+          // Entre riscos à vida, o mais grave primeiro, de qualquer zona
+          (vida(a) === 0 && vida(b) === 0
+            ? compararPrioridade(a.prioridade, b.prioridade)
+            : 0) ||
           longe(a.zona_id) - longe(b.zona_id) ||
           geral(a.origem) - geral(b.origem) ||
           compararPrioridade(a.prioridade, b.prioridade) ||

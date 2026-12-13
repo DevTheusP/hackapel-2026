@@ -777,7 +777,7 @@ describe('API (e2e)', () => {
     const { token } = await novoVoluntario('(53) 90000-0009');
     const nomes = async () =>
       (await doVoluntario(token)).map(
-        (c: { vulneravel: { nome: string } | null }) => c.vulneravel?.nome,
+        (c) => (c.vulneravel as { nome: string } | null)?.nome,
       );
     expect((await nomes()).slice(0, 2)).toEqual(['Bea', 'Ana']);
     const [bea, ana] = await doVoluntario(token);

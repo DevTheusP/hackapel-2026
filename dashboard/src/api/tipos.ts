@@ -76,7 +76,15 @@ export type Chamado = Progresso & {
   conclusao_observacao: string | null
   concluido_em: string | null
   sugestao_ia?: SugestaoIa | null
+  /** Vida primeiro (contract.md, Prioridade). */
+  prioridade?: Prioridade
   criado_em: string
+}
+
+export type Prioridade = {
+  pontos: number
+  nivel: 'vida' | 'alta' | 'normal' | 'baixa'
+  motivos: string[]
 }
 
 export type Relato = {
@@ -114,6 +122,7 @@ export type PessoaAchada = {
   chamado_status: StatusChamado
   enviado: boolean
   sem_atendimento: boolean
+  prioridade?: Prioridade
 }
 
 export type ChamadoDetalhe = Chamado & {

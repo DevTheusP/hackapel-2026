@@ -20,6 +20,34 @@ const COR_DECISAO: Record<DecisaoSugerida, string> = {
   manter_em_andamento: 'azul',
 }
 
+const AJUDA_FILA: Record<Fila, string> = {
+  decisao: 'A IA leu o relato do voluntário e sugeriu uma decisão. Abra, confira o vídeo e confirme ou troque.',
+  em_campo: 'Um voluntário disse que vai. Ainda não chegou relato.',
+  sem_voluntario: 'Ninguém disse que vai. Os de cima correm mais risco: avise os voluntários da zona.',
+  encerrados: 'Chamados já decididos pela Defesa Civil.',
+  todos: 'Tudo, do que precisa de você agora ao que já foi encerrado.',
+}
+
+const NIVEL = { vida: 0, alta: 1, normal: 2, baixa: 3 } as const
+/** Vida primeiro, depois pontos (mesma regra da API). */
+const porPrioridade = (a: Chamado, b: Chamado) =>
+  NIVEL[a.prioridade?.nivel ?? 'normal'] - NIVEL[b.prioridade?.nivel ?? 'normal'] ||
+  (b.prioridade?.pontos ?? 0) - (a.prioridade?.pontos ?? 0)
+
+function Prioridade({ c }: { c: Chamado }) {
+  const p = c.prioridade
+  if (!p || !estaAberto(c.status) || !p.motivos.length) return null
+  return (
+    <div className="lin" style={{ marginTop: 6, gap: 6, flexWrap: 'wrap' }}>
+      {p.nivel === 'vida' && <span className="selo laranja">Prioridade máxima</span>}
+      {p.nivel === 'alta' && <span className="selo amarelo">Prioridade alta</span>}
+      <span className="sec" style={{ fontSize: 14 }}>
+        {p.motivos.slice(0, 3).join(' · ')}
+      </span>
+    </div>
+  )
+}
+
 const VAZIO_FILA: Record<Fila, string> = {
   decisao: 'Nenhum chamado aguardando decisão da Defesa Civil.',
   em_campo: 'Nenhum chamado em campo sem decisão pendente.',
@@ -141,16 +169,18 @@ export default function Chamados() {
       if (filaAtual === 'decisao') {
         const ta = a.sugestao_ia?.criado_em ?? ''
         const tb = b.sugestao_ia?.criado_em ?? ''
-        return tb.localeCompare(ta) || b.id - a.id
+        // Vida primeiro; empate: o que espera há mais tempo
+        return porPrioridade(a, b) || ta.localeCompare(tb) || a.id - b.id
       }
       if (filaAtual === 'todos') {
         const peso = (c: Chamado) => {
           const f = filaDoChamado(c)
           return f === 'decisao' ? 0 : f === 'em_campo' ? 1 : f === 'sem_voluntario' ? 2 : 3
         }
-        return peso(a) - peso(b) || b.id - a.id
+        return peso(a) - peso(b) || porPrioridade(a, b) || b.id - a.id
       }
-      return b.id - a.id
+      if (filaAtual === 'encerrados') return b.id - a.id
+      return porPrioridade(a, b) || b.id - a.id
     })
 
   const temFiltroExtra = Boolean(origem || categoria || zona)
@@ -175,6 +205,9 @@ export default function Chamados() {
           ['todos', `Todos (${contagem.todos})`],
         ]}
       />
+      <p className="sec" style={{ margin: '-4px 0 10px' }}>
+        {AJUDA_FILA[filaAtual]}
+      </p>
       <section className="quadro">
         {!dados ? (
           <Espera erro={erro} />
@@ -211,6 +244,7 @@ export default function Chamados() {
                         {c.titulo}
                       </Link>
                       <div className="sec">{subtitulo}</div>
+                      <Prioridade c={c} />
                       {c.busca_ativa_total > 0 && (
                         <div style={{ marginTop: 6 }}>
                           <Progresso c={c} />

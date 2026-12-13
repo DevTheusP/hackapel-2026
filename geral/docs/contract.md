@@ -72,7 +72,7 @@ Resposta **202**: `{"chamado_id": 12, "busca_ativa_criados": 5, "busca_ativa_exi
 
 ## Prioridade (vida primeiro, 13/12, U9)
 Todo chamado da lista do voluntário, da lista do painel e de `vulneraveis` no detalhe traz `prioridade: {pontos, nivel, motivos}`. Pesos em `api/src/chamados/prioridade.ts`, todos [estimativa].
-- `nivel`: `vida` (urgência no último relato, "Ninguém atendeu" sem relato depois, ou relatos que divergem) · `alta` (40 pontos ou mais) · `normal` · `baixa` (último relato diz que está bem ou já saiu de casa, sem necessidade: vai para o fim, nunca some).
+- `nivel`: `vida` (urgência no último relato, "Ninguém atendeu" sem relato depois, ou relatos que divergem) · `alta` (60 pontos ou mais) · `normal` · `baixa` (último relato diz que está bem ou já saiu de casa, sem necessidade: vai para o fim, nunca some).
 - Pontos: urgência +100; "Ninguém atendeu" +60 e +10 por hora (até 6 h); relatos divergem +40; precisa de ajuda +30; acamada +30 (+20 em falta de luz ou enchente); dificuldade para andar +20 (+10 em alagamento, enchente ou deslizamento); mora sozinha +15; deficiência +10; 80+ anos +10, 70+ +5; outros chamados a até 1 km nas últimas 6 h +10 cada (até 3, só com pessoa); ninguém indo +10, e mais +10 depois de 30 min.
 - `motivos`: frases curtas, da mais grave para a menos ("Ninguém atendeu há 2 horas", "Acamada em falta de luz", "Ninguém vai há 45 min").
 - Ordem: lista do painel = abertos por nível e pontos, depois encerrados do mais novo. Lista do voluntário = `vida` primeiro, depois minha zona, busca ativa, nível e pontos, menos interessados. `vulneraveis` do detalhe = abertas por prioridade, encerradas no fim.

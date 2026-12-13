@@ -9,7 +9,7 @@ import type { Resumo } from '../ia/resumo.js';
  */
 export type Prioridade = {
   pontos: number;
-  /** vida: risco à vida agora · alta · normal · baixa: último relato diz que está bem. */
+  /** vida: risco à vida agora · alta (60+ pontos) · normal · baixa: último relato diz que está bem. */
   nivel: 'vida' | 'alta' | 'normal' | 'baixa';
   /** Por que está nesta posição, do mais grave para o menos. */
   motivos: string[];
@@ -184,7 +184,7 @@ export function calcularPrioridade(e: EntradaDaPrioridade): Prioridade {
 
   return {
     pontos,
-    nivel: vida ? 'vida' : bem ? 'baixa' : pontos >= 40 ? 'alta' : 'normal',
+    nivel: vida ? 'vida' : bem ? 'baixa' : pontos >= 60 ? 'alta' : 'normal',
     motivos,
   };
 }

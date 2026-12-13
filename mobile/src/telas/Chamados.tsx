@@ -55,13 +55,43 @@ function SeloInteresse({ c }: { c: Chamado }) {
   return <Selo tipo="cinza">{n === 1 ? '1 pessoa vai' : `${n} pessoas vão`}</Selo>;
 }
 
+/** Motivos que o cartão ainda não mostra (a idade já está no nome; "ninguém vai" no selo). */
+function motivos(c: Chamado): string[] {
+  return (c.prioridade?.motivos ?? []).filter(
+    (m) => !/ anos$/.test(m) && m !== 'Ninguém vai ainda',
+  );
+}
+
+function SeloPrioridade({ c }: { c: Chamado }) {
+  const nivel = c.prioridade?.nivel;
+  if (nivel === 'vida')
+    return (
+      <Selo tipo="laranja" icone="alerta">
+        Prioridade máxima
+      </Selo>
+    );
+  if (nivel === 'alta') return <Selo tipo="amarelo">Prioridade alta</Selo>;
+  if (nivel === 'baixa')
+    return (
+      <Selo tipo="verde" icone="certo">
+        Visitada: está bem
+      </Selo>
+    );
+  return null;
+}
+
 const bloqueado = (c: Chamado) => c.liberado_em !== null && new Date(c.liberado_em) > new Date();
 
 function CartaoChamado({ c }: { c: Chamado }) {
   const { ir } = useNavegacao();
   const p = c.vulneravel;
   const busca = c.origem === 'busca_ativa' && p;
-  const detalhe = p ? condicoes(p).join(' · ') || ACAO[c.acao] : c.descricao;
+  const porque = motivos(c);
+  const detalhe = porque.length
+    ? porque.join(' · ')
+    : p
+      ? condicoes(p).join(' · ') || ACAO[c.acao]
+      : c.descricao;
   return (
     <Cartao onPress={() => ir({ tela: 'chamado', chamado: c })}>
       <Texto tipo="grande" style={{ fontWeight: '700' }}>
@@ -75,6 +105,7 @@ function CartaoChamado({ c }: { c: Chamado }) {
         </Texto>
       </View>
       <View style={s.selos}>
+        <SeloPrioridade c={c} />
         {(!c.eu_tenho_interesse || c.interessados > 1) && <SeloInteresse c={c} />}
         {bloqueado(c) && (
           <Selo tipo="amarelo" icone="relogio">
@@ -136,10 +167,14 @@ export function ListaChamados() {
           <Texto>Quando a Defesa Civil abrir um perto de você, ele aparece aqui.</Texto>
         </Aviso>
       )}
-      <Grupo titulo="Você vai" lista={meus} />
+      <Grupo
+        titulo="Você vai"
+        ajuda="Na ordem de prioridade: quem corre mais risco vem primeiro."
+        lista={meus}
+      />
       <Grupo
         titulo="Buscas ativas"
-        ajuda="Pessoas que não pediram ajuda, mas podem precisar."
+        ajuda="Pessoas que não pediram ajuda, mas podem precisar. Quem corre mais risco vem primeiro."
         lista={buscas}
       />
       <Grupo titulo="Pedidos de ajuda" lista={pedidos} />
@@ -247,6 +282,17 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
         <Aviso tipo="amarelo">
           <Texto tipo="forte">Liberado a partir de {quando(c.liberado_em!)}</Texto>
           <Texto>Não saia antes disso: ainda há risco.</Texto>
+        </Aviso>
+      )}
+      {(c.prioridade?.nivel === 'vida' || c.prioridade?.nivel === 'alta') && (
+        <Aviso tipo={c.prioridade.nivel === 'vida' ? 'laranja' : 'amarelo'}>
+          <View style={s.linhaIcone}>
+            <Icone nome="alerta" cor={cor.erro} tamanho={20} />
+            <Texto tipo="forte">
+              {c.prioridade.nivel === 'vida' ? 'Prioridade máxima' : 'Prioridade alta'}
+            </Texto>
+          </View>
+          <Texto>{c.prioridade.motivos.join(' · ')}</Texto>
         </Aviso>
       )}
       {p && (p.observacao || lista.length > 0) && (

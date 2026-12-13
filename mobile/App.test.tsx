@@ -230,6 +230,25 @@ describe('App', () => {
     alerta.mockRestore();
   });
 
+  it('mostra a prioridade e o motivo no cartão e na ficha', async () => {
+    mockToken = 't';
+    respostas['GET /chamados/voluntario'] = [
+      {
+        ...BUSCA,
+        prioridade: {
+          pontos: 160,
+          nivel: 'vida',
+          motivos: ['Ninguém atendeu há 2 horas', 'Mora sozinha', '82 anos'],
+        },
+      },
+    ];
+    await render(<App />);
+    expect(await screen.findByText('Prioridade máxima')).toBeOnTheScreen();
+    expect(screen.getByText('Ninguém atendeu há 2 horas · Mora sozinha')).toBeOnTheScreen();
+    await tocar(/Maria, 82 anos/);
+    expect(screen.getByText('Ninguém atendeu há 2 horas · Mora sozinha · 82 anos')).toBeOnTheScreen();
+  });
+
   it('cadastro pendente não vê chamados e lê os termos sem sinal', async () => {
     mockToken = 't';
     respostas['GET /voluntarios/eu'] = { ...EU, status: 'pendente' };

@@ -40,4 +40,12 @@ export type Chamado = {
   vulneravel: Pessoa | null;
   interessados: number;
   eu_tenho_interesse: boolean;
+  /** Vida primeiro: a API ordena e explica (ver contract.md, Prioridade). */
+  prioridade?: Prioridade;
+};
+
+export type Prioridade = {
+  pontos: number;
+  nivel: 'vida' | 'alta' | 'normal' | 'baixa';
+  motivos: string[];
 };
