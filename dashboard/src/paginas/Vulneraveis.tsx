@@ -31,7 +31,7 @@ function ultimaVisita(chamados: Chamado[] | undefined) {
 export default function Vulneraveis() {
   const [busca, setBusca] = useState('')
   const [zona, setZona] = useState('')
-  const [status, setStatus] = useState('ativo')
+  const [status, setStatus] = useState('')
   const navegar = useNavigate()
   const filtro = new URLSearchParams()
   if (busca.trim()) filtro.set('busca', busca.trim())
