@@ -7,6 +7,8 @@ npm install
 npm run dev     # suba a API antes (api/)
 ```
 
-`/` é a página pública e `/admin` é o painel. Login local: `ADMIN_EMAIL` e `ADMIN_SENHA` do `api/.env.example`.
+`/` é a página pública. O botão **Defesa Civil**, `/admin` e `/login` sempre pedem as credenciais. Use `ADMIN_EMAIL` e `ADMIN_SENHA` da API local (veja `api/.env.example`).
+
+O login abre `/admin/chamados`. A sessão fica na aba e sobrevive a uma atualização das telas internas. Para encerrar, use **Defesa Civil → Sair** no menu do painel ou volte à tela de login.
 
 Testes: `npm test`. Lint: `npm run lint`.

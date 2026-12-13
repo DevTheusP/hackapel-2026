@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { Rotas } from './App.tsx'
+import { sessao } from './api/cliente.ts'
 
 // O Leaflet precisa de um navegador de verdade
 vi.mock('./comum/Mapa.tsx', () => ({ default: () => <div>mapa</div> }))
@@ -104,8 +105,44 @@ const CONFIG = {
 }
 
 describe('Painel', () => {
-  beforeEach(() => localStorage.clear())
+  beforeEach(() => {
+    localStorage.clear()
+    sessionStorage.clear()
+  })
   afterEach(() => vi.unstubAllGlobals())
+
+  it('não restaura o acesso ao painel pelo token salvo por uma versão anterior', () => {
+    localStorage.setItem('nupdec.token', 'antigo')
+    simularApi({})
+    abrir('/admin/chamados')
+    expect(screen.getByLabelText('Senha')).toBeInTheDocument()
+    expect(localStorage.getItem('nupdec.token')).toBeNull()
+    expect(pedidos).toEqual([])
+  })
+
+  it.each(['/login', '/admin'])('pede as credenciais ao abrir %s com sessão ativa', (rota) => {
+    sessao.entrar('anterior')
+    simularApi({})
+    abrir(rota)
+    expect(screen.getByLabelText('E-mail')).toBeInTheDocument()
+    expect(sessao.token()).toBeNull()
+    expect(pedidos.map(p => p.rota)).toEqual(['/auth/sair'])
+  })
+
+  it('Defesa Civil na página pública exige novo login mesmo depois de usar o painel', async () => {
+    sessao.entrar('anterior')
+    simularApi({
+      'POST /auth/admin': { status: 401, corpo: { detail: 'E-mail ou senha incorretos' } },
+    })
+    abrir('/participar')
+    fireEvent.click(screen.getByRole('link', { name: 'Defesa Civil' }))
+    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'a@b.com' } })
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'x' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha incorretos')
+    expect(pedidos.map(p => p.token)).toEqual(['Bearer anterior', undefined])
+    expect(sessao.token()).toBeNull()
+  })
 
   it('sem login, /admin leva ao login; senha errada mostra o erro', async () => {
     simularApi({
@@ -137,7 +174,7 @@ describe('Painel', () => {
   })
 
   it('abre o formulário rápido e envia o chamado para a zona escolhida', async () => {
-    localStorage.setItem('nupdec.token', 't1')
+    sessao.entrar('t1')
     simularApi({
       'GET /zonas': { corpo: { features: [{ properties: { id: 3, nome: 'Laranjal' } }] } },
       'GET /configuracoes': { corpo: CONFIG },
@@ -158,7 +195,7 @@ describe('Painel', () => {
   })
 
   it('filtra voluntários, abre a ficha e aprova a inscrição', async () => {
-    localStorage.setItem('nupdec.token', 't1')
+    sessao.entrar('t1')
     simularApi({
       'GET /voluntarios': { corpo: [
         { id: 3, nome: 'Ana Costa', zona_nome: 'Laranjal', status: 'pendente' },
@@ -177,15 +214,15 @@ describe('Painel', () => {
   })
 
   it('sessão vencida volta para o login', async () => {
-    localStorage.setItem('nupdec.token', 'velho')
+    sessao.entrar('velho')
     simularApi({ 'GET /chamados': { status: 401, corpo: { detail: 'Entre na sua conta' } } })
     abrir('/admin/chamados')
     expect(await screen.findByRole('heading', { name: 'Painel da Defesa Civil' })).toBeInTheDocument()
-    expect(localStorage.getItem('nupdec.token')).toBeNull()
+    expect(sessao.token()).toBeNull()
   })
 
   it('mostra o relato como sugestão da IA e conclui o chamado', async () => {
-    localStorage.setItem('nupdec.token', 't1')
+    sessao.entrar('t1')
     let concluido = false
     simularApi({
       'GET /chamados/7': () => ({
@@ -217,7 +254,7 @@ describe('Painel', () => {
   })
 
   it('mostra sugestao_ia com o relato de origem, mantém ativo com comentário e exibe comentários e transcrição', async () => {
-    localStorage.setItem('nupdec.token', 't1')
+    sessao.entrar('t1')
     let mantido = false
     const comSugestao = {
       ...detalhe,
@@ -290,7 +327,7 @@ describe('Painel', () => {
   })
 
   it('decide com um clique usando o motivo da IA, avisa a divergência e leva ao próximo', async () => {
-    localStorage.setItem('nupdec.token', 't1')
+    sessao.entrar('t1')
     let concluido = false
     const novo = {
       ...relato,
@@ -344,7 +381,7 @@ describe('Painel', () => {
   })
 
   it('o token da integração aparece uma vez, ao cadastrar', async () => {
-    localStorage.setItem('nupdec.token', 't1')
+    sessao.entrar('t1')
     simularApi({
       'POST /integracoes': { corpo: { id: 1, nome: 'Central 199', ativa: true, token: 'segredo-1' } },
     })
@@ -380,7 +417,7 @@ describe('Painel', () => {
   })
 
   it('chamado por zona: "Buscar de novo" sem raio, e "Ninguém atendeu" some quando a busca foi concluída', async () => {
-    localStorage.setItem('nupdec.token', 't1')
+    sessao.entrar('t1')
     const porZona = {
       ...detalhe,
       local_tipo: 'zona',

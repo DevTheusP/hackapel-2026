@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
-import { api, sessao } from '../api/cliente.ts'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { api, encerrarSessao, sessao } from '../api/cliente.ts'
 import { Campo, Erro } from '../comum/ui.tsx'
 import { useAcao } from '../comum/useDados.ts'
 
@@ -9,7 +9,7 @@ export default function Login() {
   const [senha, setSenha] = useState('')
   const navegar = useNavigate()
   const { enviando, erro, executar } = useAcao()
-  if (sessao.token()) return <Navigate to="/admin" replace />
+  useEffect(encerrarSessao, [])
 
   return (
     <main className="estreito">
@@ -20,7 +20,7 @@ export default function Login() {
           void executar(async () => {
             const { token } = await api<{ token: string }>('/auth/admin', 'POST', { email, senha })
             sessao.entrar(token)
-            void navegar('/admin')
+            void navegar('/admin/chamados', { replace: true })
           })
         }}
       >

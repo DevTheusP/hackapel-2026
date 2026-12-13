@@ -1,12 +1,19 @@
 const CHAVE = 'nupdec.token'
 
 export const sessao = {
-  token: () => localStorage.getItem(CHAVE),
-  entrar: (token: string) => localStorage.setItem(CHAVE, token),
+  token: () => sessionStorage.getItem(CHAVE),
+  entrar: (token: string) => sessionStorage.setItem(CHAVE, token),
   sair() {
+    // Descarta também o token persistente das versões anteriores.
     localStorage.removeItem(CHAVE)
+    sessionStorage.removeItem(CHAVE)
     window.dispatchEvent(new Event('sessao-encerrada'))
   },
+}
+
+export function encerrarSessao() {
+  if (sessao.token()) void api('/auth/sair', 'POST').catch(() => undefined)
+  sessao.sair()
 }
 
 export class ErroDaApi extends Error {
@@ -38,6 +45,6 @@ export async function api<T>(rota: string, metodo: Metodo = 'GET', corpo?: unkno
 
   const { detail } = (await res.json().catch(() => ({}))) as { detail?: string }
   // Sessão vencida: volta para o login. No próprio login, 401 é senha errada.
-  if (res.status === 401 && token) sessao.sair()
+  if (res.status === 401 && token && token === sessao.token()) sessao.sair()
   throw new ErroDaApi(res.status, detail ?? `A API respondeu ${res.status}`)
 }

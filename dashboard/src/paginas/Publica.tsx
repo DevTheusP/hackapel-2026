@@ -40,7 +40,7 @@ export default function Publica() {
           <NavLink to="/transparencia">Transparência</NavLink>
           <NavLink to="/participar">Participar</NavLink>
         </nav>
-        <Link className="botao escuro" to="/admin">Defesa Civil</Link>
+        <Link className="botao escuro" to="/login">Defesa Civil</Link>
       </header>
       <main>
         {inicio && (

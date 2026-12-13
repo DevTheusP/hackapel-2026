@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
 import simbolo from './comum/defesa-civil.svg'
-import { api, sessao } from './api/cliente.ts'
+import { encerrarSessao, sessao } from './api/cliente.ts'
 import type { Voluntario } from './api/tipos.ts'
 import { useDados } from './comum/useDados.ts'
 import Alertas from './paginas/Alertas.tsx'
@@ -30,18 +30,20 @@ export function Rotas() {
         <Route path="/transparencia" element={<Publica />} />
         <Route path="/termos" element={<Termos />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/admin" element={<Painel />}>
-          <Route index element={<Navigate to="chamados" replace />} />
-          <Route path="chamados" element={<Chamados />} />
-          <Route path="chamados/novo" element={<NovoChamado />} />
-          <Route path="chamados/:id" element={<ChamadoDetalhe />} />
-          <Route path="mapa" element={<MapaGeral />} />
-          <Route path="voluntarios" element={<Voluntarios />} />
-          <Route path="pessoas" element={<Vulneraveis />} />
-          <Route path="pessoas/:id" element={<VulneravelDetalhe />} />
-          <Route path="alertas" element={<Alertas />} />
-          <Route path="integracoes" element={<Integracoes />} />
-          <Route path="configuracoes" element={<Configuracoes />} />
+        <Route path="/admin">
+          <Route index element={<Navigate to="/login" replace />} />
+          <Route element={<Painel />}>
+            <Route path="chamados" element={<Chamados />} />
+            <Route path="chamados/novo" element={<NovoChamado />} />
+            <Route path="chamados/:id" element={<ChamadoDetalhe />} />
+            <Route path="mapa" element={<MapaGeral />} />
+            <Route path="voluntarios" element={<Voluntarios />} />
+            <Route path="pessoas" element={<Vulneraveis />} />
+            <Route path="pessoas/:id" element={<VulneravelDetalhe />} />
+            <Route path="alertas" element={<Alertas />} />
+            <Route path="integracoes" element={<Integracoes />} />
+            <Route path="configuracoes" element={<Configuracoes />} />
+          </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -93,9 +95,7 @@ function Painel() {
             <Link to="pessoas">Pessoas vulneráveis</Link>
             <Link to="integracoes">Integrações</Link>
             <Link to="configuracoes">Configurações</Link>
-            <button type="button" onClick={() => {
-              api('/auth/sair', 'POST').catch(() => undefined).finally(sessao.sair)
-            }}>Sair</button>
+            <button type="button" onClick={encerrarSessao}>Sair</button>
           </div>
         </details>
         {MENU.map(([rota, texto]) => (
