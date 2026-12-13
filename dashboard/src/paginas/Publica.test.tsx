@@ -139,7 +139,7 @@ describe('Dados públicos do NUPDEC', () => {
 
     const totais = within(screen.getByRole('region', { name: 'Indicadores de Pelotas' }))
     expect(totais.getByText('Visitas esperando')).toHaveTextContent('5')
-    expect(totais.getByText('Visitas concluídas')).toHaveTextContent('8')
+    expect(totais.getByText('Visitas feitas')).toHaveTextContent('8')
     expect(screen.getByText('3 de 4 voluntários')).toBeInTheDocument()
     expect(consultar).toHaveBeenCalledTimes(1)
     expect(consultar).toHaveBeenCalledWith('/api/transparencia', expect.objectContaining({ method: 'GET' }))

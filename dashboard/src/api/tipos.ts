@@ -218,6 +218,8 @@ export type Transparencia = {
   chamados_em_andamento: number
   chamados_concluidos_sucesso: number
   chamados_concluidos_inconclusivo: number
+  /** Não resolvidos pelo voluntário, com a Defesa Civil (a visita foi feita). */
+  chamados_encaminhados?: number
   chamados_total: number
   buscas_ativas_total: number
   pessoas_checadas: number

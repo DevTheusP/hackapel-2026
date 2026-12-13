@@ -165,6 +165,7 @@ export class TransparenciaController {
       andamento,
       sucesso,
       inconclusivo,
+      encaminhados,
       buscas,
       checadas,
       por_zona,
@@ -174,6 +175,8 @@ export class TransparenciaController {
       total('em_andamento'),
       total('concluido_sucesso'),
       total('concluido_inconclusivo'),
+      // Não resolvido pelo voluntário, agora com a Defesa Civil: a visita foi feita
+      total('encaminhado'),
       this.chamados.countBy({ origem: 'busca_ativa' }),
       this.relatos
         .createQueryBuilder('r')
@@ -197,7 +200,8 @@ export class TransparenciaController {
     ]);
     const [voluntarios_aprovados, vulneraveis_cadastrados] = await Promise.all([
       this.voluntarios.countBy({ status: 'aprovado' }),
-      this.vulneraveis.count(),
+      // Só quem está na busca ativa: cadastro pendente ou inativo não conta
+      this.vulneraveis.countBy({ status: 'ativo' }),
     ]);
     return {
       voluntarios_aprovados,
@@ -206,7 +210,9 @@ export class TransparenciaController {
       chamados_em_andamento: andamento,
       chamados_concluidos_sucesso: sucesso,
       chamados_concluidos_inconclusivo: inconclusivo,
-      chamados_total: aguardando + andamento + sucesso + inconclusivo,
+      chamados_encaminhados: encaminhados,
+      chamados_total:
+        aguardando + andamento + sucesso + inconclusivo + encaminhados,
       buscas_ativas_total: buscas,
       pessoas_checadas: Number(checadas?.total ?? 0),
       por_zona,

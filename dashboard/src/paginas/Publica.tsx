@@ -102,13 +102,15 @@ export default function Publica() {
 
 function Indicadores({ t }: { t: Transparencia }) {
   const abertos = t.chamados_aguardando + t.chamados_em_andamento
-  const concluidos = t.chamados_concluidos_sucesso + t.chamados_concluidos_inconclusivo
+  // Visita feita = tem resultado: resolvida, não encontrou a pessoa ou encaminhada à Defesa Civil
+  const concluidos =
+    t.chamados_concluidos_sucesso + t.chamados_concluidos_inconclusivo + (t.chamados_encaminhados ?? 0)
   return (
     <div className="indicadores">
       <div><b><Contador valor={t.voluntarios_aprovados} /></b>{t.voluntarios_aprovados === 1 ? 'Voluntário aprovado' : 'Voluntários aprovados'}</div>
       <div><b><Contador valor={t.vulneraveis_cadastrados} /></b>{t.vulneraveis_cadastrados === 1 ? 'Morador fora do digital' : 'Moradores fora do digital'}</div>
       <div><b><Contador valor={abertos} /></b>{abertos === 1 ? 'Visita esperando' : 'Visitas esperando'}</div>
-      <div><b><Contador valor={concluidos} /></b>{concluidos === 1 ? 'Visita concluída' : 'Visitas concluídas'}</div>
+      <div><b><Contador valor={concluidos} /></b>{concluidos === 1 ? 'Visita feita' : 'Visitas feitas'}</div>
     </div>
   )
 }
@@ -245,7 +247,8 @@ function Balanco({ t }: { t: Transparencia }) {
           {plural(t.chamados_total, 'chamado', 'chamados')} · {t.chamados_aguardando} aguardando ·{' '}
           {t.chamados_em_andamento} em andamento ·{' '}
           {plural(t.chamados_concluidos_sucesso, 'concluído com sucesso', 'concluídos com sucesso')} ·{' '}
-          {plural(t.chamados_concluidos_inconclusivo, 'inconclusivo', 'inconclusivos')}
+          {plural(t.chamados_concluidos_inconclusivo, 'inconclusivo', 'inconclusivos')} ·{' '}
+          {plural(t.chamados_encaminhados ?? 0, 'encaminhado', 'encaminhados')} à Defesa Civil
         </p>
       </details>
       <div className="chamada">

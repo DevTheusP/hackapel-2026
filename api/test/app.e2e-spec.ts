@@ -744,6 +744,16 @@ describe('API (e2e)', () => {
       expect(body.boletim.texto).toContain('2 moradores fora do digital');
       expect(JSON.stringify(body)).not.toMatch(/Maria|João|Fictícia/);
     });
+    // A página pública conta o encaminhado como visita feita (e o total fecha)
+    const { body: publica } = await request(app.getHttpServer())
+      .get('/api/transparencia')
+      .expect(200);
+    expect(publica).toMatchObject({
+      chamados_encaminhados: 1,
+      chamados_concluidos_inconclusivo: 1,
+      chamados_total: 2,
+      vulneraveis_cadastrados: 2,
+    });
   });
 
   it('raio por categoria vem das Configurações', async () => {
