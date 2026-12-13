@@ -138,3 +138,4 @@
 | DevTheusP | Antigravity | Revisão de design, estrutura e auditoria de fontes/tipografia dos slides finais do pitch (`entregas/fonte/pitch-html/pitch.html`, `geral/docs/pitch/roteiro-pitch.md`), regeneração do PDF (11 slides, 100% Inter, link relativo para `farolpel-demo.mp4`) e sincronização do PPTX com notas do apresentador. |
 | celin | Codex | Conversão de 2-pitch-final.pptx para 16:9 e comparação das imagens, vídeo e notas com o original. |
 | celin | Codex | Extensão dos fundos laterais do PPTX e verificação da cobertura em 16:9. |
+| godinhojoao | Claude Code | Novo texto do slide 6 do pitch, PDF gerado de novo (Playwright + Chrome), imagem e nota do slide 6 trocadas no PPTX e link do vídeo deixado relativo. |
