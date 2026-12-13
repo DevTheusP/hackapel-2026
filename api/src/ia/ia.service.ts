@@ -9,7 +9,12 @@ import {
   type Sugestao,
 } from './decisao.js';
 import { mensagens } from './prompt.js';
-import { resumirPorRegra, resumoSchema, type Resumo } from './resumo.js';
+import {
+  indicaAusencia,
+  resumirPorRegra,
+  resumoSchema,
+  type Resumo,
+} from './resumo.js';
 
 export type OrigemResumo = 'ia' | 'fallback';
 
@@ -74,11 +79,18 @@ export class IaService implements OnApplicationBootstrap {
         const resumo = await this.resumirComOllama(texto);
         // Rede de segurança: deixar passar uma urgência custa mais que um alarme falso,
         // então a palavra-chave de risco também marca urgência (geral/docs/avaliacao-ia.md).
-        if (
-          !resumo.urgencia_mencionada &&
-          resumirPorRegra(texto).urgencia_mencionada
-        )
-          resumo.urgencia_mencionada = true;
+        const regra = resumirPorRegra(texto);
+        if (regra.urgencia_mencionada) resumo.urgencia_mencionada = true;
+        // Ausência de informação não implica uma visita sem resposta.
+        if (indicaAusencia(resumo) && regra.situacao !== 'nao_encontrado') {
+          regra.urgencia_mencionada = resumo.urgencia_mencionada;
+          regra.necessidades = [
+            ...new Set([...regra.necessidades, ...resumo.necessidades]),
+          ];
+          if (regra.urgencia_mencionada || regra.necessidades.length)
+            regra.situacao = 'precisa_ajuda';
+          return { resumo: regra, origem: 'fallback' };
+        }
         return { resumo, origem: 'ia' };
       } catch (erro) {
         this.logger.warn(`Ollama falhou, usando fallback: ${String(erro)}`);
@@ -97,6 +109,15 @@ export class IaService implements OnApplicationBootstrap {
     correcoes: Correcao[] = [],
     historico: string[] = [],
   ): Promise<{ sugestao: Sugestao; origem: OrigemResumo }> {
+    // Sem informação da visita atual, não preencha o motivo com o histórico.
+    if (
+      resumo.situacao === null &&
+      resumo.pessoas_no_local === null &&
+      !resumo.urgencia_mencionada &&
+      !resumo.necessidades.length
+    )
+      return { sugestao: decidirPorRegra(resumo), origem: 'fallback' };
+
     if (this.modo() === 'ollama') {
       try {
         const sugestao = await this.chamarOllama(

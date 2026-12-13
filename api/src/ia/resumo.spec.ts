@@ -40,4 +40,29 @@ describe('resumirPorRegra (fallback da IA)', () => {
       necessidades: [],
     });
   });
+
+  it.each([
+    'A Wikipédia é uma enciclopédia livre.',
+    'Não encontrei o artigo que procurava.',
+    'Uma pergunta sem resposta.',
+  ])('não presume uma visita sem contato em "%s"', (texto) => {
+    expect(resumirPorRegra(texto)).toMatchObject({
+      situacao: null,
+      pessoas_no_local: null,
+      necessidades: [],
+      urgencia_mencionada: false,
+    });
+  });
+
+  it.each([
+    'Bati e ninguém respondeu.',
+    'Ninguem atendeu.',
+    'Ouvi barulho, mas ninguém abriu.',
+    'Não achei o endereço.',
+  ])('reconhece a tentativa sem presumir casa vazia em "%s"', (texto) => {
+    expect(resumirPorRegra(texto)).toMatchObject({
+      situacao: 'nao_encontrado',
+      pessoas_no_local: null,
+    });
+  });
 });

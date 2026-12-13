@@ -172,6 +172,94 @@ describe('IaService.sugerirDecisao', () => {
     );
   }
 
+  it.each(['nao_encontrado', null])(
+    'descarta ausência inventada na leitura com situação %s',
+    async (situacao) => {
+      vi.stubEnv('AI_MODE', 'ollama');
+      const texto = 'A Wikipédia é uma enciclopédia colaborativa multilíngue.';
+      ollamaResponde({
+        situacao,
+        pessoas_no_local: situacao ? 0 : null,
+        necessidades: [],
+        urgencia_mencionada: false,
+        resumo: 'Não foi possível encontrar ninguém.',
+      });
+      const resultado = await ia.resumir(texto);
+      expect(resultado.origem).toBe('fallback');
+      expect(resultado.resumo).toMatchObject({
+        situacao: null,
+        pessoas_no_local: null,
+        necessidades: [],
+        urgencia_mencionada: false,
+      });
+      expect(resultado.resumo.resumo).not.toMatch(/ninguém/i);
+    },
+  );
+
+  it('mantém a necessidade e o risco identificados ao descartar ausência inventada', async () => {
+    vi.stubEnv('AI_MODE', 'ollama');
+    ollamaResponde({
+      situacao: 'nao_encontrado',
+      pessoas_no_local: 0,
+      necessidades: ['remocao'],
+      urgencia_mencionada: true,
+      resumo: 'Ninguém atendeu.',
+    });
+    const { resumo } = await ia.resumir(
+      'Pessoa ilhada, precisa sair imediatamente.',
+    );
+    expect(resumo).toMatchObject({
+      situacao: 'precisa_ajuda',
+      necessidades: ['remocao'],
+      urgencia_mencionada: true,
+    });
+  });
+
+  it('não atribui a uma fala vaga a falta de resposta da visita anterior', async () => {
+    vi.stubEnv('AI_MODE', 'ollama');
+    ollamaResponde({
+      decisao: 'concluido_inconclusivo',
+      motivo: 'Ninguém atendeu.',
+    });
+    const vago = {
+      ...resumo,
+      situacao: null,
+      pessoas_no_local: null,
+      resumo: 'Sem detalhes.',
+    };
+    const resultado = await ia.sugerirDecisao(
+      'Voltei lá.',
+      vago,
+      [],
+      ['Ninguém atendeu.'],
+    );
+    expect(resultado.origem).toBe('fallback');
+    expect(resultado.sugestao.decisao).toBe('concluido_inconclusivo');
+    expect(resultado.sugestao.motivo).toMatch(/relato não permite confirmar/i);
+  });
+
+  it('preserva a tentativa de contato explícita e a urgência na mesma fala', async () => {
+    vi.stubEnv('AI_MODE', 'ollama');
+    ollamaResponde({
+      situacao: 'nao_encontrado',
+      pessoas_no_local: null,
+      necessidades: [],
+      urgencia_mencionada: false,
+      resumo: 'Ninguém abriu a porta.',
+    });
+    const texto = 'Bati, ninguém abriu, mas ouvi alguém pedindo socorro.';
+    const resultado = await ia.resumir(texto);
+    expect(resultado.origem).toBe('ia');
+    expect(resultado.resumo.situacao).toBe('nao_encontrado');
+    expect(resultado.resumo.urgencia_mencionada).toBe(true);
+    ollamaResponde({
+      decisao: 'concluido_inconclusivo',
+      motivo: 'Ninguém abriu.',
+    });
+    const { sugestao } = await ia.sugerirDecisao(texto, resultado.resumo);
+    expect(sugestao.decisao).toBe('manter_em_andamento');
+  });
+
   it('usa a regra com AI_MODE=fallback', async () => {
     vi.stubEnv('AI_MODE', 'fallback');
     await expect(ia.sugerirDecisao('Ela está bem', resumo)).resolves.toEqual({

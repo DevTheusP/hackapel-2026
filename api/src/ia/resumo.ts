@@ -41,6 +41,26 @@ const REGRAS_NECESSIDADE: [Necessidade, RegExp][] = [
 export const URGENCIA =
   /passando mal|passou mal|desmai|sangr|falta de ar|sem ar\b|dor no peito|inconsciente|convuls|urgente|socorro/;
 
+const SEM_CONTATO = [
+  /\bninguem (?:me )?(?:atendeu|respondeu|abriu|em casa|no local)\b/,
+  /\bnao (?:achei|encontrei|localizei) (?:ninguem|ele|ela)\b/,
+  /\bnao (?:achei|encontrei|localizei) (?:[oa] )?(?:endereco|casa|pessoa|moradora?|dona|seu|senhora?)\b/,
+  /\bnao foi possivel (?:encontrar|localizar) ninguem\b/,
+  /\b(?:casa|porta|portao) (?:ta |esta )?(?:fechad[oa]|trancad[oa]|vazia)\b/,
+  /\bendereco (?:errado|inexistente|nao existe)\b/,
+  /\bnao consegui (?:chegar|localizar|contato)\b/,
+  /\b(?:bati|chamei).*sem resposta\b/,
+];
+
+/** A ausência pode aparecer só na frase do modelo, mesmo com situação nula. */
+export function indicaAusencia(resumo: Resumo): boolean {
+  if (resumo.situacao !== null) return resumo.situacao === 'nao_encontrado';
+  const frase = semAcento(resumo.resumo);
+  return (
+    resumo.pessoas_no_local === 0 || SEM_CONTATO.some((re) => re.test(frase))
+  );
+}
+
 /**
  * Fallback por palavras-chave: roda sem IA, nunca lança exceção.
  * Também é a linha de base da avaliação da IA.
@@ -51,7 +71,7 @@ export function resumirPorRegra(texto: string): Resumo {
     ([n]) => n,
   );
   const urgencia_mencionada = URGENCIA.test(t);
-  const naoEncontrado = /nao encontrei|ninguem em casa/.test(t);
+  const naoEncontrado = SEM_CONTATO.some((re) => re.test(t));
 
   let situacao: Resumo['situacao'] = null;
   if (naoEncontrado) situacao = 'nao_encontrado';
@@ -60,8 +80,10 @@ export function resumirPorRegra(texto: string): Resumo {
   else if (/esta bem|tudo certo/.test(t)) situacao = 'ok';
 
   let pessoas_no_local: number | null = null;
-  if (naoEncontrado) pessoas_no_local = 0;
-  else if (/\b(ela|ele|dona|seu|senhora|senhor)\b/.test(t))
+  if (naoEncontrado) {
+    if (/ninguem em casa|casa vazia|nao encontrei ninguem/.test(t))
+      pessoas_no_local = 0;
+  } else if (/\b(ela|ele|dona|seu|senhora|senhor)\b/.test(t))
     pessoas_no_local = 1;
 
   const primeiraFrase = texto.split(/[.!?]/)[0]?.trim() ?? '';

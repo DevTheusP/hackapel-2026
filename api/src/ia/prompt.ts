@@ -11,8 +11,8 @@ situacao:
 - ok: a pessoa foi encontrada e não precisa de nada.
 - precisa_ajuda: a pessoa está no local e precisa de pelo menos uma coisa.
 - removido: a pessoa já saiu do local (levada pela equipe, para abrigo, hospital ou casa de parente). Continua removido mesmo se precisar de algo.
-- nao_encontrado: ninguém atendeu, o endereço não existe, ou não dá para confirmar onde a pessoa está.
-- null: o relato não permite saber.
+- nao_encontrado: o relato descreve uma tentativa de visita sem contato, como porta fechada, ninguém atendeu ou endereço não localizado.
+- null: relato vago, incompleto ou sobre outro assunto. Sem informação da visita, use também pessoas_no_local null. Não suponha que alguém tentou contato ou que a casa estava vazia.
 
 pessoas_no_local: quantas pessoas estão na casa agora.
 - Uma pessoa citada (dona, seu, ela, ele, a senhora) conta 1; "o casal" ou "ela e o marido" contam 2.
@@ -53,6 +53,16 @@ export const EXEMPLOS: [string, Resumo][] = [
       necessidades: ['energia'],
       urgencia_mencionada: false,
       resumo: 'Família de quatro pessoas bem, só sem luz.',
+    },
+  ],
+  [
+    'A Lua é o único satélite natural da Terra.',
+    {
+      situacao: null,
+      pessoas_no_local: null,
+      necessidades: [],
+      urgencia_mencionada: false,
+      resumo: 'A fala não informa a situação da pessoa.',
     },
   ],
   [
