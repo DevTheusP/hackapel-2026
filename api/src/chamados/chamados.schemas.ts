@@ -103,7 +103,8 @@ export type ManterAtivo = z.infer<typeof manterAtivoSchema>;
 export const ligarPessoaSchema = z.object({
   vulneravel_id: idSchema.nullable(),
 });
-export const refazerBuscaSchema = z.object({ raio_m: raioSchema });
+// Bairro e zona ignoram o raio; ponto e rua usam o do chamado quando não vem
+export const refazerBuscaSchema = z.object({ raio_m: raioSchema.nullish() });
 export const interesseSchema = z.object({ interesse: z.boolean() });
 export const ninguemAtendeuSchema = z.object({
   id: z.uuid(),

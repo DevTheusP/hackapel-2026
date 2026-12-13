@@ -99,7 +99,7 @@ Resposta **202**: `{"chamado_id": 12, "busca_ativa_criados": 5, "busca_ativa_exi
 | `POST /chamados/{id}/ninguem-atendeu` | `{id: uuid, criado_em}`. A pessoa **continua ativa**: entra o comentário "Ninguém atendeu... Fazer nova visita" e `sugestao_ia` de inconclusivo |
 | `POST /relatos/{id}/upload` | passo 1: `{chamado_id, content_type: "video/mp4", bytes, segundos}` → `{url, chave}` |
 | `PUT <url>` | passo 2: o arquivo, com `Content-Type: video/mp4`. URL assinada, vale 15 min. Se começar com `/`, é relativa ao endereço da API (modo disco) |
-| `POST /relatos` | passo 3: `{id, chamado_id, criado_em, lat, lon, texto (≤ 500), video_chave, video_segundos}` → **202** `{id, status}`. Precisa de texto ou vídeo. 409 se o vídeo não chegou |
+| `POST /relatos` | passo 3: `{id, chamado_id, criado_em, lat, lon, texto (≤ 500), video_chave, video_segundos}` → **202** `{id, status}`. Precisa de texto ou vídeo. 409 se o vídeo não chegou ou se o `id` é de relato de outra pessoa (o `detail` diz qual) |
 
 Vídeo: 1 por relato, até **60 s** e **10 MB**, MP4. Repetir o mesmo `id` não duplica.
 
@@ -113,7 +113,7 @@ Vídeo: 1 por relato, até **60 s** e **10 MB**, MP4. Repetir o mesmo `id` não 
 | `POST /chamados/{id}/concluir` | `{status, conclusao_observacao}` |
 | `POST /chamados/{id}/manter-ativo` | `{comentario}` (o painel preenche com o motivo da IA; editável). O chamado segue `em_andamento`, sem duplicar, e o comentário entra no histórico |
 | `GET /ia/concordancia` | `{decisoes, concordou, taxa_concordancia, motivos_editados, sugeridas_pela_ia, sugeridas_pela_regra}` |
-| `POST /chamados/{id}/aprovar` · `/busca-ativa` | envia as buscas aguardando aprovação · busca de novo com `{raio_m}` |
+| `POST /chamados/{id}/aprovar` · `/busca-ativa` | envia as buscas aguardando aprovação · busca de novo com `{raio_m}` (opcional; bairro e zona ignoram o raio). Quem já teve busca deste chamado, aberta ou concluída, não ganha outra |
 | `GET /voluntarios?status=` · `GET /voluntarios/{id}` | lista e ficha |
 | `PATCH /voluntarios/{id}` · `POST /voluntarios/{id}/desativar` | aprovar ou rejeitar (`motivo_rejeicao`) · apagar dados a pedido |
 | `GET /vulneraveis?busca=&zona_id=&status=` · `GET /vulneraveis/{id}` | `busca` procura nome e protocolo |
@@ -140,13 +140,13 @@ A IA **organiza** o relato e **sugere a decisão** do chamado. Não prioriza e n
 ```
 - **Quando roda:** em segundo plano, depois do 202. A imagem do vídeo não passa por IA, só a fala.
 - **Transcrição** (`TRANSCRICAO=whisper`): ffmpeg tira o áudio e o Whisper `small` transcreve, tudo local. Desligada ou com erro: `falhou`, e a Defesa Civil assiste ao vídeo.
-- **Resumo** (`AI_MODE=ollama`): Qwen3 (Apache-2.0) com saída validada por Zod, 20 s de limite. Se falhar, regras por palavra-chave (`fallback`).
+- **Resumo** (`AI_MODE=ollama`): Qwen3 (Apache-2.0) com saída validada por Zod, limite de `OLLAMA_TIMEOUT_MS` (45 s). Se falhar, regras por palavra-chave (`fallback`).
 - **Qualidade medida:** `geral/docs/avaliacao-ia.md`. O acerto da transcrição ainda não foi medido.
-- **Sugestão de decisão** (`api/src/ia/decisao.ts`, 13/12): depois de cada vídeo processado, `{"decisao": "concluido_sucesso" | "concluido_inconclusivo" | "manter_em_andamento", "motivo": "..."}`. Segunda chamada ao Qwen com o relato + o resumo; as últimas 5 correções da Defesa Civil (`{texto, decisao, motivo?}`) entram como exemplo. Com urgência, nunca sugere concluir. Fallback por regra a partir do resumo: urgência ou necessidade → manter; `ok`/`removido` → sucesso; `nao_encontrado` ou `null` → inconclusivo (nova visita, a pessoa continua no mapa). Roda depois do resumo, na fila da IA, com a **memória do chamado** (comentários e resumos dos relatos anteriores). Fica em `relato.sugestao` e em `chamado.sugestao_ia` (`{decisao, motivo, origem, relato_id, criado_em}`, `null` depois da decisão); o detalhe do chamado traz `comentarios` (`{autor: defesa_civil | sistema, texto, criado_em}`). Relato com urgência que chega depois da conclusão reabre o chamado. Cada decisão da Defesa Civil com sugestão pendente grava `decisao_ia` (sugestão × decisão final; `concordou` compara concluir com sucesso × manter aberto; `motivo_editado` quando o comentário não contém o motivo da IA). Detalhes: `geral/docs/pitch/ia-decisao-e-busca-ativa.md`.
+- **Sugestão de decisão** (`api/src/ia/decisao.ts`, 13/12): depois de cada vídeo processado, `{"decisao": "concluido_sucesso" | "concluido_inconclusivo" | "manter_em_andamento", "motivo": "..."}`. Segunda chamada ao Qwen com o relato + o resumo; as últimas 5 correções da Defesa Civil (`{texto, decisao, motivo?}`) entram como exemplo. Com urgência, nunca sugere concluir; quando a trava de coerência troca a resposta do modelo pela regra, a origem é `fallback`. Relato sem texto que a IA consiga ler (vídeo sem transcrição) zera `chamado.sugestao_ia`. Fallback por regra a partir do resumo: urgência ou necessidade → manter; `ok`/`removido` → sucesso; `nao_encontrado` ou `null` → inconclusivo (nova visita, a pessoa continua no mapa). Roda depois do resumo, na fila da IA, com a **memória do chamado** (comentários e resumos dos relatos anteriores). Fica em `relato.sugestao` e em `chamado.sugestao_ia` (`{decisao, motivo, origem, relato_id, criado_em}`, `null` depois da decisão); o detalhe do chamado traz `comentarios` (`{autor: defesa_civil | sistema, texto, criado_em}`). Relato com urgência que chega depois da conclusão reabre o chamado. Cada decisão da Defesa Civil com sugestão pendente grava `decisao_ia` (sugestão × decisão final; `concordou` compara concluir com sucesso × manter aberto; `motivo_editado` quando o comentário não contém o motivo da IA). Detalhes: `geral/docs/pitch/ia-decisao-e-busca-ativa.md`.
 
 ## Alertas
 - INMET `https://apiprevmet3.inmet.gov.br/avisos/ativos`, filtrando o geocode `4314407` (Pelotas). Citar a fonte.
-- Nível do canal: FURG / Portos RS. Limite de 5 s por fonte, cache de 5 min. Fonte fora do ar vira `indisponivel`.
+- Nível do canal: FURG / Portos RS. Limite de 8 s por fonte, cache de 5 min. Fonte fora do ar vira `indisponivel`.
 
 ## Portas e variáveis
 | Serviço | Porta |

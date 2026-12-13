@@ -17,6 +17,8 @@ import {
   Chamado,
   Interesse,
   SemAtendimento,
+  Comentario,
+  DecisaoIa,
 } from '../chamados/chamado.entity.js';
 import { idSchema, latSchema, lonSchema } from '../comum/comum.js';
 import { Arquivo, Relato } from '../relatos/relato.entity.js';
@@ -113,6 +115,8 @@ export class VulneraveisController {
       BuscaOrigem,
       Interesse,
       SemAtendimento,
+      Comentario,
+      DecisaoIa,
       Relato,
       Arquivo,
     ]),

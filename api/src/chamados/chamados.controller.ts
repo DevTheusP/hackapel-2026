@@ -103,7 +103,8 @@ export class ChamadosController {
   @HttpCode(200)
   refazer(
     @Param('id', { schema: idSchema }) id: number,
-    @Body({ schema: refazerBuscaSchema }) { raio_m }: { raio_m: number },
+    @Body({ schema: refazerBuscaSchema })
+    { raio_m }: { raio_m?: number | null },
   ) {
     return this.chamados.refazerBusca(id, raio_m);
   }

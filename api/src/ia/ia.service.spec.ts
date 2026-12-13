@@ -206,18 +206,20 @@ describe('IaService.sugerirDecisao', () => {
         decisao: 'concluido_sucesso',
         motivo: 'A pessoa foi encontrada e não precisa de nada.',
       },
-      origem: 'ia',
+      // Quem decidiu foi a regra: não conta como acerto da IA na concordância
+      origem: 'fallback',
     });
   });
 
   it('com urgência nunca sugere concluir, mesmo se o modelo disser', async () => {
     vi.stubEnv('AI_MODE', 'ollama');
     ollamaResponde({ decisao: 'concluido_sucesso', motivo: 'Tudo certo.' });
-    const { sugestao } = await ia.sugerirDecisao('Ela desmaiou', {
+    const { sugestao, origem } = await ia.sugerirDecisao('Ela desmaiou', {
       ...resumo,
       urgencia_mencionada: true,
     });
     expect(sugestao.decisao).toBe('manter_em_andamento');
+    expect(origem).toBe('fallback');
   });
 
   it('cai na regra quando o Ollama devolve algo fora do formato', async () => {

@@ -104,8 +104,11 @@ export class IaService implements OnApplicationBootstrap {
           sugestaoSchema,
         );
         // Rede de segurança: a sugestão não pode contradizer o resumo (ver contradizResumo).
-        if (contradizResumo(resumo, sugestao))
-          return { sugestao: decidirPorRegra(resumo), origem: 'ia' };
+        // Quem decidiu foi a regra, então a origem é fallback (não infla o acerto da IA).
+        if (contradizResumo(resumo, sugestao)) {
+          this.logger.warn('Sugestão da IA contradiz o resumo: usando a regra');
+          return { sugestao: decidirPorRegra(resumo), origem: 'fallback' };
+        }
         return { sugestao, origem: 'ia' };
       } catch (erro) {
         this.logger.warn(

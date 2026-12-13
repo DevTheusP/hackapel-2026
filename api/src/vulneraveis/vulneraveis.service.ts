@@ -6,6 +6,8 @@ import { STORAGE, type Storage } from '../arquivos/storage.js';
 import {
   BuscaOrigem,
   Chamado,
+  Comentario,
+  DecisaoIa,
   Interesse,
   SemAtendimento,
 } from '../chamados/chamado.entity.js';
@@ -34,6 +36,10 @@ export class VulneraveisService {
     private readonly semAtendimento: Repository<SemAtendimento>,
     @InjectRepository(Relato) private readonly relatos: Repository<Relato>,
     @InjectRepository(Arquivo) private readonly arquivos: Repository<Arquivo>,
+    @InjectRepository(Comentario)
+    private readonly comentarios: Repository<Comentario>,
+    @InjectRepository(DecisaoIa)
+    private readonly decisoes: Repository<DecisaoIa>,
     @Inject(STORAGE) private readonly storage: Storage,
     private readonly voluntarios: VoluntariosService,
     private readonly geo: GeoService,
@@ -141,6 +147,9 @@ export class VulneraveisService {
     await this.relatos.delete({ chamado_id: In(ids) });
     await this.interesses.delete({ chamado_id: In(ids) });
     await this.semAtendimento.delete({ chamado_id: In(ids) });
+    // Comentários e decisões guardam a transcrição e o motivo: saem junto (exclusão definitiva)
+    await this.comentarios.delete({ chamado_id: In(ids) });
+    await this.decisoes.delete({ chamado_id: In(ids) });
     await this.origens.delete({ busca_id: In(ids) });
     await this.chamados.delete({ id: In(ids) });
     await this.chamados.update({ vulneravel_id: id }, { vulneravel_id: null });

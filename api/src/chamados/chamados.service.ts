@@ -217,9 +217,24 @@ export class ChamadosService {
     if (!area) return { criados: 0, existentes: 0 };
 
     const ativos = await this.vulneraveis.findBy({ status: 'ativo' });
+    // "Buscar de novo": quem já teve busca deste chamado (aberta ou concluída) não ganha outra
+    const jaLigadas = await this.origens.findBy({ origem_id: origem.id });
+    const jaBuscadas = new Set(
+      jaLigadas.length
+        ? (
+            await this.chamados.find({
+              select: { id: true, vulneravel_id: true },
+              where: { id: In(jaLigadas.map((l) => l.busca_id)) },
+            })
+          ).map((c) => c.vulneravel_id)
+        : [],
+    );
     const pessoas = ativos.filter(
       // A pessoa ligada ao próprio chamado já vai ser visitada por ele
-      (v) => v.id !== origem.vulneravel_id && area.contem(v.lat, v.lon),
+      (v) =>
+        v.id !== origem.vulneravel_id &&
+        !jaBuscadas.has(v.id) &&
+        area.contem(v.lat, v.lon),
     );
     if (!pessoas.length) return { criados: 0, existentes: 0 };
 
@@ -266,15 +281,21 @@ export class ChamadosService {
     return { criados: criados.length, existentes: existentes.length };
   }
 
-  async refazerBusca(id: number, raio_m: number) {
+  async refazerBusca(id: number, raio_m?: number | null) {
     await this.fila.executar(async () => {
       const chamado = await this.exigir(id);
-      if (chamado.local_tipo !== 'ponto' && chamado.local_tipo !== 'rua')
-        throw new ConflictException(
-          'Só dá para mudar o raio de chamado com ponto ou rua',
-        );
+      if (!chamado.local_tipo)
+        throw new ConflictException('Este chamado não tem local para buscar');
       if (!ABERTOS.includes(chamado.status))
         throw new ConflictException('Este chamado já foi concluído');
+      const { busca_ativa_automatica, busca_ativa_raio_m } =
+        await this.configuracao.ler();
+      // Bairro e zona usam o polígono: o raio não muda nada, só procura quem entrou depois
+      if (chamado.local_tipo === 'bairro' || chamado.local_tipo === 'zona') {
+        await this.buscaAtiva(chamado, busca_ativa_automatica);
+        return;
+      }
+      raio_m ??= chamado.raio_m ?? busca_ativa_raio_m;
       const local = this.geo.resolver(
         chamado.local_tipo === 'ponto'
           ? { lat: chamado.lat, lon: chamado.lon }
@@ -286,7 +307,6 @@ export class ChamadosService {
         { id },
         { raio_m, area_geojson: local.area as object },
       );
-      const { busca_ativa_automatica } = await this.configuracao.ler();
       await this.buscaAtiva({ ...chamado, raio_m }, busca_ativa_automatica);
     });
     return this.detalhe(id);
@@ -427,7 +447,7 @@ export class ChamadosService {
             ]
           : [];
       }),
-      comentarios,
+      comentarios: await this.comNomes(comentarios),
       relatos: await Promise.all(
         relatos.map(async (r) => {
           const video = arquivos.find((a) => a.relato_id === r.id);
@@ -504,6 +524,31 @@ export class ChamadosService {
       );
   }
 
+  /** Troca {voluntario:ID} pelo nome atual ("Voluntário inativo" depois que ele sai). */
+  private async comNomes(comentarios: Comentario[]): Promise<Comentario[]> {
+    const marca = /\{voluntario:(\d+)\}/g;
+    const ids = comentarios.flatMap((c) =>
+      [...c.texto.matchAll(marca)].map((m) => Number(m[1])),
+    );
+    if (!ids.length) return comentarios;
+    const nomes = await this.nomes.nomes(ids);
+    return comentarios.map((c) => ({
+      ...c,
+      texto: c.texto.replace(
+        marca,
+        (_, id: string) => nomes.get(Number(id)) ?? 'um voluntário',
+      ),
+    }));
+  }
+
+  /** Chegou relato que a IA não conseguiu ler (vídeo sem transcrição): a sugestão anterior sai. */
+  async limparSugestao(chamado_id: number) {
+    await this.chamados.update(
+      { id: chamado_id, status: In(ABERTOS) },
+      { sugestao_ia: null },
+    );
+  }
+
   /** Memória do chamado para a IA: comentários e relatos anteriores, do mais antigo ao mais novo. */
   async historicoParaIa(
     chamado_id: number,
@@ -522,7 +567,7 @@ export class ChamadosService {
           ? [{ quando: r.criado_em, texto: `Relato: ${r.resumo.resumo}` }]
           : [],
       ),
-      ...comentarios.map((c) => ({
+      ...(await this.comNomes(comentarios)).map((c) => ({
         quando: c.criado_em,
         texto: `Comentário: ${c.texto}`,
       })),
@@ -771,11 +816,11 @@ export class ChamadosService {
     // Vira sugestão de inconclusivo e pede nova visita; só a Defesa Civil inativa.
     if (ABERTOS.includes(chamado.status)) {
       await this.iniciar(chamado_id);
-      const nome = (await this.nomes.nomes([voluntario_id])).get(voluntario_id);
+      // O nome não fica gravado: é resolvido na leitura (some quando o voluntário sai)
       await this.comentar(
         chamado_id,
         'sistema',
-        `Ninguém atendeu na visita de ${nome ?? 'um voluntário'}. Fazer nova visita.`,
+        `Ninguém atendeu na visita de {voluntario:${voluntario_id}}. Fazer nova visita.`,
       );
       await this.chamados.update(
         { id: chamado_id, status: In(ABERTOS) },
@@ -810,10 +855,18 @@ export class ChamadosService {
       { id, status: 'aguardando_atendimento' },
       { status: 'em_andamento' },
     );
+    // Todo chamado que gerou ou se ligou a esta busca entra em andamento, não só o primeiro
     const chamado = await this.chamados.findOneBy({ id });
-    if (chamado?.chamado_origem_id)
+    const ligados = await this.origens.findBy({ busca_id: id });
+    const origem_ids = [
+      ...new Set([
+        ...(chamado?.chamado_origem_id ? [chamado.chamado_origem_id] : []),
+        ...ligados.map((o) => o.origem_id),
+      ]),
+    ];
+    if (origem_ids.length)
       await this.chamados.update(
-        { id: chamado.chamado_origem_id, status: 'aguardando_atendimento' },
+        { id: In(origem_ids), status: 'aguardando_atendimento' },
         { status: 'em_andamento' },
       );
   }
