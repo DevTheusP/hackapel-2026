@@ -60,9 +60,11 @@ export default function App() {
 }
 
 const MENU = [
-  ['voluntarios', 'Voluntários'],
-  ['alertas', 'Alertas'],
   ['chamados', 'Chamados'],
+  ['voluntarios', 'Voluntários'],
+  ['pessoas', 'Pessoas'],
+  ['mapa', 'Mapa'],
+  ['alertas', 'Alertas'],
 ] as const
 
 function Painel() {
@@ -72,41 +74,88 @@ function Painel() {
     window.addEventListener('sessao-encerrada', sair)
     return () => window.removeEventListener('sessao-encerrada', sair)
   }, [])
-  const { dados: pendentes } = useDados<Voluntario[]>(
+  const { dados: pendentes, recarregar: recarregarPendentes } = useDados<Voluntario[]>(
     logado ? '/voluntarios?status=pendente' : null,
     5000,
   )
+  useEffect(() => {
+    if (!logado) return
+    const atualizar = () => void recarregarPendentes()
+    window.addEventListener('voluntarios-atualizados', atualizar)
+    return () => window.removeEventListener('voluntarios-atualizados', atualizar)
+  }, [logado, recarregarPendentes])
   if (!logado) return <Navigate to="/login" replace />
 
   return (
     <div className="painel">
-      <nav aria-label="Painel">
-        <details className="menu-painel" onBlur={e => {
-          if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
-        }} onKeyDown={e => {
-          if (e.key === 'Escape') e.currentTarget.open = false
-        }}>
+      <nav
+        aria-label="Painel"
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: '4px 26px',
+        }}
+      >
+        <details
+          className="menu-painel"
+          style={{ marginRight: 10, paddingBlock: 12 }}
+          onBlur={e => {
+            if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
+          }}
+          onKeyDown={e => {
+            if (e.key === 'Escape') e.currentTarget.open = false
+          }}
+        >
           <summary title="Mais opções do painel">
             <img src={simbolo} alt="" width="50" height="46" />
             <span>Defesa Civil<small>Pelotas &nbsp;/&nbsp; RS</small></span>
           </summary>
           <div onClick={e => e.currentTarget.closest('details')?.removeAttribute('open')}>
-            <Link to="mapa">Mapa</Link>
-            <Link to="pessoas">Pessoas vulneráveis</Link>
             <Link to="integracoes">Integrações</Link>
             <Link to="configuracoes">Configurações</Link>
             <button type="button" onClick={encerrarSessao}>Sair</button>
           </div>
         </details>
         {MENU.map(([rota, texto]) => (
-          <NavLink key={rota} to={rota}>
+          <NavLink
+            key={rota}
+            to={rota}
+            style={{ alignSelf: 'stretch', minHeight: 54, whiteSpace: 'nowrap' }}
+          >
             {texto}
             {rota === 'voluntarios' && pendentes?.length ? (
-              <span className="oculto" aria-label={`${pendentes.length} aguardando`}>{pendentes.length}</span>
+              <span
+                aria-label={`${pendentes.length} aguardando`}
+                title={`${pendentes.length} aguardando aprovação`}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  minWidth: 22,
+                  height: 22,
+                  padding: '0 7px',
+                  marginLeft: 8,
+                  borderRadius: 99,
+                  background: '#ff7f00',
+                  color: '#19011a',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  lineHeight: 1,
+                }}
+              >
+                {pendentes.length}
+              </span>
             ) : null}
           </NavLink>
         ))}
-        <Link className="fim" to="/">Página pública</Link>
+        <Link
+          className="fim"
+          to="/"
+          style={{ marginLeft: 'auto', marginRight: 0, alignSelf: 'stretch', minHeight: 54, whiteSpace: 'nowrap' }}
+        >
+          Página pública
+        </Link>
       </nav>
       <main>
         <Outlet />

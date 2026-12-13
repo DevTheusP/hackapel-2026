@@ -1,101 +1,333 @@
 import { useState } from 'react'
 import { api } from '../api/cliente.ts'
 import type { StatusVoluntario, Voluntario } from '../api/tipos.ts'
-import { data } from '../comum/textos.ts'
+import { data, plural } from '../comum/textos.ts'
 import { Campo, Erro, Espera, Modal, Topo, Vazio } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 
 type Acao = { tipo: 'rejeitar' | 'desativar' | 'ficha'; v: Voluntario }
-const situacoes = { pendente: 'Pendente', aprovado: 'Aprovado', rejeitado: 'Recusado', inativo: 'Inativo' }
-const filtros = { pendente: 'Pendentes', aprovado: 'Aprovados', rejeitado: 'Recusados' }
+
+const SITUACOES: Record<StatusVoluntario, string> = {
+  pendente: 'Pendente',
+  aprovado: 'Aprovado',
+  rejeitado: 'Recusado',
+  inativo: 'Inativo',
+}
+
+const ORDEM_STATUS: Record<StatusVoluntario, number> = {
+  pendente: 0,
+  aprovado: 1,
+  rejeitado: 2,
+  inativo: 3,
+}
 
 export default function Voluntarios() {
-  const [aba, setAba] = useState<StatusVoluntario | null>(null)
+  const [situacao, setSituacao] = useState<StatusVoluntario | ''>('')
   const [busca, setBusca] = useState('')
   const [zona, setZona] = useState('')
   const [cadastro, setCadastro] = useState(false)
+  const [aviso, setAviso] = useState<string | null>(null)
+  const [enviandoId, setEnviandoId] = useState<number | null>(null)
   const { dados: todos, erro, recarregar } = useDados<Voluntario[]>('/voluntarios', 5000)
   const [modal, setModal] = useState<Acao | null>(null)
   const acao = useAcao()
-  const agir = (rota: string, metodo: 'PATCH' | 'POST', corpo?: unknown) =>
-    acao.executar(async () => {
-      await api(`/voluntarios/${rota}`, metodo, corpo)
-      await recarregar()
-    })
-  const zonas = [...new Set(todos?.map(v => v.zona_nome).filter(z => z != null))].sort()
-  const lista = todos?.filter(v =>
-    (!aba || v.status === aba) && (!zona || v.zona_nome === zona) &&
-    (v.nome ?? '').toLocaleLowerCase().includes(busca.trim().toLocaleLowerCase()),
-  )
+
+  const agir = (id: number, rota: string, metodo: 'PATCH' | 'POST', corpo?: unknown, mensagem?: string) => {
+    setEnviandoId(id)
+    setAviso(null)
+    return acao
+      .executar(async () => {
+        await api(`/voluntarios/${rota}`, metodo, corpo)
+        await recarregar()
+        window.dispatchEvent(new Event('voluntarios-atualizados'))
+        if (mensagem) setAviso(mensagem)
+      })
+      .finally(() => setEnviandoId(null))
+  }
+
+  const contagem: Record<StatusVoluntario, number> = {
+    pendente: 0,
+    aprovado: 0,
+    rejeitado: 0,
+    inativo: 0,
+  }
+  for (const v of todos ?? []) contagem[v.status]++
+
+  const zonas = [...new Set(todos?.map((v) => v.zona_nome).filter((z): z is string => z != null))].sort()
+  const termo = busca.trim().toLocaleLowerCase()
+  const lista = todos
+    ?.filter(
+      (v) =>
+        (!situacao || v.status === situacao) &&
+        (!zona || v.zona_nome === zona) &&
+        (!termo ||
+          (v.nome ?? '').toLocaleLowerCase().includes(termo) ||
+          (v.contato ?? '').toLocaleLowerCase().includes(termo)),
+    )
+    .sort((a, b) => ORDEM_STATUS[a.status] - ORDEM_STATUS[b.status] || a.id - b.id)
+
+  const temFiltro = Boolean(busca.trim() || situacao || zona)
   const ficha = modal?.tipo === 'ficha' ? modal.v : null
 
   return (
     <>
       <Topo titulo="Voluntários">
-        <button className="bt adicionar" onClick={() => setCadastro(true)}>Cadastrar voluntário</button>
+        <button className="bt adicionar" onClick={() => setCadastro(true)}>
+          Cadastrar voluntário
+        </button>
       </Topo>
-      <section className="quadro voluntarios">
-        <div className="filtro-voluntarios">
-          <input type="search" placeholder="Buscar por nome" aria-label="Buscar por nome"
-            value={busca} onChange={e => setBusca(e.target.value)} />
-          <select aria-label="Zona" value={zona} onChange={e => setZona(e.target.value)}>
-            <option value="">Todas as zonas</option>
-            {zonas.map(z => <option key={z}>{z}</option>)}
+      {contagem.pendente > 0 && (
+        <p className="sec" style={{ marginTop: -18 }}>
+          {plural(contagem.pendente, 'inscrição aguardando', 'inscrições aguardando')} aprovação no topo da lista.
+        </p>
+      )}
+      <div className="filtros" role="search" aria-label="Filtrar voluntários">
+        <Campo rotulo="Buscar por nome">
+          <input
+            type="search"
+            placeholder="Nome ou contato…"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        </Campo>
+        <Campo rotulo="Situação">
+          <select value={situacao} onChange={(e) => setSituacao(e.target.value as StatusVoluntario | '')}>
+            <option value="">Todas ({todos?.length ?? 0})</option>
+            <option value="pendente">Pendentes ({contagem.pendente})</option>
+            <option value="aprovado">Aprovados ({contagem.aprovado})</option>
+            <option value="rejeitado">Recusados ({contagem.rejeitado})</option>
+            <option value="inativo">Inativos ({contagem.inativo})</option>
           </select>
-          {(Object.keys(filtros) as (keyof typeof filtros)[]).map(s => (
-            <button className="bt sec2" key={s} aria-pressed={aba === s}
-              onClick={() => setAba(aba === s ? null : s)}>{filtros[s]}</button>
-          ))}
-        </div>
-        {!lista ? <Espera erro={erro} /> : lista.length === 0 ? <Vazio>Ninguém aqui.</Vazio> : (
+        </Campo>
+        <Campo rotulo="Zona">
+          <select value={zona} onChange={(e) => setZona(e.target.value)}>
+            <option value="">Todas as zonas</option>
+            {zonas.map((z) => (
+              <option key={z} value={z}>
+                {z}
+              </option>
+            ))}
+          </select>
+        </Campo>
+        {temFiltro && (
+          <button
+            type="button"
+            className="bt sec2"
+            onClick={() => {
+              setBusca('')
+              setSituacao('')
+              setZona('')
+            }}
+          >
+            Limpar filtros
+          </button>
+        )}
+      </div>
+      {!modal && <Erro>{acao.erro}</Erro>}
+      {aviso && (
+        <p role="status" className="sec" style={{ color: 'var(--verde)', fontWeight: 700 }}>
+          {aviso}
+        </p>
+      )}
+      <section className="quadro voluntarios" style={{ marginTop: 0 }}>
+        {!lista ? (
+          <Espera erro={erro} />
+        ) : lista.length === 0 ? (
+          <Vazio>Ninguém aqui.</Vazio>
+        ) : (
           <table>
-            <thead><tr><th>Nome</th><th>Zona</th><th>Origem</th><th>Situação</th></tr></thead>
+            <thead>
+              <tr>
+                <th style={{ width: '32%' }}>Nome</th>
+                <th style={{ width: '19%' }}>Zona</th>
+                <th style={{ width: '17%' }}>Situação</th>
+                <th style={{ width: '32%', paddingLeft: 16 }}>Ações</th>
+              </tr>
+            </thead>
             <tbody>
-              {lista.map(v => (
-                <tr key={v.id} className="clicavel" onClick={() => setModal({tipo: 'ficha', v})}>
-                  <td>
-                    <button className="nome-voluntario">
-                      <span aria-hidden="true">{v.nome?.split(' ').slice(0,2).map(p => p[0]).join('').toUpperCase() || '—'}</span>
-                      {v.nome ?? `Voluntário inativo nº ${v.id}`}
-                    </button>
-                  </td>
-                  <td>{v.zona_nome ?? 'Fora das zonas'}</td>
-                  <td>Aplicativo</td>
-                  <td><span className={`situacao ${v.status}`}>{situacoes[v.status]}</span></td>
-                </tr>
-              ))}
+              {lista.map((v) => {
+                const pendente = v.status === 'pendente'
+                const ocupada = acao.enviando && enviandoId === v.id
+                const nome = v.nome ?? `Voluntário inativo nº ${v.id}`
+                return (
+                  <tr
+                    key={v.id}
+                    className="clicavel"
+                    style={pendente ? { background: '#fffaf2' } : undefined}
+                    onClick={() => setModal({ tipo: 'ficha', v })}
+                  >
+                    <td style={{ paddingBlock: 12 }}>
+                      <button
+                        type="button"
+                        className="nome-voluntario"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setModal({ tipo: 'ficha', v })
+                        }}
+                      >
+                        <span aria-hidden="true">
+                          {v.nome
+                            ?.split(' ')
+                            .slice(0, 2)
+                            .map((p) => p[0])
+                            .join('')
+                            .toUpperCase() || '—'}
+                        </span>
+                        {nome}
+                      </button>
+                      {v.contato && (
+                        <div className="sec" style={{ paddingLeft: 51, fontSize: 13 }}>
+                          {v.contato}
+                        </div>
+                      )}
+                    </td>
+                    <td>{v.zona_nome ?? 'Fora das zonas'}</td>
+                    <td>
+                      <span className={`situacao ${v.status}`}>{SITUACOES[v.status]}</span>
+                    </td>
+                    <td style={{ paddingLeft: 16 }}>
+                      {pendente ? (
+                        <div className="lin" style={{ gap: 8 }}>
+                          <button
+                            type="button"
+                            className="bt peq"
+                            disabled={acao.enviando}
+                            style={{
+                              background: 'var(--acao)',
+                              color: 'var(--tinta)',
+                              minHeight: 38,
+                              padding: '6px 16px',
+                              fontSize: 15,
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              void agir(
+                                v.id,
+                                String(v.id),
+                                'PATCH',
+                                { status: 'aprovado' },
+                                `${nome} aprovado no painel.`,
+                              )
+                            }}
+                          >
+                            {ocupada ? 'Aprovando…' : 'Aprovar'}
+                          </button>
+                          <button
+                            type="button"
+                            className="bt sec2 peq"
+                            disabled={acao.enviando}
+                            style={{ minHeight: 38, padding: '6px 14px', fontSize: 15 }}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setModal({ tipo: 'rejeitar', v })
+                            }}
+                          >
+                            Recusar
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="liso"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setModal({ tipo: 'ficha', v })
+                          }}
+                        >
+                          Ver ficha
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         )}
       </section>
       {cadastro && (
         <Modal titulo="Cadastrar voluntário" aoFechar={() => setCadastro(false)}>
-          <p>O voluntário faz o cadastro no aplicativo, informa a localização e aceita os termos. A inscrição aparece em Pendentes para revisão.</p>
-          <button className="bt" onClick={() => { setCadastro(false); setAba('pendente'); setBusca(''); setZona('') }}>Ver pendentes</button>
-          <button className="bt sec2" onClick={() => setCadastro(false)}>Fechar</button>
+          <p>
+            O voluntário faz o cadastro no aplicativo, informa a localização e aceita os termos. A inscrição
+            aparece em Pendentes para revisão.
+          </p>
+          <div className="lin">
+            <button
+              type="button"
+              className="bt"
+              onClick={() => {
+                setCadastro(false)
+                setSituacao('pendente')
+                setBusca('')
+                setZona('')
+              }}
+            >
+              Ver pendentes
+            </button>
+            <button type="button" className="bt sec2" onClick={() => setCadastro(false)}>
+              Fechar
+            </button>
+          </div>
         </Modal>
       )}
       {ficha && (
         <Modal titulo="Dados do voluntário" aoFechar={() => setModal(null)}>
-          <Campo rotulo="Nome completo"><input readOnly value={ficha.nome ?? 'Inativo'} /></Campo>
-          <Campo rotulo="Contato"><input readOnly value={ficha.contato ?? 'Apagado'} /></Campo>
-          <Campo rotulo="Zona"><input readOnly value={ficha.zona_nome ?? 'Fora das zonas'} /></Campo>
-          <p className="sec">Cadastro em {data(ficha.criado_em)}{ficha.decidido_em && ` · Decisão em ${data(ficha.decidido_em)}`}</p>
+          <Campo rotulo="Nome completo">
+            <input readOnly value={ficha.nome ?? 'Inativo'} />
+          </Campo>
+          <Campo rotulo="Contato">
+            <input readOnly value={ficha.contato ?? 'Apagado'} />
+          </Campo>
+          <Campo rotulo="Zona">
+            <input readOnly value={ficha.zona_nome ?? 'Fora das zonas'} />
+          </Campo>
+          <p className="sec">
+            Cadastro em {data(ficha.criado_em)}
+            {ficha.decidido_em && ` · Decisão em ${data(ficha.decidido_em)}`}
+          </p>
           {ficha.motivo_rejeicao && <p>{ficha.motivo_rejeicao}</p>}
           <Erro>{acao.erro}</Erro>
           <div className="lin">
             {(ficha.status === 'pendente' || ficha.status === 'rejeitado') && (
-              <button className="bt" disabled={acao.enviando} onClick={async () => {
-                if (await agir(String(ficha.id), 'PATCH', { status: 'aprovado' })) setModal(null)
-              }}>Aprovar</button>
+              <button
+                type="button"
+                className="bt"
+                disabled={acao.enviando}
+                onClick={async () => {
+                  const ok = await agir(
+                    ficha.id,
+                    String(ficha.id),
+                    'PATCH',
+                    { status: 'aprovado' },
+                    `${ficha.nome ?? `Voluntário nº ${ficha.id}`} aprovado no painel.`,
+                  )
+                  if (ok) setModal(null)
+                }}
+              >
+                Aprovar
+              </button>
             )}
             {ficha.status === 'pendente' && (
-              <button className="bt sec2" onClick={() => setModal({ tipo: 'rejeitar', v: ficha })}>Recusar</button>
+              <button
+                type="button"
+                className="bt sec2"
+                onClick={() => setModal({ tipo: 'rejeitar', v: ficha })}
+              >
+                Recusar
+              </button>
             )}
             {(ficha.status === 'aprovado' || ficha.status === 'rejeitado') && (
-              <button className="bt sec2" onClick={() => setModal({ tipo: 'desativar', v: ficha })}>Desativar a pedido</button>
+              <button
+                type="button"
+                className="bt sec2"
+                onClick={() => setModal({ tipo: 'desativar', v: ficha })}
+              >
+                Desativar a pedido
+              </button>
             )}
-            <button className="bt sec2" onClick={() => setModal(null)}>Fechar</button>
+            <button type="button" className="bt sec2" onClick={() => setModal(null)}>
+              Fechar
+            </button>
           </div>
         </Modal>
       )}
@@ -103,12 +335,16 @@ export default function Voluntarios() {
         <Rejeitar
           v={modal.v}
           erro={acao.erro}
+          enviando={acao.enviando}
           fechar={() => setModal(null)}
           rejeitar={async (motivo_rejeicao) => {
-            const ok = await agir(String(modal.v.id), 'PATCH', {
-              status: 'rejeitado',
-              motivo_rejeicao,
-            })
+            const ok = await agir(
+              modal.v.id,
+              String(modal.v.id),
+              'PATCH',
+              { status: 'rejeitado', motivo_rejeicao },
+              `Inscrição de ${modal.v.nome ?? `voluntário nº ${modal.v.id}`} recusada.`,
+            )
             if (ok) setModal(null)
           }}
         />
@@ -116,21 +352,29 @@ export default function Voluntarios() {
       {modal?.tipo === 'desativar' && (
         <Modal titulo={`Desativar ${modal.v.nome}?`} aoFechar={() => setModal(null)}>
           <p>
-            Apaga nome, telefone, senha, localização e interesses. Os relatos que a pessoa fez
-            continuam guardados, sem o nome. Não dá para desfazer.
+            Apaga nome, telefone, senha, localização e interesses. Os relatos que a pessoa fez continuam
+            guardados, sem o nome. Não dá para desfazer.
           </p>
           <Erro>{acao.erro}</Erro>
           <div className="lin">
             <button
+              type="button"
               className="bt"
               disabled={acao.enviando}
               onClick={async () => {
-                if (await agir(`${modal.v.id}/desativar`, 'POST')) setModal(null)
+                const ok = await agir(
+                  modal.v.id,
+                  `${modal.v.id}/desativar`,
+                  'POST',
+                  undefined,
+                  'Conta desativada.',
+                )
+                if (ok) setModal(null)
               }}
             >
               Desativar conta
             </button>
-            <button className="bt sec2" onClick={() => setModal(null)}>
+            <button type="button" className="bt sec2" onClick={() => setModal(null)}>
               Voltar
             </button>
           </div>
@@ -143,25 +387,28 @@ export default function Voluntarios() {
 function Rejeitar({
   v,
   erro,
+  enviando,
   rejeitar,
   fechar,
 }: {
   v: Voluntario
   erro: string | null
+  enviando: boolean
   rejeitar: (motivo: string) => Promise<void>
   fechar: () => void
 }) {
   const [motivo, setMotivo] = useState('')
   return (
-    <Modal titulo={`Rejeitar ${v.nome}`} aoFechar={fechar}>
+    <Modal titulo={`Recusar ${v.nome}`} aoFechar={fechar}>
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          void rejeitar(motivo)
+          const limpo = motivo.trim()
+          if (limpo) void rejeitar(limpo)
         }}
       >
         <Campo
-          rotulo="Motivo da rejeição"
+          rotulo="Motivo da recusa"
           ajuda="Aparece para o voluntário no app. Escreva de forma respeitosa."
         >
           <textarea
@@ -175,7 +422,9 @@ function Rejeitar({
         </Campo>
         <Erro>{erro}</Erro>
         <div className="lin">
-          <button className="bt">Rejeitar cadastro</button>
+          <button className="bt" disabled={enviando || !motivo.trim()}>
+            Recusar cadastro
+          </button>
           <button type="button" className="bt sec2" onClick={fechar}>
             Voltar
           </button>
