@@ -941,10 +941,26 @@ export class ChamadosService {
         sem_atendimento: boolean;
         /** Campos fixos do cadastro, para o painel mostrar sempre as mesmas etiquetas. */
         pessoa: PessoaDaPrioridade | null;
+        /**
+         * Hora em que o voluntário tocou em salvar o último registro de visita
+         * (relógio do celular: sem sinal, o envio chega depois, mas a hora é a da visita).
+         */
+        ultima_visita_em: string | null;
       }
     >();
     if (!lista.length) return resultado;
     const ids = lista.map((c) => c.id);
+    const ultimas = new Map<number, string>(
+      (
+        await this.relatos
+          .createQueryBuilder('r')
+          .select('r.chamado_id', 'chamado_id')
+          .addSelect('MAX(r.criado_em)', 'em')
+          .where('r.chamado_id IN (:...ids)', { ids })
+          .groupBy('r.chamado_id')
+          .getRawMany<{ chamado_id: number; em: string }>()
+      ).map((r) => [Number(r.chamado_id), r.em]),
+    );
     const seisHoras = new Date(Date.now() - 6 * 3_600_000).toISOString();
     const [relatos, semResposta, interesses, pessoas, recentes, origens] =
       await Promise.all([
@@ -996,6 +1012,7 @@ export class ChamadosService {
         semResposta.find((x) => x.chamado_id === c.id)?.criado_em ?? null;
       const p = (c.vulneravel_id && pessoa.get(c.vulneravel_id)) || null;
       resultado.set(c.id, {
+        ultima_visita_em: ultimas.get(c.id) ?? null,
         pessoa: p
           ? {
               idade: p.idade,
