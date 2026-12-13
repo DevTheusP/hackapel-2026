@@ -233,34 +233,63 @@ export function numerosConferem(texto: string, i: Insights): boolean {
 
 export const boletimSchema = z.object({ texto: z.string().min(20).max(900) });
 
-/** Prompt do boletim: só os números, linguagem simples, sem recomendações. */
+/**
+ * Fatos que a IA pode usar, já escritos pelo código. Zona sem visita não entra:
+ * modelos pequenos tendem a citar tudo o que veem.
+ */
+export function fatosDoBoletim(i: Insights): string[] {
+  const fatos = [boletimPorRegra(i)];
+  for (const z of i.por_zona.filter((z) => z.visitas))
+    fatos.push(
+      `${z.zona}: ${plural(z.visitas, 'visita', 'visitas')}, ${z.resolvidos} ${z.resolvidos === 1 ? 'resolvida' : 'resolvidas'}, ${z.encaminhados} ${z.encaminhados === 1 ? 'encaminhada' : 'encaminhadas'} à Defesa Civil.`,
+    );
+  for (const c of i.por_categoria.filter((c) => c.visitas))
+    fatos.push(
+      `Evento ${c.categoria}: ${plural(c.visitas, 'visita', 'visitas')}.`,
+    );
+  if (i.horas_ate_visita !== null)
+    fatos.push(
+      `Tempo típico entre o chamado e a visita: ${String(i.horas_ate_visita).replace('.', ',')} horas.`,
+    );
+  return fatos;
+}
+
+/**
+ * O texto da IA só vale se: todo número citado estiver nos fatos e toda zona ou
+ * categoria citada estiver nos fatos (nada de "seguida pela Fragata" sem visita).
+ */
+export function textoConfere(texto: string, i: Insights): boolean {
+  const fatos = fatosDoBoletim(i).join(' ');
+  const numeros = (t: string) =>
+    (t.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => Number(n.replace(',', '.')));
+  const permitidos = new Set(numeros(fatos));
+  if (!numeros(texto).every((n) => permitidos.has(n))) return false;
+  const baixo = (t: string) => t.toLocaleLowerCase('pt-BR');
+  const nomes = [
+    ...i.por_zona.map((z) => z.zona),
+    ...i.por_categoria.map((c) => c.categoria),
+  ];
+  return nomes.every(
+    (n) => !baixo(texto).includes(baixo(n)) || baixo(fatos).includes(baixo(n)),
+  );
+}
+
+/** A IA só reescreve fatos prontos, em linguagem simples, sem acrescentar nada. */
 export function mensagensBoletim(i: Insights) {
-  const dados = {
-    ...i,
-    necessidades: i.necessidades.map((n) => ({
-      ...n,
-      necessidade: NOME_NECESSIDADE[n.necessidade],
-    })),
-    necessidades_por_zona: i.necessidades_por_zona.map((z) => ({
-      zona: z.zona,
-      necessidades: z.necessidades.map((n) => ({
-        ...n,
-        necessidade: NOME_NECESSIDADE[n.necessidade],
-      })),
-    })),
-  };
   return [
     {
       role: 'system',
-      content: `Você escreve o boletim público da Defesa Civil de Pelotas sobre as visitas dos voluntários do NUPDEC a pessoas que não usam celular, depois de eventos climáticos.
-Escreva de 3 a 4 frases curtas, em português simples, para a população.
+      content: `Você reescreve o boletim público da Defesa Civil de Pelotas sobre as visitas de voluntários a pessoas que não usam celular, depois de eventos climáticos.
+Reescreva os FATOS abaixo em 3 ou 4 frases curtas, em português correto e simples, para a população.
 Regras:
-- Use SOMENTE os números do JSON, escritos com algarismos exatamente como aparecem. Não some, não arredonde e não calcule nada.
-- Não cite nomes de pessoas nem endereços. Não dê conselhos nem recomendações. Não invente causas.
-- "encaminhados" são casos que o voluntário não resolveu e passou para a Defesa Civil. "inconclusivos" são visitas em que não deu para ver a pessoa.
-- Fale do resultado das visitas, do que mais faltou nas casas e das zonas com mais visitas.
+- Use só o que está nos fatos. Não acrescente nenhum número, lugar, evento, causa ou conselho.
+- Escreva os números com algarismos, exatamente como nos fatos.
+- Não cite nomes de pessoas nem endereços.
 Responda só com o JSON {"texto": "..."}.`,
     },
-    { role: 'user', content: JSON.stringify(dados) },
+    {
+      role: 'user',
+      content: `FATOS:\n- ${fatosDoBoletim(i).join('\n- ')}`,
+    },
   ];
 }

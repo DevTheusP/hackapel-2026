@@ -3,6 +3,7 @@ import {
   boletimPorRegra,
   calcularInsights,
   numerosConferem,
+  textoConfere,
   type ChamadoParaInsights,
 } from './insights.js';
 
@@ -73,5 +74,21 @@ describe('calcularInsights', () => {
     expect(boletimPorRegra(calcularInsights([], []))).toBe(
       'Ainda não há visitas registradas.',
     );
+  });
+});
+
+describe('textoConfere', () => {
+  const i = calcularInsights(
+    [chamado(1, 'resolvido', 'Centro'), chamado(2, null, 'Fragata')],
+    [],
+  );
+  it('recusa zona sem visita, mesmo sem número errado', () => {
+    expect(
+      textoConfere('O Centro teve 1 visita, seguida pela Fragata.', i),
+    ).toBe(false);
+    expect(textoConfere('O Centro teve 1 visita resolvida.', i)).toBe(true);
+  });
+  it('recusa número que não está nos fatos', () => {
+    expect(textoConfere('Foram 5 visitas no Centro.', i)).toBe(false);
   });
 });

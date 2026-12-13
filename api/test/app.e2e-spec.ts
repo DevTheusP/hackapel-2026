@@ -110,7 +110,6 @@ describe('API (e2e)', () => {
     await chamar('get', '/saude').expect(200, {
       ok: true,
       ia: 'fallback',
-      transcricao: 'indisponivel',
       banco: 'sqlite',
     });
   });
@@ -504,7 +503,9 @@ describe('API (e2e)', () => {
     expect(detalhe.relatos).toHaveLength(1);
     expect(detalhe.relatos[0]).toMatchObject({
       voluntario_nome: 'Carla',
-      origem_transcricao: 'falhou',
+      // Sem IA no vídeo: nada de transcrição; só a regra do texto do voluntário
+      transcricao: null,
+      origem_transcricao: null,
       origem_resumo: 'fallback',
       resumo: { situacao: 'precisa_ajuda', necessidades: ['remedio'] },
     });
@@ -887,16 +888,6 @@ describe('API (e2e)', () => {
         texto: 'ok',
       })
       .expect(404);
-  });
-
-  it('POST /ia/resumir organiza o relato (fallback)', async () => {
-    const res = await chamar('post', '/ia/resumir', admin)
-      .send({ texto: 'Ela está bem, mas está sem o remédio da pressão' })
-      .expect(200);
-    expect(res.body).toMatchObject({
-      origem: 'fallback',
-      resumo: { situacao: 'precisa_ajuda', necessidades: ['remedio'] },
-    });
   });
 
   it('prioridade: acamada em falta de luz na frente, igual no app e no painel', async () => {

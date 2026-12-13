@@ -7,8 +7,7 @@ Vale junto com o `AGENTS.md` da raiz (git, licença MIT/Apache, sem segredo, sem
 - **Banco:** TypeORM. `DB_TYPE=postgres` usa o Postgres do `docker-compose.yml` (`npm run db:up`). `DB_TYPE=sqlite` é o **modo offline**: SQLite em arquivo (`DB_FILE`), sem Docker. Os testes e2e rodam em SQLite em memória.
 - **Validação:** Zod com `@Body({ schema })` / `@Query({ schema })` / `@Param('id', { schema })` e `StandardSchemaValidationPipe` global (entrada inválida = 422).
 - **Erros:** sempre `{"detail": "mensagem em português"}` (`src/filtro-de-erro.ts`).
-- **IA:** `src/ia/`. `AI_MODE=ollama` chama o modelo local (Qwen3 via Ollama, Apache-2.0) e cai no fallback por regras; `AI_MODE=fallback` usa só regras. A IA só organiza o relato, nunca decide nem prioriza. Nunca lança exceção.
-- **Transcrição:** `TRANSCRICAO=whisper` (ffmpeg + `@huggingface/transformers`, Apache-2.0). Sem ela, a Defesa Civil assiste ao vídeo.
+- **IA:** `src/ia/` + `src/transparencia/insights.ts`. Só no boletim público dos chamados finalizados (`GET /transparencia/insights`): o código calcula as estatísticas e o Qwen3 local (Ollama, `OLLAMA_MODELO_BOLETIM`) só reescreve os fatos; o texto só vale se todo número e toda zona citados estiverem nos fatos, senão vale o texto automático. `AI_MODE=fallback` usa só o texto automático. O relato **não** passa por IA: o texto do voluntário vai por regra de palavras-chave e a Defesa Civil assiste ao vídeo. Nunca lança exceção.
 - **Vídeos:** `src/arquivos/`, URL assinada. `ARQUIVOS_DRIVER=disco` (padrão) ou `s3` (SeaweedFS no `docker-compose.yml`).
 - **Login:** token opaco, só o hash no banco. **Toda rota nasce fechada para admin**; abrir com `@Publico()`, `@SoVoluntario()` ou `@ComLogin()`.
 - **Geo:** `src/geo/`, sem biblioteca. Com `DADOS_DIR`, usa zonas, bairros e ruas do GeoPelotas; sem, 4 zonas sintéticas.
@@ -38,7 +37,7 @@ src/integracoes/         webhook e fontes
 src/chamados/            chamados e busca ativa (o coração do produto)
 src/relatos/, arquivos/  relato em vídeo e storage
 src/geo/                 zonas, bairros, ruas e distância
-src/ia/                  transcrição (Whisper) e resumo (Ollama + fallback por regras)
+src/ia/                  boletim público (Ollama) e regra de palavras-chave do relato
 src/alertas/             INMET e nível do canal
 src/transparencia/       números públicos, sem dado pessoal
 src/config/              raio, categorias e versão dos termos

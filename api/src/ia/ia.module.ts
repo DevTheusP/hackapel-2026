@@ -1,11 +1,9 @@
 import { Module } from '@nestjs/common';
-import { IaController } from './ia.controller.js';
 import { IaService } from './ia.service.js';
-import { TranscricaoService } from './transcricao.service.js';
 
+/** IA só nos dados dos chamados finalizados: o boletim público (transparencia/insights). */
 @Module({
-  controllers: [IaController],
-  providers: [IaService, TranscricaoService],
-  exports: [IaService, TranscricaoService],
+  providers: [IaService],
+  exports: [IaService],
 })
 export class IaModule {}

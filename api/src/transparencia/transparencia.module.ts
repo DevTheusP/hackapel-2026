@@ -38,7 +38,7 @@ export class TransparenciaController {
   ) {}
 
   /** Último boletim da IA, guardado pela "assinatura" das estatísticas. */
-  private boletim: { chave: string; valor: Boletim } | null = null;
+  private boletim: { chave: string; valor: Boletim; em: number } | null = null;
   private escrevendo: string | null = null;
 
   /**
@@ -92,13 +92,21 @@ export class TransparenciaController {
     const chave = createHash('sha1')
       .update(JSON.stringify(estatisticas))
       .digest('hex');
-    const pronto = this.boletim?.chave === chave ? this.boletim.valor : null;
-    if (!pronto && this.escrevendo !== chave) {
+    const guardado = this.boletim?.chave === chave ? this.boletim : null;
+    const pronto = guardado?.valor ?? null;
+    // Texto da regra (IA fora do ar ou número errado) é tentado de novo depois de 1 min
+    const tentarDeNovo =
+      !guardado ||
+      (guardado.valor.origem === 'regra' && Date.now() - guardado.em > 60_000);
+    if (tentarDeNovo && this.escrevendo !== chave) {
       this.escrevendo = chave;
       void this.ia
         .escreverBoletim(estatisticas)
         .then((valor) => {
-          this.boletim = { chave, valor };
+          // Não troca um texto da IA já pronto por um da regra
+          if (valor.origem === 'ia' || this.boletim?.chave !== chave)
+            this.boletim = { chave, valor, em: Date.now() };
+          else this.boletim.em = Date.now();
         })
         .finally(() => {
           if (this.escrevendo === chave) this.escrevendo = null;
@@ -111,7 +119,7 @@ export class TransparenciaController {
         origem: 'regra' as const,
         modelo: null,
       },
-      boletim_atualizando: !pronto,
+      boletim_atualizando: pronto?.origem !== 'ia' && tentarDeNovo,
       atualizado_em: agora(),
     };
   }

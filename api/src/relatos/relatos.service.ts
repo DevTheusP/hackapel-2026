@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import {
   ConflictException,
   Inject,
@@ -22,15 +19,14 @@ import {
 } from '../arquivos/storage.js';
 import { ChamadosService } from '../chamados/chamados.service.js';
 import { agora, Fila } from '../comum/comum.js';
-import { IaService } from '../ia/ia.service.js';
-import { TranscricaoService } from '../ia/transcricao.service.js';
+import { resumirPorRegra } from '../ia/resumo.js';
 import { Arquivo, Relato } from './relato.entity.js';
 import type { EnviarRelato, PedirUpload } from './relatos.module.js';
 
 @Injectable()
 export class RelatosService implements OnApplicationBootstrap {
   private readonly logger = new Logger(RelatosService.name);
-  /** A IA roda um relato por vez, em segundo plano. */
+  /** A regra do texto roda um relato por vez, em segundo plano. */
   private readonly filaDaIa = new Fila();
 
   constructor(
@@ -38,8 +34,6 @@ export class RelatosService implements OnApplicationBootstrap {
     @InjectRepository(Arquivo) private readonly arquivos: Repository<Arquivo>,
     @Inject(STORAGE) private readonly storage: Storage,
     private readonly chamados: ChamadosService,
-    private readonly ia: IaService,
-    private readonly transcricao: TranscricaoService,
   ) {}
 
   /** Relato que estava na IA quando a API caiu volta para a fila. */
@@ -131,41 +125,25 @@ export class RelatosService implements OnApplicationBootstrap {
       );
   }
 
+  /**
+   * Sem IA no relato (13/12): a Defesa Civil assiste ao vídeo. O texto que o voluntário
+   * escreveu passa só por uma regra de palavras-chave (necessidades e urgência), que
+   * alimenta a prioridade e os números públicos. A IA fica nos dados dos chamados finalizados.
+   */
   private async analisar(id: string) {
     const relato = await this.relatos.findOneBy({ id });
     if (relato?.status !== 'pendente') return;
-    const video = await this.arquivos.findOneBy({ relato_id: id });
-    const { texto: transcricao, origem } = video
-      ? await this.transcreverVideo(video.chave)
-      : { texto: null, origem: 'sem_video' as const };
-    const texto = [transcricao, relato.texto].filter(Boolean).join('\n');
-    // A IA só organiza o relato para a Defesa Civil ler; quem decide é o voluntário
-    const analise = texto ? await this.ia.resumir(texto) : null;
     // update (e não save): se a pessoa foi excluída no meio, o relato não volta
     await this.relatos.update(
       { id },
       {
-        transcricao,
-        origem_transcricao: origem,
-        resumo: analise?.resumo ?? null,
-        origem_resumo: analise?.origem ?? null,
+        transcricao: null,
+        origem_transcricao: null,
+        resumo: relato.texto ? resumirPorRegra(relato.texto) : null,
+        origem_resumo: relato.texto ? 'fallback' : null,
         status: 'processado',
       },
     );
-  }
-
-  private async transcreverVideo(chave: string) {
-    const pasta = await mkdtemp(join(tmpdir(), 'relato-'));
-    try {
-      const local = join(pasta, 'video.mp4');
-      await this.storage.baixar(chave, local);
-      return await this.transcricao.transcrever(local);
-    } catch (erro) {
-      this.logger.warn(`Vídeo não lido: ${String(erro)}`);
-      return { texto: null, origem: 'falhou' as const };
-    } finally {
-      await rm(pasta, { recursive: true, force: true });
-    }
   }
 }
 

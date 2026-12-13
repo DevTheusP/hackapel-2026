@@ -18,6 +18,6 @@ curl -X POST http://localhost:8000/api/integracoes/chamados \
   -d '{"id_externo":"teste-1","categoria":"alagamento","titulo":"Água na rua","local":{"lat":-31.7665,"lon":-52.233}}'
 ```
 
-Opcionais no `.env`: `DADOS_DIR` (ruas e bairros reais), `AI_MODE=ollama` (resumo com IA), `TRANSCRICAO=whisper` (precisa do ffmpeg), `ARQUIVOS_DRIVER=s3`.
+Opcionais no `.env`: `DADOS_DIR` (ruas e bairros reais), `AI_MODE=ollama` (boletim público com IA local), `ARQUIVOS_DRIVER=s3`.
 
 Testes: `npm test` (unitários) e `npm run test:e2e` (e2e, SQLite em memória).
