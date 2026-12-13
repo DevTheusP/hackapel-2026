@@ -31,6 +31,7 @@
 | Celina | Codex | Versão local editável do protótipo em .fig e navegação pública | Em andamento |
 | Celina | Codex | [Protótipo local](wireframe/NUPDEC-Pelotas.fig) e [prévia pública](wireframe/NUPDEC-previa.png) | Reaberto localmente com OpenPencil. 28 quadros e 225 interações com destinos válidos. Menu público conectado, incluindo Participar. Importação no Figma oficial ainda não testada. |
 | Celina | Codex | Integração do wireframe à main | Conflitos resolvidos. Registros dos dois lados preservados e arquivo .fig idêntico ao original. |
+| edmar | Claude Code (Claude Opus 5.5) | `features.md` implementado na `api/`, no `dashboard/` e no `mobile/`; `contract.md` v3, `arquitetura.md`, READMEs e `AGENTS.md` das apps | Código pronto. Lint e tipos OK; API 23 unitários + 11 e2e, painel 6 testes, app 14 testes, pacote JS do Android gerado e `expo-doctor` 20/20. Painel e app vistos em prints com dados simulados. **Ainda não testado:** as três apps juntas com a API no ar, app em celular de verdade (câmera, GPS, compressão do vídeo), transcrição com Whisper + ffmpeg, SeaweedFS, Postgres e Ollama com este código. Pendente: `projeto.md` e `geral/entregas/` ainda descrevem foto, áudio e ocorrências. |
 
 ## Quadro
 - [x] Desafio registrado em `docs/challenge.md`

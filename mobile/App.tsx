@@ -1,38 +1,98 @@
-import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
+import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
-import { buscarSaude } from './src/api/cliente';
-import { contarOcorrencias, prepararBanco } from './src/offline/banco';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, BackHandler, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Provedor, useApp } from './src/Contexto';
+import { ContextoNavegacao, type Rota } from './src/navegacao';
+import { prepararBanco } from './src/offline/banco';
+import { CadastroPessoa } from './src/telas/CadastroPessoa';
+import { CadastroVoluntario } from './src/telas/CadastroVoluntario';
+import { DetalheChamado, ListaChamados } from './src/telas/Chamados';
+import { Conta } from './src/telas/Conta';
+import { Fila } from './src/telas/Fila';
+import { Inicio, Login } from './src/telas/Entrada';
+import { NovoRelato } from './src/telas/Relato';
+import { Termos } from './src/telas/Termos';
+import { cor } from './src/ui';
 
 export default function App() {
   return (
-    <SQLiteProvider databaseName="nupdec.db" onInit={prepararBanco}>
-      <Inicio />
-      <StatusBar style="auto" />
-    </SQLiteProvider>
+    <SafeAreaProvider>
+      <SQLiteProvider databaseName="nupdec.db" onInit={prepararBanco}>
+        <Provedor>
+          <Telas />
+        </Provedor>
+      </SQLiteProvider>
+      <StatusBar style="light" />
+    </SafeAreaProvider>
   );
 }
 
-function Inicio() {
-  const db = useSQLiteContext();
-  const [api, setApi] = useState('Conectando à API...');
-  const [offline, setOffline] = useState<number | null>(null);
+const SEM_LOGIN: Rota['tela'][] = ['inicio', 'login', 'cadastro', 'pessoa', 'termos'];
+
+function Telas() {
+  const { carregando, logado, eu } = useApp();
+  const casa: Rota = !logado
+    ? { tela: 'inicio' }
+    : { tela: eu?.status === 'aprovado' ? 'chamados' : 'conta' };
+  const [pilha, setPilha] = useState<Rota[]>([]);
+
+  const navegacao = useMemo(
+    () => ({
+      ir: (rota: Rota) => setPilha((p) => [...p, rota]),
+      voltar: () => setPilha((p) => p.slice(0, -1)),
+      recomecar: (rota: Rota) => setPilha([rota]),
+    }),
+    [],
+  );
+  // Saiu ou a sessão venceu: telas de voluntário saem da frente
+  const visivel = logado ? pilha : pilha.filter((r) => SEM_LOGIN.includes(r.tela));
+  const rota = visivel.at(-1) ?? casa;
+  const temVolta = visivel.length > 0;
 
   useEffect(() => {
-    contarOcorrencias(db).then(setOffline).catch(() => setOffline(0));
-    buscarSaude()
-      .then((s) => setApi(`API ok · IA ${s.ia}`))
-      .catch(() => setApi('Sem conexão com a API'));
-  }, [db]);
+    const escuta = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (temVolta) navegacao.voltar();
+      return temVolta;
+    });
+    return () => escuta.remove();
+  }, [temVolta, navegacao]);
 
+  if (carregando)
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', backgroundColor: cor.fundo }}>
+        <ActivityIndicator size="large" color={cor.azul} />
+      </View>
+    );
   return (
-    <View style={{ padding: 48 }}>
-      <Text accessibilityRole="header">NUPDEC Voluntário</Text>
-      <Text>{api}</Text>
-      <Text>
-        {offline === null ? 'Abrindo banco offline...' : `${offline} ocorrências salvas offline`}
-      </Text>
-    </View>
+    <ContextoNavegacao value={navegacao}>
+      <Atual rota={rota} />
+    </ContextoNavegacao>
   );
+}
+
+function Atual({ rota }: { rota: Rota }) {
+  switch (rota.tela) {
+    case 'inicio':
+      return <Inicio />;
+    case 'login':
+      return <Login />;
+    case 'cadastro':
+      return <CadastroVoluntario />;
+    case 'pessoa':
+      return <CadastroPessoa />;
+    case 'termos':
+      return <Termos />;
+    case 'chamados':
+      return <ListaChamados />;
+    case 'conta':
+      return <Conta />;
+    case 'fila':
+      return <Fila />;
+    case 'chamado':
+      return <DetalheChamado inicial={rota.chamado} />;
+    case 'relato':
+      return <NovoRelato chamado={rota.chamado} />;
+  }
 }

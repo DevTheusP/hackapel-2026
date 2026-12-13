@@ -1,4 +1,4 @@
-# Postgres local para a API (npm run db:up). Credenciais só de desenvolvimento.
+# Postgres e storage de vídeos para a API (npm run db:up). Credenciais só de desenvolvimento.
 services:
   postgres:
     image: postgres:17-alpine
@@ -16,5 +16,23 @@ services:
       timeout: 3s
       retries: 15
 
+  # Vídeos dos relatos: storage compatível com S3, software livre (Apache-2.0)
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.57
+    command: server -s3 -dir=/data -volume.max=20
+    environment:
+      AWS_ACCESS_KEY_ID: nupdec
+      AWS_SECRET_ACCESS_KEY: nupdec-local
+    ports:
+      - '8333:8333'
+    volumes:
+      - videos:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://localhost:8333/healthz']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
 volumes:
   pgdata:
+  videos:

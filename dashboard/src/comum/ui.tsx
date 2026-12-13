@@ -1,0 +1,110 @@
+import type { ReactNode } from 'react'
+import { useEffect, useRef } from 'react'
+import type { StatusChamado } from '../api/tipos.ts'
+import { STATUS } from './textos.ts'
+
+export function Topo({ titulo, children }: { titulo: string; children?: ReactNode }) {
+  useEffect(() => {
+    document.title = `${titulo} · NUPDEC Pelotas`
+  }, [titulo])
+  return (
+    <div className="topo">
+      <h1>{titulo}</h1>
+      <div className="lin">{children}</div>
+    </div>
+  )
+}
+
+export function Erro({ children }: { children?: ReactNode }) {
+  return children ? (
+    <p role="alert" className="erro">
+      {children}
+    </p>
+  ) : null
+}
+
+export function Vazio({ children }: { children: ReactNode }) {
+  return <p className="vazio">{children}</p>
+}
+
+/** Mostra "Carregando…" ou o erro enquanto não há dado. */
+export function Espera({ erro }: { erro?: string }) {
+  return erro ? <Erro>{erro}</Erro> : <p className="sec">Carregando…</p>
+}
+
+const COR: Record<StatusChamado, string> = {
+  aguardando_atendimento: 'laranja',
+  em_andamento: 'azul',
+  concluido_sucesso: 'verde',
+  concluido_inconclusivo: '',
+}
+export const SeloStatus = ({ status }: { status: StatusChamado }) => (
+  <span className={`selo ${COR[status]}`}>{STATUS[status]}</span>
+)
+
+export function Campo({
+  rotulo,
+  ajuda,
+  children,
+}: {
+  rotulo: string
+  ajuda?: string
+  children: ReactNode
+}) {
+  return (
+    <label className="campo">
+      <span className="rot">{rotulo}</span>
+      {children}
+      {ajuda && <span className="sec">{ajuda}</span>}
+    </label>
+  )
+}
+
+export function Modal({
+  titulo,
+  aoFechar,
+  children,
+}: {
+  titulo: string
+  aoFechar: () => void
+  children: ReactNode
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = ref.current
+    // jsdom não tem showModal
+    if (d?.showModal) d.showModal()
+    else d?.setAttribute('open', '')
+  }, [])
+  return (
+    <dialog ref={ref} onClose={aoFechar} aria-label={titulo}>
+      <h2>{titulo}</h2>
+      {children}
+    </dialog>
+  )
+}
+
+export function Abas<T extends string>({
+  opcoes,
+  atual,
+  aoMudar,
+}: {
+  opcoes: [T, string][]
+  atual: T
+  aoMudar: (v: T) => void
+}) {
+  return (
+    <div className="abas" role="group">
+      {opcoes.map(([valor, texto]) => (
+        <button
+          key={valor}
+          type="button"
+          aria-pressed={valor === atual}
+          onClick={() => aoMudar(valor)}
+        >
+          {texto}
+        </button>
+      ))}
+    </div>
+  )
+}

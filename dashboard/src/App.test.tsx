@@ -1,36 +1,214 @@
-import { render, screen } from '@testing-library/react'
-import App from './App.tsx'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { Rotas } from './App.tsx'
 
-describe('App', () => {
+// O Leaflet precisa de um navegador de verdade
+vi.mock('./comum/Mapa.tsx', () => ({ default: () => <div>mapa</div> }))
+
+type Resposta = { status?: number; corpo?: unknown }
+type Pedido = { metodo: string; rota: string; corpo?: unknown; token?: string }
+
+const busca = {
+  busca_ativa_total: 12,
+  busca_ativa_aguardando: 9,
+  busca_ativa_em_andamento: 2,
+  busca_ativa_concluidos: 1,
+  busca_ativa_aguardando_aprovacao: 0,
+}
+const chamado = {
+  id: 7,
+  origem: 'integracao',
+  categoria: 'alagamento',
+  titulo: 'Alagamento na Avenida',
+  descricao: 'Água subindo',
+  acao: 'retirada_antecipada',
+  status: 'aguardando_atendimento',
+  endereco: 'Ponto marcado no mapa',
+  lat: -31.76,
+  lon: -52.23,
+  zona_id: 1,
+  zona_nome: 'Laranjal',
+  local_tipo: 'ponto',
+  raio_m: 300,
+  fonte_nome: 'Central 199',
+  vulneravel_id: null,
+  liberado_em: null,
+  enviado: true,
+  aprovado_em: null,
+  sem_atendimento: false,
+  concluido_em: null,
+  criado_em: '2026-12-13T12:00:00.000Z',
+  ...busca,
+}
+const relato = {
+  id: 'r1',
+  voluntario_nome: 'Carla',
+  texto: null,
+  video_url: '/api/arquivos/relatos/r1/video.mp4?sig=1',
+  video_segundos: 20,
+  transcricao: 'Ela está sem o remédio',
+  origem_transcricao: 'whisper',
+  resumo: {
+    situacao: 'precisa_ajuda',
+    pessoas_no_local: 1,
+    necessidades: ['remedio'],
+    urgencia_mencionada: true,
+    resumo: 'Sem o remédio da pressão.',
+  },
+  origem_resumo: 'ia',
+  status: 'processado',
+  criado_em: '2026-12-13T12:00:00.000Z',
+  sincronizado_em: '2026-12-13T12:00:00.000Z',
+}
+const detalhe = {
+  ...chamado,
+  area_geojson: null,
+  vulneravel: null,
+  chamados_origem: [],
+  interessados: [{ id: 1, nome: 'Carla' }],
+  vulneraveis: [],
+  relatos: [relato],
+}
+
+let pedidos: Pedido[]
+function simularApi(respostas: Record<string, Resposta | ((p: Pedido) => Resposta)>) {
+  pedidos = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string, init: RequestInit) => {
+      const rota = url.replace('/api', '')
+      const p: Pedido = {
+        metodo: init.method ?? 'GET',
+        rota,
+        corpo: init.body ? JSON.parse(init.body as string) : undefined,
+        token: (init.headers as Record<string, string>).Authorization,
+      }
+      pedidos.push(p)
+      const achada = respostas[`${p.metodo} ${rota}`] ?? respostas[`${p.metodo} ${rota.split('?')[0]}`]
+      const r = typeof achada === 'function' ? achada(p) : (achada ?? { corpo: [] })
+      return Promise.resolve(new Response(JSON.stringify(r.corpo ?? {}), { status: r.status ?? 200 }))
+    }),
+  )
+}
+const abrir = (rota: string) =>
+  render(
+    <MemoryRouter initialEntries={[rota]}>
+      <Rotas />
+    </MemoryRouter>,
+  )
+const ZONAS = { 'GET /zonas': { corpo: { features: [] } } }
+const CONFIG = {
+  busca_ativa_raio_m: 300,
+  busca_ativa_automatica: true,
+  categorias: [{ nome: 'alagamento', acao: 'retirada_antecipada' }],
+}
+
+describe('Painel', () => {
+  beforeEach(() => localStorage.clear())
   afterEach(() => vi.unstubAllGlobals())
 
-  it('mostra o estado da API', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: () =>
-          Promise.resolve({
-            ok: true,
-            ia: 'fallback',
-            transcricao: 'indisponivel',
-            stub: false,
-            banco: 'sqlite',
-          }),
-      }),
-    )
-
-    render(<App />)
-
-    expect(screen.getByRole('heading', { name: 'Painel NUPDEC' })).toBeInTheDocument()
-    expect(await screen.findByText(/banco sqlite · IA fallback/)).toBeInTheDocument()
+  it('sem login, /admin leva ao login; senha errada mostra o erro', async () => {
+    simularApi({
+      'POST /auth/admin': { status: 401, corpo: { detail: 'E-mail ou senha incorretos' } },
+    })
+    abrir('/admin/chamados')
+    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'a@b.com' } })
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'x' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha incorretos')
   })
 
-  it('avisa quando a API está fora do ar', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Failed to fetch')))
+  it('entra e mostra os chamados recebidos com a busca ativa', async () => {
+    simularApi({
+      ...ZONAS,
+      'POST /auth/admin': { corpo: { token: 't1' } },
+      'GET /configuracoes': { corpo: CONFIG },
+      'GET /chamados': { corpo: [chamado] },
+      'GET /voluntarios': { corpo: [{ id: 1 }, { id: 2 }] },
+    })
+    abrir('/login')
+    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'a@b.com' } })
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'certa' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(await screen.findByRole('link', { name: 'Alagamento na Avenida' })).toBeInTheDocument()
+    expect(screen.getByText(/12 pessoas/)).toBeInTheDocument()
+    expect(await screen.findByLabelText('2 aguardando')).toBeInTheDocument()
+    expect(pedidos.find((p) => p.rota.startsWith('/chamados'))?.token).toBe('Bearer t1')
+  })
 
-    render(<App />)
+  it('sessão vencida volta para o login', async () => {
+    localStorage.setItem('nupdec.token', 'velho')
+    simularApi({ 'GET /chamados': { status: 401, corpo: { detail: 'Entre na sua conta' } } })
+    abrir('/admin/chamados')
+    expect(await screen.findByRole('heading', { name: 'Painel da Defesa Civil' })).toBeInTheDocument()
+    expect(localStorage.getItem('nupdec.token')).toBeNull()
+  })
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('API fora do ar')
+  it('mostra o relato como sugestão da IA e conclui o chamado', async () => {
+    localStorage.setItem('nupdec.token', 't1')
+    let concluido = false
+    simularApi({
+      'GET /chamados/7': () => ({
+        corpo: concluido ? { ...detalhe, status: 'concluido_inconclusivo' } : detalhe,
+      }),
+      'POST /chamados/7/concluir': () => {
+        concluido = true
+        return { corpo: {} }
+      },
+    })
+    abrir('/admin/chamados/7')
+    expect(await screen.findByText('A IA sugere')).toBeInTheDocument()
+    expect(screen.getByText('Precisa de ajuda')).toBeInTheDocument()
+    expect(screen.getByText('remédio')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir' }))
+    const modal = within(screen.getByRole('dialog'))
+    fireEvent.click(modal.getByLabelText(/Inconclusivo/))
+    const observacao = modal.getByLabelText('Encaminhamento e observação')
+    expect(observacao).toBeRequired()
+    fireEvent.change(observacao, { target: { value: '2 casas sem ninguém' } })
+    fireEvent.click(modal.getByRole('button', { name: 'Concluir chamado' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(pedidos.find((p) => p.rota === '/chamados/7/concluir')?.corpo).toEqual({
+      status: 'concluido_inconclusivo',
+      conclusao_observacao: '2 casas sem ninguém',
+    })
+    expect(screen.queryByRole('button', { name: 'Concluir' })).not.toBeInTheDocument()
+  })
+
+  it('o token da integração aparece uma vez, ao cadastrar', async () => {
+    localStorage.setItem('nupdec.token', 't1')
+    simularApi({
+      'POST /integracoes': { corpo: { id: 1, nome: 'Central 199', ativa: true, token: 'segredo-1' } },
+    })
+    abrir('/admin/integracoes')
+    fireEvent.change(await screen.findByLabelText('Nova fonte de chamados'), {
+      target: { value: 'Central 199' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar e gerar token' }))
+    expect(await screen.findByText('segredo-1')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Já guardei' }))
+    expect(screen.queryByText('segredo-1')).not.toBeInTheDocument()
+  })
+
+  it('termos e página pública abrem sem login', async () => {
+    simularApi({
+      'GET /transparencia': {
+        corpo: {
+          voluntarios_aprovados: 4,
+          vulneraveis_cadastrados: 12,
+          chamados_concluidos_sucesso: 0,
+          chamados_concluidos_inconclusivo: 0,
+          por_zona: [],
+          ultimos_chamados: [],
+          atualizado_em: '2026-12-13T12:00:00.000Z',
+        },
+      },
+    })
+    const { unmount } = abrir('/')
+    expect(await screen.findByText('voluntários aprovados')).toHaveTextContent('4')
+    unmount()
+    abrir('/termos')
+    expect(screen.getByRole('heading', { name: '9. Seus direitos' })).toBeInTheDocument()
   })
 })

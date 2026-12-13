@@ -1,17 +1,29 @@
 import { z } from 'zod';
+import { idSchema, latSchema, lonSchema } from '../comum/comum.js';
 import { STATUS_VOLUNTARIO } from './voluntario.entity.js';
 
 export const criarVoluntarioSchema = z.object({
-  nome: z.string().trim().min(1).max(120),
-  contato: z.string().trim().max(40).nullable().default(null),
-  lat: z.number().min(-90).max(90).nullable().default(null),
-  lon: z.number().min(-180).max(180).nullable().default(null),
+  nome: z.string().trim().min(1, 'Informe o nome').max(120),
+  contato: z.string().trim().min(8, 'Informe o telefone').max(40),
+  senha: z.string().min(8, 'A senha precisa de 8 caracteres').max(200),
+  lat: latSchema.nullable().default(null),
+  lon: lonSchema.nullable().default(null),
+  aceite_termos: z.literal(true, 'É preciso aceitar os termos'),
 });
 export type CriarVoluntario = z.infer<typeof criarVoluntarioSchema>;
+
+export const decidirVoluntarioSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('aprovado') }),
+  z.object({
+    status: z.literal('rejeitado'),
+    motivo_rejeicao: z.string().trim().min(1, 'Informe o motivo').max(300),
+  }),
+]);
+export type DecidirVoluntario = z.infer<typeof decidirVoluntarioSchema>;
 
 export const filtroVoluntariosSchema = z.object({
   status: z.enum(STATUS_VOLUNTARIO).optional(),
 });
 export type FiltroVoluntarios = z.infer<typeof filtroVoluntariosSchema>;
 
-export const idSchema = z.coerce.number().int().positive();
+export { idSchema };

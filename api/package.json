@@ -18,12 +18,15 @@
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
-    "start:offline": "cross-env DB_TYPE=sqlite nest start --watch",
+    "start:offline": "cross-env DB_TYPE=sqlite SEED=demo nest start --watch",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "demo:zerar": "node -e \"fs.rmSync('data',{recursive:true,force:true})\""
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/s3-request-presigner": "^3.1189.0",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.0.1",
@@ -58,5 +61,8 @@
   },
   "engines": {
     "node": ">=24"
+  },
+  "optionalDependencies": {
+    "@huggingface/transformers": "^4.3.2"
   }
 }

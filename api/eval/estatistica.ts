@@ -11,6 +11,7 @@
  *   McNemar (IA × fallback, mesmos casos); precisão/recall das necessidades e da urgência.
  * - Grava os resultados brutos em eval/resultados/<data>.json.
  */
+import { cabecalhos } from './entrar.ts';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 
@@ -41,6 +42,7 @@ const NECESSIDADES = [
 ];
 
 const API_URL = process.env.API_URL ?? 'http://localhost:8000';
+const CABECALHOS = await cabecalhos(API_URL);
 const args = process.argv.slice(2);
 const iRotulos2 = args.indexOf('--rotulos2');
 const arquivoRotulos2 = iRotulos2 >= 0 ? args[iRotulos2 + 1] : undefined;
@@ -187,7 +189,7 @@ for (const caso of casos) {
   const inicio = Date.now();
   const resposta = await fetch(`${API_URL}/api/ia/resumir`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: CABECALHOS,
     body: JSON.stringify({ texto: caso.texto }),
   });
   if (!resposta.ok) throw new Error(`API respondeu ${resposta.status}`);

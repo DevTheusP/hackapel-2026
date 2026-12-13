@@ -1,52 +1,163 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import type { Chamado } from '../api/tipos';
 
 /**
- * Banco SQLite do celular: guarda as ocorrências baixadas e a fila de relatos
- * para o voluntário trabalhar sem sinal.
+ * Banco SQLite do celular: chamados baixados e fila do que foi feito sem sinal.
+ * Uma fila só, para tudo ser enviado na ordem em que aconteceu.
  */
 export type BancoOffline = Pick<
   SQLiteDatabase,
-  'execAsync' | 'runAsync' | 'getFirstAsync' | 'withTransactionAsync'
+  'execAsync' | 'runAsync' | 'getFirstAsync' | 'getAllAsync' | 'withTransactionAsync'
 >;
+
+export type DadosDoRelato = {
+  texto: string | null;
+  lat: number | null;
+  lon: number | null;
+  video_local: string | null;
+  video_segundos: number | null;
+  bytes: number;
+  /** Chave no storage depois que o vídeo subiu: se cair, o envio continua daqui. */
+  video_chave: string | null;
+};
+type Base = {
+  id: string;
+  chamado_id: number;
+  titulo: string;
+  criado_em: string;
+  /** Recusado pelo servidor: não é reenviado sozinho. */
+  erro: string | null;
+};
+export type ItemRelato = Base & { tipo: 'relato'; dados: DadosDoRelato };
+export type ItemDaFila =
+  | ItemRelato
+  | (Base & { tipo: 'interesse'; dados: { interesse: boolean } })
+  | (Base & { tipo: 'ninguem_atendeu'; dados: null });
+type Linha = Omit<Base, 'erro'> & { tipo: string; dados: string; erro: string | null };
 
 export async function prepararBanco(db: BancoOffline): Promise<void> {
   await db.execAsync(`
     PRAGMA journal_mode = WAL;
-    CREATE TABLE IF NOT EXISTS ocorrencia (
+    DROP TABLE IF EXISTS ocorrencia;
+    DROP TABLE IF EXISTS fila_relato;
+    CREATE TABLE IF NOT EXISTS chamado (
       id INTEGER PRIMARY KEY NOT NULL,
+      ordem INTEGER NOT NULL,
       dados TEXT NOT NULL,
       baixado_em TEXT NOT NULL
     );
-    CREATE TABLE IF NOT EXISTS fila_relato (
-      id TEXT PRIMARY KEY NOT NULL,
+    CREATE TABLE IF NOT EXISTS fila (
+      ordem INTEGER PRIMARY KEY AUTOINCREMENT,
+      id TEXT UNIQUE NOT NULL,
+      tipo TEXT NOT NULL,
+      chamado_id INTEGER NOT NULL,
+      titulo TEXT NOT NULL,
       dados TEXT NOT NULL,
-      criado_em TEXT NOT NULL
+      criado_em TEXT NOT NULL,
+      erro TEXT
     );
+    CREATE TABLE IF NOT EXISTS guardado (chave TEXT PRIMARY KEY NOT NULL, valor TEXT NOT NULL);
   `);
 }
 
-/** Troca a lista inteira de ocorrências pela que veio da API. */
-export async function salvarOcorrencias(
+/** Troca a lista inteira pela que veio da API: chamado concluído some do celular. */
+export async function salvarChamados(
   db: BancoOffline,
-  ocorrencias: { id: number }[],
+  chamados: Chamado[],
   agora: string = new Date().toISOString(),
 ): Promise<void> {
   await db.withTransactionAsync(async () => {
-    await db.runAsync('DELETE FROM ocorrencia');
-    for (const ocorrencia of ocorrencias) {
+    await db.runAsync('DELETE FROM chamado');
+    for (const [ordem, chamado] of chamados.entries()) {
       await db.runAsync(
-        'INSERT INTO ocorrencia (id, dados, baixado_em) VALUES (?, ?, ?)',
-        ocorrencia.id,
-        JSON.stringify(ocorrencia),
+        'INSERT INTO chamado (id, ordem, dados, baixado_em) VALUES (?, ?, ?, ?)',
+        chamado.id,
+        ordem,
+        JSON.stringify(chamado),
         agora,
       );
     }
   });
+  await guardar(db, 'baixado_em', agora);
 }
 
-export async function contarOcorrencias(db: BancoOffline): Promise<number> {
-  const linha = await db.getFirstAsync<{ total: number }>(
-    'SELECT COUNT(*) AS total FROM ocorrencia',
+export async function lerChamados(db: BancoOffline): Promise<Chamado[]> {
+  const linhas = await db.getAllAsync<{ dados: string }>('SELECT dados FROM chamado ORDER BY ordem');
+  return linhas.map((l) => JSON.parse(l.dados) as Chamado);
+}
+
+export async function lerFila(db: BancoOffline): Promise<ItemDaFila[]> {
+  const linhas = await db.getAllAsync<Linha>('SELECT * FROM fila ORDER BY ordem');
+  return linhas.map((l) => ({ ...l, dados: JSON.parse(l.dados) }) as ItemDaFila);
+}
+
+export async function porNaFila(
+  db: BancoOffline,
+  item: Omit<ItemDaFila, 'erro'>,
+): Promise<void> {
+  // Marcou e desmarcou sem sinal: só vale a última escolha
+  if (item.tipo === 'interesse')
+    await db.runAsync(
+      "DELETE FROM fila WHERE tipo = 'interesse' AND chamado_id = ?",
+      item.chamado_id,
+    );
+  await db.runAsync(
+    'INSERT INTO fila (id, tipo, chamado_id, titulo, dados, criado_em) VALUES (?, ?, ?, ?, ?, ?)',
+    item.id,
+    item.tipo,
+    item.chamado_id,
+    item.titulo,
+    JSON.stringify(item.dados),
+    item.criado_em,
   );
-  return linha?.total ?? 0;
+}
+
+export async function atualizarDados(
+  db: BancoOffline,
+  id: string,
+  dados: DadosDoRelato,
+): Promise<void> {
+  await db.runAsync('UPDATE fila SET dados = ? WHERE id = ?', JSON.stringify(dados), id);
+}
+
+export async function marcarErro(db: BancoOffline, id: string, erro: string | null): Promise<void> {
+  await db.runAsync('UPDATE fila SET erro = ? WHERE id = ?', erro, id);
+}
+
+export async function tirarDaFila(db: BancoOffline, id: string): Promise<void> {
+  await db.runAsync('DELETE FROM fila WHERE id = ?', id);
+}
+
+export async function guardar(db: BancoOffline, chave: string, valor: string): Promise<void> {
+  await db.runAsync('INSERT OR REPLACE INTO guardado (chave, valor) VALUES (?, ?)', chave, valor);
+}
+
+export async function lerGuardado(db: BancoOffline, chave: string): Promise<string | null> {
+  const linha = await db.getFirstAsync<{ valor: string }>(
+    'SELECT valor FROM guardado WHERE chave = ?',
+    chave,
+  );
+  return linha?.valor ?? null;
+}
+
+/** Ao sair da conta: não sobra dado de ninguém no celular. */
+export async function apagarTudo(db: BancoOffline): Promise<void> {
+  await db.execAsync('DELETE FROM chamado; DELETE FROM fila; DELETE FROM guardado;');
+}
+
+/** Mostra na lista o que o voluntário já fez e ainda não foi enviado. */
+export function aplicarFila(chamados: Chamado[], fila: ItemDaFila[]): Chamado[] {
+  const pendentes = fila.filter((i) => !i.erro);
+  return chamados
+    .filter((c) => !pendentes.some((i) => i.tipo === 'ninguem_atendeu' && i.chamado_id === c.id))
+    .map((c) => {
+      const i = pendentes.find((x) => x.tipo === 'interesse' && x.chamado_id === c.id);
+      if (i?.tipo !== 'interesse' || i.dados.interesse === c.eu_tenho_interesse) return c;
+      const { interesse } = i.dados;
+      return {
+        ...c,
+        eu_tenho_interesse: interesse,
+        interessados: Math.max(0, c.interessados + (interesse ? 1 : -1)),
+      };
+    });
 }

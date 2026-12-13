@@ -28,6 +28,29 @@ export class IaService implements OnApplicationBootstrap {
     return process.env.AI_MODE === 'ollama' ? 'ollama' : 'fallback';
   }
 
+  private ultimaConsulta = {
+    ate: 0,
+    estado: 'fallback' as 'ollama' | 'fallback',
+  };
+
+  /** O que está valendo agora: com o Ollama fora do ar, o resumo sai pelas regras. */
+  async estado(): Promise<'ollama' | 'fallback'> {
+    if (this.modo() === 'fallback') return 'fallback';
+    if (this.ultimaConsulta.ate > Date.now()) return this.ultimaConsulta.estado;
+    const url = process.env.OLLAMA_URL ?? 'http://localhost:11434';
+    const ok = await fetch(`${url}/api/tags`, {
+      signal: AbortSignal.timeout(3000),
+    }).then(
+      (r) => r.ok,
+      () => false,
+    );
+    this.ultimaConsulta = {
+      ate: Date.now() + 30_000,
+      estado: ok ? 'ollama' : 'fallback',
+    };
+    return this.ultimaConsulta.estado;
+  }
+
   async resumir(
     texto: string,
   ): Promise<{ resumo: Resumo; origem: OrigemResumo }> {

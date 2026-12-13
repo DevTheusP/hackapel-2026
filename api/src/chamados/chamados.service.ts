@@ -1,0 +1,722 @@
+import {
+  ConflictException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { In, IsNull, Not, Repository, type FindOptionsWhere } from 'typeorm';
+import { STORAGE, type Storage } from '../arquivos/storage.js';
+import { agora, Fila, normalizar } from '../comum/comum.js';
+import type { Acao, Categoria } from '../config/configuracao.entity.js';
+import { ConfiguracaoService } from '../config/configuracao.service.js';
+import { GeoService, type LocalInformado } from '../geo/geo.service.js';
+import { Arquivo, Relato } from '../relatos/relato.entity.js';
+import { Voluntario } from '../voluntarios/voluntario.entity.js';
+import { VoluntariosService } from '../voluntarios/voluntarios.service.js';
+import { Vulneravel } from '../vulneraveis/vulneravel.entity.js';
+import {
+  ABERTOS,
+  BuscaOrigem,
+  Chamado,
+  Interesse,
+  SemAtendimento,
+} from './chamado.entity.js';
+import type {
+  ChamadoRecebido,
+  Concluir,
+  CriarChamado,
+  FiltroChamados,
+  NinguemAtendeu,
+} from './chamados.schemas.js';
+
+type Fonte = { id: number; nome: string };
+type Pedido = Omit<CriarChamado, 'vulneravel_id'> & {
+  vulneravel_id: number | null;
+  id_externo: string | null;
+  fonte: Fonte | null;
+};
+type ResultadoDaBusca = { criados: number; existentes: number };
+
+const ORIENTACAO: Record<Acao, string> = {
+  retirada_antecipada:
+    'Retirada antecipada: ajude a pessoa a sair de casa antes da água chegar.',
+  checagem_pos_evento:
+    'Checagem pós-evento: veja como a pessoa está e o que falta na casa.',
+};
+
+@Injectable()
+export class ChamadosService {
+  /** Criação em fila única: dois chamados simultâneos não geram a mesma busca ativa duas vezes. */
+  private readonly fila = new Fila();
+
+  constructor(
+    @InjectRepository(Chamado) private readonly chamados: Repository<Chamado>,
+    @InjectRepository(BuscaOrigem)
+    private readonly origens: Repository<BuscaOrigem>,
+    @InjectRepository(Interesse)
+    private readonly interesses: Repository<Interesse>,
+    @InjectRepository(SemAtendimento)
+    private readonly semAtendimento: Repository<SemAtendimento>,
+    @InjectRepository(Vulneravel)
+    private readonly vulneraveis: Repository<Vulneravel>,
+    @InjectRepository(Voluntario)
+    private readonly voluntarios: Repository<Voluntario>,
+    @InjectRepository(Relato) private readonly relatos: Repository<Relato>,
+    @InjectRepository(Arquivo) private readonly arquivos: Repository<Arquivo>,
+    @Inject(STORAGE) private readonly storage: Storage,
+    private readonly nomes: VoluntariosService,
+    private readonly geo: GeoService,
+    private readonly configuracao: ConfiguracaoService,
+  ) {}
+
+  // ---------- criação e busca ativa ----------
+
+  async criarManual(dados: CriarChamado) {
+    const { chamado } = await this.criar({
+      ...dados,
+      id_externo: null,
+      fonte: null,
+    });
+    return this.detalhe(chamado.id);
+  }
+
+  async receber(dados: ChamadoRecebido, fonte: Fonte) {
+    const avisos: string[] = [];
+    let vulneravel_id: number | null = null;
+    if (dados.vulneravel_protocolo) {
+      const pessoa = await this.vulneraveis.findOneBy({
+        protocolo: dados.vulneravel_protocolo.toUpperCase(),
+      });
+      if (pessoa) vulneravel_id = pessoa.id;
+      else avisos.push('Protocolo da pessoa vulnerável não encontrado');
+    }
+    const { chamado, busca, categoriaTrocada, localNaoAchado } =
+      await this.criar({
+        ...dados,
+        vulneravel_id,
+        fonte,
+        gerar_busca_ativa: true,
+      });
+    if (categoriaTrocada)
+      avisos.push(
+        `Categoria "${dados.categoria}" não existe nas Configurações; usada "${chamado.categoria}"`,
+      );
+    if (localNaoAchado)
+      avisos.push('Local não encontrado: chamado criado sem busca ativa');
+    return {
+      chamado_id: chamado.id,
+      busca_ativa_criados: busca.criados,
+      busca_ativa_existentes: busca.existentes,
+      avisos,
+    };
+  }
+
+  private criar(p: Pedido) {
+    return this.fila.executar(async () => {
+      if (p.fonte && p.id_externo) {
+        const anterior = await this.chamados.findOneBy({
+          fonte_id: p.fonte.id,
+          id_externo: p.id_externo,
+        });
+        // Reenvio do mesmo chamado: devolve o que já existe, sem criar nada
+        if (anterior)
+          return {
+            chamado: anterior,
+            busca: {
+              criados: 0,
+              existentes: await this.origens.countBy({
+                origem_id: anterior.id,
+              }),
+            },
+            categoriaTrocada: false,
+            localNaoAchado: false,
+          };
+      }
+      if (
+        p.vulneravel_id &&
+        !(await this.vulneraveis.existsBy({ id: p.vulneravel_id }))
+      )
+        throw new NotFoundException('Pessoa vulnerável não encontrada');
+
+      const config = await this.configuracao.ler();
+      const categoria = acharCategoria(config.categorias, p.categoria);
+      const raio = p.raio_m ?? config.busca_ativa_raio_m;
+      const resolvido = p.local && this.geo.resolver(p.local, raio);
+      const usaRaio = resolvido?.tipo === 'ponto' || resolvido?.tipo === 'rua';
+      const chamado = await this.chamados.save(
+        this.chamados.create({
+          origem: p.fonte ? 'integracao' : 'manual',
+          categoria: categoria.nome,
+          titulo: p.titulo,
+          descricao: p.descricao,
+          acao: p.acao ?? categoria.acao,
+          status: 'aguardando_atendimento',
+          endereco: p.local && this.endereco(p.local),
+          lat: resolvido?.lat ?? null,
+          lon: resolvido?.lon ?? null,
+          rua: p.local?.rua ?? null,
+          numero: p.local?.numero ?? null,
+          bairro: p.local?.bairro ?? null,
+          zona_id: resolvido?.zona_id ?? null,
+          local_tipo: resolvido?.tipo ?? null,
+          raio_m: usaRaio ? raio : null,
+          area_geojson: resolvido?.area ?? null,
+          vulneravel_id: p.vulneravel_id,
+          fonte_id: p.fonte?.id ?? null,
+          fonte_nome: p.fonte?.nome ?? null,
+          id_externo: p.id_externo,
+          liberado_em: p.liberado_em,
+          enviado: true,
+          criado_em: agora(),
+        }),
+      );
+      const busca = p.gerar_busca_ativa
+        ? await this.buscaAtiva(chamado, config.busca_ativa_automatica)
+        : { criados: 0, existentes: 0 };
+      return {
+        chamado,
+        busca,
+        categoriaTrocada:
+          normalizar(categoria.nome) !== normalizar(p.categoria),
+        localNaoAchado:
+          !resolvido && Object.values(p.local ?? {}).some((v) => v != null),
+      };
+    });
+  }
+
+  /** Regra geográfica, sem IA: um chamado para cada pessoa ativa dentro da área. */
+  private async buscaAtiva(
+    origem: Chamado,
+    automatica: boolean,
+  ): Promise<ResultadoDaBusca> {
+    const { lat, lon, rua, bairro, zona_id, local_tipo } = origem;
+    if (!local_tipo) return { criados: 0, existentes: 0 };
+    const local: LocalInformado = {
+      ponto: { lat, lon },
+      rua: { rua },
+      bairro: { bairro },
+      zona: { zona_id },
+    }[local_tipo];
+    const area = this.geo.resolver(local, origem.raio_m ?? 0);
+    if (!area) return { criados: 0, existentes: 0 };
+
+    const ativos = await this.vulneraveis.findBy({ status: 'ativo' });
+    const pessoas = ativos.filter(
+      // A pessoa ligada ao próprio chamado já vai ser visitada por ele
+      (v) => v.id !== origem.vulneravel_id && area.contem(v.lat, v.lon),
+    );
+    if (!pessoas.length) return { criados: 0, existentes: 0 };
+
+    const abertas = await this.chamados.find({
+      select: { id: true, vulneravel_id: true, enviado: true },
+      where: { origem: 'busca_ativa', status: In(ABERTOS) },
+    });
+    const porPessoa = new Map(abertas.map((c) => [c.vulneravel_id, c]));
+    const novos = pessoas.filter((v) => !porPessoa.has(v.id));
+    const existentes = pessoas.flatMap((v) => porPessoa.get(v.id) ?? []);
+
+    const criados = await this.chamados.save(
+      novos.map((v) =>
+        this.chamados.create({
+          origem: 'busca_ativa',
+          categoria: origem.categoria,
+          titulo: `Busca ativa: ${v.nome}`,
+          descricao: `${ORIENTACAO[origem.acao]}\nMotivo: ${origem.titulo}`,
+          acao: origem.acao,
+          status: 'aguardando_atendimento',
+          endereco: v.endereco,
+          lat: v.lat,
+          lon: v.lon,
+          zona_id: v.zona_id,
+          vulneravel_id: v.id,
+          chamado_origem_id: origem.id,
+          liberado_em: origem.liberado_em,
+          enviado: automatica,
+          criado_em: agora(),
+        }),
+      ),
+      { chunk: 200 },
+    );
+    await this.origens.upsert(
+      [...criados, ...existentes].map((c) => ({
+        origem_id: origem.id,
+        busca_id: c.id,
+      })),
+      ['origem_id', 'busca_id'],
+    );
+    const presas = existentes.filter((c) => !c.enviado).map((c) => c.id);
+    if (automatica && presas.length)
+      await this.chamados.update({ id: In(presas) }, { enviado: true });
+    return { criados: criados.length, existentes: existentes.length };
+  }
+
+  async refazerBusca(id: number, raio_m: number) {
+    await this.fila.executar(async () => {
+      const chamado = await this.exigir(id);
+      if (chamado.local_tipo !== 'ponto' && chamado.local_tipo !== 'rua')
+        throw new ConflictException(
+          'Só dá para mudar o raio de chamado com ponto ou rua',
+        );
+      if (!ABERTOS.includes(chamado.status))
+        throw new ConflictException('Este chamado já foi concluído');
+      const local = this.geo.resolver(
+        chamado.local_tipo === 'ponto'
+          ? { lat: chamado.lat, lon: chamado.lon }
+          : { rua: chamado.rua },
+        raio_m,
+      );
+      if (!local) throw new ConflictException('Local não encontrado');
+      await this.chamados.update(
+        { id },
+        { raio_m, area_geojson: local.area as object },
+      );
+      const { busca_ativa_automatica } = await this.configuracao.ler();
+      await this.buscaAtiva({ ...chamado, raio_m }, busca_ativa_automatica);
+    });
+    return this.detalhe(id);
+  }
+
+  async aprovarBusca(id: number, aprovado_por: string) {
+    await this.exigir(id);
+    const ligados = await this.origens.findBy({ origem_id: id });
+    const { affected } = await this.chamados.update(
+      { id: In(ligados.map((l) => l.busca_id)), enviado: false },
+      { enviado: true },
+    );
+    if (!affected)
+      throw new ConflictException('Não há busca ativa esperando aprovação');
+    await this.chamados.update({ id }, { aprovado_em: agora(), aprovado_por });
+    return this.detalhe(id);
+  }
+
+  // ---------- painel ----------
+
+  async listar(f: FiltroChamados) {
+    const where: FindOptionsWhere<Chamado> = {};
+    if (f.origem) where.origem = In(f.origem);
+    if (f.status) where.status = In(f.status);
+    if (f.categoria) where.categoria = f.categoria;
+    if (f.zona_id) where.zona_id = f.zona_id;
+    const lista = await this.chamados.find({
+      select: COLUNAS_DA_LISTA,
+      where,
+      order: { id: 'DESC' },
+      take: 500,
+    });
+    const progresso = await this.progresso(lista.map((c) => c.id));
+    return lista.map((c) => ({
+      ...this.saida(c),
+      ...(progresso.get(c.id) ?? SEM_BUSCA),
+    }));
+  }
+
+  /** Chamados abertos com local e área, para o mapa. */
+  async mapa() {
+    const lista = await this.chamados.find({
+      where: {
+        status: In(ABERTOS),
+        origem: Not('busca_ativa'),
+        lat: Not(IsNull()),
+      },
+      order: { id: 'DESC' },
+      take: 200,
+    });
+    return lista.map(
+      ({ id, titulo, lat, lon, status, area_geojson, zona_id }) => ({
+        id,
+        titulo,
+        lat,
+        lon,
+        status,
+        area_geojson,
+        zona_id,
+      }),
+    );
+  }
+
+  async detalhe(id: number) {
+    const chamado = await this.exigir(id);
+    const [ligados, interesses, relatos] = await Promise.all([
+      this.origens.findBy({ origem_id: id }),
+      this.interesses.findBy({ chamado_id: id }),
+      this.relatos.find({
+        where: { chamado_id: id },
+        order: { criado_em: 'DESC' },
+      }),
+    ]);
+    const pessoa = chamado.vulneravel_id
+      ? await this.vulneraveis.findOneBy({ id: chamado.vulneravel_id })
+      : null;
+    const buscas = ligados.length
+      ? await this.chamados.find({
+          select: COLUNAS_DA_LISTA,
+          where: { id: In(ligados.map((l) => l.busca_id)) },
+          order: { id: 'ASC' },
+        })
+      : [];
+    const achadas = buscas.length
+      ? await this.vulneraveis.findBy({
+          id: In(buscas.flatMap((b) => b.vulneravel_id ?? [])),
+        })
+      : [];
+    const origem_ids = await this.origens.findBy({ busca_id: id });
+    const origens = origem_ids.length
+      ? await this.chamados.find({
+          select: { id: true, titulo: true },
+          where: { id: In(origem_ids.map((o) => o.origem_id)) },
+        })
+      : [];
+    const nomes = await this.nomes.nomes([
+      ...interesses.map((i) => i.voluntario_id),
+      ...relatos.map((r) => r.voluntario_id),
+    ]);
+    const arquivos = relatos.length
+      ? await this.arquivos.findBy({ relato_id: In(relatos.map((r) => r.id)) })
+      : [];
+    const progresso = await this.progresso([id]);
+
+    return {
+      ...this.saida(chamado),
+      ...(progresso.get(id) ?? SEM_BUSCA),
+      area_geojson: chamado.area_geojson,
+      vulneravel: pessoa,
+      chamado_origem:
+        origens.find((o) => o.id === chamado.chamado_origem_id) ?? null,
+      chamados_origem: origens,
+      interessados: interesses.map((i) => ({
+        id: i.voluntario_id,
+        nome: nomes.get(i.voluntario_id) ?? 'Voluntário inativo',
+      })),
+      vulneraveis: buscas.flatMap((b) => {
+        const v = achadas.find((x) => x.id === b.vulneravel_id);
+        return v
+          ? [
+              {
+                id: v.id,
+                nome: v.nome,
+                idade: v.idade,
+                endereco: v.endereco,
+                lat: v.lat,
+                lon: v.lon,
+                protocolo: v.protocolo,
+                chamado_id: b.id,
+                chamado_status: b.status,
+                enviado: b.enviado,
+                sem_atendimento: b.sem_atendimento,
+              },
+            ]
+          : [];
+      }),
+      relatos: await Promise.all(
+        relatos.map(async (r) => {
+          const video = arquivos.find((a) => a.relato_id === r.id);
+          return {
+            ...r,
+            voluntario_nome: nomes.get(r.voluntario_id) ?? 'Voluntário inativo',
+            video_url: video
+              ? await this.storage.urlDeLeitura(video.chave)
+              : null,
+            video_segundos: video?.segundos ?? null,
+          };
+        }),
+      ),
+    };
+  }
+
+  async concluir(id: number, dados: Concluir) {
+    await this.exigir(id);
+    const { affected } = await this.chamados.update(
+      { id, status: In(ABERTOS) },
+      { ...dados, concluido_em: agora() },
+    );
+    if (!affected) throw new ConflictException('Este chamado já foi concluído');
+    return this.detalhe(id);
+  }
+
+  async ligarPessoa(id: number, vulneravel_id: number | null) {
+    const chamado = await this.exigir(id);
+    if (chamado.origem === 'busca_ativa')
+      throw new ConflictException(
+        'A pessoa da busca ativa não pode ser trocada',
+      );
+    if (
+      vulneravel_id &&
+      !(await this.vulneraveis.existsBy({ id: vulneravel_id }))
+    )
+      throw new NotFoundException('Pessoa vulnerável não encontrada');
+    await this.chamados.update({ id }, { vulneravel_id });
+    return this.detalhe(id);
+  }
+
+  // ---------- app do voluntário ----------
+
+  async exigirAprovado(voluntario_id: number): Promise<Voluntario> {
+    const v = await this.voluntarios.findOneBy({ id: voluntario_id });
+    if (v?.status !== 'aprovado')
+      throw new ForbiddenException(
+        v?.status === 'rejeitado'
+          ? 'Cadastro não aprovado'
+          : 'Cadastro aguardando aprovação da Defesa Civil',
+      );
+    return v;
+  }
+
+  /** Chamado que o voluntário pode acessar, aberto ou já concluído. */
+  async exigirEnviado(id: number): Promise<Chamado> {
+    const chamado = await this.exigir(id);
+    if (!chamado.enviado) throw new NotFoundException('Chamado não encontrado');
+    return chamado;
+  }
+
+  async doVoluntario(voluntario_id: number) {
+    const voluntario = await this.exigirAprovado(voluntario_id);
+    const abertos = await this.chamados.find({
+      select: COLUNAS_DA_LISTA,
+      where: { enviado: true, status: In(ABERTOS) },
+      order: { id: 'ASC' },
+    });
+    const [pessoas, interesses, titulos] = await Promise.all([
+      this.vulneraveis.findBy({
+        id: In([...new Set(abertos.flatMap((c) => c.vulneravel_id ?? []))]),
+      }),
+      this.interesses.find(),
+      this.chamados.find({
+        select: { id: true, titulo: true },
+        where: {
+          id: In([
+            ...new Set(abertos.flatMap((c) => c.chamado_origem_id ?? [])),
+          ]),
+        },
+      }),
+    ]);
+    const pessoa = new Map(pessoas.map((p) => [p.id, p]));
+    const titulo = new Map(titulos.map((t) => [t.id, t.titulo]));
+    const contagem = new Map<number, number>();
+    const meus = new Set<number>();
+    for (const i of interesses) {
+      contagem.set(i.chamado_id, (contagem.get(i.chamado_id) ?? 0) + 1);
+      if (i.voluntario_id === voluntario_id) meus.add(i.chamado_id);
+    }
+    return abertos
+      .filter(
+        (c) =>
+          !c.vulneravel_id || pessoa.get(c.vulneravel_id)?.status === 'ativo',
+      )
+      .map((c) => {
+        const v = c.vulneravel_id ? pessoa.get(c.vulneravel_id) : undefined;
+        return {
+          id: c.id,
+          origem: c.origem,
+          categoria: c.categoria,
+          titulo: c.titulo,
+          descricao: c.descricao,
+          acao: c.acao,
+          endereco: c.endereco,
+          lat: c.lat,
+          lon: c.lon,
+          zona_id: c.zona_id,
+          zona_nome: this.geo.nomeDaZona(c.zona_id),
+          liberado_em: c.liberado_em,
+          status: c.status,
+          chamado_origem_titulo: titulo.get(c.chamado_origem_id ?? 0) ?? null,
+          vulneravel: v
+            ? {
+                nome: v.nome,
+                idade: v.idade,
+                endereco: v.endereco,
+                lat: v.lat,
+                lon: v.lon,
+                mora_sozinho: v.mora_sozinho,
+                acamado: v.acamado,
+                mobilidade_reduzida: v.mobilidade_reduzida,
+                deficiencia: v.deficiencia,
+                observacao: v.observacao,
+                contato_referencia: v.contato_referencia,
+              }
+            : null,
+          interessados: contagem.get(c.id) ?? 0,
+          eu_tenho_interesse: meus.has(c.id),
+        };
+      })
+      .sort((a, b) => {
+        const longe = (z: number | null) =>
+          z !== null && z === voluntario.zona_id ? 0 : 1;
+        const geral = (o: string) => (o === 'busca_ativa' ? 0 : 1);
+        return (
+          longe(a.zona_id) - longe(b.zona_id) ||
+          geral(a.origem) - geral(b.origem) ||
+          a.interessados - b.interessados ||
+          a.id - b.id
+        );
+      });
+  }
+
+  async marcarInteresse(
+    chamado_id: number,
+    voluntario_id: number,
+    interesse: boolean,
+  ) {
+    await this.exigirAprovado(voluntario_id);
+    await this.exigirEnviado(chamado_id);
+    if (interesse)
+      await this.interesses.upsert(
+        { chamado_id, voluntario_id, criado_em: agora() },
+        ['chamado_id', 'voluntario_id'],
+      );
+    else await this.interesses.delete({ chamado_id, voluntario_id });
+    return {
+      chamado_id,
+      interessados: await this.interesses.countBy({ chamado_id }),
+      eu_tenho_interesse: interesse,
+    };
+  }
+
+  async ninguemAtendeu(
+    chamado_id: number,
+    voluntario_id: number,
+    { id, criado_em }: NinguemAtendeu,
+  ) {
+    await this.exigirAprovado(voluntario_id);
+    const chamado = await this.exigirEnviado(chamado_id);
+    if (!chamado.vulneravel_id)
+      throw new ConflictException('Este chamado não tem pessoa ligada');
+    const resposta = { chamado_id, sem_atendimento: true };
+    // Reenvio da fila offline: não desfaz uma reativação feita depois
+    if (await this.semAtendimento.existsBy({ id })) return resposta;
+
+    if (ABERTOS.includes(chamado.status)) {
+      await this.vulneraveis.update(
+        { id: chamado.vulneravel_id, status: 'ativo' },
+        {
+          status: 'visitado_inativo',
+          visitado_inativo_em: criado_em,
+          visitado_inativo_por: voluntario_id,
+        },
+      );
+      await this.iniciar(chamado_id);
+    }
+    await this.chamados.update({ id: chamado_id }, { sem_atendimento: true });
+    // Por último: se algo falhar antes, o app reenvia e tudo é refeito
+    await this.semAtendimento.upsert(
+      { id, chamado_id, voluntario_id, criado_em },
+      ['id'],
+    );
+    return resposta;
+  }
+
+  /** Primeiro relato ou "Ninguém atendeu" → em andamento. Nunca reabre chamado concluído. */
+  async iniciar(id: number) {
+    await this.chamados.update(
+      { id, status: 'aguardando_atendimento' },
+      { status: 'em_andamento' },
+    );
+  }
+
+  // ---------- apoio ----------
+
+  private async exigir(id: number): Promise<Chamado> {
+    const chamado = await this.chamados.findOneBy({ id });
+    if (!chamado) throw new NotFoundException('Chamado não encontrado');
+    return chamado;
+  }
+
+  private endereco(l: LocalInformado): string | null {
+    const rua = l.rua && [l.rua, l.numero].filter(Boolean).join(', ');
+    return (
+      [rua, l.bairro].filter(Boolean).join(' · ') ||
+      this.geo.nomeDaZona(l.zona_id ?? null) ||
+      (l.lat != null ? 'Ponto marcado no mapa' : null)
+    );
+  }
+
+  private saida(c: Chamado) {
+    const { area_geojson: _, ...dados } = c;
+    return { ...dados, zona_nome: this.geo.nomeDaZona(c.zona_id) };
+  }
+
+  private async progresso(ids: number[]) {
+    const resultado = new Map<number, typeof SEM_BUSCA>();
+    if (!ids.length) return resultado;
+    const linhas = await this.origens
+      .createQueryBuilder('o')
+      .innerJoin(Chamado, 'c', 'c.id = o.busca_id')
+      .select('o.origem_id', 'origem_id')
+      .addSelect('c.status', 'status')
+      .addSelect('c.enviado', 'enviado')
+      .addSelect('COUNT(*)', 'total')
+      .where('o.origem_id IN (:...ids)', { ids })
+      .groupBy('o.origem_id')
+      .addGroupBy('c.status')
+      .addGroupBy('c.enviado')
+      .getRawMany<{
+        origem_id: number;
+        status: string;
+        enviado: boolean | number;
+        total: string | number;
+      }>();
+    for (const l of linhas) {
+      const p = resultado.get(l.origem_id) ?? { ...SEM_BUSCA };
+      const total = Number(l.total);
+      p.busca_ativa_total += total;
+      if (!l.enviado) p.busca_ativa_aguardando_aprovacao += total;
+      if (l.status === 'aguardando_atendimento')
+        p.busca_ativa_aguardando += total;
+      else if (l.status === 'em_andamento') p.busca_ativa_em_andamento += total;
+      else p.busca_ativa_concluidos += total;
+      resultado.set(l.origem_id, p);
+    }
+    return resultado;
+  }
+}
+
+const SEM_BUSCA = {
+  busca_ativa_total: 0,
+  busca_ativa_aguardando: 0,
+  busca_ativa_em_andamento: 0,
+  busca_ativa_concluidos: 0,
+  busca_ativa_aguardando_aprovacao: 0,
+};
+
+/** Tudo menos a área: ela é grande e a lista é recarregada a cada 5 s. */
+const COLUNAS_DA_LISTA = {
+  id: true,
+  origem: true,
+  categoria: true,
+  titulo: true,
+  descricao: true,
+  acao: true,
+  status: true,
+  endereco: true,
+  lat: true,
+  lon: true,
+  rua: true,
+  numero: true,
+  bairro: true,
+  zona_id: true,
+  local_tipo: true,
+  raio_m: true,
+  vulneravel_id: true,
+  chamado_origem_id: true,
+  fonte_id: true,
+  fonte_nome: true,
+  id_externo: true,
+  liberado_em: true,
+  enviado: true,
+  aprovado_em: true,
+  aprovado_por: true,
+  sem_atendimento: true,
+  conclusao_observacao: true,
+  concluido_em: true,
+  criado_em: true,
+} as const;
+
+/** Categoria desconhecida não pode derrubar um chamado: vira "outro". */
+function acharCategoria(categorias: Categoria[], nome: string): Categoria {
+  const por = (n: string) =>
+    categorias.find((c) => normalizar(c.nome) === normalizar(n));
+  return (
+    por(nome) ?? por('outro') ?? { nome: 'outro', acao: 'checagem_pos_evento' }
+  );
+}

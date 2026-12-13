@@ -1,0 +1,206 @@
+/** Espelho das respostas da API (geral/docs/contract.md). */
+export type Acao = 'retirada_antecipada' | 'checagem_pos_evento'
+export type Origem = 'integracao' | 'manual' | 'busca_ativa'
+export type StatusChamado =
+  | 'aguardando_atendimento'
+  | 'em_andamento'
+  | 'concluido_sucesso'
+  | 'concluido_inconclusivo'
+export type StatusVoluntario = 'pendente' | 'aprovado' | 'rejeitado' | 'inativo'
+export type Area = { type: 'Polygon' | 'MultiPolygon'; coordinates: unknown[] }
+
+export type Saude = {
+  ok: boolean
+  ia: 'ollama' | 'fallback'
+  transcricao: 'whisper' | 'indisponivel'
+  banco: 'postgres' | 'sqlite'
+}
+
+export type Progresso = {
+  busca_ativa_total: number
+  busca_ativa_aguardando: number
+  busca_ativa_em_andamento: number
+  busca_ativa_concluidos: number
+  busca_ativa_aguardando_aprovacao: number
+}
+
+export type Chamado = Progresso & {
+  id: number
+  origem: Origem
+  categoria: string
+  titulo: string
+  descricao: string
+  acao: Acao
+  status: StatusChamado
+  endereco: string | null
+  lat: number | null
+  lon: number | null
+  zona_id: number | null
+  zona_nome: string | null
+  local_tipo: 'ponto' | 'rua' | 'bairro' | 'zona' | null
+  raio_m: number | null
+  fonte_nome: string | null
+  vulneravel_id: number | null
+  liberado_em: string | null
+  enviado: boolean
+  aprovado_em: string | null
+  aprovado_por: string | null
+  sem_atendimento: boolean
+  conclusao_observacao: string | null
+  concluido_em: string | null
+  criado_em: string
+}
+
+export type Relato = {
+  id: string
+  voluntario_nome: string
+  texto: string | null
+  video_url: string | null
+  video_segundos: number | null
+  transcricao: string | null
+  origem_transcricao: 'whisper' | 'sem_video' | 'falhou' | null
+  resumo: {
+    situacao: 'ok' | 'precisa_ajuda' | 'removido' | 'nao_encontrado' | null
+    pessoas_no_local: number | null
+    necessidades: string[]
+    urgencia_mencionada: boolean
+    resumo: string
+  } | null
+  origem_resumo: 'ia' | 'fallback' | null
+  status: 'pendente' | 'processado'
+  criado_em: string
+  sincronizado_em: string
+}
+
+export type PessoaAchada = {
+  id: number
+  nome: string
+  idade: number | null
+  endereco: string
+  lat: number
+  lon: number
+  protocolo: string
+  chamado_id: number
+  chamado_status: StatusChamado
+  enviado: boolean
+  sem_atendimento: boolean
+}
+
+export type ChamadoDetalhe = Chamado & {
+  area_geojson: Area | null
+  vulneravel: Vulneravel | null
+  chamados_origem: { id: number; titulo: string }[]
+  interessados: { id: number; nome: string }[]
+  vulneraveis: PessoaAchada[]
+  relatos: Relato[]
+}
+
+export type ChamadoNoMapa = Pick<Chamado, 'id' | 'titulo' | 'status' | 'zona_id'> & {
+  lat: number
+  lon: number
+  area_geojson: Area | null
+}
+
+export type Voluntario = {
+  id: number
+  nome: string | null
+  contato: string | null
+  zona_nome: string | null
+  status: StatusVoluntario
+  motivo_rejeicao: string | null
+  criado_em: string
+  decidido_em: string | null
+}
+
+export type Vulneravel = {
+  id: number
+  nome: string
+  idade: number | null
+  endereco: string
+  lat: number
+  lon: number
+  zona_id: number | null
+  zona_nome?: string | null
+  mora_sozinho: boolean | null
+  acamado: boolean | null
+  mobilidade_reduzida: boolean | null
+  deficiencia: boolean | null
+  observacao: string | null
+  contato_referencia: string | null
+  cadastrado_por: 'familia' | 'vizinho' | 'voluntario'
+  protocolo: string
+  criado_em: string
+  status: 'ativo' | 'visitado_inativo'
+  visitado_inativo_em: string | null
+  visitado_inativo_por: string | null
+}
+export type VulneravelDetalhe = Vulneravel & {
+  chamados: Pick<Chamado, 'id' | 'origem' | 'titulo' | 'status' | 'criado_em'>[]
+}
+
+export type Zona = { id: number; nome: string; voluntarios_aprovados: number; vulneraveis: number }
+export type Zonas = { features: { geometry: Area; properties: Zona }[] }
+
+export type Configuracao = {
+  busca_ativa_raio_m: number
+  busca_ativa_automatica: boolean
+  categorias: { nome: string; acao: Acao }[]
+}
+
+export type Fonte = {
+  id: number
+  nome: string
+  ativa: boolean
+  criado_em: string
+  ultimo_recebimento: string | null
+  recebidos: number
+}
+export type Recebimento = {
+  id: number
+  recebido_em: string
+  id_externo: string | null
+  status_processamento: 'ok' | 'erro'
+  erro: string | null
+  chamado_id: number | null
+  busca_ativa_criados: number
+  busca_ativa_existentes: number
+}
+
+export type Aviso = {
+  codigo: string
+  descricao: string
+  severidade: string | null
+  aviso_cor: string | null
+  inicio: string | null
+  fim: string | null
+  riscos: string[]
+  instrucoes: string[]
+  acao_sugerida: Acao
+}
+export type Alertas = {
+  fonte: 'inmet' | 'indisponivel'
+  atualizado_em: string
+  avisos: Aviso[]
+  nivel_canal: { nivel_m: number; atualizado_em: string; fonte: string } | null
+}
+
+export type Transparencia = {
+  voluntarios_aprovados: number
+  vulneraveis_cadastrados: number
+  chamados_aguardando: number
+  chamados_em_andamento: number
+  chamados_concluidos_sucesso: number
+  chamados_concluidos_inconclusivo: number
+  chamados_total: number
+  buscas_ativas_total: number
+  pessoas_checadas: number
+  por_zona: Zona[]
+  ultimos_chamados: {
+    id: number
+    categoria: string
+    zona_nome: string | null
+    status: StatusChamado
+    criado_em: string
+  }[]
+  atualizado_em: string
+}

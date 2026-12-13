@@ -1,92 +1,528 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { configurarApp } from '../src/configurar-app.js';
 
 // Roda no SQLite em memória (vitest.config.e2e.ts): não precisa de Docker.
+const PONTO = { lat: -31.7665, lon: -52.233 };
+const SENHA = 'senha-de-teste';
+const quando = '2026-12-13T09:00:00-03:00';
+
 describe('API (e2e)', () => {
   let app: INestApplication<App>;
+  let admin: string;
+  let pasta: string;
+
+  type Metodo = 'get' | 'post' | 'put' | 'patch' | 'delete';
+  const chamar = (metodo: Metodo, rota: string, token?: string) => {
+    const r = request(app.getHttpServer())[metodo](`/api${rota}`);
+    return token ? r.set('Authorization', `Bearer ${token}`) : r;
+  };
+
+  const novaPessoa = async (nome: string, metrosAoNorte = 0) => {
+    const { body } = await chamar('post', '/vulneraveis')
+      .send({
+        nome,
+        idade: 80,
+        endereco: 'Rua Fictícia, 101',
+        lat: PONTO.lat + metrosAoNorte / 111_320,
+        lon: PONTO.lon,
+        cadastrado_por: 'vizinho',
+        aceite_termos: true,
+      })
+      .expect(201);
+    return body as { id: number; protocolo: string; zona_nome: string };
+  };
+
+  const novoVoluntario = async (contato: string, aprovar = true) => {
+    const { body } = await chamar('post', '/voluntarios')
+      .send({
+        nome: 'Carla',
+        contato,
+        senha: SENHA,
+        ...PONTO,
+        aceite_termos: true,
+      })
+      .expect(201);
+    if (aprovar)
+      await chamar('patch', `/voluntarios/${body.id}`, admin)
+        .send({ status: 'aprovado' })
+        .expect(200);
+    const login = await chamar('post', '/auth/voluntario')
+      .send({ contato, senha: SENHA })
+      .expect(200);
+    return { id: body.id as number, token: login.body.token as string };
+  };
+
+  const novaFonte = async () => {
+    const { body } = await chamar('post', '/integracoes', admin)
+      .send({ nome: 'Central 199' })
+      .expect(201);
+    return body as { id: number; token: string };
+  };
+
+  const webhook = (token: string, extra: object = {}) =>
+    chamar('post', '/integracoes/chamados')
+      .set('X-Integracao-Token', token)
+      .send({
+        id_externo: 'A-1',
+        categoria: 'Enchente',
+        titulo: 'Alagamento',
+        local: PONTO,
+        ...extra,
+      });
+
+  const doVoluntario = async (token: string) =>
+    (await chamar('get', '/chamados/voluntario', token).expect(200))
+      .body as Record<string, any>[];
 
   beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
+    pasta = mkdtempSync(join(tmpdir(), 'arquivos-'));
+    process.env.ARQUIVOS_DIR = pasta;
+    const modulo = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
-
     app = configurarApp(
-      moduleFixture.createNestApplication(),
+      modulo.createNestApplication({ logger: false }),
     ) as INestApplication<App>;
     await app.init();
+    const { body } = await chamar('post', '/auth/admin')
+      .send({ email: 'defesacivil@exemplo.com', senha: 'nupdec-local' })
+      .expect(200);
+    admin = body.token;
   });
 
   afterEach(async () => {
     await app.close();
+    rmSync(pasta, { recursive: true, force: true });
   });
 
-  it('GET /api/saude', () => {
-    return request(app.getHttpServer()).get('/api/saude').expect(200).expect({
+  it('GET /saude é público', async () => {
+    await chamar('get', '/saude').expect(200, {
       ok: true,
       ia: 'fallback',
       transcricao: 'indisponivel',
-      stub: false,
       banco: 'sqlite',
     });
   });
 
-  it('cadastra voluntário pendente, lista e busca', async () => {
-    const servidor = app.getHttpServer();
+  it('fecha o painel para quem não tem login ou é voluntário', async () => {
+    const { token } = await novoVoluntario('(53) 90000-0001');
+    for (const rota of [
+      '/chamados',
+      '/vulneraveis',
+      '/voluntarios',
+      '/integracoes',
+      '/configuracoes',
+      '/zonas',
+    ]) {
+      await chamar('get', rota).expect(401);
+      await chamar('get', rota, token).expect(403);
+    }
+    await chamar('post', '/auth/admin')
+      .send({ email: 'defesacivil@exemplo.com', senha: 'errada' })
+      .expect(401);
+    await chamar('post', '/auth/sair', admin).expect(204);
+    await chamar('get', '/chamados', admin).expect(401);
+  });
 
-    const criado = await request(servidor)
-      .post('/api/voluntarios')
-      .send({
-        nome: 'Carla',
-        contato: '(53) 9XXXX-0005',
-        lat: -31.7758,
-        lon: -52.2401,
-      })
+  it('cadastro exige o aceite dos termos e não repete telefone', async () => {
+    const dados = { nome: 'Carla', contato: '(53) 90000-0001', senha: SENHA };
+    const semAceite = await chamar('post', '/voluntarios')
+      .send(dados)
+      .expect(422);
+    expect(typeof semAceite.body.detail).toBe('string');
+    const aceito = { ...dados, aceite_termos: true };
+    const { body } = await chamar('post', '/voluntarios')
+      .send(aceito)
       .expect(201);
-    expect(criado.body).toMatchObject({
-      nome: 'Carla',
-      status: 'pendente',
-      zona_id: null,
-      decidido_em: null,
+    expect(body).toMatchObject({ status: 'pendente', termos_versao: '1' });
+    expect(body).not.toHaveProperty('senha_hash');
+    await chamar('post', '/voluntarios')
+      .send({ ...aceito, contato: '53 900000001' })
+      .expect(409);
+  });
+
+  it('webhook gera uma busca ativa por pessoa dentro do raio', async () => {
+    const maria = await novaPessoa('Maria', 100);
+    await novaPessoa('Pedro', 290);
+    await novaPessoa('Longe', 400);
+    const fonte = await novaFonte();
+
+    const { body } = await webhook(fonte.token).expect(202);
+    expect(body).toMatchObject({
+      busca_ativa_criados: 2,
+      busca_ativa_existentes: 0,
+      avisos: [],
     });
 
-    const pendentes = await request(servidor)
-      .get('/api/voluntarios?status=pendente')
+    // Reenvio do mesmo id_externo não duplica
+    const repetido = await webhook(fonte.token).expect(202);
+    expect(repetido.body).toMatchObject({
+      chamado_id: body.chamado_id,
+      busca_ativa_criados: 0,
+    });
+
+    // Outro chamado na mesma área aproveita as buscas abertas
+    const outro = await webhook(fonte.token, { id_externo: 'A-2' }).expect(202);
+    expect(outro.body).toMatchObject({
+      busca_ativa_criados: 0,
+      busca_ativa_existentes: 2,
+    });
+
+    // Raio maior acha quem ficou de fora
+    const refeito = await chamar(
+      'post',
+      `/chamados/${outro.body.chamado_id}/busca-ativa`,
+      admin,
+    )
+      .send({ raio_m: 500 })
       .expect(200);
-    expect(pendentes.body).toHaveLength(1);
+    expect(refeito.body).toMatchObject({ busca_ativa_total: 3, raio_m: 500 });
 
-    await request(servidor)
-      .get('/api/voluntarios?status=aprovado')
-      .expect(200)
-      .expect([]);
-
-    await request(servidor)
-      .get(`/api/voluntarios/${criado.body.id}`)
-      .expect(200)
-      .expect((res) => expect(res.body.nome).toBe('Carla'));
+    const { body: lista } = await chamar(
+      'get',
+      '/chamados?origem=busca_ativa',
+      admin,
+    ).expect(200);
+    expect(lista).toHaveLength(3);
+    const { body: daMaria } = await chamar(
+      'get',
+      `/vulneraveis/${maria.id}`,
+      admin,
+    );
+    expect(daMaria.chamados).toHaveLength(1);
+    const { body: detalhe } = await chamar(
+      'get',
+      `/chamados/${daMaria.chamados[0].id}`,
+      admin,
+    );
+    expect(detalhe.acao).toBe('retirada_antecipada'); // ação da categoria enchente
+    expect(detalhe.chamados_origem).toHaveLength(2);
   });
 
-  it('responde 422 com {detail} para entrada inválida', async () => {
-    const res = await request(app.getHttpServer())
-      .post('/api/voluntarios')
-      .send({ nome: '' })
+  it('chamados simultâneos não criam a mesma busca duas vezes', async () => {
+    await novaPessoa('Maria');
+    const fonte = await novaFonte();
+    const respostas = await Promise.all(
+      ['1', '2', '3', '3'].map((id_externo) =>
+        webhook(fonte.token, { id_externo }),
+      ),
+    );
+    expect(respostas.map((r) => r.status)).toEqual([202, 202, 202, 202]);
+    const { body } = await chamar('get', '/chamados', admin);
+    const origens = body.map((c: { origem: string }) => c.origem).sort();
+    expect(origens).toEqual([
+      'busca_ativa',
+      'integracao',
+      'integracao',
+      'integracao',
+    ]);
+  });
+
+  it('webhook recusa token errado e registra corpo inválido', async () => {
+    const fonte = await novaFonte();
+    await webhook('errado').expect(401);
+    await webhook(fonte.token, { titulo: '' }).expect(422);
+    const { body: log } = await chamar(
+      'get',
+      `/integracoes/${fonte.id}/recebimentos`,
+      admin,
+    );
+    expect(log).toHaveLength(1);
+    expect(log[0]).toMatchObject({
+      status_processamento: 'erro',
+      id_externo: 'A-1',
+    });
+    const novo = await chamar('post', `/integracoes/${fonte.id}/token`, admin);
+    await webhook(fonte.token).expect(401);
+    await webhook(novo.body.token).expect(202);
+    await chamar('patch', `/integracoes/${fonte.id}`, admin)
+      .send({ ativa: false })
+      .expect(200);
+    await webhook(novo.body.token).expect(401);
+  });
+
+  it('com aprovação ligada, o app só vê a busca depois de aprovada', async () => {
+    const { body: config } = await chamar('get', '/configuracoes', admin);
+    expect(config.busca_ativa_raio_m).toBe(300);
+    await chamar('put', '/configuracoes', admin)
+      .send({ ...config, busca_ativa_automatica: false })
+      .expect(200);
+    await novaPessoa('Maria');
+    const { token } = await novoVoluntario('(53) 90000-0001');
+    const { body: chamado } = await chamar('post', '/chamados', admin)
+      .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
+      .expect(201);
+    expect(chamado.busca_ativa_aguardando_aprovacao).toBe(1);
+    expect((await doVoluntario(token)).map((c) => c.origem)).toEqual([
+      'manual',
+    ]);
+    const presa = chamado.vulneraveis[0].chamado_id;
+    await chamar('put', `/chamados/${presa}/interesse`, token)
+      .send({ interesse: true })
+      .expect(404);
+
+    const aprovado = await chamar(
+      'post',
+      `/chamados/${chamado.id}/aprovar`,
+      admin,
+    );
+    expect(aprovado.body).toMatchObject({
+      aprovado_por: 'Defesa Civil',
+      busca_ativa_aguardando_aprovacao: 0,
+    });
+    const lista = await doVoluntario(token);
+    expect(lista[0]).toMatchObject({
+      origem: 'busca_ativa',
+      chamado_origem_titulo: 'Vendaval',
+      vulneravel: { nome: 'Maria' },
+    });
+  });
+
+  it('fluxo do voluntário: interesse, vídeo, IA, conclusão e saída', async () => {
+    await novaPessoa('Maria');
+    await chamar('post', '/chamados', admin)
+      .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
+      .expect(201);
+    const pendente = await novoVoluntario('(53) 90000-0009', false);
+    await chamar('get', '/chamados/voluntario', pendente.token).expect(403, {
+      detail: 'Cadastro aguardando aprovação da Defesa Civil',
+    });
+
+    const { token, id: voluntario_id } =
+      await novoVoluntario('(53) 90000-0001');
+    const [busca] = await doVoluntario(token);
+    for (let i = 0; i < 2; i++)
+      await chamar('put', `/chamados/${busca.id}/interesse`, token)
+        .send({ interesse: true })
+        .expect(200, {
+          chamado_id: busca.id,
+          interessados: 1,
+          eu_tenho_interesse: true,
+        });
+
+    const id = randomUUID();
+    const video = Buffer.from('video de mentira');
+    const pedido = {
+      chamado_id: busca.id,
+      content_type: 'video/mp4',
+      bytes: video.length,
+      segundos: 20,
+    };
+    await chamar('post', `/relatos/${id}/upload`, token)
+      .send({ ...pedido, bytes: 11 * 1024 * 1024 })
+      .expect(413);
+    await chamar('post', `/relatos/${id}/upload`, token)
+      .send({ ...pedido, segundos: 61 })
       .expect(422);
-    expect(typeof res.body.detail).toBe('string');
+    const { body: upload } = await chamar(
+      'post',
+      `/relatos/${id}/upload`,
+      token,
+    )
+      .send(pedido)
+      .expect(200);
+
+    const relato = {
+      id,
+      chamado_id: busca.id,
+      criado_em: quando,
+      texto: 'Ela está bem, mas está sem o remédio da pressão',
+      video_chave: upload.chave,
+      video_segundos: 20,
+    };
+    // Vídeo ainda não chegou: o app tenta de novo
+    await chamar('post', '/relatos', token).send(relato).expect(409);
+    const servidor = request(app.getHttpServer());
+    await servidor
+      .put(upload.url.replace('sig=', 'sig=x'))
+      .set('Content-Type', 'video/mp4')
+      .send(video)
+      .expect(403);
+    await servidor
+      .put(upload.url)
+      .set('Content-Type', 'video/mp4')
+      .send(video)
+      .expect(200);
+    await chamar('post', '/relatos', token).send(relato).expect(202);
+    await chamar('post', '/relatos', token).send(relato).expect(202);
+
+    const detalhe = await vi.waitFor(async () => {
+      const r = await chamar('get', `/chamados/${busca.id}`, admin);
+      expect(r.body.relatos[0].status).toBe('processado');
+      return r.body;
+    });
+    expect(detalhe.status).toBe('em_andamento');
+    expect(detalhe.relatos).toHaveLength(1);
+    expect(detalhe.relatos[0]).toMatchObject({
+      voluntario_nome: 'Carla',
+      origem_transcricao: 'falhou',
+      origem_resumo: 'fallback',
+      resumo: { situacao: 'precisa_ajuda', necessidades: ['remedio'] },
+    });
+    const assistir = await servidor
+      .get(detalhe.relatos[0].video_url)
+      .set('Range', 'bytes=0-4')
+      .expect(206);
+    expect(assistir.headers['content-type']).toContain('video/mp4');
+
+    await chamar('post', `/chamados/${busca.id}/concluir`, admin)
+      .send({ status: 'concluido_inconclusivo' })
+      .expect(422);
+    await chamar('post', `/chamados/${busca.id}/concluir`, admin)
+      .send({ status: 'concluido_sucesso', conclusao_observacao: 'UBS levou' })
+      .expect(200);
+    expect((await doVoluntario(token)).map((c) => c.id)).not.toContain(
+      busca.id,
+    );
+
+    // Relato atrasado da fila offline entra, sem reabrir o chamado
+    await chamar('post', '/relatos', token)
+      .send({
+        id: randomUUID(),
+        chamado_id: busca.id,
+        criado_em: quando,
+        texto: 'ok',
+      })
+      .expect(202);
+    const depois = await chamar('get', `/chamados/${busca.id}`, admin);
+    expect(depois.body.status).toBe('concluido_sucesso');
+    expect(depois.body.relatos).toHaveLength(2);
+
+    // Sair da plataforma apaga os dados pessoais e mantém os relatos
+    await chamar('delete', '/voluntarios/eu', token).expect(204);
+    await chamar('get', '/voluntarios/eu', token).expect(401);
+    const { body: saiu } = await chamar(
+      'get',
+      `/voluntarios/${voluntario_id}`,
+      admin,
+    );
+    expect(saiu).toMatchObject({
+      status: 'inativo',
+      nome: null,
+      contato: null,
+      lat: null,
+    });
+    const final = await chamar('get', `/chamados/${busca.id}`, admin);
+    expect(final.body.relatos[0].voluntario_nome).toBe('Voluntário inativo');
+    expect(final.body.interessados).toEqual([]);
+
+    const { body: publico } = await chamar('get', '/transparencia').expect(200);
+    expect(publico).toMatchObject({
+      pessoas_checadas: 1,
+      buscas_ativas_total: 1,
+    });
+    expect(JSON.stringify(publico)).not.toMatch(/Maria|Fictícia|Vendaval/);
   });
 
-  it('responde 404 com {detail} para id inexistente', () => {
-    return request(app.getHttpServer())
-      .get('/api/voluntarios/999')
-      .expect(404)
-      .expect({ detail: 'Voluntário não encontrado' });
+  it('"Ninguém atendeu" tira a pessoa da busca; reativar devolve', async () => {
+    const maria = await novaPessoa('Maria');
+    const novoChamado = () =>
+      chamar('post', '/chamados', admin)
+        .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
+        .expect(201);
+    await novoChamado();
+    const { token } = await novoVoluntario('(53) 90000-0001');
+    const [busca] = await doVoluntario(token);
+    const marca = { id: randomUUID(), criado_em: quando };
+    const marcar = () =>
+      chamar('post', `/chamados/${busca.id}/ninguem-atendeu`, token)
+        .send(marca)
+        .expect(200);
+    await marcar();
+
+    const { body: pessoa } = await chamar(
+      'get',
+      `/vulneraveis/${maria.id}`,
+      admin,
+    );
+    expect(pessoa).toMatchObject({
+      status: 'visitado_inativo',
+      visitado_inativo_por: 'Carla',
+    });
+    expect((await doVoluntario(token)).map((c) => c.id)).not.toContain(
+      busca.id,
+    );
+    expect((await novoChamado()).body.busca_ativa_total).toBe(0);
+
+    await chamar('post', `/vulneraveis/${maria.id}/reativar`, admin).expect(
+      200,
+    );
+    await marcar(); // reenvio atrasado do app não desfaz a reativação
+    expect((await doVoluntario(token)).map((c) => c.id)).toContain(busca.id);
   });
 
-  it('POST /api/ia/resumir organiza o relato (fallback)', async () => {
-    const res = await request(app.getHttpServer())
-      .post('/api/ia/resumir')
+  it('excluir pessoa apaga buscas, relatos e vídeos, e mantém o chamado geral', async () => {
+    const maria = await novaPessoa('Maria');
+    const { body: geral } = await chamar('post', '/chamados', admin)
+      .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
+      .expect(201);
+    const busca = geral.vulneraveis[0].chamado_id;
+    const { body: ligado } = await chamar('post', '/chamados', admin)
+      .send({ categoria: 'outro', titulo: 'Geral', vulneravel_id: maria.id })
+      .expect(201);
+    const { token } = await novoVoluntario('(53) 90000-0001');
+    const id = randomUUID();
+    const { body: upload } = await chamar(
+      'post',
+      `/relatos/${id}/upload`,
+      token,
+    )
+      .send({
+        chamado_id: busca,
+        content_type: 'video/mp4',
+        bytes: 4,
+        segundos: 5,
+      })
+      .expect(200);
+    await request(app.getHttpServer())
+      .put(upload.url)
+      .set('Content-Type', 'video/mp4')
+      .send(Buffer.from('1234'))
+      .expect(200);
+    await chamar('post', '/relatos', token)
+      .send({
+        id,
+        chamado_id: busca,
+        criado_em: quando,
+        video_chave: upload.chave,
+        video_segundos: 5,
+      })
+      .expect(202);
+    const { body: antes } = await chamar('get', `/chamados/${busca}`, admin);
+
+    await chamar('delete', `/vulneraveis/${maria.id}`, admin).expect(204);
+    await chamar('get', `/vulneraveis/${maria.id}`, admin).expect(404);
+    await chamar('get', `/chamados/${busca}`, admin).expect(404);
+    await request(app.getHttpServer())
+      .get(antes.relatos[0].video_url)
+      .expect(404);
+    const { body: depois } = await chamar(
+      'get',
+      `/chamados/${ligado.id}`,
+      admin,
+    );
+    expect(depois.vulneravel).toBeNull();
+    // O app recebe 404 e tira o item da fila
+    await chamar('post', '/relatos', token)
+      .send({
+        id: randomUUID(),
+        chamado_id: busca,
+        criado_em: quando,
+        texto: 'ok',
+      })
+      .expect(404);
+  });
+
+  it('POST /ia/resumir organiza o relato (fallback)', async () => {
+    const res = await chamar('post', '/ia/resumir', admin)
       .send({ texto: 'Ela está bem, mas está sem o remédio da pressão' })
       .expect(200);
     expect(res.body).toMatchObject({

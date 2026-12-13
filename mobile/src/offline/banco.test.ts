@@ -1,39 +1,170 @@
-import { contarOcorrencias, prepararBanco, salvarOcorrencias, type BancoOffline } from './banco';
+import type { Chamado } from '../api/tipos';
+import * as arquivos from './arquivos';
+import {
+  apagarTudo,
+  aplicarFila,
+  lerChamados,
+  lerFila,
+  porNaFila,
+  prepararBanco,
+  salvarChamados,
+  type BancoOffline,
+  type DadosDoRelato,
+} from './banco';
+import { abrir } from './bancoDeTeste';
+import { enviarFila } from './sincronizar';
 
-function bancoFalso(total = 0) {
-  return {
-    execAsync: jest.fn().mockResolvedValue(undefined),
-    runAsync: jest.fn().mockResolvedValue({ changes: 1, lastInsertRowId: 1 }),
-    getFirstAsync: jest.fn().mockResolvedValue({ total }),
-    withTransactionAsync: jest.fn(async (tarefa: () => Promise<void>) => tarefa()),
-  } as unknown as jest.Mocked<BancoOffline>;
-}
+jest.mock('./arquivos', () => ({
+  existeVideo: jest.fn(() => true),
+  apagarVideo: jest.fn(),
+  subirVideo: jest.fn(async () => 200),
+}));
+const { existeVideo, apagarVideo, subirVideo } = jest.mocked(arquivos);
 
-describe('banco offline', () => {
-  it('cria as tabelas de ocorrências e da fila de relatos', async () => {
-    const db = bancoFalso();
+const chamado = (id: number, extra: Partial<Chamado> = {}) =>
+  ({ id, titulo: `Chamado ${id}`, interessados: 1, eu_tenho_interesse: false, ...extra }) as Chamado;
+
+const relato = (extra: Partial<DadosDoRelato> = {}): DadosDoRelato => ({
+  texto: null,
+  lat: -31.77,
+  lon: -52.34,
+  video_local: 'file:///v.mp4',
+  video_segundos: 20,
+  bytes: 1000,
+  video_chave: null,
+  ...extra,
+});
+const base = { titulo: 'Maria', criado_em: '2026-12-13T10:00:00.000Z' };
+
+describe('offline', () => {
+  let db: BancoOffline;
+  let pedidos: string[];
+  /** Resposta por "METODO /rota"; sem entrada, 200 com a URL de upload. */
+  let respostas: Record<string, number | 'sem-rede'>;
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    existeVideo.mockReturnValue(true);
+    subirVideo.mockResolvedValue(200);
+    db = abrir();
     await prepararBanco(db);
-    const sql = db.execAsync.mock.calls[0][0];
-    expect(sql).toContain('CREATE TABLE IF NOT EXISTS ocorrencia');
-    expect(sql).toContain('CREATE TABLE IF NOT EXISTS fila_relato');
+    pedidos = [];
+    respostas = {};
+    globalThis.fetch = jest.fn(async (url: string, init: RequestInit) => {
+      const pedido = `${init.method} ${url.split('/api')[1]}`;
+      pedidos.push(pedido);
+      const status = respostas[pedido] ?? 200;
+      if (status === 'sem-rede') throw new TypeError('Network request failed');
+      return {
+        ok: status < 400,
+        status,
+        json: async () =>
+          status < 400 ? { url: '/api/arquivos/x', chave: 'relatos/r1/video.mp4' } : { detail: 'recusado' },
+      };
+    }) as unknown as typeof fetch;
   });
 
-  it('troca a lista inteira de ocorrências numa transação', async () => {
-    const db = bancoFalso();
-    await salvarOcorrencias(db, [{ id: 1 }, { id: 2 }], '2026-12-13T10:00:00-03:00');
+  const enfileirarTres = async () => {
+    await porNaFila(db, { ...base, id: 'i1', tipo: 'interesse', chamado_id: 1, dados: { interesse: true } });
+    await porNaFila(db, { ...base, id: 'r1', tipo: 'relato', chamado_id: 1, dados: relato() });
+    await porNaFila(db, { ...base, id: 'n1', tipo: 'ninguem_atendeu', chamado_id: 2, dados: null });
+  };
+  const naFila = async () => (await lerFila(db)).map((i) => i.id);
 
-    expect(db.withTransactionAsync).toHaveBeenCalledTimes(1);
-    expect(db.runAsync).toHaveBeenNthCalledWith(1, 'DELETE FROM ocorrencia');
-    expect(db.runAsync).toHaveBeenNthCalledWith(
-      3,
-      'INSERT INTO ocorrencia (id, dados, baixado_em) VALUES (?, ?, ?)',
-      2,
-      '{"id":2}',
-      '2026-12-13T10:00:00-03:00',
-    );
+  it('troca a lista inteira e mantém a ordem da API', async () => {
+    await salvarChamados(db, [chamado(1), chamado(2)]);
+    await salvarChamados(db, [chamado(3), chamado(2)]);
+    expect((await lerChamados(db)).map((c) => c.id)).toEqual([3, 2]);
   });
 
-  it('conta as ocorrências salvas', async () => {
-    await expect(contarOcorrencias(bancoFalso(7))).resolves.toBe(7);
+  it('mostra na lista o que ainda está na fila', async () => {
+    await porNaFila(db, { ...base, id: 'a', tipo: 'interesse', chamado_id: 1, dados: { interesse: true } });
+    await porNaFila(db, { ...base, id: 'b', tipo: 'ninguem_atendeu', chamado_id: 2, dados: null });
+    expect(aplicarFila([chamado(1), chamado(2)], await lerFila(db))).toEqual([
+      chamado(1, { eu_tenho_interesse: true, interessados: 2 }),
+    ]);
+  });
+
+  it('marcar e desmarcar sem sinal guarda só a última escolha', async () => {
+    await porNaFila(db, { ...base, id: 'a', tipo: 'interesse', chamado_id: 1, dados: { interesse: true } });
+    await porNaFila(db, { ...base, id: 'b', tipo: 'interesse', chamado_id: 1, dados: { interesse: false } });
+    expect(await naFila()).toEqual(['b']);
+  });
+
+  it('envia na ordem, com o vídeo em 3 passos, e apaga o vídeo local', async () => {
+    await enfileirarTres();
+    const r = await enviarFila(db, 'token');
+    expect(pedidos).toEqual([
+      'PUT /chamados/1/interesse',
+      'POST /relatos/r1/upload',
+      'POST /relatos',
+      'POST /chamados/2/ninguem-atendeu',
+    ]);
+    expect(subirVideo).toHaveBeenCalledWith('file:///v.mp4', 'http://localhost:8000/api/arquivos/x');
+    expect(apagarVideo).toHaveBeenCalledWith('file:///v.mp4');
+    expect(r.avisos).toEqual(['Relato de "Maria": Enviado. A Defesa Civil vai analisar.']);
+    expect(await naFila()).toEqual([]);
+  });
+
+  it('se cair depois do upload, recomeça do passo que falhou', async () => {
+    await enfileirarTres();
+    respostas['POST /relatos'] = 'sem-rede';
+    expect((await enviarFila(db, 'token')).parou?.status).toBe(0);
+    expect(await naFila()).toEqual(['r1', 'n1']);
+    expect(apagarVideo).not.toHaveBeenCalled();
+
+    respostas = {};
+    pedidos = [];
+    await enviarFila(db, 'token');
+    expect(pedidos[0]).toBe('POST /relatos');
+    expect(subirVideo).toHaveBeenCalledTimes(1);
+    expect(await naFila()).toEqual([]);
+  });
+
+  it('409: o storage perdeu o vídeo, então sobe de novo', async () => {
+    await porNaFila(db, { ...base, id: 'r1', tipo: 'relato', chamado_id: 1, dados: relato() });
+    respostas['POST /relatos'] = 409;
+    await enviarFila(db, 'token');
+    respostas = {};
+    await enviarFila(db, 'token');
+    expect(subirVideo).toHaveBeenCalledTimes(2);
+    expect(await naFila()).toEqual([]);
+  });
+
+  it('chamado excluído (404): tira da fila, apaga o vídeo, avisa e continua', async () => {
+    await enfileirarTres();
+    respostas['POST /relatos/r1/upload'] = 404;
+    const r = await enviarFila(db, 'token');
+    expect(await naFila()).toEqual([]);
+    expect(apagarVideo).toHaveBeenCalledWith('file:///v.mp4');
+    expect(r.avisos[0]).toContain('não existe mais');
+  });
+
+  it('sessão vencida ou servidor fora: guarda tudo e para', async () => {
+    for (const status of [401, 500]) {
+      db = abrir();
+      await prepararBanco(db);
+      await enfileirarTres();
+      respostas['PUT /chamados/1/interesse'] = status;
+      expect((await enviarFila(db, 'token')).parou?.status).toBe(status);
+      expect(await naFila()).toEqual(['i1', 'r1', 'n1']);
+    }
+  });
+
+  it('recusado pelo servidor: marca o erro, não trava a fila e não reenvia sozinho', async () => {
+    await enfileirarTres();
+    respostas['POST /relatos/r1/upload'] = 422;
+    await enviarFila(db, 'token');
+    expect(await lerFila(db)).toMatchObject([{ id: 'r1', erro: 'recusado' }]);
+    pedidos = [];
+    await enviarFila(db, 'token');
+    expect(pedidos).toEqual([]);
+  });
+
+  it('ao sair, não sobra nada no celular', async () => {
+    await salvarChamados(db, [chamado(1)]);
+    await enfileirarTres();
+    await apagarTudo(db);
+    expect([await lerChamados(db), await lerFila(db)]).toEqual([[], []]);
   });
 });

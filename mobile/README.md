@@ -4,7 +4,10 @@ App do voluntário para iOS e Android, com banco SQLite offline. Regras e estrut
 
 ```bash
 npm install
-npx expo start    # abra no Expo Go (celular) ou aperte i/a para simulador
+npx expo start         # Expo Go: o vídeo vai sem compressão extra
+npm run android        # build local (Android Studio), com compressão do vídeo
 ```
 
-Testes: `npm test`. Lint: `npm run lint`. API em outro endereço: `EXPO_PUBLIC_API_URL=http://<ip>:8000 npx expo start`.
+Testes: `npm test`. Lint: `npm run lint`. Voluntário de exemplo e senha: seção "Dados do seed" do `geral/docs/contract.md`.
+
+No celular, use o IP do notebook: `EXPO_PUBLIC_API_URL=http://<ip>:8000 npx expo start`.

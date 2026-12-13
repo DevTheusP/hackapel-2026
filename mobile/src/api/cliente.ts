@@ -4,17 +4,45 @@
  */
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
 
-/** Resposta de GET /api/saude (docs/contract.md). */
-export type Saude = {
-  ok: boolean;
-  ia: 'ollama' | 'fallback';
-  transcricao: 'whisper' | 'indisponivel';
-  stub: boolean;
-  banco?: 'postgres' | 'sqlite';
+/** status 0 = não chegou ao servidor. */
+export class ErroDaApi extends Error {
+  constructor(
+    readonly status: number,
+    mensagem: string,
+  ) {
+    super(mensagem);
+  }
+}
+
+type Opcoes = {
+  metodo?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  corpo?: unknown;
+  token?: string | null;
 };
 
-export async function buscarSaude(): Promise<Saude> {
-  const res = await fetch(`${API_URL}/api/saude`);
-  if (!res.ok) throw new Error(`API respondeu ${res.status}`);
-  return (await res.json()) as Saude;
+export async function api<T>(
+  rota: string,
+  { metodo = 'GET', corpo, token }: Opcoes = {},
+): Promise<T> {
+  const desistir = new AbortController();
+  const timer = setTimeout(() => desistir.abort(), 20_000);
+  try {
+    const res = await fetch(`${API_URL}/api${rota}`, {
+      method: metodo,
+      signal: desistir.signal,
+      headers: {
+        ...(corpo !== undefined && { 'Content-Type': 'application/json' }),
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      body: corpo === undefined ? undefined : JSON.stringify(corpo),
+    });
+    if (res.ok) return (res.status === 204 ? undefined : await res.json()) as T;
+    const { detail } = (await res.json().catch(() => ({}))) as { detail?: string };
+    throw new ErroDaApi(res.status, detail ?? `O servidor respondeu ${res.status}`);
+  } catch (erro) {
+    if (erro instanceof ErroDaApi) throw erro;
+    throw new ErroDaApi(0, 'Sem conexão com o servidor. Tente de novo.');
+  } finally {
+    clearTimeout(timer);
+  }
 }

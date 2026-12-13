@@ -8,7 +8,7 @@ Regras gerais:
 - Voluntário que sai: os dados pessoais são apagados e a conta fica `inativo`. Os relatos feitos nas ações continuam guardados.
 - Pessoa vulnerável: exclusão definitiva (hard delete).
 - As regras de LGPD estão em `geral/docs/termos-de-uso.md`.
-- `geral/docs/contract.md` ainda descreve o modelo antigo (ocorrências por zona) e precisa ser atualizado pela trilha 2.
+- Rotas e formatos: `geral/docs/contract.md` (v3).
 
 ## Como o chamado funciona
 

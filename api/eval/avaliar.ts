@@ -9,6 +9,7 @@
  * Campos avaliados: situacao, pessoas_no_local, necessidades (como conjunto), urgencia_mencionada.
  * O texto livre do resumo não entra na nota.
  */
+import { cabecalhos } from './entrar.ts';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -29,6 +30,7 @@ const CAMPOS = [
 type Campo = (typeof CAMPOS)[number];
 
 const API_URL = process.env.API_URL ?? 'http://localhost:8000';
+const CABECALHOS = await cabecalhos(API_URL);
 const mostrarErros = process.argv.includes('--erros');
 
 // Import dinâmico: o tsc do projeto não aceita importar com extensão .ts,
@@ -60,7 +62,7 @@ async function resumirPelaIa(
 ): Promise<{ resumo: Resumo; origem: string }> {
   const resposta = await fetch(`${API_URL}/api/ia/resumir`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: CABECALHOS,
     body: JSON.stringify({ texto }),
   });
   if (!resposta.ok) throw new Error(`API respondeu ${resposta.status}`);

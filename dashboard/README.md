@@ -7,4 +7,6 @@ npm install
 npm run dev     # suba a API antes (api/)
 ```
 
+`/` é a página pública e `/admin` é o painel. Login local: `ADMIN_EMAIL` e `ADMIN_SENHA` do `api/.env.example`.
+
 Testes: `npm test`. Lint: `npm run lint`.

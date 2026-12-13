@@ -4,8 +4,9 @@
 
 Solução da equipe para o desafio **Pelotas Resiliente** do HACKAPEL 2026, em parceria com os NUPDECs (Núcleos Comunitários de Proteção e Defesa Civil) de Pelotas:
 - **voluntários** se cadastram e a Defesa Civil aprova; **famílias e vizinhos** cadastram quem não usa celular (idosos, acamados, pessoas com deficiência);
-- a Defesa Civil vê os **avisos públicos do INMET** e o nível do canal e abre chamados: **retirada antecipada** na enchente, **checagem pós-evento** na tempestade;
-- o voluntário baixa as ocorrências para o celular, **marca interesse vendo quantos já vão** e manda **foto e áudio mesmo offline**; a **IA transcreve e organiza o relato**, a Defesa Civil decide;
+- os **chamados chegam de outros sistemas** por integração. Para cada um, o sistema acha as pessoas vulneráveis que moram perto e cria sozinho um chamado de **busca ativa**: é o chamado de quem não faz chamado;
+- o voluntário baixa os chamados para o celular, **marca interesse vendo quantos já vão** e manda um **vídeo curto, mesmo offline**; a **IA transcreve e organiza o relato**, a Defesa Civil decide;
+- a Defesa Civil também vê os **avisos públicos do INMET** e o nível do canal;
 - uma **página pública** mostra o que é o NUPDEC, como participar e os resultados.
 
 Repositório **privado** da equipe. Licença MIT: o código precisa poder ser aberto, porque o edital exige software livre.
@@ -13,7 +14,7 @@ Repositório **privado** da equipe. Licença MIT: o código precisa poder ser ab
 ## Apps (uma pasta por app, cada uma com `AGENTS.md`, `CLAUDE.md`, README e skills próprias)
 | Pasta | O que é | Stack | Porta |
 |---|---|---|---|
-| `api/` | API + IA (resumo do relato com Ollama e fallback) | NestJS, Postgres (Docker) ou SQLite offline, Vitest | :8000 |
+| `api/` | API + IA (transcrição com Whisper, resumo com Ollama e fallback) | NestJS, Postgres (Docker) ou SQLite offline, Vitest | :8000 |
 | `dashboard/` | Painel da Defesa Civil e página de transparência | React + Vite, Vitest | :5173 |
 | `mobile/` | App do voluntário (iOS e Android), offline | React Native + Expo, SQLite (`expo-sqlite`), Jest | Expo |
 
@@ -25,8 +26,8 @@ Tudo em Node 24 LTS. Documentação, entregas e scripts ficam em `geral/`.
 | `AGENTS.md` | Regras para pessoas e IAs (git, licenças, dados, segredos). Ler primeiro |
 | `geral/docs/projeto.md` | Entregas do edital: título, problema, objetivos, requisitos funcionais, métricas |
 | `geral/docs/arquitetura.md` | Como as apps, os bancos e a IA se encaixam, com diagramas |
-| `geral/docs/contract.md` | Stack, modelo de dados, rotas da API, formato da IA e fluxo da demo. Ler antes de codar |
-| `geral/docs/mock/` | JSON exato de cada rota: mock do front, stub da API e referência do teste de fumaça |
+| `geral/docs/features.md` | **O que o produto faz**, tela por tela, com os dados de cada uma |
+| `geral/docs/contract.md` | Rotas da API, valores permitidos, formato da IA, dados do seed e fluxo da demo. Ler antes de codar |
 | `geral/docs/challenge.md` | O desafio como foi apresentado na abertura |
 | `geral/docs/status.md` | Quem está fazendo o quê e tarefas para pegar |
 | `geral/docs/decisions.md` | Decisões, uma por linha |
@@ -40,7 +41,7 @@ Tudo em Node 24 LTS. Documentação, entregas e scripts ficam em `geral/`.
 
 ## Como rodar
 ```bash
-cd api && npm install && npm run start:offline     # API em :8000 (SQLite, sem Docker)
+cd api && npm install && npm run start:offline     # API em :8000 (SQLite, sem Docker, dados inventados)
 cd dashboard && npm install && npm run dev         # painel em :5173
 cd mobile && npm install && npx expo start         # app no Expo Go ou simulador
 ```
