@@ -148,12 +148,6 @@ pdf(opc('fluxograma.pdf'), `${NOME}: fluxograma`, pgFluxo());
 png(opc('matriz-swot.png'), 'SWOT', swot());
 png(opc('fluxograma.png'), 'Fluxograma', pgFluxo());
 
-const semExport = ler('telas.mjs').replace(/^export /gm, '');
-writeFileSync(opc('mockup.html'), `<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${NOME}: mockup navegável</title>
-<style>${ler('base.css')}${ler('mockup.css')}</style></head><body>
-<header class="cab"><div><h1>${NOME}: mockup navegável</h1><p>Demonstração com dados fictícios. Nada aqui chama a API.</p></div><button class="bt sec2" id="zerar">Recomeçar</button></header>
-<ol id="passos"></ol><div id="palco"><div id="app"></div><div id="painel"></div></div>
-<script>${semExport}\n${ler('mockup.js')}</script></body></html>`);
+await import('./gerar-mockup.mjs');
 rmSync(tmp, { recursive: true, force: true });
 console.log('Gerado em entregas/obrigatorias e entregas/opcionais');

@@ -106,6 +106,9 @@
 | Celina | Codex | Login explícito do painel e correção da interpretação de falas sem informação da visita no passo 6 | Em andamento |
 | Celina | Codex | Entrada da Defesa Civil no painel | Concluído. 23 testes, lint, tipos e build do dashboard passaram. Edge com API e SQLite em memória confirmou token antigo ignorado, erro de senha, login, F5, retorno pela página pública e saída. |
 | Celina | Codex | Passo 6 · Falas sem informação da visita | Concluído. API com 47 testes unitários, 15 e2e, tipos e build OK. Lint sem erros e 8 avisos em arquivos fora da alteração. No modo local, 5 cenários da rota /ia/analisar e 9 de 9 tentativas sem contato nos 70 casos sintéticos, sem regressão por campo. Ollama simulado nos testes, falta repetir com Qwen no ensaio 6.2. |
+| filipe | Codex | Pull 7754c7e | 12 registros locais preservados. |
+| filipe | Codex | Pull 44cbc7c | 20 registros locais preservados. |
+| filipe | Codex | Pull 67eb6ae | 30 registros e PDF de personas preservados. |
 
 ## Quadro
 - [x] Desafio registrado em `docs/challenge.md`
@@ -185,3 +188,39 @@ Cada um marca ✅ na célula do seu marco quando atingir (critérios em `docs/di
 | Celina | Codex | Matriz SWOT final com risco de visitas duplicadas sem conexão | PDF de uma página e PNG conferidos visualmente. O formato final é 4:3 (1024 × 768), corrigindo o registro anterior. Referências atualizadas. |
 | DevTheusP | Claude Code | **Pitch final:** `geral/docs/pitch/roteiro-pitch.md` (substitui o `roteiro.md`). Começa pelo problema (exclusão digital nos eventos climáticos, dados do Censo 2010/2022 de Pelotas e PNAD TIC 2024 com link), depois FarolPel, como + demo em vídeo (offline e sincronização), o que é novo + viabilidade (chamados do sistema da Defesa Civil/COINPEL), pós-hackathon, custo [estimativa], equipe 15 s e fechamento 10 s | Números de Pelotas conferidos no SIDRA; tempos somam 4min40s | Falta: o que cada um fez, valor anual por cidade, setor da Defesa Civil, gravar o vídeo da demo |
 | edmar | Claude Code | Apresentação do pitch em LaTeX (Beamer) com a marca FarolPel: `entregas/fonte/pitch-latex/` (para o Overleaf) e `entregas/obrigatorias/2-pitch.pdf`. 8 slides, com falas | Concluído. Compila em pdfLaTeX e XeLaTeX; telas capturadas do app e do painel atuais com dados fictícios. Pendente: alinhar com `pitch/roteiro-pitch.md`; o `2-pitch.pptx` ainda tem o nome antigo e os 88% |
+| garyt | Codex | Pesquisa dos sistemas da Defesa Civil de Pelotas | Fontes públicas conferidas em 13/12/2026. Software interno de despacho não identificado. |
+| garyt | Codex | Cadastro para telhas em Pelotas | Conferidas notícias municipais e notas da abertura sobre a COINPEL. Nome do sistema e envio de fotos pelo morador sem confirmação pública. |
+| garyt | Codex | Atribuições dos Nupdecs | Conferidas notícia municipal de dezembro e notas da abertura. Sem confirmação de atribuição de vistorias para telhas. |
+| garyt | Codex | Adequação da busca ativa aos Nupdecs | Fluxo da demo comparado à descrição municipal. Visita e vídeo dependem de validação local. |
+| garyt | Codex | Mobilização de Nupdecs | Conferidos Prefeitura, Cemaden e registro de interesse na API. Protocolo local de acionamento individual não localizado. |
+| garyt | Codex | Objetivos gerais e específicos | Sugestões conferidas com o formulário e o projeto. Seleção e envio pendentes. |
+| garyt | Codex | Revisão dos objetivos | Sugestões alinhadas ao fluxo de encaminhamento e ao resumo por IA. |
+| garyt | Codex | Uso da IA | Escopo conferido na documentação e na API, sem execução dos modelos. |
+| garyt | Codex | Triagem das entregas | Seis campos obrigatórios conferidos no HTML. Revisar materiais para o boletim público e regenerar o ZIP após a versão final. |
+| garyt | Codex | Escopo vigente da IA | Conferidos código e RF17 em origin/main (dedb387). IA local no boletim público das visitas registradas no app. |
+| garyt | Codex | Descrição das personas do FarolPel | PDF opcional de uma página criado em entregas/opcionais/personas-farolpel.pdf e conferido visualmente. |
+| garyt | Codex | Personas revisadas após atualização | PDF de uma página conferido contra origin/main (b3656ec) e revisado visualmente. |
+| garyt | Codex | Quem atende os chamados no app | Fluxo de voluntários e encaminhamentos conferido no projeto, no contrato e no código. |
+| garyt | Codex | Execução local do FarolPel | API atual em :8001, painel e landing em :5175. HTTP, SSR e proxy verificados com 115 visitas sintéticas e boletim por regras. Ollama desligado por memória livre baixa. |
+| garyt | Codex | Recuperação dos serviços locais do FarolPel | Serviços reiniciados em processos do Windows nas portas padrão :8000 e :5173. Verificados saúde, proxy, SSR, login de demonstração e listagem de chamados. Boletim por regras. |
+| garyt | Codex | Fluxograma FarolPel A4 | Em elaboração para a entrega opcional. |
+| garyt | Codex | Fluxograma FarolPel A4 | Concluído em entregas/opcionais/fluxograma-farolpel.pdf. Página única horizontal, texto e renderização conferidos. |
+| garyt | Codex | Prompt para UX/Design | Estrutura do PDF atual e telas de origin/main (2795d79) conferidas. |
+| garyt | Codex | UX/Design FarolPel | Atualização das capturas e do PDF em andamento. |
+| garyt | Codex | UX/Design FarolPel concluído | 6-ux-design-farolpel.pdf com 15 páginas, texto selecionável e totais conferidos. Painel e página pública de 2795d79. App renderizado em React Native Web com estados simulados, sem emulador nativo. |
+| garyt | Codex | Prompt para wireframe | Estrutura do PDF atual e versão remota (2795d79) conferidas. |
+| garyt | Codex | Wireframe FarolPel | Atualização em baixa fidelidade conforme 2795d79 em andamento. |
+| garyt | Codex | Wireframe FarolPel concluído | 5-wireframe-farolpel.pdf com 11 páginas. Conferidos origin/main 2795d79, fluxo de consulta, RF17, totais sintéticos, texto selecionável e renderização. |
+| garyt | Codex | Descrição das personas | Revisão do cadastro amplo e da consulta aos encaminhados em andamento. |
+| garyt | Codex | Descrição das personas concluída | personas-farolpel.pdf revisado em uma página. Cadastro amplo com foco nos NUPDECs e consulta aos encaminhados conferidos no app, API e painel de 2795d79. |
+| garyt | Codex | Personas | Perfil do voluntário reduzido de sete para quatro linhas. Página revisada visualmente. |
+| garyt | Codex | Auditoria das entregas | Conferência dos seis campos, anexos e opcionais em andamento. |
+| garyt | Codex | Auditoria das entregas concluída | 67eb6ae com alterações locais. API 52 unitários em série após uma falha em paralelo e 20 E2E, painel 37, app 41 passaram. Pendentes pitch antigo, ZIP fa0bc19, separação dos objetivos, acesso da banca, RF14 e opcionais divergentes. Usar PDFs de wireframe e UX -farolpel. |
+| garyt | Codex | Cronograma e fluxo de visitas | Revisão com origin/main 70e6a2a em andamento. |
+| garyt | Codex | Cronograma, fluxograma e wireframe | Conferidos com 70e6a2a. Links, rota offline, cadastro amplo e encaminhados para consulta revisados. Pitch, ZIP, UX e confirmação dos envios pendentes. |
+| garyt | Codex | Atualizacao de main | Fast-forward de 7 commits ate 5809580. Conferidos os 8 arquivos locais e as linhas de registro dos dois lados. |
+| garyt | Codex | Mockup navegável | Revisão do HTML offline conforme 5809580 em andamento. |
+| garyt | Codex | Mockup navegável concluído | entregas/opcionais/mockup.html conforme 5809580. Chrome offline em 4 larguras, 12 etapas e 6 combinações de resultado e mídia verificadas. Encaminhados só para consulta conforme painel. Envio pendente. |
+| garyt | Codex | Sincronizacao de main | Fast-forward de 4 commits ate 890582a, 14 arquivos locais preservados e push conferido sem commits a publicar. |
+| garyt | Codex | Sincronização de main | Fast-forward de 2 commits até 41fad24, preservando 14 arquivos locais. Push conferido. |
+| garyt | Codex | Entregas FarolPel | 14 arquivos reunidos para envio. Conferidos os quatro PDFs, a sintaxe do JavaScript e o CSS e JS incorporados ao mockup. |

@@ -90,3 +90,35 @@
 | Celina | Codex (OpenAI) | Revisão do texto e diagramação da matriz SWOT do FarolPel, exportada em PNG e PDF. |
 | Celina | Codex (OpenAI) | Redação da fraqueza sobre visitas duplicadas sem conexão, conferência visual do PDF e do PNG e atualização das referências da SWOT. |
 | edmar | Claude Code (Claude Opus 5.5) | Tema LaTeX, slides e falas do pitch, captura das telas e conferência das notícias citadas |
+| garyt | OpenAI Codex (GPT-6) | Pesquisa em fontes públicas sobre canais de atendimento e sistemas da Defesa Civil de Pelotas e do RS. |
+| garyt | OpenAI Codex (GPT-6) | Pesquisa sobre pedidos de telhas por WhatsApp, vistorias e triagem em Pelotas. |
+| garyt | OpenAI Codex (GPT-6) | Pesquisa sobre voluntários dos núcleos comunitários de Defesa Civil de Pelotas. |
+| garyt | OpenAI Codex (GPT-6) | Análise das atribuições comunitárias e do fluxo proposto de busca ativa. |
+| garyt | OpenAI Codex (GPT-6) | Comparação da mobilização territorial em Pelotas com o fluxo de interesse do aplicativo. |
+| garyt | OpenAI Codex (GPT-6) | Sugestões de objetivos gerais e específicos para a entrega. |
+| filipe | Codex | Pull 7754c7e e conferência das linhas locais. |
+| garyt | OpenAI Codex (GPT-6) | Revisão dos objetivos após mudanças no resultado das visitas. |
+| garyt | OpenAI Codex (GPT-6) | Síntese do uso de IA nos relatos de visita. |
+| garyt | OpenAI Codex (GPT-6) | Conferência dos campos de entrega com os arquivos do projeto e o escopo atualizado da IA. |
+| filipe | Codex | Pull 44cbc7c e conferência dos registros locais. |
+| garyt | OpenAI Codex (GPT-6) | Conferência do escopo vigente da IA na documentação e no código de origin/main. |
+| garyt | OpenAI Codex (GPT-6) | Redação e montagem do PDF opcional de descrição das personas do FarolPel. |
+| garyt | OpenAI Codex (GPT-6) | Revisão das personas frente à versão remota do código, contrato e página pública. |
+| garyt | OpenAI Codex (GPT-6) | Consulta ao repositório sobre quem atende os chamados no app. |
+| filipe | Codex | Pull 67eb6ae e conferência das alterações locais. |
+| garyt | OpenAI Codex (GPT-6) | Execução local e verificação HTTP da API, do painel e da landing do FarolPel. |
+| garyt | OpenAI Codex (GPT-6) | Diagnóstico, recuperação e verificação dos serviços locais do FarolPel. |
+| garyt | OpenAI Codex (GPT-6) | Diagramação e revisão visual do fluxograma opcional do FarolPel com caso ilustrativo de alagamento. |
+| garyt | OpenAI Codex (GPT-6) | Redação do prompt para atualizar a entrega de UX/Design com base no PDF e na interface vigente. |
+| garyt | OpenAI Codex (GPT-6) | Revisão de requisitos e interfaces, capturas com dados sintéticos, renderização do app em React Native Web e diagramação e conferência do PDF de UX/Design. |
+| garyt | OpenAI Codex (GPT-6) | Redação do prompt para atualizar o wireframe de baixa fidelidade do FarolPel. |
+| garyt | OpenAI Codex (GPT-6) | Conferência das interfaces e requisitos, desenho dos wireframes e fluxograma em escala de cinza e validação do PDF de baixa fidelidade. |
+| garyt | OpenAI Codex (GPT-6) | Revisão dos cinco perfis ilustrativos, conferência do cadastro de voluntários e atualização do PDF de personas. |
+| garyt | OpenAI Codex (GPT-6) | Simplificação do perfil do voluntário na descrição das personas. |
+| garyt | OpenAI Codex (GPT-6) | Auditoria dos seis campos, anexos e opcionais com inspeção dos PDFs, slides, ZIP, mockup e testes locais de API, painel e app. |
+| garyt | OpenAI Codex (GPT-6) | Conferência do cronograma e correção do fluxo de visitas no PDF opcional e no wireframe conforme 70e6a2a. |
+| garyt | OpenAI Codex (GPT-6) | Pull de main ate 5809580 com preservacao e conferencia das alteracoes locais. |
+| garyt | OpenAI Codex (GPT-6) | Atualização do mockup HTML do FarolPel com caso fictício, rota ilustrativa, fila offline, resultados de visita e boletim simulado. Verificação no Chrome sem rede. |
+| garyt | OpenAI Codex (GPT-6) | Sincronizacao Git com verificacao do remoto e preservacao das alteracoes locais. |
+| garyt | OpenAI Codex (GPT-6) | Sincronização de main, preservando as alterações locais e conferindo o push. |
+| garyt | OpenAI Codex (GPT-6) | Revisao, commit e sincronizacao Git dos arquivos de entrega do FarolPel. |

@@ -1,4 +1,97 @@
-body{background:#dfe6ed;padding:18px 24px}.cab{display:flex;justify-content:space-between;align-items:center;gap:20px}.cab h1{font-size:24px;color:var(--azul)}
-#passos{list-style:none;counter-reset:p;padding:0;margin:14px 0 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px 18px}#passos li{counter-increment:p;font-size:15px;color:var(--sec);padding-left:26px;position:relative}#passos li:before{content:counter(p);position:absolute;left:0;font-weight:600}#passos .atual{color:var(--tinta);font-weight:600}#passos .feito{color:var(--verde)}#passos .feito:before{content:"✓"}
-#palco{display:flex;gap:36px;align-items:flex-start;width:max-content;margin:0 auto}
-@media(max-width:899px){#passos{grid-template-columns:1fr}#palco{flex-direction:column;width:100%}#app{margin:auto}#painel{width:100%;overflow-x:auto}}
+*{box-sizing:border-box}
+:root{--azul:#0b3d91;--tinta:#0b1f3a;--linha:#d9e2ee;--laranja:#f58220}
+body{margin:0;color:var(--tinta);background:#eef3f9;font:16px/1.45 "Segoe UI",Arial,sans-serif}
+button,input{cursor:pointer;font:inherit;color:inherit;accent-color:var(--azul)}
+button{border:0;background:none;padding:0;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid #e77513;outline-offset:3px}
+button:disabled{visibility:hidden}
+header,.topo,.acao,#guia,nav button,dl div{display:flex;align-items:center}
+header{background:white;padding:12px max(4%,(100% - 1180px)/2);gap:12px;border-bottom:1px solid var(--linha)}
+.marca{width:42px}
+svg{display:block;width:100%;height:auto}
+header strong{color:var(--azul);font-size:25px;letter-spacing:-1px}
+header span{padding-left:18px;border-left:1px solid var(--linha);font-size:14px;color:#435772}
+.voltar,#anterior{border:1px solid #bdcce0;border-radius:9px;background:white;color:var(--azul);padding:9px 15px;font-size:14px}
+.voltar{margin-left:auto}
+main{width:92%;max-width:1180px;margin:30px auto;display:grid;grid-template-columns:268px minmax(0,1fr);gap:5%}
+aside{border-right:1px solid #cdd9e7;padding-right:24px}
+small{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:var(--azul)}
+h1,h2,h3,h4,p,figure{margin:0}
+h1,h2,h3{letter-spacing:-.035em;line-height:1.16;text-wrap:balance}
+h1{font-size:34px;margin-top:4px}
+h2{font-size:clamp(24px,2.2vw,32px);outline:none;margin-top:5px}
+h3{font-size:24px;margin:9px 0}
+p{color:#435772;margin:10px 0 16px}
+aside p,figcaption,dt{font-size:14px}
+nav{display:grid;gap:3px}
+nav button{gap:14px;padding:9px 13px;border-radius:8px;text-align:left;font-size:15px}
+nav span{font-size:12px;font-variant-numeric:tabular-nums;color:#536782}
+nav button:hover,.voltar:hover,#anterior:hover{background:#dbe6f5}
+nav [aria-current],nav [aria-current]:hover{background:var(--tinta);color:white}
+nav [aria-current] span{color:#ffae63}
+#guia{gap:16px;margin:0 0 22px}
+#anterior{font-size:21px;padding:5px 12px}
+#anterior:disabled{display:none}
+.janela{background:white;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px #16396312,0 1px 3px #17345219}
+.celular{max-width:430px;margin:auto;border:6px solid var(--tinta);border-radius:28px}
+.topo{background:var(--azul);color:white;font-size:19px;font-weight:700;justify-content:space-between;padding:14px 24px}
+.topo span{font-size:14px;font-weight:500}
+.topo .offline{background:#ffdfbd;color:#713300;padding:2px 10px;border-radius:6px}
+.conteudo{padding:clamp(22px,3vw,42px)}
+.celular .conteudo{padding:22px;font-size:15px}
+.abertura,.grade{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+.abertura h3{font-size:36px}
+.arte{align-self:center}
+dl{margin:16px 0}
+dl div{justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--linha)}
+dt,figcaption{color:#516682}
+dd{margin:0;text-align:right;font-weight:600;font-size:15px}
+.acao{margin-top:20px;gap:20px;justify-content:space-between;background:var(--azul);color:white;border-radius:10px;padding:12px 18px;max-width:100%}
+.acao:hover{background:#1755b7}
+.acao span{font-size:21px;line-height:1}
+.celular .acao,.abertura .acao{width:100%}
+.selo{display:inline-block;border-radius:6px;font-size:13px;padding:5px 9px;background:#ffeedc;color:#843a02;margin:2px 0}
+.ok{color:#116046;font-weight:600}
+article{background:#f2f6fc;padding:18px;margin:16px 0;border-radius:10px;border-left:4px solid var(--laranja)}
+article p:last-child{margin-bottom:0}
+figure{margin:14px 0}
+figure svg{border-radius:10px}
+figcaption{margin-top:5px;font-size:12px}
+.alternar{color:var(--azul);text-decoration:underline;padding:5px 0}
+fieldset{padding:0;margin:0;border:0;min-width:0}
+legend{font-weight:700;margin-bottom:6px}
+label{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer;border-bottom:1px solid var(--linha)}
+input{width:18px;height:18px;flex:none}
+.barra{margin:12px 0;font-size:15px}
+.barra b{float:right}
+meter{display:block;width:100%;height:16px}
+meter::-webkit-meter-optimum-value{background:var(--azul)}
+.barra:nth-child(3) meter::-webkit-meter-optimum-value{background:#e7791b}
+.barra:nth-child(4) meter::-webkit-meter-optimum-value{background:#677b96}
+footer{text-align:center;color:#536782;font-size:13px;padding:0 12px 20px}
+@media(max-width:1000px){
+ main{grid-template-columns:215px minmax(0,1fr);gap:3%}
+ aside{padding-right:12px}
+ nav button{font-size:14px;gap:9px;padding:10px 7px}
+ .abertura,.grade{grid-template-columns:1fr;gap:12px}
+ .arte{grid-row:1;width:145px;justify-self:center}
+}
+@media(max-width:760px){
+ header{gap:8px;padding:10px 4%;flex-wrap:wrap}
+ header span{order:4;width:100%;padding:0;border:0;font-size:13px}
+ .marca{width:34px}
+ .voltar{padding:8px 10px}
+ main{display:flex;flex-direction:column;margin:18px auto;gap:24px}
+ section{order:-1}
+ aside{border:0;padding:0}
+ nav{grid-template-columns:1fr 1fr}
+ #guia{gap:10px;margin-bottom:14px}
+ .conteudo,.celular .conteudo{padding:17px}
+ .celular{border:0;border-radius:14px}
+ .abertura h3{font-size:27px}
+ .arte{width:115px}
+ .acao{width:100%;gap:8px}
+ dl div{gap:8px}
+ dd{font-size:14px}
+}
+@media(max-width:390px){nav{grid-template-columns:1fr}}

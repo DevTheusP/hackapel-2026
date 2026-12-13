@@ -1,15 +1,9 @@
-OBJETIVO GERAL
+Mapear pessoas em situação de invisibilidade digital por meio de um cadastro georreferenciado alimentado por familiares, vizinhos, voluntários ou agentes públicos.
 
-Prototipar uma plataforma de software livre que estende os NUPDECs (Núcleos Comunitários de Proteção e Defesa Civil) de Pelotas para fazer o chamado de quem está fora do digital: ao receber um chamado de evento climático, ela cruza o local com o endereço das pessoas que não usam celular e envia um chamado de busca ativa para cada uma, direto ao app dos voluntários e ao painel da Defesa Civil, para que essas pessoas sejam retiradas a tempo nas enchentes e checadas depois das tempestades.
+Implementar um sistema de identificação de moradores que possam necessitar de assistência sem depender de uma solicitação direta da vítima.
 
-OBJETIVOS ESPECÍFICOS
+Desenvolver um aplicativo que permita aos voluntários consultar chamados, registrar visitas e encaminhar casos não resolvidos à Defesa Civil, inclusive sem conexão com a internet.
 
-1. Implementar o cadastro de voluntários, com aprovação e gestão pela Defesa Civil, e o cadastro de pessoas vulneráveis por familiares, vizinhos ou voluntários (sem login), organizados por zona e coordenadas geográficas, com aceite de termos e exclusão conforme a LGPD.
+Reduzir as barreiras de acesso à assistência em situações de desastre por meio da geração automática de chamados de busca ativa para pessoas excluídas dos canais digitais de atendimento.
 
-2. Integrar o recebimento de chamados externos via webhook (com token por fonte) e a consulta aos avisos públicos do INMET para Pelotas e ao nível do canal, disparando automaticamente chamados individuais de busca ativa para cada pessoa vulnerável cadastrada no raio ou polígono atingido, sem repetir quem foi visto há menos de X dias; raio por categoria e X configuráveis no painel. O chamado de fora é só entrada: o painel e o app mostram só os chamados das pessoas.
-
-3. Prototipar o aplicativo do voluntário com funcionamento sem internet (SQLite local): ele baixa os chamados abertos, destaca as buscas ativas, mostra quantas pessoas já vão a cada casa, orienta a ligar antes para o apoio (familiar ou vizinho) quando houver e faz o registro da visita (vídeo curto ou texto) com o resultado marcado pelo voluntário (resolvido; não resolvido, encaminhado à Defesa Civil; ou inconclusivo) em fila local para envio automático quando o sinal voltar.
-
-4. Implementar e validar a inteligência artificial sobre os dados das visitas registradas pelos voluntários no app: o sistema calcula as estatísticas (resultado das visitas, zonas, o que mais faltou nas casas e tempo até a visita) e um modelo local e aberto (Qwen3 via Ollama, sem nuvem paga) escreve o boletim para a população, com cada número e nome de zona conferido pelo sistema antes de publicar e texto automático como reserva. A IA não processa o vídeo nem decide o chamado: quem decide é o voluntário.
-
-5. Prototipar a página pública de transparência do NUPDEC, renderizada no servidor, com os resultados das visitas por zona, o que mais faltou nas casas e um boletim escrito por IA local a partir dessas estatísticas (cada número conferido pelo sistema), sem expor dados pessoais.
+Implementar um boletim público que use inteligência artificial local para comunicar, em linguagem simples, os resultados das visitas registradas pelos voluntários, com verificação dos números e das zonas citadas antes da publicação.
