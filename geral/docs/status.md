@@ -3,6 +3,8 @@
 ## Quem está fazendo o quê
 | Pessoa | Ferramenta de IA | Está fazendo | Estado |
 |---|---|---|---|
+| filipe | Codex | Envio de vídeo no Windows, escolha do chamado e documentos do ZIP | Em andamento. Verificar com dados sintéticos e pacote temporário. |
+| filipe | Codex | Ensaio no Windows e gerador do ZIP | Concluído. Teste do Node e envios pelo PowerShell e Git Bash após extrair o ZIP de teste. MP4 idêntico nas buscas escolhida e padrão, API local sem transcrição. Três documentos conferidos byte a byte com o commit 775e718. O ZIP definitivo depende de 6.2. |
 | filipe | Codex | Selo de visita sem resposta e chegada fora de ordem | Em andamento. Conferir a lista, o detalhe e a sugestão após sincronizar. |
 | filipe | Codex | Selo e sincronização de “Ninguém atendeu” | Concluído. Chrome com dados sintéticos confirmou a retirada do selo e o link para o relato urgente após envio atrasado. Passaram 77 testes unitários e 22 de ponta a ponta da API, tipos, build e lint sem avisos. |
 | filipe | Codex | Ordem das visitas com fusos diferentes e pontos de visita sem resposta | Em andamento. Reproduzir os dois casos na API. |

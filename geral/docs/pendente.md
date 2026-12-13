@@ -20,7 +20,7 @@ Escopo congelado: só entra aqui o que já está em `geral/docs/features.md` ou 
 - Whisper: local na API (`TRANSCRICAO=whisper`). O ffmpeg tira o áudio do vídeo e só o áudio vai para o Whisper.
   - Modelo: ~240 MB em `models/whisper`, baixado no primeiro uso (lento). Melhor copiar a pasta de quem já tem por pendrive ou rede local.
   - Node 26: se der `Cannot find module 'onnxruntime-node'`, apague `api/node_modules/onnxruntime-node` e rode `npm install` de novo.
-  - Para testar sem o app: `geral/scripts/enviar-relato.sh <video.mp4>` faz login do voluntário do seed, upload e relato.
+  - Para testar sem o app, rode `node geral/scripts/enviar-relato.mjs --listar` e depois `node geral/scripts/enviar-relato.mjs video.mp4 7`, trocando 7 pelo ID da busca. Sem ID, usa o primeiro chamado da fila. O atalho `bash geral/scripts/enviar-relato.sh video.mp4 7` aceita os mesmos argumentos. Usa o voluntário do seed da demo e a API local em `http://127.0.0.1:8000/api` (variável `API` para mudar).
 
 ## Roteiro da demo (é o teste de aceitação)
 As etapas 1 a 3 existem para estes passos funcionarem.
@@ -110,9 +110,9 @@ Fora do código, em paralelo a qualquer etapa e até 15h30: deck, roteiro do pit
 ## Bugs
 | Passo do roteiro | O que acontece | Pasta provável | Quem corrige | Estado |
 |---|---|---|---|---|
-| 5 | O envio de vídeo do ensaio depende de jq, ffprobe e /proc, ausentes no Git Bash deste PC. | `geral/scripts/` | filipe (Codex) | em andamento 06:08 |
-| 5 | O script envia sempre ao primeiro chamado da fila, mesmo quando a visita é em outra busca. | `geral/scripts/` | filipe (Codex) | em andamento 06:08 |
-| 6.3 | O gerador do ZIP lê três documentos do disco e pode misturar alterações locais ao código do último commit. | `entregas/fonte/` | filipe (Codex) | em andamento 06:08 |
+| 5 | O envio de vídeo do ensaio depende de jq, ffprobe e /proc, ausentes no Git Bash deste PC. | `geral/scripts/` | filipe (Codex) | corrigido · Node 24 e atalho Bash testados no Windows com MP4 sintético. A API processou o relato e devolveu o mesmo vídeo byte a byte. |
+| 5 | O script envia sempre ao primeiro chamado da fila, mesmo quando a visita é em outra busca. | `geral/scripts/` | filipe (Codex) | corrigido · Com --listar e ID explícito, o vídeo foi à segunda busca. Sem ID, foi à primeira. ID inválido foi recusado antes do upload. |
+| 6.3 | O gerador do ZIP lê três documentos do disco e pode misturar alterações locais ao código do último commit. | `entregas/fonte/` | filipe (Codex) | corrigido · Em cópia isolada com alteração local, os três documentos extraídos coincidiram com o commit. Os scripts extraídos enviaram os vídeos. A geração final de 6.3 continua pendente. |
 | 5 e 7 | O selo “Ninguém atendeu” continua no chamado aberto depois de um relato posterior. | `api/src/chamados/` | filipe (Codex) | corrigido · O selo segue a prioridade na lista, no detalhe e nas buscas do chamado de origem. Chrome confirmou o selo antes e a retirada após o relato. |
 | 5 e 7 | Visita sem resposta sincronizada depois de um relato mais recente sobrescreve a sugestão pendente no painel. | `api/src/chamados/` | filipe (Codex) | corrigido · Sincronização nas duas ordens e reenvio do mesmo registro mantiveram o vínculo com o relato urgente e um único comentário. |
 | 5 a 7 | O cálculo isolado de prioridade comparava os horários de relato e visita sem resposta como texto, ignorando o fuso. | `api/src/chamados/` | filipe (Codex) | corrigido · O teste unitário reproduziu a inversão e agora cobre instantes anteriores, iguais e posteriores. A API já normalizava em UTC. O teste de ponta a ponta confirmou a ordem no detalhe e a prioridade nas duas consultas. |
