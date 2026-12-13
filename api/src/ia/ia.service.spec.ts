@@ -71,4 +71,27 @@ describe('IaService', () => {
 
     expect(origem).toBe('fallback');
   });
+  it('aquece o Ollama ao subir sem lançar, e só no modo ollama', async () => {
+    const fetch = vi.fn().mockRejectedValue(new Error('ECONNREFUSED'));
+    vi.stubGlobal('fetch', fetch);
+
+    vi.stubEnv('AI_MODE', 'fallback');
+    ia.onApplicationBootstrap();
+    expect(fetch).not.toHaveBeenCalled();
+
+    vi.stubEnv('AI_MODE', 'ollama');
+    expect(() => ia.onApplicationBootstrap()).not.toThrow();
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+  });
+
+  it('limita o tamanho da resposta do modelo', async () => {
+    vi.stubEnv('AI_MODE', 'ollama');
+    const fetch = vi.fn().mockRejectedValue(new Error('x'));
+    vi.stubGlobal('fetch', fetch);
+
+    await ia.resumir('Ela está sem remédio');
+
+    const corpo = JSON.parse(fetch.mock.calls[0][1].body as string);
+    expect(corpo.options.num_predict).toBe(300);
+  });
 });

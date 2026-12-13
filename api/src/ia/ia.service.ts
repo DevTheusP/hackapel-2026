@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { z } from 'zod';
 import { resumirPorRegra, resumoSchema, type Resumo } from './resumo.js';
 
@@ -16,8 +16,18 @@ resumo: uma frase curta em português.`;
  * AI_MODE=fallback (padrão) usa só as regras.
  */
 @Injectable()
-export class IaService {
+export class IaService implements OnApplicationBootstrap {
   private readonly logger = new Logger(IaService.name);
+
+  /** Aquece o modelo ao subir (a 1ª resposta do Ollama é lenta). Não bloqueia a subida e nunca lança. */
+  onApplicationBootstrap(): void {
+    if (this.modo() !== 'ollama') return;
+    this.resumirComOllama('Aquecimento: tudo certo na casa.').then(
+      () => this.logger.log('Ollama aquecido'),
+      (erro: unknown) =>
+        this.logger.warn(`Aquecimento do Ollama falhou: ${String(erro)}`),
+    );
+  }
 
   modo(): 'ollama' | 'fallback' {
     return process.env.AI_MODE === 'ollama' ? 'ollama' : 'fallback';
@@ -47,7 +57,8 @@ export class IaService {
         stream: false,
         think: false,
         format: z.toJSONSchema(resumoSchema),
-        options: { temperature: 0 },
+        // num_predict limita a resposta: sem ele, uma geração sem fim prende a fila do Ollama
+        options: { temperature: 0, num_predict: 300 },
         messages: [
           { role: 'system', content: PROMPT },
           { role: 'user', content: texto },
