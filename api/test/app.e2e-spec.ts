@@ -503,9 +503,7 @@ describe('API (e2e)', () => {
     expect(detalhe.relatos).toHaveLength(1);
     expect(detalhe.relatos[0]).toMatchObject({
       voluntario_nome: 'Carla',
-      // Sem IA no vídeo: nada de transcrição; só a regra do texto do voluntário
-      transcricao: null,
-      origem_transcricao: null,
+      // Sem IA no relato: só a regra de palavras-chave do texto do voluntário
       origem_resumo: 'fallback',
       resumo: { situacao: 'precisa_ajuda', necessidades: ['remedio'] },
     });
@@ -650,7 +648,6 @@ describe('API (e2e)', () => {
       expect(body.relatos[0].status).toBe('processado');
       expect(body.relatos[0].resumo.necessidades).toContain('remedio');
       expect(body.relatos[0].resultado).toBe('nao_resolvido');
-      expect(body).not.toHaveProperty('sugestao_ia');
     });
     const { body: encaminhados } = await chamar(
       'get',
@@ -744,7 +741,7 @@ describe('API (e2e)', () => {
         necessidades: [{ necessidade: 'remedio', pessoas: 1 }],
         boletim: { origem: 'regra' },
       });
-      expect(body.boletim.texto).toContain('2 pessoas');
+      expect(body.boletim.texto).toContain('2 moradores fora do digital');
       expect(JSON.stringify(body)).not.toMatch(/Maria|João|Fictícia/);
     });
   });

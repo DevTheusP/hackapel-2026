@@ -38,7 +38,7 @@ export function CartaoRelato({ r }: { r: Relato }) {
       {r.status !== 'pendente' && (
         <>
           {s && (
-            <div className="ia">
+            <div className="palavras-chave">
               <strong>Palavras-chave do texto do voluntário (sem IA)</strong>
               {(s.situacao || s.urgencia_mencionada || s.necessidades.length > 0) && (
                 <p className="lin">

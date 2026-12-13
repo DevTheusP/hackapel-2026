@@ -24,7 +24,7 @@ export default function MapaGeral() {
           chave: `z${f.properties.id}`,
           area: f.geometry,
           tipo: 'zona' as const,
-          rotulo: `${f.properties.nome}: ${plural(f.properties.voluntarios_aprovados, 'voluntário', 'voluntários')}, ${plural(f.properties.vulneraveis, 'pessoa vulnerável', 'pessoas vulneráveis')}`,
+          rotulo: `${f.properties.nome}: ${plural(f.properties.voluntarios_aprovados, 'voluntário', 'voluntários')}, ${plural(f.properties.vulneraveis, 'morador fora do digital', 'moradores fora do digital')}`,
         })),
       ...(chamados ?? [])
         .filter((c) => filtro(c.zona_id) && c.area_geojson)
@@ -82,7 +82,7 @@ export default function MapaGeral() {
       </Topo>
       <Erro>{erro}</Erro>
       <p className="lin legenda">
-        <i style={{ background: '#b93c0a' }} /> Pessoa vulnerável (
+        <i style={{ background: '#b93c0a' }} /> Morador fora do digital (
         {pessoas?.filter((v) => daZona(v.zona_id)).length ?? 0})
         <i style={{ background: '#12355b' }} /> Busca ativa aberta (
         {chamados?.filter((c) => daZona(c.zona_id)).length ?? 0})

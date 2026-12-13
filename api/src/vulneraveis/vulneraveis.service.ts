@@ -173,7 +173,7 @@ export class VulneraveisService {
     await this.relatos.delete({ chamado_id: In(ids) });
     await this.interesses.delete({ chamado_id: In(ids) });
     await this.semAtendimento.delete({ chamado_id: In(ids) });
-    // Comentários e decisões guardam a transcrição e o motivo: saem junto (exclusão definitiva)
+    // Comentários do chamado citam a pessoa: saem junto (exclusão definitiva)
     await this.comentarios.delete({ chamado_id: In(ids) });
     await this.origens.delete({ busca_id: In(ids) });
     await this.chamados.delete({ id: In(ids) });

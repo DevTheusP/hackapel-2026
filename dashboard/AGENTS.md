@@ -34,7 +34,7 @@ src/*.test.tsx     testes ao lado do código
 ## Regras
 - Português, alto contraste, legível em projetor.
 - Só dependências MIT, BSD, ISC ou Apache. Confira antes de instalar.
-- A IA só **sugere** ("a IA sugere"); decidir é sempre da Defesa Civil.
+- IA só no boletim público da transparência (dados das visitas registradas pelos voluntários no app). O registro da visita não passa por IA; o resultado é do voluntário e concluir os encaminhados é da Defesa Civil.
 
 ## Skills (`dashboard/.claude/skills/`)
 - `frontend-design` (criar telas), `frontend-patterns`, `vercel-react-best-practices`, `web-design-guidelines` (revisar UI), `webapp-testing` (Playwright no fluxo da demo).

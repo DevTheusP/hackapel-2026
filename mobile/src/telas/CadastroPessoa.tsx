@@ -69,13 +69,13 @@ export function CadastroPessoa() {
   const enviar = () => {
     const anos = idade.trim() ? Number(idade) : null;
     const parou = !nome.trim()
-      ? f.marcar('nome', 'Escreva o nome da pessoa.')
+      ? f.marcar('nome', 'Escreva o nome do morador.')
       : anos !== null && !(Number.isInteger(anos) && anos >= 0 && anos <= 130)
         ? f.marcar('idade', 'Confira a idade.')
         : !endereco.trim()
           ? f.marcar('endereco', 'Escreva o endereço ou uma referência.')
           : !ponto
-            ? f.marcar('ponto', 'Marque a localização da casa. Sem ela, a pessoa não é achada.')
+            ? f.marcar('ponto', 'Marque a localização da casa. Sem ela, o morador não é achado.')
             : !aceite
               ? f.marcar('aceite', 'Para continuar, é preciso aceitar os termos.')
               : false;
@@ -103,7 +103,7 @@ export function CadastroPessoa() {
 
   return (
     <Tela
-      titulo="Cadastrar quem precisa"
+      titulo="Cadastrar morador fora do digital"
       aoVoltar={voltar}
       rodape={
         <>
@@ -114,9 +114,9 @@ export function CadastroPessoa() {
         </>
       }
     >
-      <Secao titulo="Quem é a pessoa" />
+      <Secao titulo="Quem é o morador" />
       <Campo
-        rotulo="Nome da pessoa"
+        rotulo="Nome do morador"
         placeholder="Ex.: Maria"
         maxLength={120}
         value={nome}

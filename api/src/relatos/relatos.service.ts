@@ -137,8 +137,6 @@ export class RelatosService implements OnApplicationBootstrap {
     await this.relatos.update(
       { id },
       {
-        transcricao: null,
-        origem_transcricao: null,
         resumo: relato.texto ? resumirPorRegra(relato.texto) : null,
         origem_resumo: relato.texto ? 'fallback' : null,
         status: 'processado',

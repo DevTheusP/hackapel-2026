@@ -103,26 +103,11 @@ function Indicadores({ t }: { t: Transparencia }) {
   const concluidos = t.chamados_concluidos_sucesso + t.chamados_concluidos_inconclusivo
   return (
     <div className="indicadores">
-      <div><IconeNumero tipo="voluntario" /><b>{t.voluntarios_aprovados}</b>{t.voluntarios_aprovados === 1 ? 'voluntário aprovado' : 'voluntários aprovados'}</div>
-      <div><IconeNumero tipo="pessoa" /><b>{t.vulneraveis_cadastrados}</b>{t.vulneraveis_cadastrados === 1 ? 'pessoa cadastrada' : 'pessoas cadastradas'}</div>
-      <div><IconeNumero tipo="aberto" /><b>{abertos}</b>{abertos === 1 ? 'chamado aberto' : 'chamados abertos'}</div>
-      <div><IconeNumero tipo="concluido" /><b>{concluidos}</b>{concluidos === 1 ? 'ocorrência concluída' : 'ocorrências concluídas'}</div>
+      <div><b>{t.voluntarios_aprovados}</b>{t.voluntarios_aprovados === 1 ? 'Voluntário aprovado' : 'Voluntários aprovados'}</div>
+      <div><b>{t.vulneraveis_cadastrados}</b>{t.vulneraveis_cadastrados === 1 ? 'Morador fora do digital' : 'Moradores fora do digital'}</div>
+      <div><b>{abertos}</b>{abertos === 1 ? 'Visita esperando' : 'Visitas esperando'}</div>
+      <div><b>{concluidos}</b>{concluidos === 1 ? 'Visita concluída' : 'Visitas concluídas'}</div>
     </div>
-  )
-}
-
-/** Ícone pequeno de cada número (traço simples, sem biblioteca). */
-function IconeNumero({ tipo }: { tipo: 'voluntario' | 'pessoa' | 'aberto' | 'concluido' }) {
-  const desenho = {
-    voluntario: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" /><path d="M17 4l1.5 1.5L21 3" /></>,
-    pessoa: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><circle cx="12" cy="14" r="2.5" /></>,
-    aberto: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
-    concluido: <><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></>,
-  }[tipo]
-  return (
-    <svg className="icone-numero" viewBox="0 0 24 24" aria-hidden="true">
-      {desenho}
-    </svg>
   )
 }
 
@@ -289,29 +274,25 @@ function DepoisDosEventos({ i }: { i: Insights }) {
       <div className="insights-topo">
         <div>
           <strong>Transparência</strong>
-          <h2>Resultado para a população</h2>
+          <h2>O que aconteceu nas visitas</h2>
         </div>
         <p className="como-ia">
-          <b>Como a IA entra aqui.</b> Os números são contados pelo sistema. Um modelo de IA aberto,
-          rodando nos servidores da própria plataforma, transforma esses números no resumo abaixo, em
-          linguagem simples. Antes de publicar, o sistema confere se cada número do texto existe nos
-          dados; se não existir, publica um texto automático. Nunca aparece nome ou endereço.
+          Cada visita dos voluntários entra aqui. Assim, todo mundo vê quem foi ajudado e onde ainda
+          falta chegar. Sem nome e sem endereço de ninguém.
         </p>
       </div>
       <div className="boletim">
-        <strong>Depois dos eventos · resultado das visitas</strong>
+        <strong>Resumo das visitas</strong>
         <p>{i.boletim.texto}</p>
         <small>
-          {i.boletim.origem === 'ia'
-            ? `Texto escrito por IA local e aberta (${i.boletim.modelo ?? 'Qwen3'}) a partir dos números abaixo. O sistema confere cada número antes de publicar.`
-            : 'Texto montado pelo sistema a partir dos números abaixo.'}
+          Resumo feito automaticamente a partir dos números abaixo.
         </small>
       </div>
       <div className="indicadores resultado">
-        <div><b>{i.resolvidos}</b>{i.resolvidos === 1 ? 'resolvido na visita' : 'resolvidos na visita'}</div>
-        <div><b>{i.encaminhados}</b>{i.encaminhados === 1 ? 'encaminhado à Defesa Civil' : 'encaminhados à Defesa Civil'}</div>
-        <div><b>{i.inconclusivos}</b>{i.inconclusivos === 1 ? 'sem conseguir ver a pessoa' : 'sem conseguir ver a pessoa'}</div>
-        <div><b>{i.em_aberto}</b>{i.em_aberto === 1 ? 'esperando visita' : 'esperando visita'}</div>
+        <div><b>{i.resolvidos}</b>{i.resolvidos === 1 ? 'Resolvido na visita' : 'Resolvidos na visita'}</div>
+        <div><b>{i.encaminhados}</b>{i.encaminhados === 1 ? 'Encaminhado à Defesa Civil' : 'Encaminhados à Defesa Civil'}</div>
+        <div><b>{i.inconclusivos}</b>{i.inconclusivos === 1 ? 'Morador não encontrado' : 'Moradores não encontrados'}</div>
+        <div><b>{i.em_aberto}</b>{i.em_aberto === 1 ? 'Esperando visita' : 'Esperando visita'}</div>
       </div>
       <div className="detalhes">
           <div>
@@ -321,7 +302,7 @@ function DepoisDosEventos({ i }: { i: Insights }) {
               <div key={n.necessidade} className="zona">
                 <div className="lin entre">
                   <b>{NECESSIDADE[n.necessidade]}</b>
-                  <span>{plural(n.pessoas, 'pessoa', 'pessoas')}</span>
+                  <span>{plural(n.pessoas, 'morador', 'moradores')}</span>
                 </div>
                 <div className="barra" aria-hidden="true">
                   <i style={{ width: `${Math.round((n.pessoas / maior) * 100)}%` }} />
@@ -360,12 +341,12 @@ function DepoisDosEventos({ i }: { i: Insights }) {
 }
 
 const PASSOS: [string, string][] = [
-  ['Chega um chamado', 'Falta de luz, alagamento ou árvore caída, vindo de outro sistema da Prefeitura.'],
-  ['Cruzamos com quem está fora do digital', 'O sistema acha quem mora na área e não usa celular, cadastrado por vizinhos e familiares.'],
-  ['Primeiro, uma ligação', 'O voluntário recebe no app. Se a pessoa tem um apoio (familiar ou vizinho), ele liga antes; se ninguém atender, vai.'],
-  ['O registro da visita', 'Na casa, o voluntário registra o que aconteceu: um vídeo curto ou um texto, direto no app.'],
-  ['Quem foi decide', 'No mesmo registro, ele marca como ficou: resolvido, precisa da Defesa Civil ou inconclusivo (não deu para ver a pessoa).'],
-  ['Todos acompanham', 'A Defesa Civil vê o registro de cada visita. Com os chamados finalizados, a IA escreve o resultado para a população, logo abaixo.'],
+  ['Chega um alerta', 'A Defesa Civil recebe um aviso: falta de luz, alagamento, árvore caída.'],
+  ['Achamos quem precisa', 'O FarolPel encontra, naquela área, quem não usa celular e foi cadastrado por um vizinho ou familiar.'],
+  ['Antes de sair, uma ligação', 'Se a pessoa tem um familiar ou vizinho de contato, o voluntário liga antes. Se ninguém atender, ele vai até lá.'],
+  ['A visita', 'O voluntário vai até a casa e registra o que viu, com um vídeo curto ou um texto.'],
+  ['Como ficou', 'Ele conta como ficou: tudo resolvido, precisa de ajuda da Defesa Civil ou não encontrou a pessoa.'],
+  ['Pelotas acompanha', 'O resultado das visitas aparece aqui embaixo, para todo mundo ver.'],
 ]
 
 /** Página inicial: o farol, quem está fora do digital e o caminho do chamado até a porta. */
@@ -380,8 +361,8 @@ function Inicio() {
           </h1>
           <p>
             Em enchentes e temporais, o aviso chega pelo celular. Mas tem quem não usa celular: idosos,
-            acamados, quem mora sozinho. O FarolPel cruza cada chamado da Defesa Civil com o endereço
-            dessas pessoas e manda um voluntário do NUPDEC até lá.
+            acamados, quem mora sozinho. Com o FarolPel, um voluntário do bairro vai até a casa dessas
+            pessoas, e a Defesa Civil fica sabendo como elas estão.
           </p>
           <div className="lin">
             <Link className="botao" to="/participar">Quero ser voluntário</Link>
@@ -404,7 +385,7 @@ function Inicio() {
           </p>
           <div className="legenda-pessoas">
             <div><i className="ponto azul" /> <span><b>Conectados</b> recebem o alerta no celular.</span></div>
-            <div><i className="ponto laranja" /> <span><b>Fora do digital</b> não recebem. <b>O FarolPel existe para essas pessoas.</b></span></div>
+            <div><i className="ponto laranja" /> <span><b>Fora do digital</b> não recebem e, antes, nem apareciam nos registros. <b>O FarolPel existe para essas pessoas.</b></span></div>
           </div>
         </div>
         <div>
@@ -421,17 +402,12 @@ function Inicio() {
             <li key={titulo}>
               <h3>{titulo}</h3>
               {texto}
-              {i < PASSOS.length - 1 &&
-                // Rastro até o próximo passo: de lado na mesma linha, depois desce para a linha de baixo
-                (i % 2 === 0 ? (
-                  <svg className="trilha lado" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0 10 C30 0, 70 20, 100 10" />
-                  </svg>
-                ) : (
-                  <svg className="trilha desce" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M100 0 C100 55, 0 45, 0 100" />
-                  </svg>
-                ))}
+              {i < PASSOS.length - 1 && (
+                // Rastro até o próximo passo: desce trocando de lado (esquerda ↔ direita)
+                <svg className="trilha" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <path d={i % 2 === 0 ? 'M3 0 C3 60, 48 40, 48 100' : 'M48 0 C48 60, 3 40, 3 100'} />
+                </svg>
+              )}
             </li>
           ))}
         </ol>

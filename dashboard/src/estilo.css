@@ -425,11 +425,11 @@ fieldset {
 .painel .selo.azul {
   background: #e7ecfa;
 }
-.painel :is(.bloco, .ia, .vazio) {
+.painel :is(.bloco, .palavras-chave, .vazio) {
   border-radius: 15px;
   padding: clamp(16px, 2vw, 28px);
 }
-.painel .ia {
+.painel .palavras-chave {
   background: #e7ecfa;
   border-color: #bac6f6;
 }
@@ -641,7 +641,7 @@ dt {
   padding: 9px 0;
   border-bottom: 1px solid var(--linha);
 }
-.ia {
+.palavras-chave {
   display: grid;
   gap: 8px;
   padding: 14px;
@@ -649,8 +649,8 @@ dt {
   border-radius: var(--r);
   background: #e2ebf4;
 }
-/* Selo cinza e azul somem no fundo azul da sugestão */
-.ia .selo:not(.laranja) {
+/* Selo cinza e azul somem no fundo azul das palavras-chave */
+.palavras-chave .selo:not(.laranja) {
   background: var(--papel);
 }
 video {
@@ -1029,8 +1029,8 @@ dl.ficha dd { font-weight: 600; overflow-wrap: anywhere; }
 .bloco .lista li:first-child { border-top: 0; padding-top: 4px; }
 .bloco .lista li:last-child { border-bottom: 0; padding-bottom: 0; }
 .bloco > .sec:only-of-type { padding: 4px 0; }
-.painel .ia .bt.sec2 { background: var(--papel); box-shadow: inset 0 0 0 1.5px #bac6f6; }
-.painel .ia .bt.sec2:hover { background: #f4f6fe; }
+.painel .palavras-chave .bt.sec2 { background: var(--papel); box-shadow: inset 0 0 0 1.5px #bac6f6; }
+.painel .palavras-chave .bt.sec2:hover { background: #f4f6fe; }
 .painel .bt.sec2.perigo { background: #fdecea; color: #a3201a; }
 .painel .bt.sec2.perigo:hover { background: #f9d9d5; }
 .painel .topo .lin.entre { align-items: flex-end; row-gap: 16px; }

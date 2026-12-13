@@ -1,6 +1,5 @@
 {
   "ok": true,
   "ia": "fallback",
-  "transcricao": "indisponivel",
-  "stub": true
+  "banco": "sqlite"
 }

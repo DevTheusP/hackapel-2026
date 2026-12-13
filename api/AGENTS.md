@@ -7,7 +7,7 @@ Vale junto com o `AGENTS.md` da raiz (git, licença MIT/Apache, sem segredo, sem
 - **Banco:** TypeORM. `DB_TYPE=postgres` usa o Postgres do `docker-compose.yml` (`npm run db:up`). `DB_TYPE=sqlite` é o **modo offline**: SQLite em arquivo (`DB_FILE`), sem Docker. Os testes e2e rodam em SQLite em memória.
 - **Validação:** Zod com `@Body({ schema })` / `@Query({ schema })` / `@Param('id', { schema })` e `StandardSchemaValidationPipe` global (entrada inválida = 422).
 - **Erros:** sempre `{"detail": "mensagem em português"}` (`src/filtro-de-erro.ts`).
-- **IA:** `src/ia/` + `src/transparencia/insights.ts`. Só no boletim público dos chamados finalizados (`GET /transparencia/insights`): o código calcula as estatísticas e o Qwen3 local (Ollama, `OLLAMA_MODELO_BOLETIM`) só reescreve os fatos; o texto só vale se todo número e toda zona citados estiverem nos fatos, senão vale o texto automático. `AI_MODE=fallback` usa só o texto automático. O relato **não** passa por IA: o texto do voluntário vai por regra de palavras-chave e a Defesa Civil assiste ao vídeo. Nunca lança exceção.
+- **IA:** `src/ia/` + `src/transparencia/insights.ts`. Só no boletim público feito com os dados das visitas registradas pelos voluntários no app (`GET /transparencia/insights`): o código calcula as estatísticas e o Qwen3 local (Ollama, `OLLAMA_MODELO_BOLETIM`) só reescreve os fatos; o texto só vale se todo número e toda zona citados estiverem nos fatos, senão vale o texto automático. `AI_MODE=fallback` usa só o texto automático. O relato **não** passa por IA: o texto do voluntário vai por regra de palavras-chave e a Defesa Civil assiste ao vídeo. Nunca lança exceção.
 - **Vídeos:** `src/arquivos/`, URL assinada. `ARQUIVOS_DRIVER=disco` (padrão) ou `s3` (SeaweedFS no `docker-compose.yml`).
 - **Login:** token opaco, só o hash no banco. **Toda rota nasce fechada para admin**; abrir com `@Publico()`, `@SoVoluntario()` ou `@ComLogin()`.
 - **Geo:** `src/geo/`, sem biblioteca. Com `DADOS_DIR`, usa zonas, bairros e ruas do GeoPelotas; sem, 4 zonas sintéticas.
@@ -42,7 +42,6 @@ src/alertas/             INMET e nível do canal
 src/transparencia/       números públicos, sem dado pessoal
 src/config/              raio, categorias e versão dos termos
 src/seed/                dados inventados da demo (SEED=demo)
-eval/                    avaliação da IA
 test/                    e2e
 ```
 Rota nova: um módulo por recurso (`<recurso>.module.ts`, `.controller.ts`, `.service.ts`, `.schemas.ts`, `.entity.ts`), registrado no `app.module.ts`. JSON em `snake_case`, igual ao `geral/docs/contract.md`.

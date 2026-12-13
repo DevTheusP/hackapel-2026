@@ -20,7 +20,7 @@ Modelo mental mais próximo: o hackathon municipal do Recife usa critérios quas
   1. Um slide e uma frase de "existe hoje × nós fazemos diferente". Não é "usa IA": é "a IA faz [tarefa] que hoje um servidor faz à mão".
   2. Responder "por que agora?" (LLMs baratos, dados abertos, lei ou decreto recente).
   3. Cruzar bases que normalmente não conversam.
-  4. Dizer qual parte é a novidade, mesmo que seja uma só.
+  4. Dizer qual parte é a novidade, mesmo que seja uma só. **Nossa frase:** "Com o FarolPel, a Defesa Civil chega em quem antes não tinha registro nenhum." Quem está fora do digital passa a receber visita e a ter registro.
 - **Derruba:** chatbot genérico; "Uber de X"; inovação sem impacto; jargão e exagero.
 
 ## 3. Protótipo utilizável e testável (15)
@@ -80,8 +80,8 @@ Modelo mental mais próximo: o hackathon municipal do Recife usa critérios quas
 | 4:35–5:00 | Margem | Folga para não estourar o tempo | |
 
 ## 10 perguntas difíceis (respostas-modelo; troquem X/Y/Z por números reais)
-1. **"A IA erra. E quando errar?"** Humano no ciclo: a IA sugere, o servidor decide. Mostramos a confiança e registramos as correções.
-2. **"E a LGPD?"** Dado de saúde é sensível: a base é o **art. 11, II, "b"** (execução de política pública prevista em lei) junto com o **art. 23** (finalidade pública). Para dado não sensível, art. 7º, III. Minimizamos e pseudonimizamos CPF e nome antes da IA; o modelo roda na infraestrutura da COINPEL, nenhum dado sai do município e cada sugestão fica registrada para auditoria.
+1. **"A IA erra. E quando errar?"** A IA não decide nada: quem decide a visita é o voluntário, e a Defesa Civil conclui os encaminhados. A IA só escreve o boletim público a partir dos números do sistema, que confere cada número e cada bairro do texto; se algo não bater, publica o texto automático.
+2. **"E a LGPD?"** Dado de saúde é sensível: a base é o **art. 11, II, "b"** (execução de política pública prevista em lei) junto com o **art. 23** (finalidade pública). Para dado não sensível, art. 7º, III. A IA só recebe totais agregados (nunca nome, endereço ou registro de visita); o modelo roda na infraestrutura do município e nenhum dado sai de lá.
 3. **"Quanto custa rodar?"** R$ X por atendimento, R$ Y/mês para Pelotas; economiza Z horas de servidor, que valem W. (Conta pronta antes.)
 4. **"Como a prefeitura contrata?"** Piloto via chamada pública de CPSI (LC 182) ou cooperação com a COINPEL; se der certo, pode virar fornecimento sem nova licitação.
 5. **"Por que isso não existe?"** O custo dos modelos caiu, os dados X ficaram abertos, as soluções atuais são caras ou genéricas.

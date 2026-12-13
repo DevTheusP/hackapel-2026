@@ -18,7 +18,7 @@ Este guia propõe como implementar a trilha 4 em [mobile/](../../mobile/). O [co
 | [cliente.ts](../../mobile/src/api/cliente.ts) | `API_URL` e `buscarSaude()` | Adicionar funções tipadas por operação e interpretar o erro `detail` |
 | [banco.ts](../../mobile/src/offline/banco.ts) | Cria `ocorrencia` e `fila_relato`. Substitui a lista em transação e conta registros | Implementar leitura ordenada, sessão, inclusão e remoção da fila |
 | [API de voluntários](../../api/src/voluntarios/voluntarios.controller.ts) | Cria, lista e consulta por ID. O [serviço](../../api/src/voluntarios/voluntarios.service.ts) cria com `status: pendente` e `zona_id: null` | A aprovação pelo painel e o cálculo da zona ainda dependem da API |
-| [IA](../../api/src/ia/ia.controller.ts) | `POST /api/ia/resumir` testa um texto. [Saúde](../../api/src/saude/saude.controller.ts) informa `transcricao: indisponivel` | Integrar processamento ao recebimento de relatos. A rota de teste não registra visita |
+| IA | Só no boletim público, com os dados das visitas registradas pelos voluntários no app. O registro da visita não passa por IA. [Saúde](../../api/src/saude/saude.controller.ts) informa `ia` e `banco` | Nada a integrar no app |
 
 **Limite atual da integração.** Ainda faltam na API as rotas de zonas, cadastro de vulneráveis, ocorrências, interesse e envio de relatos. É possível desenvolver e testar a experiência no aparelho usando respostas simuladas. Para demonstrar a integração completa, será preciso validar essas rotas e o painel juntos.
 
@@ -85,7 +85,7 @@ Usar `EXPO_PUBLIC_API_URL` sem o sufixo `/api`. O cliente acrescenta `/api` uma 
 
 | Operação | Como implementar | Referência |
 |---|---|---|
-| `GET /saude` | Diagnóstico de IA, banco e transcrição. Falha não impede abrir dados locais | [Resposta](mock/saude.json) |
+| `GET /saude` | Diagnóstico da IA do boletim e do banco. Falha não impede abrir dados locais | [Resposta](mock/saude.json) |
 | `POST /voluntarios` e `GET /voluntarios/{id}` | Enviar nome, contato e coordenadas. Salvar o ID e consultar ao voltar ao app ou atualizar | [Entrada](mock/voluntario-entrada.json) e [resposta](mock/voluntario.json) |
 | `GET /zonas/de?lat=…&lon=…` | Prévia de zona. Se vier `null`, pedir revisão da posição. O servidor calcula a zona final | [Zona](mock/zona-de.json) |
 | `POST /vulneraveis` | Enviar `cadastrado_por` como `familia`, `vizinho` ou `voluntario` e os campos do formulário | [Entrada](mock/vulneravel-entrada.json) e [protocolo](mock/vulneravel-criado.json) |
@@ -125,7 +125,7 @@ Ler a fila do voluntário em ordem de criação. A cada retorno ao primeiro plan
 
 **Proposta para a trilha 2.** Manter os identificadores, horário e coordenadas do multipart. Receber um arquivo `video`, validar novamente sua duração no servidor e devolver `video_url` para reprodução no painel. Combinar formatos de mídia e limites de tamanho com o time. Essa proposta ainda não altera as rotas compartilhadas.
 
-O servidor deve devolver o mesmo resultado para UUID repetido. Se houver fala, extrair a faixa de áudio do vídeo e encaminhar a transcrição ao resumidor. Sem fala ou em falha de transcrição, manter o vídeo para revisão humana e deixar o resumo vazio. Somente a Defesa Civil conclui a ocorrência.
+O servidor deve devolver o mesmo resultado para UUID repetido. O vídeo é só guardado para a Defesa Civil assistir; o texto passa por uma regra de palavras-chave, sem IA. O resultado da visita é marcado pelo voluntário.
 
 ## 6. Executar e verificar
 
@@ -165,6 +165,6 @@ npm test -- --runInBand
 - [ ] **Distribuição.** No cenário sintético, Maria começa com zero interessados e Pedro com quatro. Marcar duas vezes o mesmo interesse mantém Maria com um. Retirar volta a zero.
 - [ ] **Persistência.** Salvar um vídeo de 60 s, reabrir sem rede e reproduzi-lo em **Chamadas → Retomar envio → Revisar vídeo**. Recusar vídeo de 61 s. A recusa de permissão ou um arquivo inválido não pode gerar comprovação.
 - [ ] **Falha durante o envio.** Simular resposta perdida após gravação no servidor. Reenviar e conferir um único UUID no servidor e zero pendências. Repetir com dois relatos e confirmar que o sucesso de um não apaga o outro.
-- [ ] **Ponta a ponta.** Gravar o [texto de exemplo da Carla](contract.md) no vídeo. Conferir no painel a reprodução e a sugestão de ajuda quando a fala puder ser transcrita. A decisão é humana.
+- [ ] **Ponta a ponta.** Fazer o registro (vídeo ou texto) com o [texto de exemplo da Carla](contract.md) e marcar o resultado. Conferir no painel o registro e o resultado.
 
 **Meta do ensaio** — três execuções consecutivas com dados sintéticos, sem perda nem duplicação. Registrar separadamente o que rodou com mocks e o que foi confirmado na API. Uma simulação local valida a interface e a fila, mas a última verificação depende da integração real.

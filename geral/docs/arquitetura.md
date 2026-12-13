@@ -18,7 +18,7 @@ flowchart LR
 
   subgraph Servidor["api/ (NestJS, :8000)"]
     API[Rotas /api/...]
-    IA[Módulo de IA<br/>transcrição + resumo]
+    IA[Módulo de IA<br/>boletim público]
     BUSCA[Busca ativa<br/>pessoas no raio do chamado]
     DB[(Postgres<br/>ou SQLite offline)]
     API --> DB
@@ -36,7 +36,6 @@ flowchart LR
   API -. "dados públicos" .-> INMET
   OUTROS[Sistemas que recebem chamados<br/>ex.: central 199] -- "webhook com token" --> API
   APP -- "vídeo, URL assinada" --> ARQ
-  IA --> ARQ
 ```
 
 ## As três apps
@@ -62,12 +61,11 @@ As entidades do TypeORM são as mesmas nos dois bancos da API. `DB_SYNC=true` cr
 
 ## IA
 
-- Fica **só na API** (`api/src/ia/`). O celular e o painel não rodam IA.
-- **O que faz:** organiza o relato do voluntário em `situacao`, `pessoas_no_local`, `necessidades`, `urgencia_mencionada` e `resumo` (formato em `geral/docs/contract.md`).
-- **Como:** `AI_MODE=ollama` chama o Ollama (`OLLAMA_URL`, modelo `OLLAMA_MODEL`, Qwen3, Apache-2.0) com saída em JSON validada por Zod. Se o Ollama cair, demorar mais de 20 s ou devolver JSON fora do formato, usa o **fallback por palavras-chave**. `AI_MODE=fallback` usa só as regras.
-- **Onde roda o Ollama:** local (`ollama pull qwen3:4b`) ou no Colab com GPU via túnel (`ai/colab/ollama-colab.ipynb`).
-- **Limite:** a IA só sugere. Aprovar, priorizar e concluir é sempre da Defesa Civil. A busca ativa é uma regra de distância, não é IA.
-- **Transcrição:** `TRANSCRICAO=whisper` tira o áudio do vídeo com ffmpeg e transcreve com Whisper `small`, local. Sem ela, a Defesa Civil assiste ao vídeo.
+- Fica **só na API** (`api/src/ia/` + `api/src/transparencia/insights.ts`) e **só nos dados das visitas registradas pelos voluntários no app**. O celular e o painel não rodam IA, e o registro da visita (vídeo ou texto) não passa por IA.
+- **O que faz:** escreve o boletim público (RF17). O código calcula as estatísticas e monta os fatos; o Qwen3 local (Ollama, `OLLAMA_MODELO_BOLETIM`, Apache-2.0) só reescreve esses fatos em linguagem simples.
+- **Conferência:** o texto só é publicado se todo número e toda zona citados estiverem nos fatos. Se o Ollama cair, demorar ou errar, vale o texto automático do código. `AI_MODE=fallback` usa só o texto automático.
+- **Limite:** a IA não decide nada. O resultado da visita é do voluntário; concluir os encaminhados é da Defesa Civil. A busca ativa é uma regra de distância, não é IA.
+- **Texto do registro:** passa por uma regra de palavras-chave (sem IA) que marca necessidades e urgência, usadas na prioridade e nos números públicos.
 
 ## Fluxo offline do voluntário
 
@@ -76,11 +74,10 @@ sequenceDiagram
   participant V as App (celular)
   participant L as SQLite do celular
   participant A as API
-  participant I as IA
   V->>A: GET /api/chamados/voluntario (com sinal)
   A-->>V: lista de chamados
   V->>L: troca a lista inteira
-  Note over V,L: sem sinal: abre o chamado e grava o vídeo
+  Note over V,L: sem sinal: abre o chamado e faz o registro (vídeo ou texto)
   V->>L: relato entra na fila
   Note over V,A: sinal voltou
   V->>A: POST /api/relatos/:id/upload
@@ -89,8 +86,7 @@ sequenceDiagram
   V->>A: POST /api/relatos
   A-->>V: 202 recebido
   V->>L: tira da fila e apaga o vídeo local
-  A->>I: transcrever e resumir, em segundo plano
-  I-->>A: resumo + origem (ia ou fallback)
+  A->>A: regra de palavras-chave no texto (sem IA)
 ```
 
 ## Decisões que valem saber

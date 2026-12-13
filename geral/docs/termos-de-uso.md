@@ -55,7 +55,7 @@ Não usamos os dados para propaganda, não os vendemos e não montamos perfis pa
 [confirmar com o jurídico da Prefeitura]
 
 ## 7. Uso de inteligência artificial
-- A IA só é usada para escrever o boletim da página pública, a partir dos números totais dos atendimentos já finalizados. Ela não recebe nome, endereço, vídeo nem texto dos relatos.
+- A IA só é usada para escrever o boletim da página pública, a partir dos números totais das visitas registradas pelos voluntários no app (nunca dos chamados que chegam de outros sistemas). Ela não recebe nome, endereço, vídeo nem texto dos relatos.
 - O vídeo e o texto do relato não passam por IA: a Defesa Civil assiste ao vídeo, e o texto passa só por uma regra de palavras-chave.
 - A IA roda nos servidores da própria plataforma, com modelo de código aberto. Os dados não são enviados a empresas de IA.
 - A IA não toma decisões. Quem diz se a visita foi resolvida, não resolvida (e por isso encaminhada à Defesa Civil) ou inconclusiva é o voluntário que foi até a casa. Aprovar voluntários e cadastros e concluir os atendimentos encaminhados cabe a uma pessoa da Defesa Civil.
@@ -81,7 +81,7 @@ Faça o pedido pelo canal do encarregado (item 2). Se o pedido for sobre uma pes
 - Os dados ficam guardados enquanto o cadastro existir.
 - **Voluntário que sai da plataforma.** Para sair, use o app ("Minha conta" → "Sair da plataforma") ou peça à Defesa Civil.
   - Apagamos nome, telefone, senha e localização, e a conta fica marcada como **inativa**.
-  - Os relatos que você fez nas ações (vídeos, textos, transcrições e resumos) **continuam guardados**, porque fazem parte do registro do atendimento às pessoas.
+  - Os registros que você fez nas visitas (vídeos e textos) **continuam guardados**, porque fazem parte do registro do atendimento às pessoas.
   - Esses relatos passam a aparecer como "voluntário inativo", sem o seu nome. Os vídeos podem conter a sua imagem e a sua voz. Base para guardar: art. 16 da LGPD [confirmar com o jurídico].
   - Uma conta inativa não entra mais. Para voltar, faça um cadastro novo.
 - **Pessoa vulnerável:** a própria pessoa, ou quem responde por ela, pede a exclusão à Defesa Civil, informando o protocolo.

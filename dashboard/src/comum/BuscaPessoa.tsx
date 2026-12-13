@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Vulneravel } from '../api/tipos.ts'
 import { useDados } from './useDados.ts'
 
-/** Procura uma pessoa cadastrada por nome ou protocolo. */
+/** Procura um morador fora do digital por nome ou protocolo. */
 export default function BuscaPessoa({
   aoEscolher,
   desabilitada,
@@ -19,7 +19,7 @@ export default function BuscaPessoa({
       <input
         type="search"
         disabled={desabilitada}
-        aria-label="Buscar pessoa vulnerável"
+        aria-label="Buscar morador fora do digital"
         placeholder="Busque por nome ou protocolo"
         value={busca}
         onChange={(e) => setBusca(e.target.value)}

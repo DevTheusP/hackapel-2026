@@ -28,11 +28,11 @@ export function Inicio() {
       </Botao>
       <Cartao>
         <Secao
-          titulo="Conhece alguém que precisa?"
+          titulo="Conhece um morador fora do digital?"
           ajuda="Um vizinho, familiar ou conhecido que mora só, fica acamado ou tem deficiência e não consegue pedir ajuda. A Defesa Civil confere o cadastro antes."
         />
         <Botao tipo="secundario" icone="local" onPress={() => ir({ tela: 'pessoa' })}>
-          Cadastrar alguém que precisa de ajuda
+          Cadastrar morador fora do digital
         </Botao>
       </Cartao>
       <Botao tipo="liso" onPress={() => ir({ tela: 'termos' })}>

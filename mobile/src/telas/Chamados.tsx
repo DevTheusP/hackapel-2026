@@ -176,7 +176,7 @@ export function ListaChamados() {
       />
       <Grupo
         titulo="Buscas ativas"
-        ajuda="Pessoas que não pediram ajuda, mas podem precisar. Quem corre mais risco vem primeiro."
+        ajuda="Moradores fora do digital: não pediram ajuda, mas podem precisar. Quem corre mais risco vem primeiro."
         lista={buscas}
       />
       <Grupo titulo="Pedidos de ajuda" lista={pedidos} />

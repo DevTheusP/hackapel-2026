@@ -20,7 +20,7 @@ As marcações de materiais indicam arquivos preparados no repositório. A equip
 - [x] Fluxograma
 
 ## Pitch
-- [x] Demo local com telas React Native Web, cliente do app, rede simulada, Whisper e regras locais
+- [x] Demo local com telas React Native Web, cliente do app, rede simulada e regras locais
 - [ ] Ensaiado em até 5 min
 - [ ] Chegar 20 min antes
 

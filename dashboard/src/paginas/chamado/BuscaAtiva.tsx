@@ -111,7 +111,7 @@ export function BuscaAtiva({
       <p className="num">
         {c.busca_ativa_total}{' '}
         <small>
-          {c.busca_ativa_total === 1 ? 'pessoa vulnerável' : 'pessoas vulneráveis'} {onde}
+          {c.busca_ativa_total === 1 ? 'morador fora do digital' : 'moradores fora do digital'} {onde}
         </small>
       </p>
       {total > 0 && (

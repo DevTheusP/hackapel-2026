@@ -1,4 +1,4 @@
-# Plataforma NUPDEC
+# FarolPel
 
 Roteiro para seis slides da Equipe Quindim. A meta é terminar em 4min30s, com 30 segundos de margem. Os tempos são estimativas para o ensaio da equipe. Antes de apresentar, abrir o PowerPoint e uma das duas tomadas em um player local. Os vídeos ficam fora do Git.
 
@@ -14,15 +14,13 @@ Maria é uma moradora fictícia do nosso teste em Pelotas. A Defesa Civil recebe
 
 “Vamos acompanhar a visita à Maria, inclusive quando o celular perde o sinal.”
 
-**Exibir a tomada A ou B inteira.** As duas usam dados sintéticos, o cliente do app com SQLite e as telas em React Native Web. A queda de rede e o vídeo da visita são simulados. Deixar o áudio da visita tocar aos 54 segundos. Se necessário, apontar a fila local e a decisão registrada pela Defesa Civil.
+**Exibir a tomada A ou B inteira.** As duas usam dados sintéticos, o cliente do app com SQLite e as telas em React Native Web. A queda de rede e o vídeo da visita são simulados. Deixar o áudio da visita tocar aos 54 segundos. Se necessário, apontar a fila local e o resultado que o voluntário marcou no registro.
 
-**Se o vídeo não abrir**, usar a captura do slide 3 e contar como o relato ficou no aparelho, chegou intacto ao servidor e passou pela transcrição local do Whisper. Maria disse que estava sem remédio. A regra sugeriu manter a busca aberta e a equipe registrou que deveria confirmar a entrega.
+**Se o vídeo não abrir**, usar a captura do slide 3 e contar como o registro da visita ficou no aparelho e chegou intacto ao servidor quando o sinal voltou. Maria disse que estava sem remédio. O voluntário marcou "precisa da Defesa Civil" e o chamado foi encaminhado.
 
 ## 2min40s a 3min25s · Quem decide?
 
-Na demonstração, o Whisper transcreveu a fala e as regras locais sugeriram o próximo passo. Em outro teste, comparamos essas regras com o Qwen3 e nossas verificações. Usamos 150 falas simuladas. O sistema com o modelo acertou a decisão em 132 casos. As regras sozinhas acertaram 86. O sistema sinalizou as 19 urgências, mas também gerou 15 falsos alarmes. Isso explica por que a Defesa Civil pode rever o vídeo, corrigir a sugestão e registrar o motivo.
-
-Esses números medem as sugestões a partir do texto. Ainda precisamos medir o desempenho em visitas reais. [Método e resultados](../avaliacao-ia.md).
+Quem foi até a casa decide: no registro da visita, o voluntário marca se foi resolvido, se precisa da Defesa Civil ou se não deu para ver a pessoa. Os não resolvidos vão para a Defesa Civil. A IA entra só depois, com as visitas registradas pelos voluntários no app: um modelo aberto, rodando localmente, escreve o boletim público a partir dos números que o sistema contou, e o sistema confere cada número e cada bairro antes de publicar. Roteiro da fala da IA: `geral/docs/pitch/ia-numeros.md`.
 
 ## 3min25s a 4min00s · Quem paga?
 
@@ -30,4 +28,4 @@ A prefeitura pode rodar a solução nos próprios servidores, com código livre.
 
 ## 4min00s a 4min30s · O primeiro piloto
 
-Propomos um simulado no Laranjal com voluntários e Defesa Civil. Queremos comparar o tempo até a primeira visita e quantas casas ficam sem retorno pelo processo atual e pela plataforma. Para a dona Maria, a medida de sucesso é simples. Mesmo sem conseguir pedir ajuda, alguém chega à sua porta.
+Propomos um simulado no Laranjal com voluntários e Defesa Civil. Queremos comparar o tempo até a primeira visita e quantas casas ficam sem retorno pelo processo atual e pela plataforma. Para a dona Maria, a medida de sucesso é simples. Mesmo sem conseguir pedir ajuda, alguém chega à sua porta. Com o FarolPel, a Defesa Civil chega em quem antes não tinha registro nenhum.

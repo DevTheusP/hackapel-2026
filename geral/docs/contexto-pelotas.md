@@ -38,7 +38,7 @@ Absenteísmo **[F]**: UBS Obelisco (Pelotas) 41–45% em pré-natal e puericultu
 **Educação [F]:** a COINPEL preparava "chamada digital" no Portal da Educação, com aviso a pais por WhatsApp para reduzir evasão (sem número de evasão na matéria). Fila de creche: sem número público.
 
 ## Padrões de solução replicáveis
-Stack-base **respeitando a regra de licença do AGENTS.md** (Apache-2.0/MIT): LLM local via Ollama com Qwen3 (família toda Apache-2.0), Mistral 7B ou Phi-4-mini · embeddings `bge-m3` · Chroma ou pgvector · FastAPI + Postgres/SQLite · scikit-learn/LightGBM · Whisper (voz, MIT) · Leaflet + OpenStreetMap. O relatório sugeriu Llama 3.1 e Qwen2.5; **não usar Llama** e **confirmar a licença exata** de qualquer Qwen (alguns tamanhos do Qwen2.5 têm licença própria). YOLO (Ultralytics) é AGPL: conferir antes.
+Stack-base **respeitando a regra de licença do AGENTS.md** (Apache-2.0/MIT): LLM local via Ollama com Qwen3 (família toda Apache-2.0), Mistral 7B ou Phi-4-mini · embeddings `bge-m3` · Chroma ou pgvector · FastAPI + Postgres/SQLite · scikit-learn/LightGBM · Leaflet + OpenStreetMap. O relatório sugeriu Llama 3.1 e Qwen2.5; **não usar Llama** e **confirmar a licença exata** de qualquer Qwen (alguns tamanhos do Qwen2.5 têm licença própria). YOLO (Ultralytics) é AGPL: conferir antes.
 
 | # | Padrão | IA | Métrica | Receita |
 |---|---|---|---|---|

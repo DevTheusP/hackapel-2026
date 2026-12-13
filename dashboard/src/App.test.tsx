@@ -47,8 +47,6 @@ const relato = {
   texto: null,
   video_url: '/api/arquivos/relatos/r1/video.mp4?sig=1',
   video_segundos: 20,
-  transcricao: null,
-  origem_transcricao: null,
   resumo: {
     situacao: 'precisa_ajuda',
     pessoas_no_local: 1,
@@ -56,7 +54,7 @@ const relato = {
     urgencia_mencionada: true,
     resumo: 'Sem o remédio da pressão.',
   },
-  origem_resumo: 'ia',
+  origem_resumo: 'fallback',
   status: 'processado',
   criado_em: '2026-12-13T12:00:00.000Z',
   sincronizado_em: '2026-12-13T12:00:00.000Z',
@@ -171,7 +169,7 @@ describe('Painel', () => {
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'certa' } })
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
     expect(await screen.findByRole('link', { name: 'Alagamento na Avenida' })).toBeInTheDocument()
-    expect(screen.getByText(/12 pessoas/)).toBeInTheDocument()
+    expect(screen.getByText(/12 moradores/)).toBeInTheDocument()
     expect(await screen.findByLabelText('2 aguardando')).toBeInTheDocument()
     expect(pedidos.find((p) => p.rota.startsWith('/chamados'))?.token).toBe('Bearer t1')
   })
@@ -462,7 +460,7 @@ describe('Painel', () => {
       },
     })
     const { unmount } = abrir('/')
-    expect(await screen.findByText('voluntários aprovados')).toHaveTextContent('4')
+    expect(await screen.findByText('Voluntários aprovados')).toHaveTextContent('4')
     unmount()
     abrir('/termos')
     expect(screen.getByRole('heading', { name: '9. Seus direitos' })).toBeInTheDocument()

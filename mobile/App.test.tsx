@@ -130,13 +130,13 @@ describe('App', () => {
 
   it('cadastra uma pessoa sem login e mostra o protocolo', async () => {
     await render(<App />);
-    await tocar('Cadastrar alguém que precisa de ajuda');
+    await tocar('Cadastrar morador fora do digital');
     await tocar('Enviar cadastro');
-    expect(screen.getByText('Escreva o nome da pessoa.')).toBeOnTheScreen();
+    expect(screen.getByText('Escreva o nome do morador.')).toBeOnTheScreen();
     expect(screen.getByText('Confira o campo marcado acima.')).toBeOnTheScreen();
 
-    await escrever('Nome da pessoa', 'Maria');
-    expect(screen.queryByText('Escreva o nome da pessoa.')).toBeNull();
+    await escrever('Nome do morador', 'Maria');
+    expect(screen.queryByText('Escreva o nome do morador.')).toBeNull();
     await escrever('Idade', '82');
     await escrever('Endereço ou referência', 'Rua X, 123');
     await tocar('Usar minha localização');

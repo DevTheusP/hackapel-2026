@@ -142,7 +142,7 @@ function Formulario({ config, zonas }: { config: Configuracao; zonas: Zonas }) {
           />
         </Campo>
         <div className="campo">
-          <span className="rot">Pessoa vulnerável (opcional)</span>
+          <span className="rot">Morador fora do digital (opcional)</span>
           {pessoa ? (
             <span className="lin">
               {pessoa.nome} ({pessoa.protocolo})
@@ -208,7 +208,7 @@ function Formulario({ config, zonas }: { config: Configuracao; zonas: Zonas }) {
         </div>
         <label className="marcar">
           <input type="checkbox" checked={buscar} onChange={(e) => setBuscar(e.target.checked)} />
-          Buscar pessoas vulneráveis por perto
+          Buscar moradores fora do digital por perto
         </label>
         {buscar && (
           <Campo

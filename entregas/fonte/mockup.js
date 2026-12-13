@@ -1,4 +1,4 @@
-// Interação do mockup: só muda o estado e redesenha. Não chama a API nem a IA.
+// Interação do mockup: só muda o estado e redesenha. Não chama a API.
 let s = inicial();
 const passos = [
   ['Carla se cadastra como voluntária no celular (máscara + LGPD)', () => s.enviouCadastro],
@@ -6,9 +6,9 @@ const passos = [
   ['A vizinha cadastra a Dona Neusa no celular (sem login)', () => s.neusa],
   ['Webhook dispara busca ativa (raio por categoria + prioridade vida primeiro)', () => s.chamadoNovo],
   ['Carla vê a prioridade no app e marca “Eu vou” na Dona Maria', () => s.interesse],
-  ['Sem sinal, grava vídeo direto (até 1 min) e vê na fila com selos', () => s.fila > 0 || s.recebido],
-  ['O sinal volta: sobe tudo (“Tudo enviado”) e a IA analisa com travas', () => s.recebido],
-  ['A Defesa Civil revisa o vídeo + sugestão da IA e grava a decisão', () => s.concluida],
+  ['Liga para o apoio, vai e registra a visita (vídeo curto ou texto) marcando “não resolvido”', () => s.fila > 0 || s.recebido],
+  ['O sinal volta: o registro sobe (“Tudo enviado”) e vai para os encaminhados', () => s.recebido],
+  ['A Defesa Civil vê o registro encaminhado e conclui', () => s.concluida],
 ];
 const enviar = () => { s.fila = 0; s.recebido = true; s.app = 'fila'; };
 const acoes = {

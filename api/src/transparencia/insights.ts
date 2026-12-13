@@ -179,7 +179,7 @@ const plural = (n: number, um: string, varios: string) =>
 export function boletimPorRegra(i: Insights): string {
   if (!i.visitas)
     return i.em_aberto
-      ? `Ainda não há visitas concluídas. ${plural(i.em_aberto, 'pessoa espera', 'pessoas esperam')} a visita de um voluntário.`
+      ? `Ainda não há visitas concluídas. ${plural(i.em_aberto, 'morador fora do digital espera', 'moradores fora do digital esperam')} a visita de um voluntário.`
       : 'Ainda não há visitas registradas.';
   // Só cita o que aconteceu: "0 encaminhados" não ajuda quem lê
   const partes = [
@@ -188,21 +188,21 @@ export function boletimPorRegra(i: Insights): string {
     i.encaminhados &&
       `${i.encaminhados} ${i.encaminhados === 1 ? 'encaminhado' : 'encaminhados'} à Defesa Civil`,
     i.inconclusivos &&
-      `${i.inconclusivos} ${i.inconclusivos === 1 ? 'visita' : 'visitas'} sem conseguir ver a pessoa`,
+      `${i.inconclusivos} ${i.inconclusivos === 1 ? 'visita' : 'visitas'} sem encontrar o morador`,
   ].filter(Boolean) as string[];
   const lista =
     partes.length > 1
       ? `${partes.slice(0, -1).join(', ')} e ${partes.at(-1)}`
       : partes[0];
   const frases = [
-    `Os voluntários visitaram ${plural(i.visitas, 'pessoa que não usa celular', 'pessoas que não usam celular')}: ${lista}.`,
+    `Os voluntários visitaram ${plural(i.visitas, 'morador fora do digital', 'moradores fora do digital')}: ${lista}.`,
   ];
   const [n1, n2] = i.necessidades;
   if (n1)
     frases.push(
-      `O que mais faltou nas casas foi ${NOME_NECESSIDADE[n1.necessidade]} (${plural(n1.pessoas, 'pessoa', 'pessoas')})` +
+      `O que mais faltou nas casas foi ${NOME_NECESSIDADE[n1.necessidade]} (${plural(n1.pessoas, 'morador', 'moradores')})` +
         (n2
-          ? ` e ${NOME_NECESSIDADE[n2.necessidade]} (${plural(n2.pessoas, 'pessoa', 'pessoas')}).`
+          ? ` e ${NOME_NECESSIDADE[n2.necessidade]} (${plural(n2.pessoas, 'morador', 'moradores')}).`
           : '.'),
     );
   const zona = i.por_zona[0];
@@ -210,7 +210,7 @@ export function boletimPorRegra(i: Insights): string {
     frases.push(`A zona com mais visitas foi ${zona.zona} (${zona.visitas}).`);
   if (i.em_aberto)
     frases.push(
-      `${plural(i.em_aberto, 'pessoa ainda espera', 'pessoas ainda esperam')} a visita.`,
+      `${plural(i.em_aberto, 'morador ainda espera', 'moradores ainda esperam')} a visita.`,
     );
   return frases.join(' ');
 }
@@ -279,7 +279,7 @@ export function mensagensBoletim(i: Insights) {
   return [
     {
       role: 'system',
-      content: `Você reescreve o boletim público da Defesa Civil de Pelotas sobre as visitas de voluntários a pessoas que não usam celular, depois de eventos climáticos.
+      content: `Você reescreve o boletim público da Defesa Civil de Pelotas sobre as visitas de voluntários a moradores fora do digital (que não usam celular), depois de eventos climáticos.
 Reescreva os FATOS abaixo em 3 ou 4 frases curtas, em português correto e simples, para a população.
 Regras:
 - Use só o que está nos fatos. Não acrescente nenhum número, lugar, evento, causa ou conselho.

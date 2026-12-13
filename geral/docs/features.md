@@ -33,7 +33,7 @@ Regras gerais:
 | | O **voluntário** escolhe o resultado no relato: **resolvido** → `concluido_sucesso`; **não resolvido** → `encaminhado` (vai para a Defesa Civil e sai do app); **inconclusivo** ou "Ninguém atendeu" → `concluido_inconclusivo` (não vai para a Defesa Civil) |
 | | A Defesa Civil conclui o encaminhado ou devolve aos voluntários (`em_andamento`, com comentário) |
 | Apoio | Contato opcional de familiar ou vizinho. O voluntário (ou a Defesa Civil) liga antes de ir; se ninguém atender, vai. O app não liga nem avisa ninguém sozinho: o botão só abre o discador |
-| IA | Não decide nada aqui. A busca ativa é regra geográfica, quem decide a visita é o voluntário e o relato não passa por IA. A IA só entra depois, no boletim público feito com os dados dos chamados finalizados |
+| IA | Não decide nada aqui. A busca ativa é regra geográfica, quem decide a visita é o voluntário e o relato não passa por IA. A IA só entra depois, no boletim público feito com os dados das visitas registradas pelos voluntários no app |
 
 ## dashboard
 
@@ -100,7 +100,7 @@ Regras gerais:
 |---|---|
 | Ver descrição, local, pessoa ligada, chamado de origem e interessados | `descricao`, `endereco`, `lat`, `lon`, `vulneravel{...}`, `chamado_origem{id, titulo}`, `interessados[]` (`id`, `nome`) |
 | Selo "Ninguém atendeu" | `sem_atendimento` |
-| Assistir o vídeo do relato (até 1 min) e ler o texto (sem transcrição: o vídeo não passa por IA) | `video_url` (URL assinada, 15 min), `video_segundos`, `texto`, `voluntario_nome` ("Voluntário inativo" se saiu), `criado_em`, `sincronizado_em` |
+| Ver o registro da visita: assistir ao vídeo (até 1 min) ou ler o texto (o registro não passa por IA) | `video_url` (URL assinada, 15 min), `video_segundos`, `texto`, `voluntario_nome` ("Voluntário inativo" se saiu), `criado_em`, `sincronizado_em` |
 | Ver o resultado escolhido pelo voluntário e as necessidades e a urgência achadas no texto por palavras-chave (sem IA) | `resultado`, `situacao`, `pessoas_no_local`, `necessidades`, `urgencia_mencionada`, `origem_resumo: fallback` |
 | Ver o apoio da pessoa para ligar antes de mandar voluntários | `vulneravel.apoio_nome`, `vulneravel.apoio_contato` |
 | "Analisando…" enquanto a regra não lê o texto (instantes) | `status: pendente` → `processado` |
@@ -283,7 +283,7 @@ Feito por vizinho, familiar ou conhecido; o voluntário não cadastra. Entra `pe
 | Chave | `relatos/{relato_id}/video.mp4` |
 | Limites | 1 vídeo por relato, máx. **60 s** e **10 MB**, `video/mp4` (H.264 + AAC). Fora disso: 413 (grande demais) ou 422 (tipo ou duração errados) |
 | Upload | Direto do celular para o storage, com URL assinada (PUT, válida por 15 min). A API não recebe o arquivo |
-| IA | Nenhuma. Desde 13/12 ~08:20 o vídeo não é transcrito nem resumido (saíram Whisper e ffmpeg) |
+| IA | Nenhuma: o vídeo é só guardado e assistido pela Defesa Civil |
 | Leitura | O painel recebe uma URL assinada válida por 15 min e assiste direto do storage. O painel só lê |
 | Exclusão | Excluir pessoa vulnerável apaga os vídeos do storage e as linhas de `arquivo`. Voluntário inativo e pessoa `visitado_inativo` não apagam nada |
 | Escala | Vídeo de 30 a 60 s ≈ 3 a 7 MB, então 10 mil relatos ≈ 30 a 70 GB [estimativa] |

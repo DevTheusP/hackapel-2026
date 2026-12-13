@@ -264,7 +264,7 @@ function Pessoa({ c, enviando, ligar }: { c: Detalhe; enviando: boolean; ligar: 
       <p className="sec">
         Use quando o chamado é sobre uma pessoa específica (ex.: um vizinho ligou avisando dela). O
         voluntário vê os dados dela na ficha.
-        {c.local_tipo && ' As pessoas cadastradas na área já entram pela busca ativa.'}
+        {c.local_tipo && ' Os moradores fora do digital da área já entram pela busca ativa.'}
       </p>
     )
     // Chamado por área: a busca ativa já cobre as pessoas; ligar uma pessoa é exceção
@@ -272,7 +272,7 @@ function Pessoa({ c, enviando, ligar }: { c: Detalhe; enviando: boolean; ligar: 
       return (
         <details className="bloco">
           <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
-            Este chamado é sobre uma pessoa cadastrada?
+            Este chamado é sobre um morador fora do digital?
           </summary>
           {explicacao}
           <BuscaPessoa desabilitada={enviando} aoEscolher={(p) => ligar(p.id)} />
@@ -280,7 +280,7 @@ function Pessoa({ c, enviando, ligar }: { c: Detalhe; enviando: boolean; ligar: 
       )
     return (
       <section className="bloco">
-        <h2>Pessoa vulnerável (opcional)</h2>
+        <h2>Morador fora do digital (opcional)</h2>
         {explicacao}
         <BuscaPessoa desabilitada={enviando} aoEscolher={(p) => ligar(p.id)} />
       </section>
@@ -288,7 +288,7 @@ function Pessoa({ c, enviando, ligar }: { c: Detalhe; enviando: boolean; ligar: 
   }
   return (
     <section className="bloco">
-      <h2>Pessoa vulnerável</h2>
+      <h2>Morador fora do digital</h2>
       <Link to={`/admin/pessoas/${v.id}`}>
         {v.nome}
         {v.idade !== null && `, ${v.idade} anos`}

@@ -18,15 +18,14 @@ export class Relato {
   @Column({ type: 'double precision', nullable: true }) lat: number | null;
   @Column({ type: 'double precision', nullable: true }) lon: number | null;
   @Column({ type: 'text', nullable: true }) texto: string | null;
-  @Column({ type: 'text', nullable: true }) transcricao: string | null;
-  @Column({ type: 'varchar', nullable: true })
-  origem_transcricao: 'whisper' | 'sem_video' | 'falhou' | null;
+  /** Necessidades e urgência achadas no texto por palavras-chave (sem IA). */
   @Column({ type: 'simple-json', nullable: true }) resumo: Resumo | null;
+  /** Sempre `fallback` (regra de palavras-chave); nulo sem texto. */
   @Column({ type: 'varchar', nullable: true })
-  origem_resumo: 'ia' | 'fallback' | null;
+  origem_resumo: 'fallback' | null;
   /** Como o voluntário disse que foi a visita (ele decide, não a IA). */
   @Column({ type: 'varchar', nullable: true }) resultado: Resultado | null;
-  /** pendente = a IA ainda não terminou. */
+  /** pendente = a regra do texto ainda não rodou. */
   @Column({ type: 'varchar' }) status: 'pendente' | 'processado';
   @Column({ type: 'varchar' }) criado_em: string;
   @Column({ type: 'varchar' }) sincronizado_em: string;

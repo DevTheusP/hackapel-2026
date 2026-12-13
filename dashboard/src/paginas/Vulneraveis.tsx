@@ -44,7 +44,7 @@ export default function Vulneraveis() {
 
   return (
     <>
-      <Topo titulo="Pessoas vulneráveis" />
+      <Topo titulo="Moradores fora do digital" />
       <div className="filtros">
         <Campo rotulo="Nome ou protocolo">
           <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} />

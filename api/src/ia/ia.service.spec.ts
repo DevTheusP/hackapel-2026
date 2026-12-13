@@ -53,6 +53,6 @@ describe('IaService.escreverBoletim', () => {
     modeloEscreve('Foram 40 visitas e 90% das pessoas estavam bem em casa.');
     const boletim = await ia.escreverBoletim(estatisticas);
     expect(boletim.origem).toBe('regra');
-    expect(boletim.texto).toContain('1 pessoa que não usa celular');
+    expect(boletim.texto).toContain('1 morador fora do digital');
   });
 });

@@ -88,7 +88,7 @@ export function Progresso({ c }: { c: Chamado }) {
         <i className="azul" style={{ width: parte(c.busca_ativa_em_andamento) }} />
       </div>
       <span>
-        {plural(c.busca_ativa_total, 'pessoa', 'pessoas')}
+        {plural(c.busca_ativa_total, 'morador', 'moradores')}
         <span className="sec">
           {' '}
           · aguardando {c.busca_ativa_aguardando}, em andamento {c.busca_ativa_em_andamento},

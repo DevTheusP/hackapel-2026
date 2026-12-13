@@ -89,7 +89,7 @@ describe('Voluntários e menu do painel (U7)', () => {
     const contador = await within(linkVoluntarios).findByLabelText('1 aguardando')
     expect(contador).toHaveTextContent('1')
     expect(contador).not.toHaveClass('oculto')
-    expect(within(nav).getByRole('link', { name: 'Pessoas' })).toHaveAttribute('href', '/admin/pessoas')
+    expect(within(nav).getByRole('link', { name: 'Moradores' })).toHaveAttribute('href', '/admin/pessoas')
     expect(within(nav).getByRole('link', { name: 'Mapa' })).toHaveAttribute('href', '/admin/mapa')
     expect(within(nav).getByRole('link', { name: 'Chamados' })).toHaveAttribute('href', '/admin/chamados')
     expect(within(nav).getByRole('link', { name: 'Alertas' })).toHaveAttribute('href', '/admin/alertas')

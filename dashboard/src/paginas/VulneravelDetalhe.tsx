@@ -43,7 +43,7 @@ export default function VulneravelDetalhe() {
 
   return (
     <>
-      <Topo titulo={v.nome} voltar={{ para: '/admin/pessoas', rotulo: 'Pessoas' }}>
+      <Topo titulo={v.nome} voltar={{ para: '/admin/pessoas', rotulo: 'Moradores' }}>
         {v.status === 'pendente' ? (
           <>
             <button className="bt sec2 perigo" onClick={() => setRecusando(true)}>

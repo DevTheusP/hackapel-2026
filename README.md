@@ -2,6 +2,8 @@
 
 **FarolPel: leva a Defesa Civil até a porta de quem está fora do digital em Pelotas.** O "P" da marca é um farol (`geral/marca/`).
 
+**A inovação:** com o FarolPel, a Defesa Civil chega em quem antes não tinha registro nenhum. Quem está fora do digital passa a receber visita e a ter um registro de como está.
+
 Solução da equipe para o desafio **Pelotas Resiliente** do HACKAPEL 2026. Estende os NUPDECs (Núcleos Comunitários de Proteção e Defesa Civil) que Pelotas já tem, com foco em quem está **fora do digital**: idosos, acamados e pessoas sem celular, que não recebem alerta e não pedem ajuda. A Defesa Civil faz o chamado por elas:
 - **voluntários** se cadastram e a Defesa Civil aprova; **famílias e vizinhos** cadastram quem não usa celular (idosos, acamados, pessoas com deficiência);
 - os **chamados chegam de outros sistemas** por integração (falta de luz, alagamento, árvore caída). Para cada um, o sistema cruza o local (ponto, rua, bairro ou zona) com o endereço das pessoas cadastradas e cria sozinho um chamado de **busca ativa** para cada uma: é o chamado de quem não faz chamado;
@@ -10,7 +12,7 @@ Solução da equipe para o desafio **Pelotas Resiliente** do HACKAPEL 2026. Este
 - antes de ir, o voluntário liga para o **apoio** da pessoa (familiar ou vizinho), se houver; se ninguém atender, vai assim mesmo. O app não liga nem avisa ninguém sozinho;
 - quem foi visto há menos de X dias não recebe outro chamado; o X e o raio de cada categoria ficam nas **Configurações** do painel;
 - a Defesa Civil também vê os **avisos públicos do INMET** e o nível do canal;
-- uma **página pública**, renderizada no servidor (SSR), mostra o que é o NUPDEC, como participar e o **resultado das visitas** (por zona e o que mais faltou), com um **boletim escrito por IA local** (Qwen3 via Ollama, `qwen3:4b` por padrão) a partir dos dados dos chamados finalizados. **É a única IA do produto:** o código calcula os números e escreve os fatos, a IA só reescreve em linguagem simples, e o sistema confere cada número e cada nome de zona antes de publicar.
+- uma **página pública**, renderizada no servidor (SSR), mostra o que é o NUPDEC, como participar e o **resultado das visitas** (por zona e o que mais faltou), com um **boletim escrito por IA local** (Qwen3 via Ollama, `qwen3:4b` por padrão) a partir dos dados das visitas registradas pelos voluntários no app. **É a única IA do produto:** o código calcula os números e escreve os fatos, a IA só reescreve em linguagem simples, e o sistema confere cada número e cada nome de zona antes de publicar.
 
 Repositório **privado** da equipe. Licença MIT: o código precisa poder ser aberto, porque o edital exige software livre.
 

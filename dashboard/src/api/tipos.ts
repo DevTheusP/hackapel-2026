@@ -77,9 +77,6 @@ export type Relato = {
   texto: string | null
   video_url: string | null
   video_segundos: number | null
-  /** Sempre nulos: o vídeo não passa por IA nem por transcrição. */
-  transcricao: string | null
-  origem_transcricao: 'whisper' | 'sem_video' | 'falhou' | null
   resumo: {
     situacao: 'ok' | 'precisa_ajuda' | 'removido' | 'nao_encontrado' | null
     pessoas_no_local: number | null
@@ -87,7 +84,8 @@ export type Relato = {
     urgencia_mencionada: boolean
     resumo: string
   } | null
-  origem_resumo: 'ia' | 'fallback' | null
+  /** Regra de palavras-chave do texto (sem IA); nulo sem texto. */
+  origem_resumo: 'fallback' | null
   resultado?: Resultado | null
   status: 'pendente' | 'processado'
   criado_em: string

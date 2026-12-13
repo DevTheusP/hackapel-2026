@@ -33,7 +33,6 @@ Exemplo de observação escrita: `Dona Maria está bem, mas caiu uma árvore no 
 | `voluntario.status` | `pendente` · `aprovado` · `rejeitado` · `inativo` |
 | `vulneravel.status` | `pendente` (aguarda a Defesa Civil; fora do mapa e da busca ativa) → `ativo` · `visitado_inativo`. Recusar apaga o cadastro na hora |
 | `relato.status` | `pendente` (a regra de palavras-chave ainda vai ler o texto) · `processado` |
-| `relato.transcricao` · `relato.origem_transcricao` | sempre `null` desde 13/12 ~08:20 (o vídeo não passa mais por IA; campos mantidos para não quebrar o app e o painel) |
 | `relato.origem_resumo` | `fallback` (regra de palavras-chave sobre o texto, sem IA) · `null` (sem texto) |
 | `resumo.situacao` | `ok` · `precisa_ajuda` · `removido` · `nao_encontrado` · `null` |
 | `resumo.necessidades[]` | `remocao` · `remedio` · `agua` · `alimento` · `energia` · `abrigo` · `atendimento_saude` · `outro` |
@@ -139,7 +138,7 @@ Vídeo: 1 por relato, até **60 s** e **10 MB**, MP4. Repetir o mesmo `id` não 
 | `POST /alertas/chamado` | `{codigo, zona_id}`: abre um chamado a partir do aviso. Decisão humana, nunca automática |
 
 ## IA
-**A IA só entra nos dados dos chamados finalizados, no boletim público** (`GET /transparencia/insights`, RF17). O vídeo e o relato **não passam por IA** desde 13/12 ~08:20 (saíram a transcrição com Whisper e o resumo com Qwen3); a Defesa Civil assiste ao vídeo. A IA também não decide o chamado (quem decide é o voluntário), não prioriza e não conclui. Nunca lança exceção.
+**A IA só entra no boletim público, com os dados das visitas registradas pelos voluntários no app** (`GET /transparencia/insights`, RF17). O registro da visita (vídeo curto ou texto) **não passa por IA**: a Defesa Civil vê o registro. A IA não decide o chamado (quem decide é o voluntário), não prioriza e não conclui. Nunca lança exceção.
 - **Observação escrita do voluntário:** regra de palavras-chave, sem IA (`api/src/ia/resumo.ts`), no formato abaixo. Alimenta a prioridade (urgência) e o "o que mais faltou" da página pública.
 ```json
 {
@@ -151,7 +150,7 @@ Vídeo: 1 por relato, até **60 s** e **10 MB**, MP4. Repetir o mesmo `id` não 
 }
 ```
 - **Boletim público** (`AI_MODE=ollama`, `OLLAMA_URL`, `OLLAMA_MODELO_BOLETIM`, padrão `qwen3:4b`, Apache-2.0, via Ollama, MIT; LM Studio descartado por ser fechado, edital 7.4): o código calcula as estatísticas e escreve os fatos; a IA só reescreve esses fatos em 3 ou 4 frases simples. O sistema confere cada número e cada nome de zona citados; se algo não bater, publica o texto do código (`origem: regra`). A rota nunca espera a IA: gera em segundo plano e guarda o texto para os mesmos números.
-- **Qualidade:** o acerto do boletim ainda não foi medido [confirmar]. A avaliação antiga do resumo do relato (`geral/docs/avaliacao-ia.md`) fica só como histórico.
+- **Qualidade:** a taxa de boletins aceitos pela conferência ainda não foi medida [confirmar].
 
 ## Alertas
 - INMET `https://apiprevmet3.inmet.gov.br/avisos/ativos`, filtrando o geocode `4314407` (Pelotas). Citar a fonte.

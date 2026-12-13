@@ -93,9 +93,9 @@ export const plural = (n: number, um: string, varios: string) => `${n} ${n === 1
  */
 export function avisoDoRecebido(total: number, aprovar = 0, semLocal = false) {
   if (semLocal) return 'Não achamos esse local no mapa. Nenhuma busca ativa foi criada.'
-  if (!total) return 'Nenhuma pessoa vulnerável cadastrada nessa área. Nenhuma busca ativa foi criada.'
+  if (!total) return 'Nenhum morador fora do digital cadastrado nessa área. Nenhuma busca ativa foi criada.'
   const espera = aprovar ? ` ${plural(aprovar, 'busca espera', 'buscas esperam')} a sua aprovação.` : ''
-  return `Chamado recebido: ${plural(total, 'pessoa vulnerável entrou', 'pessoas vulneráveis entraram')} na busca ativa.${espera}`
+  return `Chamado recebido: ${plural(total, 'morador fora do digital entrou', 'moradores fora do digital entraram')} na busca ativa.${espera}`
 }
 
 export function dataCurta(iso: string | null) {

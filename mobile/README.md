@@ -20,7 +20,7 @@ Testes: `npm test`. Lint: `npm run lint`. Voluntário de exemplo e senha: seçã
 
 ### Emulador deste PC (gravação da demo)
 - AVD `demo` (Pixel 6, `android-34;default;x86_64`), SDK em `~/Android/Sdk`. Ligar: `~/Android/Sdk/emulator/emulator -avd demo -no-snapshot-save`.
-- A câmera traseira é a cena virtual (sala com TV). **O microfone vem desligado do microfone do PC**: rode `~/Android/Sdk/platform-tools/adb emu avd hostmicon` a cada vez que ligar o emulador, senão o vídeo sai mudo e a transcrição vem vazia.
+- A câmera traseira é a cena virtual (sala com TV). **O microfone vem desligado do microfone do PC**: rode `~/Android/Sdk/platform-tools/adb emu avd hostmicon` a cada vez que ligar o emulador, senão o vídeo sai sem som.
 - GPS em Pelotas: `adb emu geo fix -52.2335 -31.7663` (longitude primeiro).
 - Sem sinal e com sinal: `adb shell svc wifi disable` / `enable` (e `svc data`).
 - Para gravar sem a engrenagem do Expo na tela, abra pelo `npx expo start --android` (a URL já leva `__expo_disable_fab=1`).

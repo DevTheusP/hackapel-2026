@@ -53,7 +53,7 @@ const insights: Insights = {
   por_categoria: [{ categoria: 'vendaval', visitas: 3, em_aberto: 2 }],
   necessidades: [{ necessidade: 'remedio', pessoas: 2 }],
   necessidades_por_zona: [],
-  boletim: { texto: 'Os voluntários visitaram 3 pessoas que não usam celular.', origem: 'ia', modelo: 'qwen3:1.7b' },
+  boletim: { texto: 'Os voluntários visitaram 3 moradores fora do digital.', origem: 'ia', modelo: 'qwen3:1.7b' },
   boletim_atualizando: false,
   atualizado_em: '2026-12-13T13:00:00Z',
 }
@@ -73,9 +73,9 @@ describe('Resultado das visitas (insights) e SSR', () => {
   it('mostra o boletim da IA, os resultados e o que faltou em /transparencia', async () => {
     vi.stubGlobal('fetch', comInsights(() => Promise.resolve(Response.json(dados))))
     abrir('/transparencia')
-    expect(await screen.findByText(/visitaram 3 pessoas/)).toBeInTheDocument()
-    expect(screen.getByText(/IA local e aberta \(qwen3:1.7b\)/)).toBeInTheDocument()
-    expect(screen.getByText('encaminhado à Defesa Civil')).toHaveTextContent('1')
+    expect(await screen.findByText(/visitaram 3 moradores/)).toBeInTheDocument()
+    expect(screen.getByText(/Resumo feito automaticamente/)).toBeInTheDocument()
+    expect(screen.getByText('Encaminhado à Defesa Civil')).toHaveTextContent('1')
     expect(screen.getByText('Remédio')).toBeInTheDocument()
     expect(screen.getByText(/2,5 h/)).toBeInTheDocument()
   })
@@ -86,7 +86,7 @@ describe('Resultado das visitas (insights) e SSR', () => {
       '/transparencia/insights': insights,
     })
     expect(html).toContain('A rede em Pelotas')
-    expect(html).toContain('visitaram 3 pessoas')
+    expect(html).toContain('visitaram 3 moradores')
     expect(html).toContain('Remédio')
     expect(html).not.toContain('Carregando indicadores')
   })
@@ -110,7 +110,7 @@ describe('Resultado das visitas (insights) e SSR', () => {
       )
     })
     expect(erros).toEqual([])
-    expect(raiz).toHaveTextContent('visitaram 3 pessoas')
+    expect(raiz).toHaveTextContent('visitaram 3 moradores')
     raiz.remove()
   })
 })
@@ -138,8 +138,8 @@ describe('Dados públicos do NUPDEC', () => {
     for (const grupo of grupos) expect(grupo).not.toHaveTextContent(/\d+:\d+|\d+h\d+/)
 
     const totais = within(screen.getByRole('region', { name: 'Indicadores de Pelotas' }))
-    expect(totais.getByText('chamados abertos')).toHaveTextContent('5')
-    expect(totais.getByText('ocorrências concluídas')).toHaveTextContent('8')
+    expect(totais.getByText('Visitas esperando')).toHaveTextContent('5')
+    expect(totais.getByText('Visitas concluídas')).toHaveTextContent('8')
     expect(screen.getByText('3 de 4 voluntários')).toBeInTheDocument()
     expect(consultar).toHaveBeenCalledTimes(1)
     expect(consultar).toHaveBeenCalledWith('/api/transparencia', expect.objectContaining({ method: 'GET' }))
@@ -153,13 +153,13 @@ describe('Dados públicos do NUPDEC', () => {
       .mockResolvedValueOnce(Response.json({ ...dados, voluntarios_aprovados: 5 }))
     vi.stubGlobal('fetch', comInsights(consultar))
     await act(async () => abrir())
-    expect(screen.getByText('voluntários aprovados')).toHaveTextContent('4')
+    expect(screen.getByText('Voluntários aprovados')).toHaveTextContent('4')
     await act(async () => vi.advanceTimersByTimeAsync(15000))
     expect(screen.getByRole('status')).toHaveTextContent('Última atualização')
-    expect(screen.getByText('voluntários aprovados')).toHaveTextContent('4')
+    expect(screen.getByText('Voluntários aprovados')).toHaveTextContent('4')
     await act(async () => vi.advanceTimersByTimeAsync(15000))
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
-    expect(screen.getByText('voluntários aprovados')).toHaveTextContent('5')
+    expect(screen.getByText('Voluntários aprovados')).toHaveTextContent('5')
   })
 
   it('oferece nova tentativa sem exibir o erro interno ou inventar números', async () => {
@@ -173,7 +173,7 @@ describe('Dados públicos do NUPDEC', () => {
     abrir('/transparencia')
     const tentar = await screen.findByRole('button', { name: 'Tentar novamente' })
     expect(screen.queryByText('Detalhe interno')).not.toBeInTheDocument()
-    expect(screen.queryByText('voluntários aprovados')).not.toBeInTheDocument()
+    expect(screen.queryByText('Voluntários aprovados')).not.toBeInTheDocument()
     fireEvent.click(tentar)
     expect(await screen.findByText('Nenhum chamado registrado.')).toBeInTheDocument()
     expect(screen.getByText('Nenhum voluntário aprovado')).toBeInTheDocument()

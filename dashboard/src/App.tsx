@@ -62,7 +62,7 @@ export default function App() {
 const MENU = [
   ['chamados', 'Chamados'],
   ['voluntarios', 'Voluntários'],
-  ['pessoas', 'Pessoas'],
+  ['pessoas', 'Moradores'],
   ['mapa', 'Mapa'],
   ['alertas', 'Alertas'],
 ] as const

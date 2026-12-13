@@ -1,5 +1,7 @@
 # Divisão do trabalho: plataforma NUPDEC (contrato v2)
 
+> Plano de sábado (v2). O produto atual é o FarolPel: o registro da visita (vídeo ou texto) não passa por IA, e a IA só escreve o boletim público com os dados das visitas registradas pelos voluntários no app (`geral/docs/projeto.md`, RF17).
+
 5 trilhas, uma por pessoa. **Cada trilha é dona das suas pastas**: ninguém edita pasta de outra trilha. As trilhas conversam só pelo contrato: `geral/docs/contract.md` (regras) e `geral/docs/mock/` (JSON exato de cada rota).
 
 A atribuição continua a da v1. Troquem à vontade, mas **troquem a pessoa inteira de trilha**.
@@ -8,7 +10,7 @@ A atribuição continua a da v1. Troquem à vontade, mas **troquem a pessoa inte
 | Trilha | Quem (sugestão) | Dono de | Entrega no fim |
 |---|---|---|---|
 | **1. Dados, zonas e alertas** | Edmar | `geral/scripts/seed.py`, `apps/api/geo/` | Banco do seed com zonas, voluntários, vulneráveis e chamados; `zona_de` e `alertas()` (INMET + canal) |
-| **2. API, IA e integração** | DevTheusP | `apps/api/` (menos `geo/`), `ai/`, `geral/docs/mock/`, `geral/docs/contract.md`, `geral/scripts/smoke.py`, `geral/scripts/dev.sh` | API do contrato, transcrição + resumo com fallback e número de acerto, tudo ligado |
+| **2. API, IA e integração** | DevTheusP | `apps/api/` (menos `geo/`), `ai/`, `geral/docs/mock/`, `geral/docs/contract.md`, `geral/scripts/smoke.py`, `geral/scripts/dev.sh` | API do contrato, regras com fallback e boletim público, tudo ligado |
 | **3. Painel e transparência** | filipe | `apps/painel/` | `/admin` (voluntários, alertas, chamados, ocorrências) e `/` página pública |
 | **4. App do voluntário** | Celina | `apps/campo/` | PWA offline: cadastro, ocorrências, interesse, foto + áudio, fila, cadastro de vulnerável |
 | **5. Produto, pitch e entregas** | godinhojoao | `entregas/wireframe/`, `geral/docs/pitch/`, `geral/docs/projeto.md` | Wireframe, deck, roteiro, modelo de negócio, envio |
@@ -20,10 +22,10 @@ A atribuição continua a da v1. Troquem à vontade, mas **troquem a pessoa inte
    (ocorrências offline)▼                ▼
               trilha 2: API FastAPI (:8000)  ◄── geral/docs/mock (STUB=true)
                 │            │                │
-     trilha 1: geo/     ai/transcrever.py   SQLite + uploads/
-     (zonas, INMET,     ai/relato.py
+     trilha 1: geo/     api/ia/resumo.ts       SQLite + uploads/
+     (zonas, INMET,
       nível do canal)     │         │
-                     faster-whisper Ollama (qwen3:4b)
+                                    Ollama (qwen3:4b)
 ```
 **Contrato desde o primeiro minuto, em três estágios:** (1) front lê `src/mock/` com `VITE_USE_MOCK=true`; (2) a trilha 2 publica a API com `STUB=true`; (3) a trilha 2 troca rota por rota pelo cálculo real, no mesmo formato. `geral/scripts/smoke.py` garante o formato.
 
@@ -72,18 +74,18 @@ A atribuição continua a da v1. Troquem à vontade, mas **troquem a pessoa inte
 **Missão:** a API do contrato de pé, a IA com fallback e tudo ligado.
 
 **Fazer, em ordem:**
-1. **API stub (push imediato):** `apps/api/` com `pyproject.toml` (todas as dependências, inclusive `faster-whisper`, `python-multipart`, geopandas, shapely, httpx), `config.py`, `main.py` com CORS, `schema.sql`, `modelos.py` e `stub/` que devolve `geral/docs/mock/` com `STUB=true`.
+1. **API stub (push imediato):** `apps/api/` com `pyproject.toml` (todas as dependências, inclusive `python-multipart`, geopandas, shapely, httpx), `config.py`, `main.py` com CORS, `schema.sql`, `modelos.py` e `stub/` que devolve `geral/docs/mock/` com `STUB=true`.
 2. **`geral/scripts/smoke.py`:** chama todas as rotas e compara chaves e tipos com `geral/docs/mock/`.
-3. **`ai/transcrever.py` e `ai/relato.py`:** Whisper `small` local e Qwen3 com JSON schema; fallback por palavras-chave; nunca lançam exceção.
+3. **`api/src/ia/resumo.ts`:** regra por palavras-chave no texto do registro; nunca lança exceção.
 4. **Rotas reais:** voluntários (403 para não aprovado), vulneráveis (cria ocorrência em chamado aberto da zona), chamados (gera ocorrências), ocorrências do voluntário (ordem do contrato), interesse, `/relatos` multipart idempotente, `/arquivos`, `/transparencia` (só agregados), `/alertas` e `/zonas` chamando `geo/`.
 5. **Testes:** relato idempotente, 403, ocorrências criadas pelo chamado, fallback da IA com Ollama desligado.
-6. **`ai/eval/`:** 40 relatos sintéticos + `avaliar.py` (IA × fallback, campo a campo); 5 áudios gravados pela equipe para a transcrição.
+6. **Testes das regras:** relatos sintéticos para conferir as palavras-chave.
 7. **`geral/scripts/dev.sh`** e conduzir a integração.
 
 **Pronto quando:** `smoke.py` OK com `STUB=false`; pytest verde; com `AI_MODE=fallback` a demo funciona; o eval imprime o número.
 
 **Prompt para a IA:**
-> Leia `AGENTS.md`, `geral/docs/contract.md`, `geral/docs/mock/` e `geral/docs/divisao.md` (trilha 2). Você é a trilha 2 da plataforma NUPDEC e dona do contrato. Passo 1: API stub em `apps/api/` (uv, FastAPI, Pydantic v2, CORS para :5173 e :5174, `STUB=true` devolvendo `geral/docs/mock/` em todas as rotas) e me avise para eu fazer push. Depois siga a ordem da trilha 2. A IA só organiza o relato (transcrição + resumo); nunca decide nem prioriza. Não edite `apps/api/geo/`, `apps/painel/`, `apps/campo/` nem `geral/scripts/seed.py`.
+> Leia `AGENTS.md`, `geral/docs/contract.md`, `geral/docs/mock/` e `geral/docs/divisao.md` (trilha 2). Você é a trilha 2 da plataforma NUPDEC e dona do contrato. Passo 1: API stub em `apps/api/` (uv, FastAPI, Pydantic v2, CORS para :5173 e :5174, `STUB=true` devolvendo `geral/docs/mock/` em todas as rotas) e me avise para eu fazer push. Depois siga a ordem da trilha 2. O registro da visita não passa por IA; a IA só escreve o boletim público com os dados das visitas registradas pelos voluntários no app, nunca decide nem prioriza. Não edite `apps/api/geo/`, `apps/painel/`, `apps/campo/` nem `geral/scripts/seed.py`.
 
 ---
 
@@ -94,14 +96,14 @@ A atribuição continua a da v1. Troquem à vontade, mas **troquem a pessoa inte
 1. **Voluntários:** abas "Aguardando" / "Aprovados" / "Rejeitados"; botões **Aprovar** e **Rejeitar** (com motivo). Contador "1 cadastro aguardando" em destaque.
 2. **Mapa:** Leaflet direto (sem `react-leaflet`) + OSM; zonas (`/zonas`) com contagem de voluntários e vulneráveis; vulneráveis como pontos.
 3. **Alertas:** cartões dos avisos do INMET para Pelotas (cor, severidade, início, fim, riscos, "Fonte: INMET" ou "dados de exemplo") e o nível do canal. Botão **Abrir chamado** pré-preenchido (tipo sugerido, título, zonas, `liberado_em`), que a Defesa Civil confere e confirma.
-4. **Chamados e ocorrências:** lista de chamados com totais; ao abrir, tabela das ocorrências com vulnerável, interessados, status e selo do relato. **Detalhe:** foto, player do áudio, transcrição, resumo com o rótulo **"a IA sugere"**, campo de encaminhamento e botão **Concluir**. Polling de 5 s com destaque de 3 s na linha que mudou.
+4. **Chamados e ocorrências:** lista de chamados com totais; ao abrir, tabela das ocorrências com vulnerável, interessados, status e selo do relato. **Detalhe:** o registro da visita (vídeo ou texto), o resultado marcado pelo voluntário, campo de encaminhamento e botão **Concluir**. Polling de 5 s com destaque de 3 s na linha que mudou.
 
 **`/` (pública, sem login):** o que é o NUPDEC, como funciona, como participar (link/QR para o app), e os números de `/transparencia` (voluntários, pessoas cadastradas, chamados, ocorrências atendidas, por zona). Nenhum nome ou endereço.
 
 **Pronto quando:** os passos 1, 2, 4 e 7 da demo rodam com mock, stub e API real; build e `tsc` limpos; legível em 1366×768 com zoom de 125%.
 
 **Prompt para a IA:**
-> Leia `AGENTS.md`, `geral/docs/contract.md`, `geral/docs/mock/`, `entregas/wireframe/` (se existir) e `geral/docs/divisao.md` (trilha 3). Você é a trilha 3 da plataforma NUPDEC. Crie `apps/painel/` com React + Vite + TypeScript strict + Leaflet direto, **sem `react-leaflet`** (porta 5173, `envDir: '../../'`, proxy de `/api` para `http://localhost:8000`). Copie `geral/docs/mock/*.json` para `src/mock/`; crie `src/api/tipos.ts` (espelho do contrato) e `src/api/cliente.ts` (mock com `VITE_USE_MOCK=true`, senão `/api/...`). Faça `/admin` (voluntários, mapa, alertas com "Abrir chamado", chamados e detalhe da ocorrência com "a IA sugere") e `/` (página pública de transparência). Português, alto contraste, legível em projetor. Só em `apps/painel/`, só dependências MIT, BSD ou Apache.
+> Leia `AGENTS.md`, `geral/docs/contract.md`, `geral/docs/mock/`, `entregas/wireframe/` (se existir) e `geral/docs/divisao.md` (trilha 3). Você é a trilha 3 da plataforma NUPDEC. Crie `apps/painel/` com React + Vite + TypeScript strict + Leaflet direto, **sem `react-leaflet`** (porta 5173, `envDir: '../../'`, proxy de `/api` para `http://localhost:8000`). Copie `geral/docs/mock/*.json` para `src/mock/`; crie `src/api/tipos.ts` (espelho do contrato) e `src/api/cliente.ts` (mock com `VITE_USE_MOCK=true`, senão `/api/...`). Faça `/admin` (voluntários, mapa, alertas com "Abrir chamado", chamados e detalhe da ocorrência com o registro da visita e o resultado marcado pelo voluntário) e `/` (página pública de transparência). Português, alto contraste, legível em projetor. Só em `apps/painel/`, só dependências MIT, BSD ou Apache.
 
 ---
 
@@ -132,7 +134,7 @@ A atribuição continua a da v1. Troquem à vontade, mas **troquem a pessoa inte
 4. **Roteiro** em `geral/docs/pitch/roteiro.md`, seguindo `geral/docs/pitch/criterios.md`:
    - problema: a Defesa Civil não consegue mobilizar e coordenar a comunidade; quem não usa celular fica esquecido (slide 22, agosto/2026: 15 dias para ~700 casas);
    - solução: os 7 passos da demo;
-   - inovação: voluntário escolhe onde ir vendo quantos já vão; funciona sem internet; IA organiza o relato e a Defesa Civil decide;
+   - inovação: voluntário escolhe onde ir vendo quantos já vão; funciona sem internet; quem foi decide o resultado e a IA escreve o boletim público com as visitas registradas pelos voluntários no app;
    - escala: NUPDEC é modelo nacional de Defesa Civil [confirmar número de municípios com NUPDEC];
    - modelo de negócio: licença/suporte por município + CPSI, valores [estimativa];
    - próximos passos: recompensas (cartão estilo Strava, Nota Fiscal Gaúcha), login, push.

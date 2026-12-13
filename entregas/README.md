@@ -34,7 +34,7 @@ Citar no pitch. Os três também vão dentro do zip, em `entrega/`.
 ## Antes de enviar
 - [ ] Confirmar o nome com a equipe. Se mudar, editar `fonte/config.mjs`, regenerar os materiais e atualizar o PowerPoint e os textos.
 - [x] Coluna "Situação" de `requisitos-funcionais.md` atualizada com o que ficou pronto (revisar novamente após o code freeze)
-- [x] Objetivos conferidos com o que a demo mostra (vídeo, busca ativa e sugestão da IA)
+- [x] Objetivos conferidos com o que a demo mostra (busca ativa, registro da visita e boletim público com IA)
 - [ ] Zip gerado depois do último commit
 - [ ] Acesso da banca ao repositório resolvido
 

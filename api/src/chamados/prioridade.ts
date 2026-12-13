@@ -28,7 +28,7 @@ export type EntradaDaPrioridade = {
   pessoa: PessoaDaPrioridade | null;
   /** Relatos processados, do mais novo para o mais antigo. */
   relatos: { resumo: Resumo | null; criado_em: string }[];
-  /** A sugestão à espera da Defesa Civil veio de uma visita urgente. */
+  /** O último relato fala em urgência (palavra-chave de risco no texto). */
   urgenciaPendente?: boolean;
   /** Último "Ninguém atendeu" deste chamado. */
   ninguem_atendeu_em: string | null;
