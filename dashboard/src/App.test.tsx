@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { Rotas } from './App.tsx'
 import { sessao } from './api/cliente.ts'
@@ -6,7 +6,7 @@ import { sessao } from './api/cliente.ts'
 // O Leaflet precisa de um navegador de verdade
 vi.mock('./comum/Mapa.tsx', () => ({ default: () => <div>mapa</div> }))
 
-type Resposta = { status?: number; corpo?: unknown }
+type Resposta = { status?: number; corpo?: unknown; atrasoMs?: number }
 type Pedido = { metodo: string; rota: string; corpo?: unknown; token?: string }
 
 const busca = {
@@ -87,7 +87,9 @@ function simularApi(respostas: Record<string, Resposta | ((p: Pedido) => Respost
       pedidos.push(p)
       const achada = respostas[`${p.metodo} ${rota}`] ?? respostas[`${p.metodo} ${rota.split('?')[0]}`]
       const r = typeof achada === 'function' ? achada(p) : (achada ?? { corpo: [] })
-      return Promise.resolve(new Response(JSON.stringify(r.corpo ?? {}), { status: r.status ?? 200 }))
+      const resposta = new Response(JSON.stringify(r.corpo ?? {}), { status: r.status ?? 200 })
+      if (r.atrasoMs) return new Promise<Response>(ok => setTimeout(() => ok(resposta), r.atrasoMs))
+      return Promise.resolve(resposta)
     }),
   )
 }
@@ -490,19 +492,36 @@ describe('Painel', () => {
     expect(pedidos.filter((p) => p.metodo === 'PATCH')).toHaveLength(2)
   })
 
-  it('o token da integração aparece uma vez, ao cadastrar', async () => {
+  it('o token da integração aparece uma vez, mesmo com cadastro lento e atualização da lista', async () => {
+    vi.useFakeTimers()
+    onTestFinished(() => { vi.useRealTimers() })
     sessao.entrar('t1')
+    const fonte = { id: 1, nome: 'Central 199', ativa: true, recebidos: 0 }
+    const listar = vi.fn(() => ({ corpo: [fonte] })).mockReturnValueOnce({ corpo: [] })
     simularApi({
-      'POST /integracoes': { corpo: { id: 1, nome: 'Central 199', ativa: true, token: 'segredo-1' } },
+      'GET /integracoes': listar,
+      'POST /integracoes': { atrasoMs: 1250, corpo: { ...fonte, token: 'segredo-1' } },
     })
     abrir('/admin/integracoes')
-    fireEvent.change(await screen.findByLabelText('Nova fonte de chamados'), {
-      target: { value: 'Central 199' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar e gerar token' }))
-    expect(await screen.findByText('segredo-1')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Já guardei' }))
-    expect(screen.queryByText('segredo-1')).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Nova fonte de chamados'), { target: { value: fonte.nome } })
+    const cadastrar = screen.getByRole('button', { name: 'Cadastrar e gerar token' })
+    fireEvent.click(cadastrar)
+    expect(cadastrar).toBeDisabled()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTimeAsync(1250))
+    const janela = within(screen.getByRole('dialog', { name: 'Token de Central 199' }))
+    expect(janela.getByText('segredo-1')).toBeVisible()
+    fireEvent.click(janela.getByRole('button', { name: 'Já guardei' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    // A consulta periódica traz a fonte sem reabrir o token nem o exemplo de envio.
+    listar.mockClear()
+    await act(() => vi.advanceTimersByTimeAsync(5000))
+    expect(listar).toHaveBeenCalledOnce()
+    expect(pedidos.filter(p => p.metodo === 'POST')).toHaveLength(1)
+    expect(screen.getByRole('heading', { name: /Central 199/ })).toBeInTheDocument()
+    expect(screen.queryByText(/segredo-1/)).not.toBeInTheDocument()
   })
 
   it('termos e página pública abrem sem login', async () => {
