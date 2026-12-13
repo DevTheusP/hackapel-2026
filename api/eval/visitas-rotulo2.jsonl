@@ -1,0 +1,150 @@
+{"id": "v001", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v002", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remedio", "energia"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v003", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remocao"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v004", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v005", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["agua"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v006", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v007", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v008", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude", "energia"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v009", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v010", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v011", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v012", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v013", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v014", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 2, "necessidades": ["remedio"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v015", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["alimento"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v016", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v017", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v018", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v019", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v020", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v021", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["alimento"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v022", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remocao", "abrigo"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v023", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remedio"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v024", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v025", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v026", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v027", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["energia", "outro"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v028", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v029", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remedio", "agua"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v030", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 2, "necessidades": ["atendimento_saude"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v031", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v032", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v033", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v034", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": ["remedio"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v035", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remocao"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v036", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v037", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v038", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v039", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 2, "necessidades": ["remocao"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v040", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["alimento", "agua"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v041", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v042", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v043", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v044", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v045", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v046", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v047", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v048", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v049", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["energia"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v050", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": ["outro"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v051", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v052", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v053", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remocao"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v054", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v055", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remedio", "outro", "alimento"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v056", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v057", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remedio"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v058", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v059", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["alimento"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v060", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": ["outro"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v061", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v062", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v063", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remocao", "abrigo"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v064", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v065", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v066", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v067", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remedio", "alimento"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v068", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v069", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v070", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v071", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v072", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v073", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v074", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["agua"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v075", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v076", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 2, "necessidades": ["remocao"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v077", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": ["remedio"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v078", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["abrigo"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v079", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v080", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v081", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v082", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v083", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["alimento", "outro", "remedio"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v084", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v085", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v086", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v087", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude", "outro"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v088", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v089", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["energia"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v090", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v091", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v092", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remedio"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v093", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v094", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remocao"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v095", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v096", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v097", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": ["outro", "remedio"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v098", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v099", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["alimento", "remedio", "energia"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v100", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v101", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v102", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": ["alimento"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v103", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v104", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v105", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v106", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 2, "necessidades": ["atendimento_saude"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v107", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v108", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v109", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v110", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remocao", "abrigo"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v111", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": ["remedio"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v112", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v113", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v114", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["agua", "alimento"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v115", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v116", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remocao"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v117", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": ["outro", "remedio"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v118", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v119", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v120", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v121", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["energia"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v122", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v123", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 2, "necessidades": ["remedio"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v124", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v125", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v126", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["abrigo", "outro"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v127", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v128", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v129", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v130", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remedio", "agua"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v131", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": ["outro"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v132", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v133", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["agua"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v134", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v135", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v136", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remocao"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v137", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 2, "necessidades": ["outro"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v138", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v139", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["outro", "alimento"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v140", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v141", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v142", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v143", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true, "decisao": "manter_em_andamento"}}
+{"id": "v144", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v145", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remedio"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v146", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_inconclusivo"}}
+{"id": "v147", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v148", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}
+{"id": "v149", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remocao", "remedio"], "urgencia_mencionada": false, "decisao": "manter_em_andamento"}}
+{"id": "v150", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false, "decisao": "concluido_sucesso"}}

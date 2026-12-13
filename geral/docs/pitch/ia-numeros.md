@@ -1,42 +1,44 @@
 # A IA no pitch: números e respostas
 
-Fonte de tudo aqui: `geral/docs/avaliacao-ia.md` (teste de 12–13/12). Não arredondar para cima nem tirar os "simulados".
+Fonte de tudo aqui: `geral/docs/avaliacao-ia.md`, seção "Visitas de busca ativa" (teste de 13/12 ~05h30, escopo atual: fala do vídeo da visita → resumo + decisão sugerida). Os números do teste antigo (93%, 15 de 15, relatos de WhatsApp) **não valem mais**. Não arredondar para cima nem tirar os "simulados".
 
-## Slide (1 só, na parte de inovação ou logo depois da demo)
+## Slide (1 só, logo depois da demo)
 
-Título: **A IA lê o relato do voluntário. A Defesa Civil decide.**
+Título: **A IA ouve a visita e sugere o próximo passo. A Defesa Civil decide.**
 
-Visual: duas colunas, mesmo relato bagunçado em cima.
+Visual: a fala transcrita do vídeo em cima e duas colunas embaixo.
 
-> "é... a dona Maria tá sem remédio... não, pera, remédio ela tem, é a comida que acabou. e a água tá entrando, tem que tirar ela"
+> "a dona Geni tá tá precisando de luz o aparelho de oxigênio dela parou [inaudível] tá usando o cilindro pequeno"
 
 | Só palavras-chave | Nossa IA |
 |---|---|
-| remédio ❌ · água ❌ · alimento ✅ · remoção (não viu) ❌ | alimento ✅ · remoção ✅ |
+| Inconclusivo: "não dá para confirmar a situação" ❌ | Manter em andamento: "precisa de energia para o aparelho de oxigênio" ✅ |
 
-(Saída real dos dois para esse texto, conferida em 13/12 ~00h.)
+(Saída real dos dois para essa fala, caso v089 do teste.)
 
 Rodapé com 3 números grandes:
-- **93%** situação da casa certa (regras: 32%)
-- **15 de 15** urgências sinalizadas
-- **< 2 s** por relato, modelo aberto (Qwen3, Apache-2.0) rodando sem nuvem paga
+- **88%** decisão sugerida certa (palavras-chave: 57%)
+- **19 de 19** urgências mantidas abertas
+- **~3 s** por visita, modelo aberto (Qwen3, Apache-2.0), sem nuvem paga
 
-Nota pequena: *148 relatos simulados (WhatsApp, áudio transcrito, relatos confusos), teste cego, McNemar p < 0,001.*
+Nota pequena: *150 falas de visita simuladas (transcrição limpa, com ruído e visita confusa), teste cego, McNemar p < 0,001.*
 
 ## Fala (15–20 s)
 
-"Voluntário na chuva não preenche formulário: manda áudio ou mensagem do jeito que dá. A nossa IA transforma isso em situação, necessidades e urgência. Testamos com 148 relatos simulados, escritos sem ver o nosso prompt: ela acerta a situação da casa em 93% das vezes, contra 32% de um sistema de palavras-chave, e sinalizou todas as urgências. E ela só sugere: quem decide é a Defesa Civil, vendo o relato original do lado."
+"O voluntário não preenche formulário: grava um vídeo de um minuto na porta. A IA transcreve, entende como a pessoa está e sugere o que fazer com o chamado: concluir, pedir nova visita ou manter aberto. Testamos com 150 falas de visita simuladas, escritas sem ver o nosso prompt: ela acerta a sugestão em 88% das vezes, contra 57% de um sistema de palavras-chave, e manteve abertas todas as 19 urgências. E ela só sugere: quem decide é a Defesa Civil, com o vídeo do lado."
 
 ## Perguntas prováveis da banca
 
-- **"Os relatos são reais?"** Não, são simulados, em três estilos (WhatsApp, áudio transcrito, relato confuso), escritos por geradores que não viram o prompt e rotulados duas vezes de forma independente. O próximo passo é validar com relatos reais dos NUPDECs.
-- **"E quando a IA errar?"** Ela só sugere; o painel mostra o relato original. Se a IA cair, regras assumem na hora (o sistema nunca fica sem resposta). Para urgência erramos de propósito para o lado do alarme: IA **ou** palavra de risco marca urgente.
-- **"Ela já errou alguma urgência?"** Sim, uma: falta de ar com concentrador de oxigênio sem bateria. Foi por isso que criamos a rede de segurança por palavra-chave; depois disso, 15 de 15. (Honesto: esse 15/15 veio depois do ajuste; a IA sozinha fez 14/15.)
+- **"Os relatos são reais?"** Não, são falas simuladas de visita em três estilos (transcrição limpa, transcrição com ruído de chuva e vento, visita confusa), escritas por um gerador que não viu o prompt e rotuladas duas vezes às cegas. O próximo passo é validar com vídeos reais dos NUPDECs.
+- **"E quando a IA errar?"** Ela só sugere; o painel mostra o vídeo e a transcrição. A maioria dos erros é para o lado seguro: 14 pessoas que estavam bem ficaram como "manter aberto" e a Defesa Civil conclui com um clique. Erro perigoso (devia ficar aberto e ela sugeriu concluir): 1 em 69, e fechamos esse caso numa trava depois do teste [só dizer se a correção da trava entrar].
+- **"E urgência?"** 19 de 19 mantidas abertas. Erramos de propósito para o lado do alarme (IA **ou** palavra de risco): 15 falsos alarmes, quase todos falas como "achei que ela tava passando mal, mas era susto". Prefiro a Defesa Civil olhando um caso a mais do que perdendo um.
+- **"E se a IA cair?"** Regras assumem na hora e o sistema nunca fica sem resposta. É a coluna "palavras-chave" do slide: funciona, mas acerta 57%.
 - **"Por que não usar o ChatGPT?"** O edital exige software livre sem componente pago. Qwen3 é Apache-2.0, roda em servidor próprio da prefeitura, e o dado do cidadão não sai de lá.
-- **"Quanto custa rodar?"** O modelo oficial (`qwen3:4b`) roda em servidor comum sem GPU [custo de infraestrutura: confirmar]. O teste usou o `qwen3:8b` em GPU; o 4b ainda não foi medido.
-- **"Como vocês sabem que não decoraram os exemplos?"** O prompt foi congelado antes do teste e os relatos foram escritos por quem não viu o prompt. Nos casos usados para ajustar o prompt, 94%; nos cegos, 93% na situação e 76% no relato inteiro certo.
+- **"Quanto custa rodar?"** O teste usou o `qwen3:8b` numa GPU do Colab; o `qwen3:4b` da instalação sem GPU ainda não foi medido neste escopo [custo de infraestrutura: confirmar].
+- **"Quem rotulou?"** Dois rotuladores independentes seguindo regras escritas antes. Honesto: são instâncias de IA, não pessoas, e concordaram quase sempre (kappa ≥ 0,98), mais do que duas pessoas concordariam. Rotulagem humana de uma amostra é o próximo passo.
 
 ## Não dizer
 - "A IA acerta 100%" ou "nunca erra".
 - "Testado com relatos reais".
 - Número sem a palavra "simulados".
+- Os números antigos (93%, 15 de 15): eram de outro escopo.

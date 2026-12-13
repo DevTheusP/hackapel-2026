@@ -1,0 +1,6482 @@
+{
+ "modelo": "qwen3:8b",
+ "campos": {
+  "situacao": {
+   "n": 149,
+   "ia": 118,
+   "regra": 69,
+   "b": 50,
+   "c": 1,
+   "p": 4.618527782440673e-14
+  },
+  "pessoas_no_local": {
+   "n": 149,
+   "ia": 134,
+   "regra": 98,
+   "b": 40,
+   "c": 4,
+   "p": 1.705143404251431e-8
+  },
+  "necessidades": {
+   "n": 148,
+   "ia": 126,
+   "regra": 89,
+   "b": 48,
+   "c": 11,
+   "p": 0.00000124162822617846
+  },
+  "urgencia_mencionada": {
+   "n": 150,
+   "ia": 135,
+   "regra": 138,
+   "b": 4,
+   "c": 7,
+   "p": 0.5488281250000002
+  },
+  "decisao": {
+   "n": 150,
+   "ia": 132,
+   "regra": 86,
+   "b": 50,
+   "c": 4,
+   "p": 3.8029690507812575e-11
+  }
+ },
+ "relatorio": [
+  "Modelo: qwen3:8b · 150 relatos de visita rotulados duas vezes",
+  "Estilos: transcricao_limpa 50 · visita_confusa 50 · transcricao_ruidosa 50",
+  "\nConcordância entre os dois rotuladores",
+  "  situacao              99,3% · kappa 0,99",
+  "  pessoas_no_local      99,3% · kappa 0,99",
+  "  necessidades          98,7% · kappa 0,98",
+  "  urgencia_mencionada  100,0% · kappa 1,00",
+  "  decisao              100,0% · kappa 1,00",
+  "\nAcerto por campo (só onde os dois rotuladores concordam) · IA × regras · McNemar",
+  "  situacao             n=149  IA  79,2% [72,0%–84,9%]  regras  46,3% [38,5%–54,3%]  p < 0,001",
+  "  pessoas_no_local     n=149  IA  89,9% [84,1%–93,8%]  regras  65,8% [57,8%–72,9%]  p < 0,001",
+  "  necessidades         n=148  IA  85,1% [78,5%–90,0%]  regras  60,1% [52,1%–67,7%]  p < 0,001",
+  "  urgencia_mencionada  n=150  IA  90,0% [84,2%–93,8%]  regras  92,0% [86,5%–95,4%]  p 0,549",
+  "  decisao              n=150  IA  88,0% [81,8%–92,3%]  regras  57,3% [49,3%–65,0%]  p < 0,001",
+  "\nRelato inteiro certo (146 com consenso em tudo): IA  60,3% [52,2%–67,9%] · regras  19,2% [13,6%–26,3%]",
+  "\nDecisão por estilo de relato (consenso na decisão)",
+  "  transcricao_limpa      n= 50  IA  90,0% [78,6%–95,7%]  regras  52,0% [38,5%–65,2%]",
+  "  visita_confusa         n= 50  IA  84,0% [71,5%–91,7%]  regras  60,0% [46,2%–72,4%]",
+  "  transcricao_ruidosa    n= 50  IA  90,0% [78,6%–95,7%]  regras  60,0% [46,2%–72,4%]",
+  "\nMatriz de confusão da decisão (linhas: esperado · colunas: IA)",
+  "               sucesso  inconcl.    manter",
+  "  sucesso           42         0        14",
+  "  inconcl.           1        22         2",
+  "  manter             1         0        68",
+  "\nErro perigoso (devia manter aberto, sugeriu concluir com sucesso), em 69: IA 1 · regras 0",
+  "Urgências sinalizadas e mantidas abertas: IA 19/19 · regras 15/19 · falso alarme da IA: 15",
+  "Sugestões que vieram da regra (trava de coerência, relato sem informação ou falha): 20/150 · resumo pela regra: 5/150",
+  "Tempo por relato (resumo + decisão): mediana 2.8 s · p90 3.3 s",
+  "\nErros da IA na decisão (consenso na decisão)",
+  "  v007 esperado inconcl., IA sucesso (fallback): a vizinha da frente disse que levaram a dona Zilá pro hospital ontem de noite, mas pera que a outra vizinha tá",
+  "  v012 esperado sucesso, IA manter (fallback): o seu Bento tava passando mal, achei que era coisa séria, mas não, pera, era só nervoso pelo barulho do vento.",
+  "  v037 esperado sucesso, IA manter (fallback): achei que o seu Jandir tava passando mal porque tava deitado e não respondia, mas era só que tava dormindo e n",
+  "  v044 esperado sucesso, IA manter (ia): aqui é a casa da dona Santa a [inaudível] janela quebrou com o vento entra chuva mas ela tá bem né tá na cozin",
+  "  v057 esperado manter, IA sucesso (ia): o seu Jorge tá bem, ele tem comida, a filha trouxe ontem, mas pera, ele disse que tá sem o remédio da pressão.",
+  "  v058 esperado sucesso, IA manter (ia): a água tá entrando na casa da dona Gema pela porta da frente tipo uns dez centímetro ela tá levantando as cois",
+  "  v064 esperado sucesso, IA manter (ia): o seu Avelino tá bem, só tá sem luz, mas ele não usa aparelho nenhum, tem lanterna, tem comida e água, tá tran",
+  "  v065 esperado sucesso, IA manter (fallback): a filha da dona Noeli tá dizendo que ela tá com falta de ar, mas eu tô olhando e ela tá respirando normal, con",
+  "  v084 esperado sucesso, IA manter (fallback): achei que era urgente porque tinha sangue no chão, mas pera, o seu Lino disse que foi o cachorro que se cortou",
+  "  v086 esperado sucesso, IA manter (ia): a dona Raquel tá bem, quer dizer, ela tá bem, mas tá entrando água pela parede dos fundos e ela tá sozinha. nã",
+  "  v093 esperado sucesso, IA manter (ia): tipo a dona Ruth tá bem tá com o filho tem comida tem tudo [inaudível] só quer saber quando a luz volta",
+  "  v112 esperado sucesso, IA manter (ia): a dona Vilma tá bem né só tá com frio [inaudível] tem cobertor tem comida",
+  "  v122 esperado inconcl., IA manter (ia): bah, não tem ninguém aqui, a casa tá vazia e a porta aberta, os vizinhos não sabem pra onde foi a dona Sílvia",
+  "  v129 esperado sucesso, IA manter (ia): a dona Jussara disse que precisava urgente de ajuda, mas era pra tirar a água do pátio, ela tá bem de saúde, a",
+  "  v140 esperado sucesso, IA manter (ia): o seu Waldir tá bem, a gente ligou o gerador do vizinho na geladeira dele e a insulina tá gelada, a luz deve v",
+  "  v142 esperado sucesso, IA manter (fallback): olha, eu achei que ela tava passando mal porque tava pálida, mas era só susto com o trovão. a dona Ivete tá be",
+  "  v146 esperado inconcl., IA manter (ia): a casa do seu Fausto tá com água até a cintura é... ele não tá ninguém sabe pra onde ele foi",
+  "  v150 esperado sucesso, IA manter (ia): guria, a dona Tânia tá bem, tem remédio, água e comida, a casa não alagou, só tá preocupada com o filho que mo"
+ ],
+ "resultados": [
+  {
+   "id": "v001",
+   "estilo": "transcricao_limpa",
+   "texto": "bom tô aqui na casa da dona Eloá na rua Seis de Agosto, ela tá bem, tá tranquila, tem remédio pra semana toda e a filha trouxe comida ontem, não precisa de nada não",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Eloá está bem, com remédio e comida.",
+   "segundos": 2.356,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "bom tô aqui na casa da dona Eloá na rua Seis de Agosto, ela tá bem, tá tranquila, tem remédio pra semana toda e a filha trouxe comida ontem, não precisa de nada",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v002",
+   "estilo": "visita_confusa",
+   "texto": "aqui é o seu Valdomiro né, não, pera, é o seu Valdemar, o Valdomiro é o irmão que mora do lado. o seu Valdemar tá acamado e a vizinha disse que acabou a insulina dele, e a geladeira tá desligada desde ontem que não tem luz",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Valdemar precisa de insulina e energia para a geladeira.",
+   "segundos": 2.904,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "aqui é o seu Valdomiro né, não, pera, é o seu Valdemar, o Valdomiro é o irmão que mora do lado",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v003",
+   "estilo": "transcricao_ruidosa",
+   "texto": "é... a água tá subindo aqui na rua [inaudível] a dona Cida tá no segundo andar não consegue descer precisa tirar ela agora tipo urgente o barco tem que vim",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A dona Cida está no segundo andar e precisa ser removida por causa da água subida.",
+   "segundos": 3.119,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": true,
+    "resumo": "é",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v004",
+   "estilo": "transcricao_ruidosa",
+   "texto": "cheguei na casa do seu Arno bate bate ninguém atende tá tudo fechado né as janela fechada também vou tentar de novo depois",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "fallback",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Ninguém atendeu: não dá para confirmar como ele está.",
+   "segundos": 2.611,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "cheguei na casa do seu Arno bate bate ninguém atende tá tudo fechado né as janela fechada também vou tentar de novo depois",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v005",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Neusa tá sem água pra beber, o poço misturou com a enchente, ela tá bebendo da torneira e não pode né, precisa de água mineral pra hoje",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Neusa precisa de água mineral porque o poço misturou com a enchente.",
+   "segundos": 2.726,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Neusa tá sem água pra beber, o poço misturou com a enchente, ela tá bebendo da torneira e não pode né, precisa de água mineral pra hoje",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v006",
+   "estilo": "visita_confusa",
+   "texto": "bah cheguei aqui e a primeira coisa que vi foi o muro caído, mas a casa tá firme. a dona Lurdes, ah não, quem atendeu foi a neta, a dona Lurdes tá deitada. a neta disse que ela tá bem, só cansada, tem comida e remédio",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A dona Lurdes está com remédio e comida, e a neta está cuidando dela.",
+   "segundos": 3.034,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "bah cheguei aqui e a primeira coisa que vi foi o muro caído, mas a casa tá firme",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v007",
+   "estilo": "visita_confusa",
+   "texto": "a vizinha da frente disse que levaram a dona Zilá pro hospital ontem de noite, mas pera que a outra vizinha tá dizendo que ela foi pra casa da filha no Fragata. ninguém sabe ao certo, a casa tá trancada",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "A pessoa já saiu do local para um lugar seguro.",
+   "segundos": 3.437,
+   "regra": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a vizinha da frente disse que levaram a dona Zilá pro hospital ontem de noite, mas pera que a outra vizinha tá dizendo que ela foi pra casa da filha no Fragata",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v008",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Ivo tá com farta de ar tá bem roxo [inaudível] o oxigênio desligou sem luz precisa de ambulança agora urgente",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude",
+     "energia"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude",
+     "energia"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude",
+     "energia"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Ivo precisa de ambulância imediatamente por falta de oxigênio e luz.",
+   "segundos": 2.933,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": true,
+    "resumo": "o seu Ivo tá com farta de ar tá bem roxo [inaudível] o oxigênio desligou sem luz precisa de ambulança agora urgente",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v009",
+   "estilo": "transcricao_limpa",
+   "texto": "tchê, a dona Marli já saiu, a equipe levou ela pro abrigo da escola ontem, a casa tá vazia, a vizinha confirmou",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Marli foi levada para o abrigo da escola e a casa está vazia.",
+   "segundos": 2.639,
+   "regra": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "tchê, a dona Marli já saiu, a equipe levou ela pro abrigo da escola ontem, a casa tá vazia, a vizinha confirmou",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v010",
+   "estilo": "transcricao_limpa",
+   "texto": "cheguei agora na rua Dom Pedrito, vou entrar e ver como ela tá, depois eu mando outro",
+   "r1": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "O relato não permite confirmar a situação da pessoa.",
+   "segundos": 1.214,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "cheguei agora na rua Dom Pedrito, vou entrar e ver como ela tá, depois eu mando outro",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v011",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Iracema tá bem né tem a comida que a nora troxe tem os remédio da pressão tá com água também tá tranquila",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Iracema está tranquila e com água.",
+   "segundos": 2.357,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Iracema tá bem né tem a comida que a nora troxe tem os remédio da pressão tá com água também tá tranquila",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v012",
+   "estilo": "visita_confusa",
+   "texto": "o seu Bento tava passando mal, achei que era coisa séria, mas não, pera, era só nervoso pelo barulho do vento. já se acalmou, a filha mediu a pressão e tá normal, tá bem",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "Relato menciona urgência.",
+   "segundos": 2.535,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "resumo": "o seu Bento tava passando mal, achei que era coisa séria, mas não, pera, era só nervoso pelo barulho do vento",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v013",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a água entrou na casa da dona Celi uns dois parmo é... molhou os móvel tudo mas ela tá em cima da cama tá bem tem água pra beber tem comida",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A dona Celi está em segurança e tem água e comida para consumo.",
+   "segundos": 2.748,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a água entrou na casa da dona Celi uns dois parmo é",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v014",
+   "estilo": "visita_confusa",
+   "texto": "falei com o filho dele pelo portão, não, na verdade era o genro, disse que o seu Otacílio tá sem os remédio do coração faz dois dias e tá sem luz também. o seu Otacílio mesmo eu não vi",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Otacílio está sem remédio do coração e sem luz há dois dias.",
+   "segundos": 2.832,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "falei com o filho dele pelo portão, não, na verdade era o genro, disse que o seu Otacílio tá sem os remédio do coração faz dois dias e tá sem luz também",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v015",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Albertina tá sem comida, o mercadinho fechou e ninguém trouxe nada, ela mora sozinha e não consegue sair, precisa de uma cesta básica",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Albertina precisa de uma cesta básica porque o mercadinho fechou e ela não consegue sair de casa.",
+   "segundos": 3.005,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Albertina tá sem comida, o mercadinho fechou e ninguém trouxe nada, ela mora sozinha e não consegue sair, precisa de uma cesta básica",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v016",
+   "estilo": "visita_confusa",
+   "texto": "bah, tá alagada a rua toda aqui no Navegantes, não deu pra chegar na casa ainda, deixa eu ver se dá por outro lado",
+   "r1": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "O relato não permite confirmar a situação da pessoa.",
+   "segundos": 1.499,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "bah, tá alagada a rua toda aqui no Navegantes, não deu pra chegar na casa ainda, deixa eu ver se dá por outro lado",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v017",
+   "estilo": "transcricao_limpa",
+   "texto": "o seu Nestor tem diabetes e a insulina tava na geladeira sem luz desde sábado, a gente trouxe uma caixa de isopor com gelo e o pessoal da companhia já religou a luz, agora tá tudo certo",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A insulina foi mantida em condições adequadas e a luz foi religada.",
+   "segundos": 2.665,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Nestor tem diabetes e a insulina tava na geladeira sem luz desde sábado, a gente trouxe uma caixa de isopor com gelo e o pessoal da companhia já religou a",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v018",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Tereza caiu tá sangrando na cabeça bastante [inaudível] precisa médico agora tchê manda alguém rápido",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Tereza caiu, está sangrando na cabeça e precisa de atendimento médico imediato.",
+   "segundos": 2.942,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "resumo": "a dona Tereza caiu tá sangrando na cabeça bastante [inaudível] precisa médico agora tchê manda alguém rápido",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v019",
+   "estilo": "transcricao_ruidosa",
+   "texto": "endereço não existe né a rua acaba no número cento e vinte e o cadastro diz trezentos e pouco perguntei pro pessoal ninguém conhece a dona Lindaura",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Endereço não existe e ninguém conhece a dona Lindaura.",
+   "segundos": 2.538,
+   "regra": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "endereço não existe né a rua acaba no número cento e vinte e o cadastro diz trezentos e pouco perguntei pro pessoal ninguém conhece a dona Lindaura",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v020",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Ivone tá bem, tá com a irmã aqui, as duas tão com comida, água, remédio, a casa não molhou, só tá com frio mas tem cobertor",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Ivone e sua irmã estão com cobertor e não precisam de remoção.",
+   "segundos": 2.945,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Ivone tá bem, tá com a irmã aqui, as duas tão com comida, água, remédio, a casa não molhou, só tá com frio mas tem cobertor",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v021",
+   "estilo": "visita_confusa",
+   "texto": "a dona Juraci tá bem, quer dizer, ela diz que tá bem, mas o vizinho falou que ela não come direito faz uns dias. eu vi a geladeira vazia. acho que precisa de comida sim",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Juraci não está comendo e a geladeira está vazia, precisa de alimento.",
+   "segundos": 2.858,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Juraci tá bem, quer dizer, ela diz que tá bem, mas o vizinho falou que ela não come direito faz uns dias",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v022",
+   "estilo": "transcricao_limpa",
+   "texto": "o seu Darci é cadeirante e a água tá entrando na casa, já tá no meio da canela, precisa tirar ele daqui e levar pra um abrigo",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao",
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao",
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao",
+     "abrigo"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Darci precisa ser removido da casa devido ao alagamento e levado para um abrigo.",
+   "segundos": 3.196,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua",
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Darci é cadeirante e a água tá entrando na casa, já tá no meio da canela, precisa tirar ele daqui e levar pra um abrigo",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v023",
+   "estilo": "visita_confusa",
+   "texto": "começou a chover forte de novo aqui. então, o seu Adão, não, pera, aqui é a casa da dona Rosa, o seu Adão é na outra quadra. a dona Rosa tá bem, só precisa do remédio da pressão que acabou ontem",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Rosa precisa do remédio da pressão que acabou ontem.",
+   "segundos": 2.64,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "começou a chover forte de novo aqui",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v024",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Nair tá com dor no peito é... falou que aperta tá suando frio [inaudível] urgente precisa ambulância",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Nair está com dor no peito, suando frio e precisa de atendimento de saúde urgente.",
+   "segundos": 2.925,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "resumo": "a dona Nair tá com dor no peito é",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v025",
+   "estilo": "visita_confusa",
+   "texto": "a urgência da dona Ondina era o remédio do coração que tinha acabado, mas eu passei na farmácia e trouxe, ela já tomou, tá tranquila agora",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Ondina já tomou o remédio e está tranquila.",
+   "segundos": 2.479,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a urgência da dona Ondina era o remédio do coração que tinha acabado, mas eu passei na farmácia e trouxe, ela já tomou, tá tranquila agora",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v026",
+   "estilo": "transcricao_ruidosa",
+   "texto": "aqui na casa do seu Leonel tipo tá tudo fechado o cachorro latindo a vizinha disse que ele foi pra casa da filha mas não sabe onde",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "fallback",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A vizinha informou que o seu Leonel foi pra casa da filha, mas não sabe onde.",
+   "segundos": 2.751,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "aqui na casa do seu Leonel tipo tá tudo fechado o cachorro latindo a vizinha disse que ele foi pra casa da filha mas não sabe onde",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v027",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Odete tá sem luz e ela usa o concentrador de oxigênio, tá usando o cilindro reserva mas só dá até a noite, precisa da luz ou de outro cilindro",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia",
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia",
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Odete precisa de energia ou de outro cilindro de oxigênio para continuar usando o concentrador.",
+   "segundos": 3.063,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Odete tá sem luz e ela usa o concentrador de oxigênio, tá usando o cilindro reserva mas só dá até a noite, precisa da luz ou de outro cilindro",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v028",
+   "estilo": "transcricao_limpa",
+   "texto": "bah, a dona Clotilde tá tri bem, tá na casa do filho desde ontem, voltou só pra pegar umas roupas, o filho tá com ela",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Clotilde está em segurança na casa do filho.",
+   "segundos": 2.354,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "bah, a dona Clotilde tá tri bem, tá na casa do filho desde ontem, voltou só pra pegar umas roupas, o filho tá com ela",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v029",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Firmino tá sem remédio de [inaudível] acabou ontem tá sem água também a cisterna não não tem mais",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Firmino precisa de remédio e água.",
+   "segundos": 2.458,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Firmino tá sem remédio de [inaudível] acabou ontem tá sem água também a cisterna não não tem mais",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v030",
+   "estilo": "visita_confusa",
+   "texto": "olha, eu vim pela dona Gessi mas quem precisa é o marido dela, o seu Ari, que tá acamado. ela tá bem. ele tá com febre e a dona Gessi disse que precisa de médico, ele não come desde ontem",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "atendimento_saude",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "O seu Ari precisa de atendimento de saúde e alimentação imediata.",
+   "segundos": 2.748,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "olha, eu vim pela dona Gessi mas quem precisa é o marido dela, o seu Ari, que tá acamado",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v031",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a rua tá tudo alagado não dá pra passar né depois eu falo",
+   "r1": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "O relato não permite confirmar a situação da pessoa.",
+   "segundos": 1.34,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a rua tá tudo alagado não dá pra passar né depois eu falo",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v032",
+   "estilo": "visita_confusa",
+   "texto": "a vizinha gritou que a dona Eulália desmaiou, entrei, ela tava deitada no chão, não, pera, ela acordou agora, mas tá meio fora do ar, chama a ambulância urgente",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Eulália desmaiou e precisa de atendimento de saúde urgente.",
+   "segundos": 2.764,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "resumo": "a vizinha gritou que a dona Eulália desmaiou, entrei, ela tava deitada no chão, não, pera, ela acordou agora, mas tá meio fora do ar, chama a ambulância urgente",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v033",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Hilda tá bem, tem remédio, tem água, a luz voltou de manhã, só reclamou do frio, deixei um cobertor e ela ficou contente",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Hilda está com cobertor e está bem.",
+   "segundos": 2.651,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Hilda tá bem, tem remédio, tem água, a luz voltou de manhã, só reclamou do frio, deixei um cobertor e ela ficou contente",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v034",
+   "estilo": "visita_confusa",
+   "texto": "o pessoal da Defesa Civil já tinha passado aqui antes, levaram o seu Moacir pro ginásio, mas a vizinha disse que ele esqueceu os remédio aqui. a casa tá fechada. alguém tem que levar o remédio pra ele lá",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Precisa levar os remédios para o seu Moacir no ginásio.",
+   "segundos": 2.771,
+   "regra": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o pessoal da Defesa Civil já tinha passado aqui antes, levaram o seu Moacir pro ginásio, mas a vizinha disse que ele esqueceu os remédio aqui",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v035",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Zenaide mora sozinha, tem noventa anos, a casa tá com água até o joelho, ela não quer sair mas precisa, não tem como ficar aqui",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao",
+     "abrigo"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A dona Zenaide precisa de remoção e abrigo devido ao alagamento da casa.",
+   "segundos": 3.098,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Zenaide mora sozinha, tem noventa anos, a casa tá com água até o joelho, ela não quer sair mas precisa, não tem como ficar aqui",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v036",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Laci tá bem ela tem água tem tem os remédio a filha troxe ontem é só isso",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Laci está bem, tem água e remédios.",
+   "segundos": 2.367,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Laci tá bem ela tem água tem tem os remédio a filha troxe ontem é só isso",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v037",
+   "estilo": "transcricao_limpa",
+   "texto": "achei que o seu Jandir tava passando mal porque tava deitado e não respondia, mas era só que tava dormindo e não escuta direito, ele tá bem, tem comida e água",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "Relato menciona urgência.",
+   "segundos": 2.559,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "resumo": "achei que o seu Jandir tava passando mal porque tava deitado e não respondia, mas era só que tava dormindo e não escuta direito, ele tá bem, tem comida e água",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v038",
+   "estilo": "visita_confusa",
+   "texto": "tô aqui na rua das Acácias, quer dizer, na transversal, é que o número não bate. bati em três casas e ninguém conhece a dona Aurora, acho que o endereço tá errado",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "fallback",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Endereço não encontrado: ninguém conhece a dona Aurora na região.",
+   "segundos": 2.506,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "tô aqui na rua das Acácias, quer dizer, na transversal, é que o número não bate",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v039",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Lauro precisa sair daqui a casa tá alagando [inaudível] acamado não consegue levantar e a mulher também é idosa tipo tem que vim buscar os dois",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A casa está alagando e as duas pessoas precisam ser removidas imediatamente devido ao risco.",
+   "segundos": 2.993,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Lauro precisa sair daqui a casa tá alagando [inaudível] acamado não consegue levantar e a mulher também é idosa tipo tem que vim buscar os dois",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v040",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Ema tá sem comida né faz dois dia só tomando chá tá fraca precisa de comida e água também",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Ema precisa de alimento e água urgentemente.",
+   "segundos": 2.622,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Ema tá sem comida né faz dois dia só tomando chá tá fraca precisa de comida e água também",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v041",
+   "estilo": "transcricao_limpa",
+   "texto": "deixei dois galões de água aqui com o seu Ernesto, ele tava sem água pra beber desde ontem, agora tá resolvido, o resto ele tem",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Ernesto recebeu água para beber e a necessidade foi resolvida.",
+   "segundos": 2.458,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "deixei dois galões de água aqui com o seu Ernesto, ele tava sem água pra beber desde ontem, agora tá resolvido, o resto ele tem",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v042",
+   "estilo": "visita_confusa",
+   "texto": "cheguei, a porta tava aberta, chamei, não tinha ninguém. aí a vizinha do lado disse que a dona Celina foi levada pelos bombeiros hoje de manhã, mas ela não sabe pra onde, se foi pro hospital ou pro abrigo",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "A pessoa já saiu do local para um lugar seguro.",
+   "segundos": 2.722,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "cheguei, a porta tava aberta, chamei, não tinha ninguém",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v043",
+   "estilo": "visita_confusa",
+   "texto": "o seu Abílio tá bem, mas o vizinho dele, o seu Tadeu, que também é cadastrado, tá ruim, tá com falta de ar, tá sentado na porta respirando mal, acho que é urgente",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Tadeu está com falta de ar e precisa de atendimento médico urgente.",
+   "segundos": 2.809,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "resumo": "o seu Abílio tá bem, mas o vizinho dele, o seu Tadeu, que também é cadastrado, tá ruim, tá com falta de ar, tá sentado na porta respirando mal, acho que é urgen",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v044",
+   "estilo": "transcricao_ruidosa",
+   "texto": "aqui é a casa da dona Santa a [inaudível] janela quebrou com o vento entra chuva mas ela tá bem né tá na cozinha onde tá seco",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A janela quebrou e entra chuva, mas a dona Santa está em local seco.",
+   "segundos": 2.866,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "aqui é a casa da dona Santa a [inaudível] janela quebrou com o vento entra chuva mas ela tá bem né tá na cozinha onde tá seco",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v045",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Dalva foi pro hospital ontem com pneumonia, a sobrinha que tá cuidando da casa me contou, ela tá internada",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Dalva foi ao hospital e está internada; a situação foi confirmada pela sobrinha.",
+   "segundos": 2.521,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Dalva foi pro hospital ontem com pneumonia, a sobrinha que tá cuidando da casa me contou, ela tá internada",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v046",
+   "estilo": "transcricao_limpa",
+   "texto": "tô na frente da casa do seu Aldo agora, ainda não falei com ele, vou entrar",
+   "r1": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "O relato não permite confirmar a situação da pessoa.",
+   "segundos": 1.427,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "tô na frente da casa do seu Aldo agora, ainda não falei com ele, vou entrar",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v047",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Hélio tá com com o pé machucado sangrando bastante pisou num prego dentro d'água [inaudível] precisa médico agora",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Hélio precisa de atendimento médico imediato devido ao sangramento no pé.",
+   "segundos": 2.803,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua",
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "resumo": "o seu Hélio tá com com o pé machucado sangrando bastante pisou num prego dentro d'água [inaudível] precisa médico agora",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v048",
+   "estilo": "visita_confusa",
+   "texto": "a dona Doralice falou que era urgência, fiquei preocupado, mas a urgência era o gato que sumiu. ela tá bem, tem comida, tem remédio, a casa tá seca",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Doralice está bem, tem comida e remédio, mas a casa tá seca.",
+   "segundos": 2.683,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Doralice falou que era urgência, fiquei preocupado, mas a urgência era o gato que sumiu",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v049",
+   "estilo": "transcricao_ruidosa",
+   "texto": "bah a luz não voltou aqui e a dona Olga tem a insolina na geladeira tá esquentando precisa de gelo ou luz é... pra hoje",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Olga precisa de energia e gelo para preservar a insulina.",
+   "segundos": 2.76,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "bah a luz não voltou aqui e a dona Olga tem a insolina na geladeira tá esquentando precisa de gelo ou luz é",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v050",
+   "estilo": "visita_confusa",
+   "texto": "o seu Rubens não tá em casa, a esposa dele disse, não, pera, a cunhada, disse que ele foi pro abrigo da igreja ali no Areal, mas que ele foi sem a cadeira de rodas e precisa dela lá",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Rubens foi para o abrigo da igreja sem a cadeira de rodas e precisa dela lá.",
+   "segundos": 3.489,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Rubens não tá em casa, a esposa dele disse, não, pera, a cunhada, disse que ele foi pro abrigo da igreja ali no Areal, mas que ele foi sem a cadeira de ro",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v051",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Carmen tá bem, a casa não molhou, o neto tá ficando com ela, tem tudo, comida, água e remédio",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Carmen e o neto estão em segurança com todas as necessidades atendidas.",
+   "segundos": 2.8,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Carmen tá bem, a casa não molhou, o neto tá ficando com ela, tem tudo, comida, água e remédio",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v052",
+   "estilo": "visita_confusa",
+   "texto": "olha, o vento derrubou a árvore aqui na esquina, tá complicado de passar. ainda não vi o seu Gaspar, vou dar a volta",
+   "r1": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "O relato não permite confirmar a situação da pessoa.",
+   "segundos": 1.844,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "olha, o vento derrubou a árvore aqui na esquina, tá complicado de passar",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v053",
+   "estilo": "transcricao_limpa",
+   "texto": "o seu Altamiro tá ilhado, a água tá na altura da janela, ele subiu na mesa, precisa de barco agora, urgente",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Altamiro está ilhado e precisa de barco para sair da área alagada.",
+   "segundos": 2.854,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": true,
+    "resumo": "o seu Altamiro tá ilhado, a água tá na altura da janela, ele subiu na mesa, precisa de barco agora, urgente",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v054",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Maria Helena tá bem tá com a filha tem remédio tem comida [inaudível] não precisa de nada",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Maria Helena e a filha estão bem, com remédio e comida disponíveis.",
+   "segundos": 2.855,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Maria Helena tá bem tá com a filha tem remédio tem comida [inaudível] não precisa de nada",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v055",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Benta tá sem o remédio da tireoide e do coração, acabou faz três dias, e também tá sem gás pra cozinhar, então precisa de remédio e de comida pronta",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "alimento",
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "outro",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Benta precisa de remédio e de comida pronta.",
+   "segundos": 2.606,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Benta tá sem o remédio da tireoide e do coração, acabou faz três dias, e também tá sem gás pra cozinhar, então precisa de remédio e de comida pronta",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v056",
+   "estilo": "transcricao_ruidosa",
+   "texto": "ninguém atendeu né a casa da dona Fiinha tá fechada com cadeado no portão",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Ninguém atendeu: não dá para confirmar como ela está. A casa está fechada com cadeado.",
+   "segundos": 3.002,
+   "regra": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "ninguém atendeu né a casa da dona Fiinha tá fechada com cadeado no portão",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v057",
+   "estilo": "visita_confusa",
+   "texto": "o seu Jorge tá bem, ele tem comida, a filha trouxe ontem, mas pera, ele disse que tá sem o remédio da pressão. então precisa só do remédio",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "O remédio que faltava foi entregue na visita.",
+   "segundos": 2.505,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Jorge tá bem, ele tem comida, a filha trouxe ontem, mas pera, ele disse que tá sem o remédio da pressão",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v058",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a água tá entrando na casa da dona Gema pela porta da frente tipo uns dez centímetro ela tá levantando as coisa tá bem não quer sair",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A água está entrando na casa e há risco de danos.",
+   "segundos": 2.753,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a água tá entrando na casa da dona Gema pela porta da frente tipo uns dez centímetro ela tá levantando as coisa tá bem não quer sair",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v059",
+   "estilo": "visita_confusa",
+   "texto": "a dona Lúcia tava sem água, mas a vizinha já levou uns galão pra ela hoje. agora o que ela precisa é de comida, que molhou tudo no armário",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Lúcia precisa de alimento, pois o que ela tinha molhou tudo no armário.",
+   "segundos": 3.037,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Lúcia tava sem água, mas a vizinha já levou uns galão pra ela hoje",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v060",
+   "estilo": "transcricao_limpa",
+   "texto": "levei a dona Mafalda pro abrigo no carro da prefeitura, ela tá lá no ginásio agora, tá bem, mas precisa de fralda geriátrica que não deu pra trazer",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Mafalda foi para o abrigo, mas ainda precisa de fralda geriátrica.",
+   "segundos": 2.979,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "levei a dona Mafalda pro abrigo no carro da prefeitura, ela tá lá no ginásio agora, tá bem, mas precisa de fralda geriátrica que não deu pra trazer",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v061",
+   "estilo": "visita_confusa",
+   "texto": "fui na casa errada primeiro, era o número quarenta e dois e não vinte e quatro. agora sim, a dona Iolanda tá aqui, tá bem, tem tudo",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Iolanda está bem e tem tudo o que precisa.",
+   "segundos": 2.37,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "fui na casa errada primeiro, era o número quarenta e dois e não vinte e quatro",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v062",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Pedro tá tá desmaiado no chão não responde [inaudível] urgente urgente manda o samu",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Pedro desmaiado no chão, precisa de atendimento de emergência.",
+   "segundos": 2.864,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "resumo": "o seu Pedro tá tá desmaiado no chão não responde [inaudível] urgente urgente manda o samu",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v063",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Florinda pediu pra ser tirada de casa porque o telhado tá caindo com o vento, ela tá com medo e com razão, precisa de abrigo hoje",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao",
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao",
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao",
+     "abrigo"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Florinda precisa de remoção e abrigo devido ao risco imediato do telhado caindo.",
+   "segundos": 14.108,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Florinda pediu pra ser tirada de casa porque o telhado tá caindo com o vento, ela tá com medo e com razão, precisa de abrigo hoje",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v064",
+   "estilo": "transcricao_limpa",
+   "texto": "o seu Avelino tá bem, só tá sem luz, mas ele não usa aparelho nenhum, tem lanterna, tem comida e água, tá tranquilo",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A pessoa está tranquila e com suprimentos básicos, mas precisa de energia elétrica.",
+   "segundos": 3.065,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Avelino tá bem, só tá sem luz, mas ele não usa aparelho nenhum, tem lanterna, tem comida e água, tá tranquilo",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v065",
+   "estilo": "visita_confusa",
+   "texto": "a filha da dona Noeli tá dizendo que ela tá com falta de ar, mas eu tô olhando e ela tá respirando normal, conversando. a filha disse que é ansiedade, ela tá bem, não tem urgência",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "Relato menciona urgência.",
+   "segundos": 2.628,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "resumo": "a filha da dona Noeli tá dizendo que ela tá com falta de ar, mas eu tô olhando e ela tá respirando normal, conversando",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v066",
+   "estilo": "transcricao_ruidosa",
+   "texto": "é... cheguei aqui na rua [inaudível] vou ver a dona como é o nome dela a dona Ida depois falo",
+   "r1": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "O relato não permite confirmar a situação da pessoa.",
+   "segundos": 1.483,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "é",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v067",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Nilza tá sem remédio de diabete e sem comida também né o mercado tá fechado precisa dos dois",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Nilza precisa de remédio de diabete e alimento, mas o mercado está fechado.",
+   "segundos": 2.836,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Nilza tá sem remédio de diabete e sem comida também né o mercado tá fechado precisa dos dois",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v068",
+   "estilo": "transcricao_limpa",
+   "texto": "a gente tirou o seu Cirilo de casa agora de barco, ele tá no caminhão dos bombeiros indo pro abrigo, tá bem, só molhado e com frio",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Cirilo foi levado para o abrigo e está em segurança.",
+   "segundos": 3.026,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a gente tirou o seu Cirilo de casa agora de barco, ele tá no caminhão dos bombeiros indo pro abrigo, tá bem, só molhado e com frio",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v069",
+   "estilo": "visita_confusa",
+   "texto": "olha, a casa da dona Prudência tá fechada, uma vizinha disse que ela tá lá dentro mas não abre pra ninguém, aí outra disse que ela foi pra casa da filha. bati de novo, ninguém respondeu",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A casa está fechada e ninguém atendeu. Uma vizinha disse que ela tá lá dentro mas não abre, outra disse que ela foi pra casa da filha.",
+   "segundos": 3.234,
+   "regra": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "olha, a casa da dona Prudência tá fechada, uma vizinha disse que ela tá lá dentro mas não abre pra ninguém, aí outra disse que ela foi pra casa da filha",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v070",
+   "estilo": "visita_confusa",
+   "texto": "o seu Tito, não, pera, Tito é o cachorro, o seu Teodoro, tá bem, tá sentado na varanda, tem comida e água, a sobrinha passou de manhã",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Teodoro está bem, com alimentação e água disponível.",
+   "segundos": 2.543,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Tito, não, pera, Tito é o cachorro, o seu Teodoro, tá bem, tá sentado na varanda, tem comida e água, a sobrinha passou de manhã",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v071",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Gilberto tá com dor no no peito forte e tá suando [inaudível] agora não dá pra esperar",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Gilberto está com dor no peito forte e suando, requer atendimento de saúde imediato.",
+   "segundos": 2.971,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Gilberto tá com dor no no peito forte e tá suando [inaudível] agora não dá pra esperar",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v072",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Augusta precisa de médico, tá com uma ferida na perna que inflamou e tá com um pouco de febre, não é emergência mas precisa ver hoje ou amanhã",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Augusta precisa de atendimento de saúde por causa de uma ferida inflamada e febre.",
+   "segundos": 3.048,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Augusta precisa de médico, tá com uma ferida na perna que inflamou e tá com um pouco de febre, não é emergência mas precisa ver hoje ou amanhã",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v073",
+   "estilo": "transcricao_limpa",
+   "texto": "trouxe o remédio da dona Jacira que tinha acabado, ela já tomou, tá tudo certo, não precisa de mais nada",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Jacira já tomou o remédio e está tudo certo.",
+   "segundos": 2.457,
+   "regra": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "trouxe o remédio da dona Jacira que tinha acabado, ela já tomou, tá tudo certo, não precisa de mais nada",
+    "decisao": "concluido_sucesso"
+   }
+  },
+  {
+   "id": "v074",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Ester tá sem água pra beber tá bebendo água da chuva [inaudível] precisa de água ela é diabética",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Ester precisa de água potável e está bebendo água da chuva.",
+   "segundos": 2.923,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Ester tá sem água pra beber tá bebendo água da chuva [inaudível] precisa de água ela é diabética",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v075",
+   "estilo": "visita_confusa",
+   "texto": "o vizinho falou que a dona Irani foi embora pra casa do filho em Rio Grande, mas aí o outro disse que viu ela ontem aqui. a casa tá fechada, ninguém atende",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A dona Irani foi pra casa do filho, mas a casa tá fechada e ninguém atende. O vizinho informou que ela foi embora, mas não foi possível confirmar.",
+   "segundos": 3.674,
+   "regra": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "o vizinho falou que a dona Irani foi embora pra casa do filho em Rio Grande, mas aí o outro disse que viu ela ontem aqui",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v076",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a água tá subindo rápido aqui no Laranjal o seu Bruno tá no telhado com a esposa precisa barco agora agora",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Bruno e a esposa precisam de remoção com barco devido à elevação rápida da água.",
+   "segundos": 2.988,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a água tá subindo rápido aqui no Laranjal o seu Bruno tá no telhado com a esposa precisa barco agora agora",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v077",
+   "estilo": "visita_confusa",
+   "texto": "cheguei na dona Ilse, ela tá bem, mas aí a vizinha veio dizer que a mãe dela, a dona Elvira, que também é idosa, tá sem remédio. a dona Elvira não é do cadastro mas precisa",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Elvira, idosa e não do cadastro, está sem remédio e precisa de ajuda.",
+   "segundos": 3.631,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "cheguei na dona Ilse, ela tá bem, mas aí a vizinha veio dizer que a mãe dela, a dona Elvira, que também é idosa, tá sem remédio",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v078",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Adelaide tá com frio, a casa tem goteira em todo lugar, ela tá bem de saúde mas precisa de abrigo, não dá pra ficar assim",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Adelaide precisa de abrigo por causa da goteira na casa.",
+   "segundos": 2.654,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Adelaide tá com frio, a casa tem goteira em todo lugar, ela tá bem de saúde mas precisa de abrigo, não dá pra ficar assim",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v079",
+   "estilo": "visita_confusa",
+   "texto": "liguei o disjuntor que tinha caído, era só isso, agora a geladeira da dona Valquíria tá funcionando de novo e a insulina tá gelada",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A geladeira da dona Valquíria está funcionando e a insulina está gelada.",
+   "segundos": 3.072,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "liguei o disjuntor que tinha caído, era só isso, agora a geladeira da dona Valquíria tá funcionando de novo e a insulina tá gelada",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v080",
+   "estilo": "transcricao_limpa",
+   "texto": "a rua aqui no Simões Lopes tá toda alagada, não consigo chegar na casa ainda, vou esperar a água baixar um pouco",
+   "r1": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "O relato não permite confirmar a situação da pessoa.",
+   "segundos": 1.841,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": null,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a rua aqui no Simões Lopes tá toda alagada, não consigo chegar na casa ainda, vou esperar a água baixar um pouco",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v081",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Arlindo foi pro hospital né a vizinha disse que a ambulância levou ele [inaudível] ontem de noite",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Arlindo foi ao hospital conforme informado pela vizinha.",
+   "segundos": 2.384,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Arlindo foi pro hospital né a vizinha disse que a ambulância levou ele [inaudível] ontem de noite",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v082",
+   "estilo": "transcricao_limpa",
+   "texto": "o seu Valter tá bem, tem os remédios, tem comida pra semana e água, o filho deixou tudo antes da chuva",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Valter está em segurança com remédios, comida e água suficiente.",
+   "segundos": 2.557,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Valter tá bem, tem os remédios, tem comida pra semana e água, o filho deixou tudo antes da chuva",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v083",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Marta precisa de comida e de fralda e é... remédio pra dor também ela tá acamada sozinha",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento",
+     "outro",
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento",
+     "outro",
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento",
+     "outro",
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Marta está acamada sozinha e precisa de comida, fralda e remédio para dor.",
+   "segundos": 3.4,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Marta precisa de comida e de fralda e é",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v084",
+   "estilo": "visita_confusa",
+   "texto": "achei que era urgente porque tinha sangue no chão, mas pera, o seu Lino disse que foi o cachorro que se cortou no vidro. ele tá bem, sem machucado nenhum",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "Relato menciona urgência.",
+   "segundos": 2.892,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "resumo": "achei que era urgente porque tinha sangue no chão, mas pera, o seu Lino disse que foi o cachorro que se cortou no vidro",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v085",
+   "estilo": "transcricao_ruidosa",
+   "texto": "cheguei na casa do seu Nelson tá tudo fechado ninguém né ninguém atende",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "fallback",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Ninguém atendeu: não dá para confirmar como ele está.",
+   "segundos": 2.492,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "cheguei na casa do seu Nelson tá tudo fechado ninguém né ninguém atende",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v086",
+   "estilo": "visita_confusa",
+   "texto": "a dona Raquel tá bem, quer dizer, ela tá bem, mas tá entrando água pela parede dos fundos e ela tá sozinha. não precisa sair ainda, mas se continuar vai precisar",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Raquel está sozinha e tem água entrando pela parede dos fundos. Precisa de remoção.",
+   "segundos": 3.171,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Raquel tá bem, quer dizer, ela tá bem, mas tá entrando água pela parede dos fundos e ela tá sozinha",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v087",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Amélia tá com falta de ar forte, os lábios tão roxos, ela tem enfisema e o oxigênio acabou, precisa de ambulância agora",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude",
+     "outro"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude",
+     "outro"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Amélia precisa de atendimento de saúde imediato.",
+   "segundos": 2.781,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "resumo": "a dona Amélia tá com falta de ar forte, os lábios tão roxos, ela tem enfisema e o oxigênio acabou, precisa de ambulância agora",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v088",
+   "estilo": "visita_confusa",
+   "texto": "primeiro fui na vizinha que pediu ajuda pra tirar os móveis, depois vim na dona Cândida. a dona Cândida tá bem, a casa dela não molhou, tem comida e remédio",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Cândida está bem, casa não molhou e tem suprimentos disponíveis.",
+   "segundos": 12.824,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "primeiro fui na vizinha que pediu ajuda pra tirar os móveis, depois vim na dona Cândida",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v089",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Geni tá tá precisando de luz o aparelho de oxigênio dela parou [inaudível] tá usando o cilindro pequeno",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Precisa de energia para o aparelho de oxigênio.",
+   "segundos": 3.844,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Geni tá tá precisando de luz o aparelho de oxigênio dela parou [inaudível] tá usando o cilindro pequeno",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v090",
+   "estilo": "transcricao_limpa",
+   "texto": "o seu Romeu já tá na casa da filha no Três Vendas desde sexta, a filha passou aqui e disse que ele tá bem",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Romeu está em segurança na casa da filha.",
+   "segundos": 2.424,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Romeu já tá na casa da filha no Três Vendas desde sexta, a filha passou aqui e disse que ele tá bem",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v091",
+   "estilo": "transcricao_limpa",
+   "texto": "tô chegando no endereço do seu Orlando, tem muita água na rua, já falo",
+   "r1": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "O relato não permite confirmar a situação da pessoa.",
+   "segundos": 1.438,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "tô chegando no endereço do seu Orlando, tem muita água na rua, já falo",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v092",
+   "estilo": "visita_confusa",
+   "texto": "o seu Severino precisava de água pra beber e de remédio, a gente deixou a água, mas pera, o remédio não tinha no posto, então ainda falta o remédio",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Falta o remédio que foi solicitado para o seu Severino.",
+   "segundos": 2.619,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Severino precisava de água pra beber e de remédio, a gente deixou a água, mas pera, o remédio não tinha no posto, então ainda falta o remédio",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v093",
+   "estilo": "transcricao_ruidosa",
+   "texto": "tipo a dona Ruth tá bem tá com o filho tem comida tem tudo [inaudível] só quer saber quando a luz volta",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Precisam da energia elétrica para o funcionamento da residência.",
+   "segundos": 2.589,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "tipo a dona Ruth tá bem tá com o filho tem comida tem tudo [inaudível] só quer saber quando a luz volta",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v094",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a água tá entrando na casa do seu Paulo pelo ralo é... tá subindo devagar ele tá bem quer ficar mas a gente acha melhor tirar ele",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A água está entrando na casa e há risco de subida da água, mas a pessoa quer ficar.",
+   "segundos": 3.133,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a água tá entrando na casa do seu Paulo pelo ralo é",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v095",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Nelci tá sangrando do nariz faz meia hora e não para, ela toma remédio pra afinar o sangue, precisa de atendimento urgente",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Nelci está sangrando do nariz há meia hora e precisa de atendimento urgente.",
+   "segundos": 2.939,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": true,
+    "resumo": "a dona Nelci tá sangrando do nariz faz meia hora e não para, ela toma remédio pra afinar o sangue, precisa de atendimento urgente",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v096",
+   "estilo": "visita_confusa",
+   "texto": "o seu Zeca não abriu a porta, mas eu ouvi a televisão ligada. a vizinha disse que ele não escuta bem. bati na janela e ele apareceu, tá bem, tem comida, tem água",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Zeca apareceu, está bem e tem suprimentos.",
+   "segundos": 2.554,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Zeca não abriu a porta, mas eu ouvi a televisão ligada",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v097",
+   "estilo": "visita_confusa",
+   "texto": "o pessoal do posto levou a dona Jandira pro hospital hoje de manhã, a vizinha que disse. mas ela precisa da cadeira de rodas e dos remédios, ficou tudo aqui",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro",
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro",
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "remedio",
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Jandira foi levada ao hospital, mas ainda precisa de remédios e cadeira de rodas.",
+   "segundos": 3.098,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o pessoal do posto levou a dona Jandira pro hospital hoje de manhã, a vizinha que disse",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v098",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Cleusa tá bem tem remédio tem comida e e a água a filha deixou né tá tranquila",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Cleusa está bem, com remédio, comida e água.",
+   "segundos": 2.525,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Cleusa tá bem tem remédio tem comida e e a água a filha deixou né tá tranquila",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v099",
+   "estilo": "transcricao_limpa",
+   "texto": "o seu Aloísio tá sem comida e sem remédio, ele é diabético, mora sozinho, e tá sem luz, a geladeira tá desligada, precisa de tudo",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento",
+     "remedio",
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento",
+     "remedio",
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento",
+     "remedio",
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Aloísio precisa de alimento, remédio e energia para o concentrador de oxigênio e geladeira.",
+   "segundos": 3.334,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "alimento",
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Aloísio tá sem comida e sem remédio, ele é diabético, mora sozinho, e tá sem luz, a geladeira tá desligada, precisa de tudo",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v100",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Lourdes Maria saiu de casa, foi pro abrigo da escola municipal, quem levou foi o neto, ela tá bem lá",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Lourdes Maria foi levada para o abrigo da escola municipal e está bem.",
+   "segundos": 19.166,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Lourdes Maria saiu de casa, foi pro abrigo da escola municipal, quem levou foi o neto, ela tá bem lá",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v101",
+   "estilo": "transcricao_ruidosa",
+   "texto": "endereço não bate né a casa número cinquenta não existe [inaudível] é um terreno baldio",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "fallback",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "O relato não permite confirmar a situação da pessoa.",
+   "segundos": 1.349,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "endereço não bate né a casa número cinquenta não existe [inaudível] é um terreno baldio",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v102",
+   "estilo": "visita_confusa",
+   "texto": "a dona Sueli tá bem, tem água no pátio mas não entrou em casa, a neta tá com ela. mas aí tem a vizinha dela, a dona Matilde, que diz que tá sem comida faz dois dias",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A dona Matilde está sem comida há dois dias e precisa de ajuda.",
+   "segundos": 3.443,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Sueli tá bem, tem água no pátio mas não entrou em casa, a neta tá com ela",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v103",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Alcides tá com a perna inchada e dor e não consegue caminhar precisa médico [inaudível] não é agora mas precisa",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Alcides precisa de atendimento médico por causa da dor e inchaço na perna.",
+   "segundos": 3.049,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Alcides tá com a perna inchada e dor e não consegue caminhar precisa médico [inaudível] não é agora mas precisa",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v104",
+   "estilo": "visita_confusa",
+   "texto": "cheguei, a casa tá alagada até a metade, a dona Glória não tá, não, pera, a vizinha disse que ela tá no sótão. vou subir pra ver, depois falo",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "O relato não permite confirmar a situação da pessoa.",
+   "segundos": 1.567,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "cheguei, a casa tá alagada até a metade, a dona Glória não tá, não, pera, a vizinha disse que ela tá no sótão",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v105",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Celeste tá no hospital desde ontem, caiu em casa, a vizinha que chamou a ambulância, ela tá bem mas vai ficar uns dias",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Celeste está no hospital e está bem.",
+   "segundos": 2.327,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Celeste tá no hospital desde ontem, caiu em casa, a vizinha que chamou a ambulância, ela tá bem mas vai ficar uns dias",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v106",
+   "estilo": "visita_confusa",
+   "texto": "falei com a dona Zuleica, tá bem, tem remédio. depois fui ver o marido, o seu Belmiro, que é acamado, e ele tá com febre e tossindo muito, precisa de médico",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Belmiro precisa de atendimento médico por causa da febre e tosse.",
+   "segundos": 3.132,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "falei com a dona Zuleica, tá bem, tem remédio",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v107",
+   "estilo": "transcricao_limpa",
+   "texto": "o seu Euclides tá bem, a casa é alta, a água não chegou, tem comida, tem água, tem remédio, tá ouvindo o rádio",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Euclides está bem e a casa tem suprimentos suficientes.",
+   "segundos": 2.809,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Euclides tá bem, a casa é alta, a água não chegou, tem comida, tem água, tem remédio, tá ouvindo o rádio",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v108",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Olinda tá com farta de ar e e tá desmaiando [inaudível] urgente manda alguém",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Olinda está com falta de ar e desmaiando, requer atendimento de saúde imediato.",
+   "segundos": 2.885,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "resumo": "a dona Olinda tá com farta de ar e e tá desmaiando [inaudível] urgente manda alguém",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v109",
+   "estilo": "transcricao_limpa",
+   "texto": "a urgência da dona Selma era a luz por causa do oxigênio, mas a companhia religou faz uma hora, o aparelho tá funcionando, tá tudo bem agora",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A dona Selma já está tudo bem, o aparelho de oxigênio está funcionando.",
+   "segundos": 2.654,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a urgência da dona Selma era a luz por causa do oxigênio, mas a companhia religou faz uma hora, o aparelho tá funcionando, tá tudo bem agora",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v110",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Emílio precisa sair de casa né o vento arrancou o teiado [inaudível] tá chovendo dentro",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao",
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Emílio precisa sair de casa porque o teiado foi arrancado e está chovendo dentro.",
+   "segundos": 3.1,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Emílio precisa sair de casa né o vento arrancou o teiado [inaudível] tá chovendo dentro",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v111",
+   "estilo": "visita_confusa",
+   "texto": "o seu Osvaldo tá bem, mas ele me disse que a mulher dele, a dona Iracy, foi pro abrigo e esqueceu o remédio da pressão. ela tá lá sem remédio",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Iracy está no abrigo sem remédio da pressão.",
+   "segundos": 2.665,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Osvaldo tá bem, mas ele me disse que a mulher dele, a dona Iracy, foi pro abrigo e esqueceu o remédio da pressão",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v112",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Vilma tá bem né só tá com frio [inaudível] tem cobertor tem comida",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Vilma está com frio, mas tem cobertor e comida disponível.",
+   "segundos": 20.761,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Vilma tá bem né só tá com frio [inaudível] tem cobertor tem comida",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v113",
+   "estilo": "visita_confusa",
+   "texto": "não consegui entrar, o portão tá trancado e tem um cachorro brabo. a vizinha disse que a dona Neiva tá lá dentro, mas não sei, ninguém respondeu",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Não foi possível confirmar a presença da dona Neiva: portão trancado e cachorro brabo. A vizinha disse que ela tá lá, mas ninguém respondeu.",
+   "segundos": 3.602,
+   "regra": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "não consegui entrar, o portão tá trancado e tem um cachorro brabo",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v114",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Antônia precisa de água pra beber e de comida, a casa alagou e estragou tudo que tinha",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Antônia precisa de água e comida, pois a casa alagou e estragou tudo.",
+   "segundos": 3.025,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Antônia precisa de água pra beber e de comida, a casa alagou e estragou tudo que tinha",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v115",
+   "estilo": "visita_confusa",
+   "texto": "deixei água e uma cesta com a dona Rosália, ela tava sem nada. ah, e o remédio ela tem, a filha trouxe. então tá resolvido",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A dona Rosália recebeu água e uma cesta, e já possuía remédios.",
+   "segundos": 2.883,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "deixei água e uma cesta com a dona Rosália, ela tava sem nada",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v116",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a água tá bem alta aqui no Porto o seu Haroldo tá ilhado em casa [inaudível] o portão não abre",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Haroldo está ilhado em casa devido à água alta e precisa de remoção.",
+   "segundos": 2.852,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a água tá bem alta aqui no Porto o seu Haroldo tá ilhado em casa [inaudível] o portão não abre",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v117",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Edite tá na casa da irmã desde que começou a chover, a irmã mora aqui perto, a dona Edite tá bem mas pediu fralda e o remédio dela que ficou em casa",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro",
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro",
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "outro",
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Edite pediu fralda e remédio que ficaram em casa.",
+   "segundos": 3.162,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Edite tá na casa da irmã desde que começou a chover, a irmã mora aqui perto, a dona Edite tá bem mas pediu fralda e o remédio dela que ficou em casa",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v118",
+   "estilo": "transcricao_limpa",
+   "texto": "o seu Jacó tá com a pressão muito alta, tá com dor de cabeça forte e a vista escura, ele quase caiu, precisa de médico agora",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Jacó precisa de atendimento médico imediato devido a sintomas graves.",
+   "segundos": 2.892,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Jacó tá com a pressão muito alta, tá com dor de cabeça forte e a vista escura, ele quase caiu, precisa de médico agora",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v119",
+   "estilo": "visita_confusa",
+   "texto": "a rua tá cheia de gente tirando móvel, tá uma bagunça. ainda tô procurando a casa da dona Eva, depois mando",
+   "r1": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "O relato não permite confirmar a situação da pessoa.",
+   "segundos": 1.57,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a rua tá cheia de gente tirando móvel, tá uma bagunça",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v120",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Rui tá bem tá tá com remédio a esposa tá junto [inaudível] não precisa",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Rui e a esposa estão bem e não precisam de ajuda.",
+   "segundos": 2.634,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Rui tá bem tá tá com remédio a esposa tá junto [inaudível] não precisa",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v121",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Ana Clara tá sem luz faz dois dia e é... a insolina tá na geladeira desligada precisa de gelo",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia",
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Ana Clara precisa de energia e gelo para a insulina.",
+   "segundos": 2.646,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Ana Clara tá sem luz faz dois dia e é",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v122",
+   "estilo": "transcricao_limpa",
+   "texto": "bah, não tem ninguém aqui, a casa tá vazia e a porta aberta, os vizinhos não sabem pra onde foi a dona Sílvia",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A dona Sílvia não foi encontrada na casa, que está vazia e a porta aberta.",
+   "segundos": 2.86,
+   "regra": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "bah, não tem ninguém aqui, a casa tá vazia e a porta aberta, os vizinhos não sabem pra onde foi a dona Sílvia",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v123",
+   "estilo": "visita_confusa",
+   "texto": "a dona Alzira tá com o neto, tá bem. o neto disse que ontem ela passou mal e foi pro posto, mas pera, depois ela voltou, então tá em casa sim, só precisa do remédio que o médico receitou",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Alzira precisa do remédio que o médico receitou.",
+   "segundos": 2.888,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "resumo": "a dona Alzira tá com o neto, tá bem",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v124",
+   "estilo": "visita_confusa",
+   "texto": "eu vim no seu Afonso, mas encontrei ele saindo de carro com o filho, disse que vai pra casa do filho no Centro. tá bem, não precisa de nada",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Afonso e o filho estão bem e vão para casa do filho no Centro.",
+   "segundos": 2.706,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "eu vim no seu Afonso, mas encontrei ele saindo de carro com o filho, disse que vai pra casa do filho no Centro",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v125",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Dorival tá bem é tem água tem comida a luz voltou [inaudível] tá ok",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Dorival está bem, com água, comida e luz.",
+   "segundos": 2.391,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Dorival tá bem é tem água tem comida a luz voltou [inaudível] tá ok",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v126",
+   "estilo": "transcricao_limpa",
+   "texto": "a água entrou na casa da dona Zélia, molhou o colchão dela, ela tá bem mas não tem onde dormir hoje, precisa de colchão ou de ir pro abrigo",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo",
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo",
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A dona Zélia precisa de abrigo por causa da inundaçāo em sua casa.",
+   "segundos": 3.247,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua",
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a água entrou na casa da dona Zélia, molhou o colchão dela, ela tá bem mas não tem onde dormir hoje, precisa de colchão ou de ir pro abrigo",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v127",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Leda tá bem, tranquila, tá com remédio e comida, a filha mora do lado e tá cuidando",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Leda está bem, com remédio e comida, e a filha está cuidando dela.",
+   "segundos": 2.963,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Leda tá bem, tranquila, tá com remédio e comida, a filha mora do lado e tá cuidando",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v128",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Ademar caiu da escada tá com a cabeça sangrando muito tá desacordado [inaudível] urgente",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Ademar precisa de atendimento de saúde imediato devido ao sangramento na cabeça e estado de desacordado.",
+   "segundos": 3.098,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "resumo": "o seu Ademar caiu da escada tá com a cabeça sangrando muito tá desacordado [inaudível] urgente",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v129",
+   "estilo": "visita_confusa",
+   "texto": "a dona Jussara disse que precisava urgente de ajuda, mas era pra tirar a água do pátio, ela tá bem de saúde, a casa não molhou por dentro",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Jussara precisa urgentemente tirar a água do pátio.",
+   "segundos": 2.707,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": true,
+    "resumo": "a dona Jussara disse que precisava urgente de ajuda, mas era pra tirar a água do pátio, ela tá bem de saúde, a casa não molhou por dentro",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v130",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Inês precisa de remédio e de água pra beber né ela tá tá sem nada [inaudível]",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Inês precisa de remédio e de água para beber.",
+   "segundos": 2.758,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Inês precisa de remédio e de água pra beber né ela tá tá sem nada [inaudível]",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v131",
+   "estilo": "visita_confusa",
+   "texto": "levei o seu Davi pro abrigo, ele tá bem, mas pera, não deu pra levar o andador dele e ele não caminha sem. precisa do andador lá",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Davi está no abrigo, mas precisa do andador para se locomover.",
+   "segundos": 2.938,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "levei o seu Davi pro abrigo, ele tá bem, mas pera, não deu pra levar o andador dele e ele não caminha sem",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v132",
+   "estilo": "transcricao_limpa",
+   "texto": "cheguei aqui, vou conversar com ela e já volto a gravar",
+   "r1": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "O relato não permite confirmar a situação da pessoa.",
+   "segundos": 1.294,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "cheguei aqui, vou conversar com ela e já volto a gravar",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v133",
+   "estilo": "visita_confusa",
+   "texto": "o vizinho disse que a dona Lenita tá sem remédio, mas falei com ela e ela tem remédio sim, tá na caixinha. o que falta é água, da torneira não sai nada",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Lenita precisa de água para consumo.",
+   "segundos": 2.389,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o vizinho disse que a dona Lenita tá sem remédio, mas falei com ela e ela tem remédio sim, tá na caixinha",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v134",
+   "estilo": "transcricao_limpa",
+   "texto": "o seu Gentil tá com dor no peito e falta de ar desde cedo, ele tem problema no coração, precisa de ambulância urgente",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Gentil precisa de atendimento médico urgente por causa da dor no peito e falta de ar.",
+   "segundos": 3.051,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "resumo": "o seu Gentil tá com dor no peito e falta de ar desde cedo, ele tem problema no coração, precisa de ambulância urgente",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v135",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Maria José foi levada pela pela equipe pro abrigo da [inaudível] ontem a casa tá vazia",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Maria José foi levada para o abrigo e a casa está vazia.",
+   "segundos": 2.917,
+   "regra": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Maria José foi levada pela pela equipe pro abrigo da [inaudível] ontem a casa tá vazia",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v136",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Irma precisa sair de casa, a água tá subindo e ela anda de bengala, sozinha não consegue",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A dona Irma precisa ser removida por causa da inundaçāo e não consegue sair sozinha.",
+   "segundos": 3.379,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Irma precisa sair de casa, a água tá subindo e ela anda de bengala, sozinha não consegue",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v137",
+   "estilo": "visita_confusa",
+   "texto": "a dona Elza tá bem, tá com a filha, a filha trouxe comida. ah, mas ela disse que o aparelho de pressão quebrou, não é urgente, depois vê",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "O aparelho de pressão quebrou, mas não é urgente.",
+   "segundos": 2.766,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "resumo": "a dona Elza tá bem, tá com a filha, a filha trouxe comida",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v138",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a rua tá tá cheia de água e vento não consigo depois eu volto",
+   "r1": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "O relato não permite confirmar a situação da pessoa.",
+   "segundos": 1.527,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": null,
+    "necessidades": [
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a rua tá tá cheia de água e vento não consigo depois eu volto",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v139",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Tomás é acamado e tá sem fralda e sem comida né a filha não conseguiu vim por causa da água",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "outro",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "outro",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "outro",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Tomás precisa de fralda e alimento, e a filha não pôde vir por causa da água.",
+   "segundos": 3.081,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "agua",
+     "alimento"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Tomás é acamado e tá sem fralda e sem comida né a filha não conseguiu vim por causa da água",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v140",
+   "estilo": "transcricao_limpa",
+   "texto": "o seu Waldir tá bem, a gente ligou o gerador do vizinho na geladeira dele e a insulina tá gelada, a luz deve voltar amanhã",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Ainda precisa de energia para manter a geladeira e insulina gelada.",
+   "segundos": 2.801,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Waldir tá bem, a gente ligou o gerador do vizinho na geladeira dele e a insulina tá gelada, a luz deve voltar amanhã",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v141",
+   "estilo": "visita_confusa",
+   "texto": "a dona Nilce, não, a dona Nice, é Nice o nome, tá bem, tem tudo, só pediu pra gente avisar a filha que ela tá bem",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Nice está bem e pediu para avisar a filha que ela está bem.",
+   "segundos": 2.916,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Nilce, não, a dona Nice, é Nice o nome, tá bem, tem tudo, só pediu pra gente avisar a filha que ela tá bem",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v142",
+   "estilo": "visita_confusa",
+   "texto": "olha, eu achei que ela tava passando mal porque tava pálida, mas era só susto com o trovão. a dona Ivete tá bem, tem água e comida",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "fallback",
+   "motivo_ia": "Relato menciona urgência.",
+   "segundos": 2.298,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "resumo": "olha, eu achei que ela tava passando mal porque tava pálida, mas era só susto com o trovão",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v143",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a dona Branca tá com tipo dor no peito e o braço esquerdo dormente [inaudível] urgente agora",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A dona Branca está com dor no peito e braço esquerdo dormente, situação urgente que requer atendimento de saúde imediato.",
+   "segundos": 19.451,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": true,
+    "resumo": "a dona Branca tá com tipo dor no peito e o braço esquerdo dormente [inaudível] urgente agora",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v144",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Mercedes foi pra casa do filho em Canguçu, a vizinha que cuida da chave confirmou, a casa tá fechada",
+   "r1": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Mercedes está em segurança na casa do filho em Canguçu.",
+   "segundos": 2.58,
+   "regra": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Mercedes foi pra casa do filho em Canguçu, a vizinha que cuida da chave confirmou, a casa tá fechada",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v145",
+   "estilo": "transcricao_limpa",
+   "texto": "a dona Isaura tá sem remédio do coração e da pressão, acabou ontem, ela tá bem mas não pode ficar sem",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Isaura precisa de remédio para o coração e pressão.",
+   "segundos": 2.573,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a dona Isaura tá sem remédio do coração e da pressão, acabou ontem, ela tá bem mas não pode ficar sem",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v146",
+   "estilo": "transcricao_ruidosa",
+   "texto": "a casa do seu Fausto tá com água até a cintura é... ele não tá ninguém sabe pra onde ele foi",
+   "r1": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "r2": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_inconclusivo"
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A casa está alagada e não há informações sobre a localização da pessoa.",
+   "segundos": 2.711,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "a casa do seu Fausto tá com água até a cintura é",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v147",
+   "estilo": "visita_confusa",
+   "texto": "a vizinha disse que o seu Renato tava muito mal e precisava de ambulância, mas cheguei e ele tava bem, só tava com sono porque não dormiu de noite. tá tranquilo, tem comida",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Renato estava com sono, mas está tranquilo e com comida.",
+   "segundos": 2.473,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a vizinha disse que o seu Renato tava muito mal e precisava de ambulância, mas cheguei e ele tava bem, só tava com sono porque não dormiu de noite",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v148",
+   "estilo": "transcricao_ruidosa",
+   "texto": "o seu Clemente tá bem tá com o filho [inaudível] tem remédio e comida",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Seu Clemente e o filho estão bem, com remédio e comida.",
+   "segundos": 2.75,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "o seu Clemente tá bem tá com o filho [inaudível] tem remédio e comida",
+    "decisao": "concluido_inconclusivo"
+   }
+  },
+  {
+   "id": "v149",
+   "estilo": "visita_confusa",
+   "texto": "a água tá entrando na casa da dona Iná pela frente, não, pelos fundos, e o colchão já molhou. ela tá bem mas precisa sair e precisa de remédio que molhou",
+   "r1": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao",
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "r2": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao",
+     "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remocao",
+     "remedio"
+    ],
+    "urgencia_mencionada": true,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "A dona Iná precisa de remoção e remédio, e há risco de danos por causa da entrada de água.",
+   "segundos": 3.222,
+   "regra": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "agua"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "a água tá entrando na casa da dona Iná pela frente, não, pelos fundos, e o colchão já molhou",
+    "decisao": "manter_em_andamento"
+   }
+  },
+  {
+   "id": "v150",
+   "estilo": "transcricao_limpa",
+   "texto": "guria, a dona Tânia tá bem, tem remédio, água e comida, a casa não alagou, só tá preocupada com o filho que mora no Laranjal",
+   "r1": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "r2": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "decisao": "concluido_sucesso"
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false,
+    "decisao": "manter_em_andamento"
+   },
+   "origem_resumo": "ia",
+   "origem_sugestao": "ia",
+   "motivo_ia": "Dona Tânia está bem, mas está preocupada com o filho que mora no Laranjal.",
+   "segundos": 2.837,
+   "regra": {
+    "situacao": null,
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false,
+    "resumo": "guria, a dona Tânia tá bem, tem remédio, água e comida, a casa não alagou, só tá preocupada com o filho que mora no Laranjal",
+    "decisao": "concluido_inconclusivo"
+   }
+  }
+ ]
+}
