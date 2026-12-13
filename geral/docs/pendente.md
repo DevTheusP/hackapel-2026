@@ -85,3 +85,7 @@ Fora do código, em paralelo a qualquer etapa e até 15h30: deck, roteiro do pit
 ## Bugs
 | Passo do roteiro | O que acontece | Pasta provável | Quem corrige | Estado |
 |---|---|---|---|---|
+| 3 e 8 | Chamado da integração ficava "Aguardando" com buscas dele em andamento; a página pública mostrava "Em andamento: 0" | `api/src/chamados/` | DevTheusP (Claude Code) | corrigido (e2e cobre) |
+| 6 | Conexão com o Colab caía às vezes (`fetch failed`: esta máquina não tem IPv6) e o relato ia para o fallback | `api/src/ia/` | DevTheusP (Claude Code) | corrigido: tenta de novo uma vez |
+| 6 | Fala que não é relato (testei com áudio da Wikipédia) vira "não foi possível encontrar ninguém" em vez de relato vago. Não afeta a demo | `api/src/ia/prompt.ts` | | aberto (baixa prioridade) |
+| 3 | Melhoria: o detalhe do chamado da integração mostra só o ponto; a página Mapa já mostra o círculo do raio e as pessoas. Ficaria melhor no vídeo | `dashboard/src/paginas/ChamadoDetalhe.tsx` | | aberto (melhoria) |
