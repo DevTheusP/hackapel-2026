@@ -48,7 +48,8 @@ export default function Mapa({ pontos, poligonos, enquadrar, aoClicar, alto }: P
   })
 
   useEffect(() => {
-    const m = L.map(div.current!, { center: PELOTAS, zoom: 12 })
+    // A transição de zoom do Leaflet pode terminar depois de remove() ao trocar de tela.
+    const m = L.map(div.current!, { center: PELOTAS, zoom: 12, zoomAnimation: false })
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '© colaboradores do OpenStreetMap',
