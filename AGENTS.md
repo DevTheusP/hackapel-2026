@@ -35,7 +35,7 @@ Cada pessoa usa a sua IA e pega o que fizer sentido; o time se ajusta ao longo d
 ## Git: regras para humanos e IAs
 - Commits pequenos, push a cada 30–45 min. `git pull --rebase` antes do `git push`. Uma vez por máquina: `git config pull.rebase true && git config rebase.autoStash true`.
 - **IA: use só `git add <arquivos que você mexeu>`.** Nunca `git add -A` nem `git add .`.
-- **Proibido para IA:** `reset --hard`, `checkout .`, `clean -f`, `rebase -i`, `push --force`, `stash` de trabalho alheio, apagar ou mover arquivo que não é seu, resolver conflito em arquivo de outra pessoa. **Em conflito ou erro de git, PARE e avise o humano.** Quem faz push é o humano.
+- **Proibido para IA:** `reset --hard`, `checkout .`, `clean -f`, `rebase -i`, `push --force`, `stash` de trabalho alheio, apagar ou mover arquivo que não é seu, resolver conflito em arquivo de outra pessoa. **Em conflito ou erro de git, PARE e avise o humano.**
 - Trabalhar direto em `main`. Algo arriscado vai em `feat/<nome>` e é mesclado rápido.
 - Mais de um agente de IA na mesma máquina: `git worktree add ../wt-<nome> -b feat/<nome>`.
 - No Codex, por decisão da equipe, quem roda `add`/`commit`/`worktree` é o humano.
