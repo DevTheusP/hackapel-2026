@@ -31,3 +31,4 @@
 | 13/12 ~01:50 | Demo gravada com a API em `start:offline` (SQLite + vídeo em disco), painel local e app no emulador Android; Qwen `qwen3:8b` no Colab só na gravação; Whisper local na API (ffmpeg tira o áudio). O que falta fica em `geral/docs/pendente.md`, sem distribuição: cada um pega uma linha e anuncia com push antes de começar | DevTheusP |
 | 13/12 | O app é a central do NUPDEC. A visita a idosos exemplifica um chamado na maratona. Um vídeo de até 1 minuto substitui foto e áudio separados na comprovação da visita. | garyt |
 | 13/12 | Chamadas da Defesa Civil passa a ser a tela inicial do MVP. A busca ativa inclui pessoas vulneráveis sem celular de qualquer idade. Equipe e doações saem do protótipo. | garyt |
+| 13/12 ~02:40 | Sugestão da IA nunca contradiz o resumo: urgência nunca conclui e pessoa bem ou removida, sem necessidade, nunca vira inconclusivo (cai na regra). Tempo limite do Ollama passa para 45 s (`OLLAMA_TIMEOUT_MS`) | DevTheusP |

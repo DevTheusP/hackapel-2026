@@ -165,8 +165,22 @@ describe('IaService.sugerirDecisao', () => {
       motivo: 'Vizinho não soube dizer.',
     };
     ollamaResponde(doModelo);
-    await expect(ia.sugerirDecisao('...', resumo)).resolves.toEqual({
-      sugestao: doModelo,
+    await expect(
+      ia.sugerirDecisao('...', { ...resumo, situacao: null }),
+    ).resolves.toEqual({ sugestao: doModelo, origem: 'ia' });
+  });
+
+  it('pessoa bem e sem necessidade nunca vira inconclusivo, mesmo se o modelo disser', async () => {
+    vi.stubEnv('AI_MODE', 'ollama');
+    ollamaResponde({
+      decisao: 'concluido_inconclusivo',
+      motivo: 'Endereço não existe: não dá para confirmar como ela está.',
+    });
+    await expect(ia.sugerirDecisao('Ela está bem', resumo)).resolves.toEqual({
+      sugestao: {
+        decisao: 'concluido_sucesso',
+        motivo: 'A pessoa foi encontrada e não precisa de nada.',
+      },
       origem: 'ia',
     });
   });

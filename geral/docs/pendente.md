@@ -16,6 +16,7 @@ Escopo congelado: só entra aqui o que já está em `geral/docs/features.md` ou 
 - Painel: `cd dashboard && npm run dev` (:5173).
 - App: emulador Android local (`npx expo start` → `a`). No emulador, a API fica em `http://10.0.2.2:8000`.
 - Qwen: `qwen3:8b` no Colab (`ai/colab/ollama-colab.ipynb`), ligado só na hora de gravar, via `OLLAMA_URL`. Se o Colab cair, o fallback segura.
+  - Ordem na gravação: subir o Colab → aquecer o modelo (a 1ª resposta leva ~2 min: `curl <url>/api/generate -d '{"model":"qwen3:8b","prompt":"oi","stream":false}'`) → só então subir a API com `AI_MODE=ollama OLLAMA_MODEL=qwen3:8b OLLAMA_URL=<url>`. Conferir no log "Ollama aquecido" antes do primeiro relato.
 - Whisper: local na API (`TRANSCRICAO=whisper`). O ffmpeg tira o áudio do vídeo e só o áudio vai para o Whisper.
   - Modelo: ~240 MB em `models/whisper`, baixado no primeiro uso (lento). Melhor copiar a pasta de quem já tem por pendrive ou rede local.
   - Node 26: se der `Cannot find module 'onnxruntime-node'`, apague `api/node_modules/onnxruntime-node` e rode `npm install` de novo.
@@ -48,7 +49,7 @@ Pegue sempre da etapa mais baixa que ainda tem linha livre. Dentro de uma etapa,
 | ID | Tarefa | Pastas | Pronto quando | Depende de | Quem | Estado |
 |---|---|---|---|---|---|---|
 | 2.1 | Painel, detalhe do chamado: mostrar a sugestão da IA (`chamado.sugestao_ia`: decisão + motivo + origem), botões "Concluir" e "Manter ativo" com o motivo da IA já no comentário, lista de `comentarios`, transcrição e resumo de cada relato. API pronta: `POST /chamados/{id}/concluir`, `POST /chamados/{id}/manter-ativo` (ver `geral/docs/contract.md`). Dá para começar já com relato do seed e IA em fallback | `dashboard/src/paginas/ChamadoDetalhe.tsx` | Relato processado mostra a sugestão; confirmar ou trocar grava a decisão e o comentário | (só para testar com vídeo real: 1.1) | DevTheusP (Antigravity) | feito (lint, typecheck, build, 8 testes Vitest e chamado 2 via :5173/:8000 ok) |
-| 2.2 | Qwen do Colab com este código: rodar o notebook, apontar `OLLAMA_URL`, mandar um relato com vídeo e conferir `origem: ia` no resumo e na sugestão. Medir o tempo | `ai/colab/`, `.env` local (não commitar) | Resumo e sugestão com `origem: ia` em menos de 20 s | 1.1 | DevTheusP (Claude Code) | em andamento |
+| 2.2 | Qwen do Colab com este código: rodar o notebook, apontar `OLLAMA_URL`, mandar um relato com vídeo e conferir `origem: ia` no resumo e na sugestão. Medir o tempo | `ai/colab/`, `.env` local (não commitar) | Resumo e sugestão com `origem: ia` em menos de 20 s | 1.1 | DevTheusP (Claude Code) | feito: urgente → manter, hospital → sucesso, "está bem" com histórico ruim → sucesso, todos `origem: ia` em ~4 s. Corrigido: tempo limite (agora `OLLAMA_TIMEOUT_MS`, 45 s), aquecimento dos 2 prompts e trava "pessoa bem nunca vira inconclusivo" |
 | 2.3 | Painel: concordância da IA (`GET /api/ia/concordancia`) num cartão no Estado do sistema ou na lista de chamados, e botão "Inativar" na pessoa vulnerável (`POST /vulneraveis/{id}/inativar`) | `dashboard/src/paginas/` | Número de concordância aparece; inativar tira a pessoa do mapa | | | |
 
 ### Etapa 3: ensaio ponta a ponta (antes das ~8h)

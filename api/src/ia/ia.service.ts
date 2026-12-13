@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { z } from 'zod';
 import {
+  contradizResumo,
   decidirPorRegra,
   mensagensDecisao,
   sugestaoSchema,
@@ -25,11 +26,17 @@ export class IaService implements OnApplicationBootstrap {
   /** Aquece o modelo ao subir (a 1ª resposta do Ollama é lenta). Não bloqueia a subida e nunca lança. */
   onApplicationBootstrap(): void {
     if (this.modo() !== 'ollama') return;
-    this.resumirComOllama('Aquecimento: tudo certo na casa.').then(
-      () => this.logger.log('Ollama aquecido'),
-      (erro: unknown) =>
-        this.logger.warn(`Aquecimento do Ollama falhou: ${String(erro)}`),
-    );
+    // Os dois prompts (resumo e decisão), para o Ollama guardar o cache de cada um
+    const texto = 'Aquecimento: tudo certo na casa.';
+    this.resumirComOllama(texto)
+      .then((resumo) =>
+        this.chamarOllama(mensagensDecisao(texto, resumo), sugestaoSchema),
+      )
+      .then(
+        () => this.logger.log('Ollama aquecido'),
+        (erro: unknown) =>
+          this.logger.warn(`Aquecimento do Ollama falhou: ${String(erro)}`),
+      );
   }
 
   modo(): 'ollama' | 'fallback' {
@@ -96,11 +103,8 @@ export class IaService implements OnApplicationBootstrap {
           mensagensDecisao(texto, resumo, correcoes, historico),
           sugestaoSchema,
         );
-        // Rede de segurança: com urgência, o chamado nunca é sugerido como concluído.
-        if (
-          resumo.urgencia_mencionada &&
-          sugestao.decisao !== 'manter_em_andamento'
-        )
+        // Rede de segurança: a sugestão não pode contradizer o resumo (ver contradizResumo).
+        if (contradizResumo(resumo, sugestao))
           return { sugestao: decidirPorRegra(resumo), origem: 'ia' };
         return { sugestao, origem: 'ia' };
       } catch (erro) {
@@ -124,7 +128,10 @@ export class IaService implements OnApplicationBootstrap {
     const resposta = await fetch(`${url}/api/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(20_000),
+      // Primeira chamada com o prompt inteiro é lenta (o Ollama ainda não tem o cache do prompt)
+      signal: AbortSignal.timeout(
+        Number(process.env.OLLAMA_TIMEOUT_MS) || 45_000,
+      ),
       body: JSON.stringify({
         model: process.env.OLLAMA_MODEL ?? 'qwen3:4b',
         stream: false,

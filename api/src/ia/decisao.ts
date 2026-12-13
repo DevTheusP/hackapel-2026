@@ -65,14 +65,28 @@ export function decidirPorRegra(resumo: Resumo): Sugestao {
   };
 }
 
+/**
+ * Rede de segurança depois do modelo: a sugestão não pode contradizer o resumo.
+ * Urgência nunca conclui; pessoa bem (ou removida), sem nada faltando, nunca é inconclusivo.
+ */
+export function contradizResumo(resumo: Resumo, sugestao: Sugestao): boolean {
+  if (resumo.urgencia_mencionada)
+    return sugestao.decisao !== 'manter_em_andamento';
+  const bem =
+    (resumo.situacao === 'ok' || resumo.situacao === 'removido') &&
+    resumo.necessidades.length === 0;
+  return bem && sugestao.decisao === 'concluido_inconclusivo';
+}
+
 export const PROMPT_DECISAO = `Você ajuda a Defesa Civil de Pelotas a decidir o que fazer com um chamado de checagem de uma pessoa vulnerável, depois da visita de um voluntário.
 Você recebe o relato do voluntário e o resumo já organizado. Responda só com o JSON pedido. Você só sugere: quem decide é a Defesa Civil.
 
 decisao:
 - concluido_sucesso: a pessoa está bem, foi levada para um lugar seguro (abrigo, hospital, casa de parente), ou o que faltava já foi resolvido na visita.
 - concluido_inconclusivo: não dá para confirmar a situação da pessoa (ninguém atendeu, endereço não existe, relato vago). A Defesa Civil vai pedir nova visita.
-Se houver histórico de visitas anteriores, use-o: uma visita nova pode confirmar o que a anterior não conseguiu.
 - manter_em_andamento: ainda falta algo que precisa de outra ação (remédio, remoção, atendimento de saúde, água, comida) ou há risco imediato.
+
+Histórico: se houver visitas anteriores, o relato atual vale mais. Uma visita nova pode confirmar o que a anterior não conseguiu; nunca repita o motivo de uma visita antiga.
 
 motivo: uma frase curta em português explicando a sugestão, sem inventar. Ela vira o comentário do chamado para o próximo voluntário.
 - Em concluido_inconclusivo, diga o que impediu a confirmação e o que alguém informou (vizinho, parente), se o relato disser.`;
