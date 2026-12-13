@@ -4,6 +4,7 @@
 | Pessoa | Ferramenta de IA | Está fazendo | Estado |
 |---|---|---|---|
 | filipe | Codex | Etapa 6 e materiais do pitch | Em andamento. Filipe aceitou 4.1, 4.2 e 5.2 e dispensou o Colab nesta rodada. Nome provisório mantido. Ensaio local com dados sintéticos e cliente do app em React Native Web. |
+| filipe | Codex | Etapa 6 local e pitch | ZIP instalado em pasta limpa, builds da API e painel e tipos do app passaram. Duas tomadas de 93 e 94 s com captura das telas, SQLite, Whisper e regras locais. PowerPoint com seis slides e roteiro estimado em 4min30s. A equipe ainda precisa ensaiar a fala, confirmar nome e acesso da banca. A 3.1 continua com DevTheusP. |
 | filipe | Codex | Envio de vídeo no Windows, escolha do chamado e documentos do ZIP | Em andamento. Verificar com dados sintéticos e pacote temporário. |
 | filipe | Codex | Ensaio no Windows e gerador do ZIP | Concluído. Teste do Node e envios pelo PowerShell e Git Bash após extrair o ZIP de teste. MP4 idêntico nas buscas escolhida e padrão, API local sem transcrição. Três documentos conferidos byte a byte com o commit 775e718. O ZIP definitivo depende de 6.2. |
 | filipe | Codex | Selo de visita sem resposta e chegada fora de ordem | Em andamento. Conferir a lista, o detalhe e a sugestão após sincronizar. |

@@ -7,7 +7,7 @@
 |---|---|---|
 | Nome da solução | | **Equipe decidir.** Os arquivos usam "Plataforma NUPDEC" |
 | 1. Objetivos | `obrigatorias/1-objetivos.txt` | Pronto para colar |
-| 2. Apresentação do pitch | | **Não está nesta pasta.** Dá para usar `opcionais/matriz-swot.png` como slide extra |
+| 2. Apresentação do pitch | `obrigatorias/2-pitch.pptx` | Seis slides com notas de fala e nome provisório. [Roteiro de até cinco minutos](../geral/docs/pitch/roteiro.md). |
 | 3. Links dos repositórios | `obrigatorias/3-links-repositorios.txt` | Pronto. **O repo é privado: a banca precisa de acesso** |
 | 4. Código-fonte | `obrigatorias/4-codigo-fonte.zip` | **Gerar de novo depois do code freeze** (o zip não vai para o git) |
 | 5. Wireframe | `obrigatorias/5-wireframe.pdf` | Pronto, com o fluxograma na página 2 |
@@ -32,7 +32,7 @@ Citar no pitch. Os três também vão dentro do zip, em `entrega/`.
 - `wireframe/NUPDEC-Pelotas.fig`: arquivo do wireframe no Figma
 
 ## Antes de enviar
-- [ ] Nome escolhido em `fonte/config.mjs` e arquivos gerados de novo
+- [ ] Confirmar o nome com a equipe. Se mudar, editar `fonte/config.mjs`, regenerar os materiais e atualizar o PowerPoint e os textos.
 - [x] Coluna "Situação" de `requisitos-funcionais.md` atualizada com o que ficou pronto (revisar novamente após o code freeze)
 - [x] Objetivos conferidos com o que a demo mostra (vídeo, busca ativa e sugestão da IA)
 - [ ] Zip gerado depois do último commit
