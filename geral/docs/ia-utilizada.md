@@ -33,4 +33,6 @@
 | filipe | Codex | Pull 7c70411 e conferência dos arquivos mobile para envio. |
 | filipe | Codex | Criação do script da tarefa 1.4 e teste do webhook na API local com dados sintéticos, incluindo a reutilização das buscas abertas e a recusa de uma fonte desativada. |
 | filipe | Codex | Correção do alerta de visita sem resposta de acordo com a decisão da equipe de 13/12. |
+| filipe | Codex | Criação e verificação do seed da 1.3 em SQLite em memória. Na sincronização, a tabela de status preservou a versão remota e recebeu apenas o registro local. |
+| filipe | Codex | Configuração da API do Android, roteiro de ensaio e simulação das chamadas HTTP com vídeo MP4 sintético em banco descartável. Sem gravação nativa. |
 | DevTheusP | Antigravity | Implementação da tarefa 2.1 no painel (`dashboard/src/paginas/ChamadoDetalhe.tsx`, `dashboard/src/api/tipos.ts`, `dashboard/src/App.test.tsx`): bloco `sugestao_ia`, botões "Concluir" e "Manter ativo" pré-preenchidos, histórico de comentários, transcrição e resumo dos relatos. |

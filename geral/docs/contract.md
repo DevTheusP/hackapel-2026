@@ -19,7 +19,7 @@ Frase do relato usada na avaliação da IA: `Cheguei na casa da Dona Maria, ela 
 - Campo desconhecido é `null`; lista vazia é `[]`.
 - Erro: `{"detail": "mensagem em português"}`. 401 sem login, 403 sem permissão, 404 não existe, 409 conflito, 413 grande demais, 422 entrada inválida.
 - Login: `Authorization: Bearer <token>`. Toda rota exige Defesa Civil (`admin`), menos as marcadas.
-- O painel chama `/api/...` (proxy do Vite). O app usa `EXPO_PUBLIC_API_URL`.
+- O painel chama `/api/...` (proxy do Vite). O app usa `EXPO_PUBLIC_API_URL`. Sem essa variável, o Android em desenvolvimento usa `http://10.0.2.2:8000` para acessar a API do computador pelo emulador. Nas demais plataformas o padrão é `http://localhost:8000`.
 - Nenhum dado pessoal real no seed, nos testes ou no git.
 
 ## Valores permitidos

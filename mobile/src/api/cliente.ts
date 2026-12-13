@@ -1,8 +1,8 @@
-/**
- * Endereço da API. No celular de verdade use o IP do notebook
- * (EXPO_PUBLIC_API_URL=http://192.168.x.x:8000); no emulador Android, 10.0.2.2.
- */
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
+import { Platform } from 'react-native';
+
+// No emulador Android, 10.0.2.2 aponta para o computador que roda a API.
+const hostLocal = __DEV__ && Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || `http://${hostLocal}:8000`;
 
 /** status 0 = não chegou ao servidor. */
 export class ErroDaApi extends Error {

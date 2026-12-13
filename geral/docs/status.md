@@ -50,6 +50,9 @@
 | filipe | Codex | 1.5 · Corrigir a confirmação de visita sem resposta | Em andamento |
 | filipe | Codex | 1.5 · Ninguém atendeu | Aviso corrigido. Conferidos texto e envio de `ninguem_atendeu` no código. Teste no emulador depende da 1.2. |
 | filipe | Codex | 1.3 · Dados sintéticos para a gravação no Laranjal | Em andamento |
+| filipe | Codex | 1.2 · Conexão do emulador e vídeo no detalhe do chamado | Em andamento |
+| filipe | Codex | 1.3 · Dados da gravação | Concluído. Conferidos os 12 endereços nas 4 zonas, os 4 acessos aprovados, o cadastro pendente e as 5 buscas em 300 m. O segundo disparo não duplicou as buscas. |
+| filipe | Codex | 1.2 · Emulador e vídeo | Parcial. URL do emulador conferida em 4 cenários. Via HTTP, testados login, Eu vou e envio de MP4 sintético de 2 s. O vídeo no detalhe é idêntico ao original. Sem SDK Android ou AVD neste PC, ficam pendentes câmera, fila nativa e avaliação da galeria. Tarefa livre para o ensaio. |
 | DevTheusP | Antigravity | Tarefa 2.1: sugestão da IA (`chamado.sugestao_ia`), botões "Concluir" e "Manter ativo" com motivo pré-preenchido, lista de `comentarios`, transcrição e resumo de cada relato em `dashboard/src/paginas/ChamadoDetalhe.tsx` (+ tipos e testes) | Concluído. `npm run lint`, `npm run typecheck`, `npm run build` e 8/8 testes Vitest OK; verificado chamado 2 via proxy `:5173` → API `:8000` (HTTP 200). Pendente: tarefa 2.3 (cartão de concordância e botão Inativar) e teste com Qwen (`origem: ia`) na 2.2. |
 
 ## Quadro
