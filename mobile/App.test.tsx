@@ -190,7 +190,7 @@ describe('App', () => {
     expect(screen.getByText('Sem sinal · 1 item guardado')).toBeOnTheScreen();
 
     // abre direto na câmera; dá para escrever em vez de gravar
-    await tocar('Cheguei: gravar relato');
+    await tocar('Cheguei: registrar a visita');
     expect(screen.getByRole('button', { name: 'Gravar' })).toBeOnTheScreen();
     await tocar('Escrever em vez de gravar');
     await escrever('O que você viu', 'Precisa de remédio hoje');

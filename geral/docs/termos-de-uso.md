@@ -33,7 +33,7 @@ Pedidos sobre os seus dados vão para o encarregado (ver item 9).
 |---|---|
 | Voluntário | nome, telefone, senha (guardada de forma que ninguém consegue ler), localização informada no cadastro, zona e data do aceite destes termos |
 | Pessoa vulnerável | nome, idade, endereço ou referência, localização, se mora sozinha, se é acamada, se tem mobilidade reduzida ou deficiência, observação e, se informado, nome e telefone de um apoio (vizinho, familiar ou conhecido). Não guardamos quem fez o cadastro |
-| Relato do voluntário | vídeo de até 1 minuto (imagem e voz), texto, localização, data e hora, e as necessidades e a urgência marcadas no texto por palavras-chave (sem IA) |
+| Registro da visita | vídeo de até 1 minuto (imagem e voz) ou texto, localização, data e hora, e as necessidades e a urgência marcadas no texto por palavras-chave (sem IA) |
 
 As informações sobre saúde e deficiência são **dados pessoais sensíveis** (LGPD, art. 5º, II) e recebem cuidado extra.
 

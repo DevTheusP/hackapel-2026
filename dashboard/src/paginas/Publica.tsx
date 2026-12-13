@@ -363,9 +363,9 @@ const PASSOS: [string, string][] = [
   ['Chega um chamado', 'Falta de luz, alagamento ou árvore caída, vindo de outro sistema da Prefeitura.'],
   ['Cruzamos com quem está fora do digital', 'O sistema acha quem mora na área e não usa celular, cadastrado por vizinhos e familiares.'],
   ['Primeiro, uma ligação', 'O voluntário recebe no app. Se a pessoa tem um apoio (familiar ou vizinho), ele liga antes; se ninguém atender, vai.'],
-  ['A visita', 'Na porta, grava um vídeo de até 1 minuto, mesmo sem sinal. O vídeo sobe quando a internet volta.'],
-  ['Quem foi decide', 'O voluntário diz se foi resolvido, se precisa da Defesa Civil ou se não deu para ver a pessoa.'],
-  ['Todos acompanham', 'A Defesa Civil assiste ao vídeo. Com os chamados finalizados, a IA escreve o resultado para a população, logo abaixo.'],
+  ['O registro da visita', 'Na casa, o voluntário registra o que aconteceu: um vídeo curto ou um texto, direto no app.'],
+  ['Quem foi decide', 'No mesmo registro, ele marca como ficou: resolvido, precisa da Defesa Civil ou inconclusivo (não deu para ver a pessoa).'],
+  ['Todos acompanham', 'A Defesa Civil vê o registro de cada visita. Com os chamados finalizados, a IA escreve o resultado para a população, logo abaixo.'],
 ]
 
 /** Página inicial: o farol, quem está fora do digital e o caminho do chamado até a porta. */

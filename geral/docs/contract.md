@@ -7,7 +7,7 @@ O que o produto faz, tela por tela: `geral/docs/features.md`. Este arquivo diz c
 ## Fluxo da demo
 1. **Chega um chamado** de outro sistema (webhook). Exemplo: "sem luz" num ponto do Laranjal. Para disparar na hora, use o `curl` da tela Integrações ou do `api/README.md`.
 2. **O sistema cruza o local com quem está fora do digital** (raio por categoria ou polígono, configuráveis) e cria um chamado de busca ativa por pessoa, direto no app e no painel. Quem foi visto há menos de `reatendimento_dias` não entra.
-3. **O voluntário** vê a busca ativa no app. Se a pessoa tem apoio (familiar ou vizinho), liga antes; se ninguém atender, vai. Marca "Eu vou", fica sem sinal, grava o vídeo (até 1 min) e escolhe o resultado: **resolvido**, **não resolvido** (encaminha à Defesa Civil) ou **inconclusivo**. Fica "Offline · 1 na fila".
+3. **O voluntário** vê a busca ativa no app. Se a pessoa tem apoio (familiar ou vizinho), liga antes; se ninguém atender, vai. Marca "Eu vou", fica sem sinal, faz o registro da visita (vídeo curto ou texto) e marca o resultado: **resolvido**, **não resolvido** (encaminha à Defesa Civil) ou **inconclusivo**. Fica "Offline · 1 na fila".
 4. **O sinal volta:** o vídeo sobe e a Defesa Civil assiste. O texto opcional do voluntário passa por uma regra de palavras-chave (sem IA), que marca necessidades e urgência.
 5. **A Defesa Civil** vê os encaminhados (não resolvidos), conclui ou devolve aos voluntários. A página pública soma, sem dado pessoal.
 

@@ -228,7 +228,7 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
         vou ? (
           <>
             <Botao icone="video" onPress={() => ir({ tela: 'relato', chamado: c })}>
-              Cheguei: gravar relato
+              Cheguei: registrar a visita
             </Botao>
             <View style={s.lado}>
               {p && !visitaNaFila && (

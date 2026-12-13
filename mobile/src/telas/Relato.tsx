@@ -265,7 +265,7 @@ function Camera({
 
   if (!camera?.granted || !microfone?.granted)
     return (
-      <Tela titulo="Gravar relato" aoVoltar={aoSair}>
+      <Tela titulo="Registrar a visita" aoVoltar={aoSair}>
         <Texto>
           Para gravar o relato, o app precisa da câmera, do microfone e da localização (para a
           Defesa Civil saber onde foi a visita).

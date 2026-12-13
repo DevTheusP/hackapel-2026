@@ -243,7 +243,7 @@ Feito por vizinho, familiar ou conhecido; o voluntário não cadastra. Entra `pe
 ### Relato (vídeo)
 | Funcionalidade | Dados |
 |---|---|
-| Gravar vídeo de até 1 min, com contagem regressiva; para sozinho em 60 s | `expo-camera`: `maxDuration: 60`, `videoQuality: '480p'` |
+| **Registro da visita: vídeo curto ou texto.** "Cheguei: registrar a visita" abre a câmera, com "Escrever em vez de gravar" ao lado. Vídeo de até 1 min, com contagem regressiva; para sozinho em 60 s | `expo-camera`: `maxDuration: 60`, `videoQuality: '480p'` |
 | Comprimir antes de salvar: alvo 480p, H.264 ~800 kbps, áudio AAC mono 64 kbps (≈ 6,5 MB/min). Se passar de 10 MB, comprime de novo | `react-native-compressor` (MIT) [confirmar licença; precisa de build de desenvolvimento, **não roda no Expo Go**; ver `mobile/AGENTS.md`] |
 | Rever o vídeo e regravar antes de salvar | arquivo local |
 | Texto opcional | `texto` |
@@ -255,7 +255,7 @@ Feito por vizinho, familiar ou conhecido; o voluntário não cadastra. Entra `pe
 | Campo | Rótulo | Placeholder / ajuda | Para que serve |
 |---|---|---|---|
 | `video` | Vídeo (até 1 min) | "Mostre a situação da casa e conte como a pessoa está, quem está com ela e o que está faltando agora. Mostre o rosto das pessoas só se ajudar no atendimento." | A Defesa Civil assiste. O vídeo não passa por IA |
-| `texto` | Observação (opcional, máx. 500 caracteres) | "Ex.: precisa de remédio hoje; árvore caída bloqueando a rua" | Complementa o vídeo, ou substitui quando não dá para falar |
+| `texto` | Texto (máx. 500 caracteres; sozinho já vale como registro) | "Ex.: precisa de remédio hoje; árvore caída bloqueando a rua" | Complementa o vídeo, ou substitui quando não dá para falar |
 
 ### Sincronização offline
 | Funcionalidade | Dados |
