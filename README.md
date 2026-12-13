@@ -10,29 +10,41 @@ Solução da equipe para o desafio **Pelotas Resiliente** do HACKAPEL 2026, em p
 
 Repositório **privado** da equipe. Licença MIT: o código precisa poder ser aberto, porque o edital exige software livre.
 
+## Apps (uma pasta por app, cada uma com `AGENTS.md`, `CLAUDE.md`, README e skills próprias)
+| Pasta | O que é | Stack | Porta |
+|---|---|---|---|
+| `api/` | API + IA (resumo do relato com Ollama e fallback) | NestJS, Postgres (Docker) ou SQLite offline, Vitest | :8000 |
+| `dashboard/` | Painel da Defesa Civil e página de transparência | React + Vite, Vitest | :5173 |
+| `mobile/` | App do voluntário (iOS e Android), offline | React Native + Expo, SQLite (`expo-sqlite`), Jest | Expo |
+
+Tudo em Node 24 LTS. Documentação, entregas e scripts ficam em `geral/`.
+
 ## Onde está cada coisa
 | Arquivo | O que tem |
 |---|---|
 | `AGENTS.md` | Regras para pessoas e IAs (git, licenças, dados, segredos). Ler primeiro |
-| `docs/projeto.md` | Entregas do edital: título, problema, objetivos, requisitos funcionais, métricas |
-| `docs/contract.md` | Stack, modelo de dados, rotas da API, formato da IA e fluxo da demo. Ler antes de codar |
-| `docs/mock/` | JSON exato de cada rota: mock do front, stub da API e referência do teste de fumaça |
-| `docs/challenge.md` | O desafio como foi apresentado na abertura |
-| `docs/status.md` | Quem está fazendo o quê e tarefas para pegar |
-| `docs/decisions.md` | Decisões, uma por linha |
-| `docs/analise-dados.md` | Números do kit de dados (cotas, MDT, alagamento de 2024) |
-| `docs/dados.md` | Como montar o `historic-data/` local (nunca vai para o git) |
-| `docs/pitch/criterios.md` | Como pontuar em cada critério e roteiro de 5 min |
-| `cronograma.md` | Prazos das entregas |
-| `docs/abertura/` | Material da abertura: PDF do desafio, transcrição do áudio, anotações das conversas |
-| `docs/historico/` | Ideias anteriores (só consulta) |
-| `docs/divisao.md` | **Comece aqui para codar:** 5 trilhas, marcos, padrão de qualidade e o prompt de cada IA |
-| `apps/` | `api` (FastAPI), `painel` (Defesa Civil + transparência) e `campo` (voluntário e cadastro de vulnerável, PWA offline) |
-| `ai/` | Transcrição e resumo do relato, e avaliação |
-| `scripts/` | Análise dos dados e seed |
+| `geral/docs/projeto.md` | Entregas do edital: título, problema, objetivos, requisitos funcionais, métricas |
+| `geral/docs/contract.md` | Stack, modelo de dados, rotas da API, formato da IA e fluxo da demo. Ler antes de codar |
+| `geral/docs/mock/` | JSON exato de cada rota: mock do front, stub da API e referência do teste de fumaça |
+| `geral/docs/challenge.md` | O desafio como foi apresentado na abertura |
+| `geral/docs/status.md` | Quem está fazendo o quê e tarefas para pegar |
+| `geral/docs/decisions.md` | Decisões, uma por linha |
+| `geral/docs/analise-dados.md` | Números do kit de dados (cotas, MDT, alagamento de 2024) |
+| `geral/docs/dados.md` | Como montar o `historic-data/` local (nunca vai para o git) |
+| `geral/docs/pitch/criterios.md` | Como pontuar em cada critério e roteiro de 5 min |
+| `geral/cronograma.md` | Prazos das entregas |
+| `geral/docs/abertura/` | Material da abertura: PDF do desafio, transcrição do áudio, anotações das conversas |
+| `geral/docs/historico/` | Ideias anteriores (só consulta) |
+| `geral/docs/divisao.md` | **Comece aqui para codar:** 5 trilhas, marcos, padrão de qualidade e o prompt de cada IA |
+| `geral/scripts/` | Análise dos dados e seed |
 
 ## Como rodar
-Ver "Como subir tudo localmente" em `docs/contract.md`. Sem `DADOS_DIR` no `.env`, roda com dados sintéticos.
+```bash
+cd api && npm install && npm run start:offline     # API em :8000 (SQLite, sem Docker)
+cd dashboard && npm install && npm run dev         # painel em :5173
+cd mobile && npm install && npx expo start         # app no Expo Go ou simulador
+```
+Postgres: `cd api && cp .env.example .env && npm run db:up && npm run start:dev`. Testes: `npm test` em cada pasta e `npm run test:e2e` na API.
 
 ## Skills
-Claude Code e Codex compartilham as skills em `.claude/skills/`. Veja o [guia de uso e configuração do Codex](docs/skills-how-touse.md).
+Skills gerais em `.claude/skills/`; as de cada app em `<app>/.claude/skills/`. Veja o [guia de uso e configuração do Codex](geral/docs/skills-how-touse.md).

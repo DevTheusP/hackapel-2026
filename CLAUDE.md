@@ -6,7 +6,7 @@ nao cria nenhum artefato
 nunca usa meu email em NADA
 
 ## Critérios e requisitos do Hackapel (ler antes de qualquer tarefa)
-Tema: **Pelotas Resiliente: tecnologia para prevenir ou mitigar os efeitos dos eventos climáticos.** Desafio do telão: a Defesa Civil saber antes quem será atingido, avisar a tempo e manter os serviços essenciais funcionando (prevenir, alertar, responder, recuperar). Cronograma: `cronograma.md`.
+Tema: **Pelotas Resiliente: tecnologia para prevenir ou mitigar os efeitos dos eventos climáticos.** Desafio do telão: a Defesa Civil saber antes quem será atingido, avisar a tempo e manter os serviços essenciais funcionando (prevenir, alertar, responder, recuperar). Cronograma: `geral/cronograma.md`.
 
 ### 3 requisitos obrigatórios (sem eles a solução não vale)
 1. **Software livre:** código aberto, uso, distribuição e modificação livres. Roda por completo sem comprar biblioteca ou componente proprietário.
@@ -23,10 +23,10 @@ Tema: **Pelotas Resiliente: tecnologia para prevenir ou mitigar os efeitos dos e
 | Wireframe de baixa fidelidade | Arquivo | |
 | UX/Design dos protótipos | Arquivo | |
 
-Também: campo "Nome da solução" na plataforma (título vale 4). Requisitos funcionais e uso de IA no desenvolvimento não têm campo próprio: vão no `README.md`, em `docs/projeto.md` e no deck.
+Também: campo "Nome da solução" na plataforma (título vale 4). Requisitos funcionais e uso de IA no desenvolvimento não têm campo próprio: vão no `README.md`, em `geral/docs/projeto.md` e no deck.
 
 ### Ficha da banca (100 pontos)
-Resolve o problema 20 · Inovação 20 · Protótipo testável 15 · Escala e comercialização 15 · Pitch no tempo (necessidade, solução, inovação) 15 · Modelo de negócio 10 · Título 4 · Integrante mulher presente 1. Desempate: relevância do problema, usabilidade, completude funcional, redes sociais. Como pontuar em cada um: `docs/pitch/criterios.md`.
+Resolve o problema 20 · Inovação 20 · Protótipo testável 15 · Escala e comercialização 15 · Pitch no tempo (necessidade, solução, inovação) 15 · Modelo de negócio 10 · Título 4 · Integrante mulher presente 1. Desempate: relevância do problema, usabilidade, completude funcional, redes sociais. Como pontuar em cada um: `geral/docs/pitch/criterios.md`.
 
 ### Para não fazer bobagem
 - Código vale 15 de 100. Antes de qualquer coisa nova, garantir o fluxo da demo funcionando de ponta a ponta.
@@ -36,4 +36,4 @@ Resolve o problema 20 · Inovação 20 · Protótipo testável 15 · Escala e co
 - Licença, dados, segredos e git: seguir o `AGENTS.md`.
 
 ## Skills da equipe
-@./docs/skills-how-touse.md
+@./geral/docs/skills-how-touse.md
