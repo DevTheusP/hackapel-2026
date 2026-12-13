@@ -126,10 +126,10 @@ function Participar() {
           <h1>Seja voluntário em Pelotas.</h1>
           <p>Um Núcleo Comunitário de Proteção e Defesa Civil (NUPDEC) reúne moradores que ajudam a cuidar do bairro antes e depois das chuvas.</p>
           {LINK_APP ? (
-            <a className="botao" href={LINK_APP} rel="noreferrer" target="_blank">Baixar o app</a>
+            <a className="botao" href={LINK_APP} rel="noreferrer" target="_blank"><b>Baixar o app</b></a>
           ) : (
             <span className="botao desligado" aria-disabled="true">
-              Baixar o app <small>em breve nas lojas</small>
+              <b>Baixar o app</b>
             </span>
           )}
         </div>

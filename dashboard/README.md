@@ -15,4 +15,4 @@ Testes: `npm test`. Lint: `npm run lint`.
 
 ## Link do app na página Participar
 
-O botão "Baixar o app" usa `VITE_LINK_APP` (endereço na loja). Enquanto o app não está publicado, deixe vazio: o botão mostra "em breve nas lojas".
+O botão "Baixar o app" usa `VITE_LINK_APP` (endereço na loja). Enquanto o app não está publicado, deixe vazio: o botão aparece, mas não leva a lugar nenhum.
