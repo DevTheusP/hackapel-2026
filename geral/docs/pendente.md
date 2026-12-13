@@ -1,0 +1,66 @@
+# Pendente até dom 13/12 às 11h (code freeze)
+
+Quadro único do que falta. Ninguém distribui tarefa: cada pessoa pega uma linha livre e a IA dela faz o anúncio.
+Escopo congelado: só entra aqui o que já está em `geral/docs/features.md` ou o que a demo precisa para funcionar. Depois das 11h, só bug.
+
+## Como pegar uma tarefa (vale para pessoa e IA)
+1. `git pull --rebase` e escolha uma linha com **Quem** vazio, começando pela prioridade A.
+2. Preencha **Quem** (seu nome + IA) e **Estado** = `em andamento`. Mexa só na sua linha.
+3. Commit só deste arquivo, `docs: pego <ID>`, e `git push` **antes de começar**. Se o push conflitar, alguém pegou primeiro: `git pull --rebase`, veja de novo e escolha outra.
+4. Trabalhe só nas pastas da tarefa. Precisou mexer em outra? Avise no grupo.
+5. Ao terminar: **Estado** = `feito` + como verificou (ex.: "teste X passou", "rodei o roteiro até o passo 5"). Bug que achar e não for seu vai para a tabela **Bugs**.
+6. Linha do resultado também em `geral/docs/status.md` (regra do `AGENTS.md`).
+
+## Como a demo roda (decidido 13/12 ~01:50)
+- API: `cd api && npm run start:offline` (SQLite + vídeo em disco, seed da demo). Sem Postgres e sem SeaweedFS na gravação.
+- Painel: `cd dashboard && npm run dev` (:5173).
+- App: emulador Android local (`npx expo start` → `a`). No emulador, a API fica em `http://10.0.2.2:8000`.
+- Qwen: `qwen3:8b` no Colab (`ai/colab/ollama-colab.ipynb`), ligado só na hora de gravar, via `OLLAMA_URL`. Se o Colab cair, o fallback segura.
+- Whisper: local na API (`TRANSCRICAO=whisper`). O ffmpeg tira o áudio do vídeo e só o áudio vai para o Whisper.
+
+## Roteiro da demo (é o teste de aceitação)
+Cada tarefa A existe para um destes passos funcionar.
+1. Defesa Civil entra no painel (login).
+2. Chega um chamado por integração (webhook `POST /api/integracoes/chamados`), por exemplo queda de luz num bairro.
+3. A busca ativa cria um chamado individual para cada pessoa vulnerável no raio, e eles aparecem no painel e no mapa.
+4. Voluntário entra no app (emulador), baixa os chamados e toca em "Eu vou".
+5. Chega na casa e grava o relato em vídeo (offline: entra na fila e sobe quando volta a rede).
+6. A API transcreve (Whisper), resume (Qwen) e sugere a decisão (concluir com sucesso, inconclusivo ou manter).
+7. Defesa Civil vê a transcrição, o resumo e a sugestão no detalhe do chamado e confirma ou troca, com comentário.
+8. A página pública (`/`) mostra os chamados por categoria e zona, sem dado pessoal.
+
+## Tarefas
+
+### A: sem isto a demo quebra
+| ID | Tarefa | Pastas | Pronto quando | Quem | Estado |
+|---|---|---|---|---|---|
+| A1 | Rodar o roteiro inteiro com as 3 apps juntas e anotar cada falha na tabela Bugs (não precisa corrigir tudo sozinho) | só leitura; bugs na tabela | Roteiro percorrido do 1 ao 8 e cada passo marcado como ok ou com bug | | |
+| A2 | Whisper local: instalar `@huggingface/transformers`, baixar o `whisper-small` para `models/whisper`, transcrever um vídeo de teste pela API; corrigir o typecheck que falha sem o pacote | `api/src/ia/`, `api/package.json` | `GET /api/saude` mostra `transcricao: whisper` e um vídeo com fala vira texto no relato | DevTheusP (Claude Code) | em andamento |
+| A3 | App no emulador Android: conectar na API (`10.0.2.2:8000`), login do voluntário do seed, baixar chamados, gravar vídeo com a câmera virtual do emulador e ver o upload chegar. Se a câmera virtual não servir para a demo, adicionar "escolher vídeo da galeria" no relato | `mobile/` | Um vídeo gravado no emulador aparece no detalhe do chamado no painel | | |
+| A4 | Painel, detalhe do chamado: mostrar a sugestão da IA (`chamado.sugestao_ia`: decisão + motivo + origem), botões "Concluir" e "Manter ativo" com o motivo da IA já no comentário, lista de `comentarios`, transcrição e resumo de cada relato. API pronta: `POST /chamados/{id}/concluir`, `POST /chamados/{id}/manter-ativo` (ver `geral/docs/contract.md`) | `dashboard/src/paginas/ChamadoDetalhe.tsx` | Relato processado mostra a sugestão; confirmar ou trocar grava a decisão e o comentário | | |
+| A5 | Disparo do webhook para a gravação: botão "Simular chamado" na tela Integrações **ou** script `geral/scripts/demo-webhook.sh` com curl (conferir antes se já existe) | `dashboard/src/paginas/Integracoes.tsx` ou `geral/scripts/` | Um clique ou comando cria o chamado de integração e os chamados de busca ativa | | |
+| A6 | Qwen do Colab com este código: rodar o notebook, apontar `OLLAMA_URL`, mandar um relato com vídeo e conferir `origem: ia` no resumo e na sugestão. Medir o tempo | `ai/colab/`, `.env` local (não commitar) | Resumo e sugestão com `origem: ia` em menos de 20 s | | |
+| A7 | App: texto do "Ninguém atendeu" está errado (diz que a pessoa sai do mapa). Regra nova: vira sugestão de inconclusivo e nova visita, e a pessoa continua no mapa | `mobile/src/telas/Chamados.tsx` | Texto do alerta bate com a regra de 13/12 ~00:35 em `decisions.md` | | |
+
+### B: melhora a demo e a nota
+| ID | Tarefa | Pastas | Pronto quando | Quem | Estado |
+|---|---|---|---|---|---|
+| B1 | Visual do painel igual ao Figma "NUPDEC Pelotas" (cores, tipografia, espaçamento, ordem das telas). Só o visual das telas que já existem; cadastro direto pelo painel não entra | `dashboard/src/estilo.css`, `dashboard/src/comum/` | Print do painel ao lado do Figma, parecidos | | |
+| B2 | Visual do app igual ao Figma "NUPDEC Mobile" (mesma regra do B1) | `mobile/src/ui.tsx`, `mobile/src/telas/` | Print do emulador ao lado do Figma | | |
+| B3 | Página pública: escolher 1 dos 3 conceitos do Figma (decidir no grupo) e aplicar | `dashboard/src/paginas/Publica.tsx` | Página no conceito escolhido, só com dados agregados | | |
+| B4 | Painel: concordância da IA (`GET /api/ia/concordancia`) num cartão no Estado do sistema ou na lista de chamados, e botão "Inativar" na pessoa vulnerável (`POST /vulneraveis/{id}/inativar`) | `dashboard/src/paginas/` | Número de concordância aparece; inativar tira a pessoa do mapa | | |
+| B5 | Seed bonito para gravar: nomes, bairros reais de Pelotas, pessoas vulneráveis perto do ponto do chamado simulado, 1 voluntário aprovado e 1 pendente | `api/src/seed/` | Roteiro mostra pelo menos 3 pessoas na busca ativa | | |
+| B6 | Docs desatualizados: `geral/docs/projeto.md` e `entregas/obrigatorias/` (RFs, uso de IA) ainda falam em foto, áudio e ocorrências por zona. Trocar por vídeo, busca ativa e sugestão da IA, e marcar a situação de cada RF | `geral/docs/projeto.md`, `entregas/` | Nenhuma menção a foto ou áudio separado; RFs batem com o código | | |
+
+### C: só se sobrar tempo
+| ID | Tarefa | Pastas | Pronto quando | Quem | Estado |
+|---|---|---|---|---|---|
+| C1 | Alertas do INMET no painel (já marcado como opcional no `features.md`) | `dashboard/src/paginas/Alertas.tsx` | Aviso ativo aparece, ou "indisponível" se o INMET cair | | |
+| C2 | Rodar com Postgres + SeaweedFS (instalação oficial, fora da demo) | `api/` | `npm run db:up && npm run start:dev` sobe e o roteiro passa | | |
+
+### Depois do code freeze (11h, não é código)
+Gravar o vídeo da demo seguindo o roteiro (vídeo de reserva) · gerar o zip com `git archive` · deck · nome da solução · acesso da banca ao repo (talvez repo novo, a decidir).
+
+## Bugs
+| Passo do roteiro | O que acontece | Pasta provável | Quem corrige | Estado |
+|---|---|---|---|---|
