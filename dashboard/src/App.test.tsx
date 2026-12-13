@@ -176,6 +176,120 @@ describe('Painel', () => {
     expect(screen.queryByRole('button', { name: 'Concluir' })).not.toBeInTheDocument()
   })
 
+  it('mostra sugestao_ia, preenche o motivo no comentário, mantém ativo e exibe comentários e transcrição', async () => {
+    localStorage.setItem('nupdec.token', 't1')
+    let mantido = false
+    const comSugestao = {
+      ...detalhe,
+      status: 'em_andamento',
+      sugestao_ia: {
+        decisao: 'manter_em_andamento',
+        motivo: 'Ainda falta entregar o remédio da pressão.',
+        origem: 'ia',
+        relato_id: 'r1',
+        criado_em: '2026-12-13T12:05:00.000Z',
+      },
+      comentarios: [
+        {
+          id: 1,
+          autor: 'sistema',
+          texto: 'Ninguém atendeu na visita anterior.',
+          criado_em: '2026-12-13T11:30:00.000Z',
+        },
+      ],
+    }
+    simularApi({
+      'GET /chamados/7': () => ({
+        corpo: mantido
+          ? {
+              ...comSugestao,
+              sugestao_ia: null,
+              comentarios: [
+                {
+                  id: 2,
+                  autor: 'defesa_civil',
+                  texto: 'Ainda falta entregar o remédio da pressão. UBS avisada.',
+                  criado_em: '2026-12-13T12:10:00.000Z',
+                },
+                ...comSugestao.comentarios,
+              ],
+            }
+          : comSugestao,
+      }),
+      'POST /chamados/7/manter-ativo': () => {
+        mantido = true
+        return { corpo: {} }
+      },
+    })
+    abrir('/admin/chamados/7')
+    const bloco = await screen.findByRole('region', { name: 'Sugestão da IA' })
+    expect(within(bloco).getByText('Manter em andamento')).toBeInTheDocument()
+    expect(within(bloco).getByText('Origem: IA')).toBeInTheDocument()
+    expect(screen.getByText('Ela está sem o remédio')).toBeInTheDocument()
+    expect(screen.getByText('Sem o remédio da pressão.')).toBeInTheDocument()
+    expect(screen.getByText('Ninguém atendeu na visita anterior.')).toBeInTheDocument()
+
+    const campo = within(bloco).getByLabelText(/Comentário para a decisão/)
+    expect(campo).toHaveValue('Ainda falta entregar o remédio da pressão.')
+    fireEvent.change(campo, {
+      target: { value: 'Ainda falta entregar o remédio da pressão. UBS avisada.' },
+    })
+    fireEvent.click(within(bloco).getByRole('button', { name: 'Manter ativo' }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Sugestão da IA' })).not.toBeInTheDocument(),
+    )
+    expect(pedidos.find((p) => p.rota === '/chamados/7/manter-ativo')?.corpo).toEqual({
+      comentario: 'Ainda falta entregar o remédio da pressão. UBS avisada.',
+    })
+    expect(
+      screen.getByText('Ainda falta entregar o remédio da pressão. UBS avisada.'),
+    ).toBeInTheDocument()
+  })
+
+  it('ao clicar em Concluir com sugestao_ia, abre o modal com decisão e motivo já preenchidos', async () => {
+    localStorage.setItem('nupdec.token', 't1')
+    let concluido = false
+    const comSugestao = {
+      ...detalhe,
+      status: 'em_andamento',
+      sugestao_ia: {
+        decisao: 'concluido_inconclusivo',
+        motivo: 'O relato não permite confirmar a situação da pessoa.',
+        origem: 'fallback',
+        relato_id: 'r1',
+        criado_em: '2026-12-13T12:05:00.000Z',
+      },
+      comentarios: [],
+    }
+    simularApi({
+      'GET /chamados/7': () => ({
+        corpo: concluido ? { ...comSugestao, status: 'concluido_inconclusivo', sugestao_ia: null } : comSugestao,
+      }),
+      'POST /chamados/7/concluir': () => {
+        concluido = true
+        return { corpo: {} }
+      },
+    })
+    abrir('/admin/chamados/7')
+    const bloco = await screen.findByRole('region', { name: 'Sugestão da IA' })
+    expect(within(bloco).getByText('Inconclusivo · nova visita')).toBeInTheDocument()
+    expect(within(bloco).getByText('Origem: fallback')).toBeInTheDocument()
+
+    fireEvent.click(within(bloco).getByRole('button', { name: 'Concluir' }))
+    const modal = within(screen.getByRole('dialog'))
+    expect(modal.getByLabelText(/Inconclusivo/)).toBeChecked()
+    expect(modal.getByLabelText('Encaminhamento e observação')).toHaveValue(
+      'O relato não permite confirmar a situação da pessoa.',
+    )
+    fireEvent.click(modal.getByRole('button', { name: 'Concluir chamado' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(pedidos.find((p) => p.rota === '/chamados/7/concluir')?.corpo).toEqual({
+      status: 'concluido_inconclusivo',
+      conclusao_observacao: 'O relato não permite confirmar a situação da pessoa.',
+    })
+  })
+
   it('o token da integração aparece uma vez, ao cadastrar', async () => {
     localStorage.setItem('nupdec.token', 't1')
     simularApi({

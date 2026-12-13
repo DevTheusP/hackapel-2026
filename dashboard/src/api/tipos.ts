@@ -6,6 +6,23 @@ export type StatusChamado =
   | 'em_andamento'
   | 'concluido_sucesso'
   | 'concluido_inconclusivo'
+export type DecisaoSugerida =
+  | 'concluido_sucesso'
+  | 'concluido_inconclusivo'
+  | 'manter_em_andamento'
+export type SugestaoIa = {
+  decisao: DecisaoSugerida
+  motivo: string
+  origem: 'ia' | 'fallback'
+  relato_id: string | null
+  criado_em: string
+}
+export type Comentario = {
+  id: number
+  autor: 'defesa_civil' | 'sistema'
+  texto: string
+  criado_em: string
+}
 export type StatusVoluntario = 'pendente' | 'aprovado' | 'rejeitado' | 'inativo'
 export type Area = { type: 'Polygon' | 'MultiPolygon'; coordinates: unknown[] }
 
@@ -48,6 +65,7 @@ export type Chamado = Progresso & {
   sem_atendimento: boolean
   conclusao_observacao: string | null
   concluido_em: string | null
+  sugestao_ia?: SugestaoIa | null
   criado_em: string
 }
 
@@ -67,6 +85,8 @@ export type Relato = {
     resumo: string
   } | null
   origem_resumo: 'ia' | 'fallback' | null
+  sugestao?: { decisao: DecisaoSugerida; motivo: string } | null
+  origem_sugestao?: 'ia' | 'fallback' | null
   status: 'pendente' | 'processado'
   criado_em: string
   sincronizado_em: string
@@ -92,6 +112,7 @@ export type ChamadoDetalhe = Chamado & {
   chamados_origem: { id: number; titulo: string }[]
   interessados: { id: number; nome: string }[]
   vulneraveis: PessoaAchada[]
+  comentarios?: Comentario[]
   relatos: Relato[]
 }
 

@@ -1,7 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { api } from '../api/cliente.ts'
-import type { ChamadoDetalhe as Detalhe, Relato } from '../api/tipos.ts'
+import type {
+  ChamadoDetalhe as Detalhe,
+  Comentario,
+  DecisaoSugerida,
+  Relato,
+  SugestaoIa,
+} from '../api/tipos.ts'
 import BuscaPessoa from '../comum/BuscaPessoa.tsx'
 import Mapa, { type Poligono, type Ponto } from '../comum/Mapa.tsx'
 import {
@@ -27,6 +33,23 @@ const COR_STATUS = {
   concluido_inconclusivo: '#667482',
 }
 
+const DECISAO: Record<DecisaoSugerida, string> = {
+  concluido_sucesso: 'Concluir com sucesso',
+  concluido_inconclusivo: 'Inconclusivo · nova visita',
+  manter_em_andamento: 'Manter em andamento',
+}
+
+const COR_DECISAO: Record<DecisaoSugerida, string> = {
+  concluido_sucesso: 'verde',
+  concluido_inconclusivo: 'amarelo',
+  manter_em_andamento: 'azul',
+}
+
+const AUTOR_COMENTARIO: Record<Comentario['autor'], string> = {
+  defesa_civil: 'Defesa Civil',
+  sistema: 'Sistema',
+}
+
 export default function ChamadoDetalhe() {
   const { id } = useParams()
   const { dados: c, erro, recarregar } = useDados<Detalhe>(`/chamados/${id}`, 5000)
@@ -46,8 +69,14 @@ function Conteudo({
   const navegar = useNavigate()
   const { state } = useLocation() as { state: { semLocal?: boolean } | null }
   const acao = useAcao()
-  const [concluindo, setConcluindo] = useState(false)
+  const [concluindo, setConcluindo] = useState<{
+    status: 'concluido_sucesso' | 'concluido_inconclusivo'
+    observacao: string
+  } | null>(null)
+  const [mantendoAtivo, setMantendoAtivo] = useState(false)
   const aberto = estaAberto(c.status)
+  const sugestao = c.sugestao_ia ?? null
+  const comentarios = c.comentarios ?? []
   const agir = (rota: string, metodo: 'POST' | 'PATCH', corpo?: unknown) =>
     acao.executar(async () => {
       await api(`/chamados/${c.id}${rota}`, metodo, corpo)
@@ -92,15 +121,40 @@ function Conteudo({
       <Topo titulo={c.titulo}>
         <SeloStatus status={c.status} />
         {c.sem_atendimento && <span className="selo amarelo">Ninguém atendeu</span>}
-        {aberto && (
-          <button className="bt" onClick={() => setConcluindo(true)}>
-            Concluir
-          </button>
+        {aberto && !sugestao && (
+          <>
+            <button
+              className="bt"
+              onClick={() => setConcluindo({ status: 'concluido_sucesso', observacao: '' })}
+            >
+              Concluir
+            </button>
+            <button className="bt sec2" onClick={() => setMantendoAtivo(true)}>
+              Manter ativo
+            </button>
+          </>
         )}
       </Topo>
       <Erro>{acao.erro ?? erro}</Erro>
       {state?.semLocal && (
         <Erro>Não achamos esse local no mapa. O chamado foi criado sem busca ativa.</Erro>
+      )}
+      {aberto && sugestao && (
+        <BlocoSugestao
+          key={`${sugestao.criado_em}-${sugestao.relato_id ?? ''}`}
+          s={sugestao}
+          enviando={acao.enviando}
+          aoConcluir={(comentario) =>
+            setConcluindo({
+              status:
+                sugestao.decisao === 'concluido_inconclusivo'
+                  ? 'concluido_inconclusivo'
+                  : 'concluido_sucesso',
+              observacao: comentario,
+            })
+          }
+          aoManterAtivo={(comentario) => void agir('/manter-ativo', 'POST', { comentario })}
+        />
       )}
       {c.busca_ativa_aguardando_aprovacao > 0 && (
         <div className="destaque">
@@ -180,6 +234,7 @@ function Conteudo({
               refazer={(raio_m) => void agir('/busca-ativa', 'POST', { raio_m })}
             />
           )}
+          <Comentarios comentarios={comentarios} />
         </div>
         <div>
           {temMapa && (
@@ -194,8 +249,112 @@ function Conteudo({
           </section>
         </div>
       </div>
-      {concluindo && <Concluir id={c.id} fechar={() => setConcluindo(false)} recarregar={recarregar} />}
+      {concluindo && (
+        <Concluir
+          id={c.id}
+          statusInicial={concluindo.status}
+          observacaoInicial={concluindo.observacao}
+          fechar={() => setConcluindo(null)}
+          recarregar={recarregar}
+        />
+      )}
+      {mantendoAtivo && (
+        <ManterAtivoModal
+          id={c.id}
+          fechar={() => setMantendoAtivo(false)}
+          recarregar={recarregar}
+        />
+      )}
     </>
+  )
+}
+
+function BlocoSugestao({
+  s,
+  enviando,
+  aoConcluir,
+  aoManterAtivo,
+}: {
+  s: SugestaoIa
+  enviando: boolean
+  aoConcluir: (comentario: string) => void
+  aoManterAtivo: (comentario: string) => void
+}) {
+  const [comentario, setComentario] = useState(s.motivo)
+  const concluirDestaque = s.decisao === 'concluido_sucesso'
+  return (
+    <section className="ia" aria-label="Sugestão da IA">
+      <div className="lin entre">
+        <div className="lin">
+          <strong>
+            {s.origem === 'ia' ? 'A IA sugere uma decisão' : 'Sugestão automática por regra'}
+          </strong>
+          <span className={`selo ${COR_DECISAO[s.decisao]}`}>{DECISAO[s.decisao]}</span>
+          <span className="selo">{s.origem === 'ia' ? 'Origem: IA' : 'Origem: fallback'}</span>
+        </div>
+        <span className="sec">{data(s.criado_em)}</span>
+      </div>
+      <p className="quebra">{s.motivo}</p>
+      <form
+        className="formulario"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!comentario.trim()) return
+          aoManterAtivo(comentario)
+        }}
+      >
+        <Campo
+          rotulo="Comentário para a decisão"
+          ajuda="Preenchido com o motivo sugerido. Você pode editar antes de confirmar."
+        >
+          <textarea
+            rows={2}
+            maxLength={2000}
+            required
+            value={comentario}
+            onChange={(e) => setComentario(e.target.value)}
+          />
+        </Campo>
+        <div className="lin">
+          <button
+            type="button"
+            className={concluirDestaque ? 'bt' : 'bt sec2'}
+            disabled={enviando}
+            onClick={() => aoConcluir(comentario)}
+          >
+            Concluir
+          </button>
+          <button
+            type="submit"
+            className={concluirDestaque ? 'bt sec2' : 'bt'}
+            disabled={enviando || !comentario.trim()}
+          >
+            Manter ativo
+          </button>
+        </div>
+      </form>
+      <p className="sec">Quem decide é a Defesa Civil. Confirmar ou trocar também melhora a IA.</p>
+    </section>
+  )
+}
+
+function Comentarios({ comentarios }: { comentarios: Comentario[] }) {
+  return (
+    <section>
+      <h2>Comentários</h2>
+      {comentarios.map((cm) => (
+        <article key={cm.id} className="bloco">
+          <div className="lin entre">
+            <span className={`selo ${cm.autor === 'defesa_civil' ? 'azul' : ''}`}>
+              {AUTOR_COMENTARIO[cm.autor]}
+            </span>
+            <span className="sec">{data(cm.criado_em)}</span>
+          </div>
+          <p className="quebra">{cm.texto}</p>
+        </article>
+      ))}
+      {!comentarios.length && <p className="sec">Nenhum comentário ainda.</p>}
+    </section>
   )
 }
 
@@ -336,25 +495,37 @@ function CartaoRelato({ r }: { r: Relato }) {
           {s && (
             <div className="ia">
               <strong>{r.origem_resumo === 'ia' ? 'A IA sugere' : 'Sugestão por palavras-chave'}</strong>
-              <p className="lin">
-                {s.situacao && <span className="selo azul">{SITUACAO[s.situacao]}</span>}
-                {s.urgencia_mencionada && <span className="selo laranja">Urgência mencionada</span>}
-                {s.necessidades.map((n) => (
-                  <span key={n} className="selo">
-                    {NECESSIDADE[n] ?? n}
-                  </span>
-                ))}
-              </p>
-              <p>{s.resumo}</p>
+              {(s.situacao || s.urgencia_mencionada || s.necessidades.length > 0) && (
+                <p className="lin">
+                  {s.situacao && <span className="selo azul">{SITUACAO[s.situacao]}</span>}
+                  {s.urgencia_mencionada && <span className="selo laranja">Urgência mencionada</span>}
+                  {s.necessidades.map((n) => (
+                    <span key={n} className="selo">
+                      {NECESSIDADE[n] ?? n}
+                    </span>
+                  ))}
+                </p>
+              )}
+              <p className="quebra">{s.resumo}</p>
               {s.pessoas_no_local !== null && (
                 <p className="sec">Pessoas no local: {s.pessoas_no_local}</p>
+              )}
+              {r.sugestao && (
+                <p className="sec">
+                  Decisão sugerida neste relato (
+                  {r.origem_sugestao === 'ia' ? 'IA' : 'fallback'}): {DECISAO[r.sugestao.decisao]}{' '}
+                  — {r.sugestao.motivo}
+                </p>
               )}
               <p className="sec">Confira no vídeo. Quem decide é a Defesa Civil.</p>
             </div>
           )}
           {r.transcricao && (
-            <details>
-              <summary>Transcrição da fala</summary>
+            <details open>
+              <summary>
+                Transcrição da fala
+                {r.origem_transcricao === 'whisper' ? ' (Whisper)' : ''}
+              </summary>
               <p className="quebra">{r.transcricao}</p>
             </details>
           )}
@@ -369,15 +540,19 @@ function CartaoRelato({ r }: { r: Relato }) {
 
 function Concluir({
   id,
+  statusInicial = 'concluido_sucesso',
+  observacaoInicial = '',
   fechar,
   recarregar,
 }: {
   id: number
+  statusInicial?: 'concluido_sucesso' | 'concluido_inconclusivo'
+  observacaoInicial?: string
   fechar: () => void
   recarregar: () => Promise<void>
 }) {
-  const [status, setStatus] = useState('concluido_sucesso')
-  const [observacao, setObservacao] = useState('')
+  const [status, setStatus] = useState<'concluido_sucesso' | 'concluido_inconclusivo'>(statusInicial)
+  const [observacao, setObservacao] = useState(observacaoInicial)
   const { enviando, erro, executar } = useAcao()
   return (
     <Modal titulo="Concluir chamado" aoFechar={fechar}>
@@ -428,6 +603,52 @@ function Concluir({
         <div className="lin">
           <button className="bt" disabled={enviando}>
             Concluir chamado
+          </button>
+          <button type="button" className="bt sec2" onClick={fechar}>
+            Voltar
+          </button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+function ManterAtivoModal({
+  id,
+  fechar,
+  recarregar,
+}: {
+  id: number
+  fechar: () => void
+  recarregar: () => Promise<void>
+}) {
+  const [comentario, setComentario] = useState('')
+  const { enviando, erro, executar } = useAcao()
+  return (
+    <Modal titulo="Manter chamado ativo" aoFechar={fechar}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          void executar(async () => {
+            await api(`/chamados/${id}/manter-ativo`, 'POST', { comentario })
+            await recarregar()
+          }).then((ok) => ok && fechar())
+        }}
+      >
+        <Campo rotulo="Comentário para a próxima visita">
+          <textarea
+            rows={3}
+            maxLength={2000}
+            required
+            placeholder="Ex.: ninguém atendeu; precisa de nova visita com remédio"
+            value={comentario}
+            onChange={(e) => setComentario(e.target.value)}
+          />
+        </Campo>
+        <Erro>{erro}</Erro>
+        <div className="lin">
+          <button className="bt" disabled={enviando || !comentario.trim()}>
+            Manter ativo
           </button>
           <button type="button" className="bt sec2" onClick={fechar}>
             Voltar
