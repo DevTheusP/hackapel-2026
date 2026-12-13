@@ -4,6 +4,9 @@ import {
   Index,
   PrimaryColumn,
   PrimaryGeneratedColumn,
+  IsNull,
+  Not,
+  type FindOptionsWhere,
 } from 'typeorm';
 import type { Acao } from '../config/configuracao.entity.js';
 import type { TipoDeLocal } from '../geo/geo.service.js';
@@ -31,6 +34,18 @@ export type StatusChamado = (typeof STATUS_CHAMADO)[number];
 export const ABERTOS: StatusChamado[] = [
   'aguardando_atendimento',
   'em_andamento',
+];
+
+/**
+ * Painel, app e página pública só mostram chamados de uma pessoa vulnerável:
+ * a busca ativa ou o chamado aberto já ligado a alguém. O chamado de fora
+ * (falta de luz, árvore caída...) só serve de entrada para gerar as buscas.
+ */
+export const dePessoa = (
+  where: FindOptionsWhere<Chamado> = {},
+): FindOptionsWhere<Chamado>[] => [
+  { ...where, origem: 'busca_ativa' },
+  { ...where, origem: Not('busca_ativa'), vulneravel_id: Not(IsNull()) },
 ];
 
 @Entity('chamado')

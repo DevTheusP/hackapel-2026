@@ -38,6 +38,13 @@ export const NECESSIDADE: Record<string, string> = {
   outro: 'outro',
 }
 
+/** "(53) 99999-9999" ou "(53) 3222-2222". O que não parece telefone volta como veio. */
+export function telefone(texto: string): string {
+  const d = texto.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '')
+  if (/[a-z]/i.test(texto) || (d.length !== 10 && d.length !== 11)) return texto
+  return `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}`
+}
+
 export const maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
 export const estaAberto = (s: StatusChamado) =>
@@ -63,6 +70,17 @@ export function condicoes(v: Vulneravel): string[] {
 }
 
 export const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
+
+/**
+ * O chamado de fora (falta de luz, árvore...) não aparece no painel: ele só gera as buscas ativas.
+ * Depois de criar um, a lista de chamados mostra o que ele gerou.
+ */
+export function avisoDoRecebido(total: number, aprovar = 0, semLocal = false) {
+  if (semLocal) return 'Não achamos esse local no mapa. Nenhuma busca ativa foi criada.'
+  if (!total) return 'Nenhuma pessoa vulnerável cadastrada nessa área. Nenhuma busca ativa foi criada.'
+  const espera = aprovar ? ` ${plural(aprovar, 'busca espera', 'buscas esperam')} a sua aprovação.` : ''
+  return `Chamado recebido: ${plural(total, 'pessoa vulnerável entrou', 'pessoas vulneráveis entraram')} na busca ativa.${espera}`
+}
 
 export function dataCurta(iso: string | null) {
   if (!iso) return '—'

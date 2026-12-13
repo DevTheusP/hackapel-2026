@@ -4,7 +4,7 @@ import { api } from '../api/cliente.ts'
 import type { Acao, ChamadoDetalhe, Configuracao, Zonas } from '../api/tipos.ts'
 import BuscaPessoa from '../comum/BuscaPessoa.tsx'
 import Mapa from '../comum/Mapa.tsx'
-import { ACAO, maiuscula } from '../comum/textos.ts'
+import { ACAO, avisoDoRecebido, maiuscula } from '../comum/textos.ts'
 import { Campo, Erro, Espera, Topo } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 
@@ -13,7 +13,7 @@ export default function NovoChamado() {
   const { dados: zonas } = useDados<Zonas>('/zonas')
   return (
     <>
-      <Topo titulo="Criar chamado" />
+      <Topo titulo="Criar chamado" voltar={{ para: '/admin/chamados', rotulo: 'Chamados' }} />
       {config && zonas ? <Formulario config={config} zonas={zonas} /> : <Espera erro={erro} />}
     </>
   )
@@ -79,9 +79,18 @@ function Formulario({ config, zonas }: { config: Configuracao; zonas: Zonas }) {
               ? { ...ponto, rua, numero, bairro, zona_id: zona ? Number(zona) : null }
               : null,
           })
-          void navegar(`/admin/chamados/${criado.id}`, {
-            state: { semLocal: temLocal && !criado.local_tipo },
-          })
+          // Chamado ligado a uma pessoa aparece no painel; o de uma área só gera as buscas ativas
+          if (criado.vulneravel_id) void navegar(`/admin/chamados/${criado.id}`)
+          else
+            void navegar('/admin/chamados', {
+              state: {
+                aviso: avisoDoRecebido(
+                  criado.busca_ativa_total,
+                  criado.busca_ativa_aguardando_aprovacao,
+                  temLocal && !criado.local_tipo,
+                ),
+              },
+            })
         })
       }}
     >

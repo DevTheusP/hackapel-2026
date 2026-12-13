@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { api } from '../api/cliente.ts'
 import type { Chamado, Concordancia, Configuracao, DecisaoSugerida, Zonas } from '../api/tipos.ts'
-import { dataCurta, estaAberto, maiuscula, ORIGEM, plural } from '../comum/textos.ts'
+import { avisoDoRecebido, dataCurta, estaAberto, maiuscula, ORIGEM, plural } from '../comum/textos.ts'
 import { Abas, Campo, Erro, Espera, Modal, Topo, Vazio } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 
@@ -116,8 +116,8 @@ export function ConcordanciaIa() {
 export default function Chamados() {
   const [filtro, setFiltro] = useSearchParams()
   const navegar = useNavigate()
+  const { state } = useLocation() as { state: { aviso?: string } | null }
   const filaParam = filtro.get('fila')
-  const origem = filtro.get('origem') ?? ''
   const categoria = filtro.get('categoria') ?? ''
   const zona = filtro.get('zona') ?? ''
   const mudar = (campo: string, valor: string) =>
@@ -131,7 +131,6 @@ export default function Chamados() {
     )
 
   const rota = new URLSearchParams()
-  if (origem) rota.set('origem', origem)
   if (categoria) rota.set('categoria', categoria)
   if (zona) rota.set('zona_id', zona)
   const sufixo = rota.toString()
@@ -183,7 +182,7 @@ export default function Chamados() {
       return porPrioridade(a, b) || b.id - a.id
     })
 
-  const temFiltroExtra = Boolean(origem || categoria || zona)
+  const temFiltroExtra = Boolean(categoria || zona)
 
   return (
     <>
@@ -193,6 +192,11 @@ export default function Chamados() {
         </button>
       </Topo>
       <ConcordanciaIa />
+      {state?.aviso && (
+        <div className="destaque" role="status" style={{ marginBottom: 12 }}>
+          <span>{state.aviso}</span>
+        </div>
+      )}
       {dados && <Erro>{erro}</Erro>}
       <Abas<Fila>
         atual={filaAtual}
@@ -285,15 +289,6 @@ export default function Chamados() {
       <details className="opcoes-lista">
         <summary>Filtros{temFiltroExtra && ' · filtros aplicados'}</summary>
         <div className="filtros">
-          <Campo rotulo="Origem">
-            <select value={origem} onChange={(e) => mudar('origem', e.target.value)}>
-              <option value="">Todas (chamados e busca ativa)</option>
-              <option value="busca_ativa">Só busca ativa</option>
-              <option value="integracao,manual">Recebidos e manuais</option>
-              <option value="integracao">Só integração</option>
-              <option value="manual">Só manuais</option>
-            </select>
-          </Campo>
           <Campo rotulo="Categoria">
             <select value={categoria} onChange={(e) => mudar('categoria', e.target.value)}>
               <option value="">Todas</option>
@@ -321,7 +316,6 @@ export default function Chamados() {
               onClick={() => {
                 setFiltro(
                   (f) => {
-                    f.delete('origem')
                     f.delete('categoria')
                     f.delete('zona')
                     return f
@@ -349,7 +343,12 @@ export default function Chamados() {
                   categoria: 'outro',
                   local: { zona_id: Number(campos.get('zona')) },
                 })
-                void navegar(`/admin/chamados/${criado.id}`)
+                setNovo(false)
+                void navegar('/admin/chamados', {
+                  state: {
+                    aviso: avisoDoRecebido(criado.busca_ativa_total, criado.busca_ativa_aguardando_aprovacao),
+                  },
+                })
               })
             }}
           >

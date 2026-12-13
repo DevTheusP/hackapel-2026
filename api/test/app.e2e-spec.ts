@@ -34,10 +34,12 @@ describe('API (e2e)', () => {
         endereco: 'Rua Fictícia, 101',
         lat: PONTO.lat + metrosAoNorte / 111_320,
         lon: PONTO.lon,
-        cadastrado_por: 'vizinho',
+        apoio_nome: 'Rosa (vizinha)',
         aceite_termos: true,
       })
       .expect(201);
+    // O cadastro público entra pendente; a Defesa Civil aprova para entrar na busca
+    await chamar('post', `/vulneraveis/${body.id}/aprovar`, admin).expect(200);
     return body as { id: number; protocolo: string; zona_nome: string };
   };
 
@@ -172,6 +174,49 @@ describe('API (e2e)', () => {
       .expect(409);
   });
 
+  it('cadastro de pessoa entra pendente, fora da busca, até a Defesa Civil aprovar; recusar apaga', async () => {
+    const cadastrar = (nome: string) =>
+      chamar('post', '/vulneraveis')
+        .send({
+          nome,
+          endereco: 'Rua Fictícia, 102',
+          lat: PONTO.lat,
+          lon: PONTO.lon,
+          aceite_termos: true,
+        })
+        .expect(201);
+    const { body: ines } = await cadastrar('Inês');
+    const { body: joao } = await cadastrar('João');
+    const { body: pessoa } = await chamar(
+      'get',
+      `/vulneraveis/${ines.id}`,
+      admin,
+    ).expect(200);
+    expect(pessoa).toMatchObject({
+      status: 'pendente',
+      apoio_nome: null,
+      apoio_contato: null,
+    });
+    expect(pessoa).not.toHaveProperty('cadastrado_por');
+
+    // Pendente não entra na busca ativa
+    const fonte = await novaFonte();
+    const { body: antes } = await webhook(fonte.token).expect(202);
+    expect(antes.busca_ativa_criados).toBe(0);
+
+    // Só a Defesa Civil decide
+    await chamar('post', `/vulneraveis/${ines.id}/aprovar`).expect(401);
+    await chamar('post', `/vulneraveis/${ines.id}/aprovar`, admin).expect(200);
+    await chamar('post', `/vulneraveis/${ines.id}/aprovar`, admin).expect(409);
+    await chamar('post', `/vulneraveis/${joao.id}/recusar`, admin).expect(204);
+    await chamar('get', `/vulneraveis/${joao.id}`, admin).expect(404);
+
+    const { body: depois } = await webhook(fonte.token, {
+      id_externo: 'P-2',
+    }).expect(202);
+    expect(depois.busca_ativa_criados).toBe(1);
+  });
+
   it('webhook gera uma busca ativa por pessoa dentro do raio', async () => {
     const maria = await novaPessoa('Maria', 100);
     await novaPessoa('Pedro', 290);
@@ -267,13 +312,10 @@ describe('API (e2e)', () => {
       ),
     );
     expect(respostas.map((r) => r.status)).toEqual([202, 202, 202, 202]);
+    // O painel só lista chamados de pessoas: os 3 de fora geram uma busca só
     const { body } = await chamar('get', '/chamados', admin);
-    const origens = body.map((c: { origem: string }) => c.origem).sort();
-    expect(origens).toEqual([
+    expect(body.map((c: { origem: string }) => c.origem)).toEqual([
       'busca_ativa',
-      'integracao',
-      'integracao',
-      'integracao',
     ]);
   });
 
@@ -323,9 +365,8 @@ describe('API (e2e)', () => {
       .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
       .expect(201);
     expect(chamado.busca_ativa_aguardando_aprovacao).toBe(1);
-    expect((await doVoluntario(token)).map((c) => c.origem)).toEqual([
-      'manual',
-    ]);
+    // O chamado de fora nunca chega ao app; a busca presa também não
+    expect(await doVoluntario(token)).toEqual([]);
     const presa = chamado.vulneraveis[0].chamado_id;
     await chamar('put', `/chamados/${presa}/interesse`, token)
       .send({ interesse: true })
@@ -346,6 +387,41 @@ describe('API (e2e)', () => {
       chamado_origem_titulo: 'Vendaval',
       vulneravel: { nome: 'Maria' },
     });
+  });
+
+  it('chamado de fora não aparece no painel, no mapa, no app nem na página pública', async () => {
+    const { body: config } = await chamar('get', '/configuracoes', admin);
+    await chamar('put', '/configuracoes', admin)
+      .send({ ...config, busca_ativa_automatica: false })
+      .expect(200);
+    await novaPessoa('Maria');
+    const { token } = await novoVoluntario('(53) 90000-0001');
+    // Um chamado sem ninguém na área não aparece em lugar nenhum
+    await chamar('post', '/chamados', admin)
+      .send({
+        categoria: 'vendaval',
+        titulo: 'Longe',
+        local: { lat: -31.6, lon: -52.1 },
+      })
+      .expect(201);
+    const { body: chamado } = await chamar('post', '/chamados', admin)
+      .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
+      .expect(201);
+    const busca = chamado.vulneraveis[0].chamado_id;
+
+    const { body: lista } = await chamar('get', '/chamados', admin);
+    expect(lista.map((c: { id: number }) => c.id)).toEqual([busca]);
+    const { body: mapa } = await chamar('get', '/chamados/mapa', admin);
+    expect(mapa.map((c: { id: number }) => c.id)).toEqual([busca]);
+    const { body: publica } = await request(app.getHttpServer()).get(
+      '/api/transparencia',
+    );
+    expect(publica.chamados_total).toBe(1);
+
+    // A busca é aprovada no próprio detalhe, sem abrir o chamado de fora
+    await chamar('post', `/chamados/${busca}/aprovar`, admin).expect(200);
+    await chamar('post', `/chamados/${busca}/aprovar`, admin).expect(409);
+    expect((await doVoluntario(token)).map((c) => c.id)).toEqual([busca]);
   });
 
   it('fluxo do voluntário: interesse, vídeo, IA, conclusão e saída', async () => {
@@ -1026,7 +1102,7 @@ describe('API (e2e)', () => {
 
   it('prioridade: acamada em falta de luz na frente; "Ninguém atendeu" passa à frente de todos', async () => {
     await novaPessoa('Ana');
-    await chamar('post', '/vulneraveis')
+    const { body: novaBea } = await chamar('post', '/vulneraveis')
       .send({
         nome: 'Bea',
         idade: 75,
@@ -1034,10 +1110,12 @@ describe('API (e2e)', () => {
         lat: PONTO.lat + 50 / 111_320,
         lon: PONTO.lon,
         acamado: true,
-        cadastrado_por: 'vizinho',
         aceite_termos: true,
       })
       .expect(201);
+    await chamar('post', `/vulneraveis/${novaBea.id}/aprovar`, admin).expect(
+      200,
+    );
     await chamar('post', '/chamados', admin)
       .send({
         categoria: 'falta de luz',

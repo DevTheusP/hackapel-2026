@@ -2,9 +2,10 @@
 
 **Os voluntários do NUPDEC chegam antes em quem não pode sair sozinho.**
 
-Solução da equipe para o desafio **Pelotas Resiliente** do HACKAPEL 2026, em parceria com os NUPDECs (Núcleos Comunitários de Proteção e Defesa Civil) de Pelotas:
+Solução da equipe para o desafio **Pelotas Resiliente** do HACKAPEL 2026. Estende os NUPDECs (Núcleos Comunitários de Proteção e Defesa Civil) que Pelotas já tem, com foco em quem está **fora do digital**: idosos, acamados e pessoas sem celular, que não recebem alerta e não pedem ajuda. A Defesa Civil faz o chamado por elas:
 - **voluntários** se cadastram e a Defesa Civil aprova; **famílias e vizinhos** cadastram quem não usa celular (idosos, acamados, pessoas com deficiência);
-- os **chamados chegam de outros sistemas** por integração. Para cada um, o sistema acha as pessoas vulneráveis que moram perto e cria sozinho um chamado de **busca ativa**: é o chamado de quem não faz chamado;
+- os **chamados chegam de outros sistemas** por integração (falta de luz, alagamento, árvore caída). Para cada um, o sistema cruza o local (ponto, rua, bairro ou zona) com o endereço das pessoas cadastradas e cria sozinho um chamado de **busca ativa** para cada uma: é o chamado de quem não faz chamado;
+- o chamado de fora **é só entrada**: o painel, o app, o mapa e a página pública mostram só os chamados dessas pessoas;
 - o voluntário baixa os chamados para o celular, **marca interesse vendo quantos já vão** e manda um **vídeo curto, mesmo offline**; a **IA transcreve e organiza o relato**, a Defesa Civil decide;
 - a Defesa Civil também vê os **avisos públicos do INMET** e o nível do canal;
 - uma **página pública** mostra o que é o NUPDEC, como participar e os resultados.

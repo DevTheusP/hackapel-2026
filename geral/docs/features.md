@@ -3,6 +3,8 @@
 > **Foco do produto: automatizar o chamado de quem não faz chamado.**
 >
 > Os chamados chegam de outros sistemas por integração (webhook). Com o local do chamado (ponto, rua, bairro ou zona), o sistema acha as pessoas vulneráveis cadastradas na região, num raio configurável (padrão **300 m**), e manda sozinho um chamado de **busca ativa** para os voluntários irem até cada uma delas. Criar chamado à mão no painel existe, mas não é o foco.
+>
+> **O chamado de fora é só entrada (13/12).** Painel, app, mapa e página pública mostram só chamados de pessoas que não usam celular: a busca ativa ou um chamado já ligado a uma pessoa. A falta de luz, a árvore caída ou o alagamento que chegou de fora não aparece em lista nenhuma; serve só para cruzar com os endereços cadastrados e gerar as buscas.
 
 Regras gerais:
 - Voluntário que sai: os dados pessoais são apagados e a conta fica `inativo`. Os relatos feitos nas ações continuam guardados.
@@ -62,10 +64,9 @@ Regras gerais:
 ### Chamados
 | Funcionalidade | Dados |
 |---|---|
-| Listar e filtrar por origem, status, categoria e zona | `id`, `origem`, `categoria`, `titulo`, `status`, `zona_id`, `endereco`, `criado_em`, `fonte_nome` |
-| Chamado recebido mostra a busca ativa que gerou. Ex.: "12 pessoas vulneráveis num raio de 300 m", com progresso | `busca_ativa_total`, `busca_ativa_aguardando`, `busca_ativa_em_andamento`, `busca_ativa_concluidos` |
-| Ver no mapa a área buscada (círculo, faixa da rua ou polígono) e as pessoas achadas | `area_geojson`, `raio_m`, `vulneraveis[]` |
-| Aprovar o envio da busca ativa (só com a aprovação ligada) | `aprovado_em`, `aprovado_por` |
+| Listar e filtrar por status, categoria e zona, **só chamados de pessoas** (busca ativa ou chamado ligado a uma pessoa) | `id`, `origem`, `categoria`, `titulo`, `status`, `zona_id`, `endereco`, `criado_em` |
+| Depois de criar um chamado (formulário, alerta), o painel volta para a lista e avisa quantas pessoas entraram na busca ativa | `busca_ativa_total`, `busca_ativa_aguardando_aprovacao` |
+| Aprovar o envio de cada busca ativa no próprio detalhe (só com a aprovação ligada) | `aprovado_em`, `aprovado_por` |
 | Refazer a busca ativa com outro raio | `raio_m` → novos chamados `busca_ativa` |
 | Criar chamado à mão (secundário) | os mesmos campos do webhook, mais `gerar_busca_ativa` |
 | Ligar uma pessoa vulnerável a um chamado geral (busca por nome ou protocolo) | `vulneravel_id` |
@@ -115,7 +116,7 @@ Regras gerais:
 ### Pessoas vulneráveis
 | Funcionalidade | Dados |
 |---|---|
-| Listar, buscar por nome ou protocolo, filtrar por zona e por status (ativos, visitados sem atendimento) | `id`, `nome`, `idade`, `endereco`, `lat`, `lon`, `zona_id`, `mora_sozinho`, `acamado`, `mobilidade_reduzida`, `deficiencia`, `observacao`, `contato_referencia`, `cadastrado_por`, `protocolo`, `criado_em`, `status` (`ativo` ou `visitado_inativo`), `visitado_inativo_em`, `visitado_inativo_por` |
+| Listar, buscar por nome ou protocolo, filtrar por zona e por status (aguardando aprovação, ativos, visitados sem atendimento) | `id`, `nome`, `idade`, `endereco`, `lat`, `lon`, `zona_id`, `mora_sozinho`, `acamado`, `mobilidade_reduzida`, `deficiencia`, `observacao`, `apoio_nome`, `apoio_contato`, `protocolo`, `criado_em`, `status` (`pendente`, `ativo` ou `visitado_inativo`), `visitado_inativo_em`, `visitado_inativo_por` |
 | Ver os chamados da pessoa | `chamados[]` (`id`, `origem`, `status`, `criado_em`) |
 | Reativar quem foi marcado sem atendimento (volta ao mapa e à busca ativa) | `status: ativo` |
 | Excluir a pedido (hard delete). Apaga os chamados de busca ativa dela, com interesses, relatos e vídeos. Os chamados gerais ligados a ela perdem o vínculo | `id` |
@@ -125,7 +126,7 @@ Regras gerais:
 |---|---|
 | Zonas e bairros, com o total de voluntários e de vulneráveis ativos | GeoJSON: `id`, `nome`, `voluntarios_aprovados`, `vulneraveis` |
 | Ponto de cada vulnerável **ativo**, com popup. `visitado_inativo` não aparece | `lat`, `lon`, `nome`, `idade`, condições, `protocolo` |
-| Chamados abertos no mapa, com a área da busca ativa | `lat`, `lon`, `area_geojson`, `status` |
+| Buscas ativas abertas no mapa, no ponto da casa (o chamado de fora não aparece) | `lat`, `lon`, `status` |
 | Filtrar por zona | `zona_id` |
 
 ### Alertas (opcional: só depois que o resto estiver pronto)
@@ -186,9 +187,11 @@ Regras gerais:
 | Sair da plataforma. Apaga meus dados pessoais e interesses, a conta fica inativa e os relatos que enviei ficam. Apaga tudo do celular | `voluntario_id` → `status: inativo` |
 
 ### Cadastro de pessoa vulnerável (sem login)
+Feito por vizinho, familiar ou conhecido; o voluntário não cadastra. Entra `pendente` e só vai para o mapa e a busca ativa depois que a Defesa Civil aprova no painel. Recusar apaga na hora. Não guardamos quem cadastrou.
+
 | Funcionalidade | Dados |
 |---|---|
-| Cadastrar | `nome`, `idade`, `endereco`, `lat`, `lon`, `mora_sozinho`, `acamado`, `mobilidade_reduzida`, `deficiencia`, `observacao`, `contato_referencia`, `cadastrado_por` (`familia`, `vizinho` ou `voluntario`) |
+| Cadastrar | `nome`, `idade`, `endereco`, `lat`, `lon`, `mora_sozinho`, `acamado`, `mobilidade_reduzida`, `deficiencia`, `observacao`, `apoio_nome`, `apoio_contato` |
 | Aceitar os termos (obrigatório) | `aceite_termos` |
 | Mostrar o protocolo e a zona | `protocolo`, `zona_id` |
 
@@ -204,8 +207,8 @@ Regras gerais:
 | `mobilidade_reduzida` | Tem dificuldade para andar? (sim, não, não sei) | "Usa bengala, andador, cadeira de rodas ou não consegue subir escada" | Precisa de ajuda para sair de casa |
 | `deficiencia` | Tem alguma deficiência? (sim, não, não sei) | "Visual, auditiva, intelectual ou outra que dificulte entender um aviso ou sair sozinha" | O voluntário sabe como se aproximar e se comunicar |
 | `observacao` | Cuidados importantes no atendimento (opcional, máx. 300 caracteres) | "Ex.: usa oxigênio em casa; toma remédio de pressão todo dia; não ouve bem, bata forte na porta; tem cachorro bravo. Escreva só o que ajuda no atendimento. Não coloque diagnóstico detalhado, CPF ou documentos." | Dado de saúde (sensível pela LGPD): só a Defesa Civil e os voluntários do chamado veem |
-| `contato_referencia` | Telefone de um familiar ou vizinho | "(53) 9XXXX-XXXX. Peça permissão a essa pessoa antes." | Para confirmar se a pessoa saiu ou avisar a família |
-| `cadastrado_por` | Quem está cadastrando? | Família, Vizinho ou Voluntário | A Defesa Civil sabe de onde veio a informação |
+| `apoio_nome` | Nome do apoio (opcional) | "Ex.: Rosa, vizinha da frente". Vizinho, familiar ou conhecido; pode ser quem está cadastrando | A Defesa Civil sabe a quem perguntar pela pessoa. Sem apoio, painel e app mostram "Sem apoio" |
+| `apoio_contato` | Telefone do apoio (opcional) | "(53) 99999-9999. Peça permissão a essa pessoa antes." | Para confirmar se a pessoa saiu ou avisar a família |
 
 ### Chamados (só aprovado)
 | Funcionalidade | Dados |

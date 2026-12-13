@@ -59,7 +59,7 @@ export default function MapaGeral() {
           forma: 'chamado' as const,
           linhas: [c.titulo, STATUS[c.status]],
           link: {
-            texto: 'Abrir chamado',
+            texto: 'Abrir busca ativa',
             aoClicar: () => void navegar(`/admin/chamados/${c.id}`),
           },
         })),
@@ -84,9 +84,8 @@ export default function MapaGeral() {
       <p className="lin legenda">
         <i style={{ background: '#b93c0a' }} /> Pessoa vulnerável (
         {pessoas?.filter((v) => daZona(v.zona_id)).length ?? 0})
-        <i style={{ background: '#12355b' }} /> Chamado aberto (
+        <i style={{ background: '#12355b' }} /> Busca ativa aberta (
         {chamados?.filter((c) => daZona(c.zona_id)).length ?? 0})
-        <i className="area" /> Área da busca ativa
         {atual && (
           <span>· {plural(atual.voluntarios_aprovados, 'voluntário', 'voluntários')} na zona</span>
         )}

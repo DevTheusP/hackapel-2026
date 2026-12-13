@@ -10,7 +10,7 @@ import { useAcao, useDados } from '../comum/useDados.ts'
 import { BuscaAtiva } from './chamado/BuscaAtiva.tsx'
 import { Concluir, ManterAtivoModal, PainelDecisao } from './chamado/Decisao.tsx'
 import { CartaoRelato } from './chamado/Relato.tsx'
-import { Telefone } from './VulneravelDetalhe.tsx'
+import { Apoio } from './VulneravelDetalhe.tsx'
 
 const COR_STATUS = {
   aguardando_atendimento: '#b93c0a',
@@ -86,7 +86,7 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
 
   return (
     <>
-      <Topo titulo={c.titulo}>
+      <Topo titulo={c.titulo} voltar={{ para: '/admin/chamados', rotulo: 'Chamados' }}>
         <SeloStatus status={c.status} />
         {c.sem_atendimento && aberto && <span className="selo amarelo">Ninguém atendeu</span>}
         {aberto && !sugestao && (
@@ -118,6 +118,16 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
       <Erro>{acao.erro ?? erro}</Erro>
       {state?.semLocal && <Erro>Não achamos esse local no mapa. O chamado foi criado sem busca ativa.</Erro>}
       <PainelDecisao c={c} recarregar={recarregar} />
+      {c.origem === 'busca_ativa' && !c.enviado && aberto && (
+        <div className="destaque">
+          <span>
+            <strong>Esta busca ativa espera a sua aprovação.</strong> Os voluntários ainda não veem.
+          </span>
+          <button className="bt" disabled={acao.enviando} onClick={() => void agir('/aprovar', 'POST')}>
+            Aprovar e enviar
+          </button>
+        </div>
+      )}
       {c.busca_ativa_aguardando_aprovacao > 0 && (
         <div className="destaque">
           <span>
@@ -150,18 +160,6 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
                 <>
                   <dt>Liberado a partir de</dt>
                   <dd>{data(c.liberado_em)}</dd>
-                </>
-              )}
-              {c.chamados_origem.length > 0 && (
-                <>
-                  <dt>Gerado por</dt>
-                  <dd>
-                    {c.chamados_origem.map((o) => (
-                      <div key={o.id}>
-                        <Link to={`/admin/chamados/${o.id}`}>{o.titulo}</Link>
-                      </div>
-                    ))}
-                  </dd>
                 </>
               )}
               {c.aprovado_em && (
@@ -282,11 +280,9 @@ function Pessoa({ c, enviando, ligar }: { c: Detalhe; enviando: boolean; ligar: 
       <p className="sec">
         {v.endereco} · {v.protocolo}
       </p>
-      {v.contato_referencia && (
-        <p>
-          Contato (familiar ou vizinho): <Telefone numero={v.contato_referencia} />
-        </p>
-      )}
+      <p>
+        Apoio: <Apoio nome={v.apoio_nome} contato={v.apoio_contato} />
+      </p>
       {c.origem !== 'busca_ativa' && (
         <button className="liso" disabled={enviando} onClick={() => ligar(null)}>
           Desligar do chamado

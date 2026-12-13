@@ -38,6 +38,7 @@ import {
   Chamado,
   Comentario,
   DecisaoIa,
+  dePessoa,
   Interesse,
   SemAtendimento,
   type DecisaoFinal,
@@ -381,7 +382,17 @@ export class ChamadosService {
   }
 
   async aprovarBusca(id: number, aprovado_por: string) {
-    await this.exigir(id);
+    const chamado = await this.exigir(id);
+    // O painel não mostra o chamado de fora: a busca é aprovada no próprio detalhe
+    if (chamado.origem === 'busca_ativa') {
+      const { affected } = await this.chamados.update(
+        { id, enviado: false },
+        { enviado: true, aprovado_em: agora(), aprovado_por },
+      );
+      if (!affected)
+        throw new ConflictException('Esta busca ativa já foi enviada');
+      return this.detalhe(id);
+    }
     const ligados = await this.origens.findBy({ origem_id: id });
     const { affected } = await this.chamados.update(
       { id: In(ligados.map((l) => l.busca_id)), enviado: false },
@@ -403,7 +414,7 @@ export class ChamadosService {
     if (f.zona_id) where.zona_id = f.zona_id;
     const lista = await this.chamados.find({
       select: COLUNAS_DA_LISTA,
-      where,
+      where: dePessoa(where),
       order: { id: 'DESC' },
       take: 500,
     });
@@ -431,14 +442,10 @@ export class ChamadosService {
       });
   }
 
-  /** Chamados abertos com local e área, para o mapa. */
+  /** Chamados abertos de pessoas vulneráveis, no ponto da casa, para o mapa. */
   async mapa() {
     const lista = await this.chamados.find({
-      where: {
-        status: In(ABERTOS),
-        origem: Not('busca_ativa'),
-        lat: Not(IsNull()),
-      },
+      where: dePessoa({ status: In(ABERTOS), lat: Not(IsNull()) }),
       order: { id: 'DESC' },
       take: 200,
     });
@@ -821,7 +828,7 @@ export class ChamadosService {
     const voluntario = await this.exigirAprovado(voluntario_id);
     const abertos = await this.chamados.find({
       select: COLUNAS_DA_LISTA,
-      where: { enviado: true, status: In(ABERTOS) },
+      where: dePessoa({ enviado: true, status: In(ABERTOS) }),
       order: { id: 'ASC' },
     });
     const [pessoas, interesses, titulos] = await Promise.all([
@@ -881,7 +888,8 @@ export class ChamadosService {
                 mobilidade_reduzida: v.mobilidade_reduzida,
                 deficiencia: v.deficiencia,
                 observacao: v.observacao,
-                contato_referencia: v.contato_referencia,
+                apoio_nome: v.apoio_nome,
+                apoio_contato: v.apoio_contato,
               }
             : null,
           interessados: contagem.get(c.id) ?? 0,

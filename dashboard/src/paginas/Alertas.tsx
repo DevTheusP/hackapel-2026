@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api } from '../api/cliente.ts'
 import type { Alertas as Dados, Aviso, Zona, Zonas } from '../api/tipos.ts'
-import { ACAO, data, dataCurta } from '../comum/textos.ts'
+import { ACAO, avisoDoRecebido, data, dataCurta } from '../comum/textos.ts'
 import { Erro, Espera, Modal, Topo } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 
@@ -111,11 +111,14 @@ function CartaoAviso({ a, zonas }: { a: Aviso; zonas: Zona[] }) {
         onSubmit={(e) => {
           e.preventDefault()
           void executar(async () => {
-            const r = await api<{ chamado_id: number }>('/alertas/chamado', 'POST', {
-              codigo: a.codigo,
-              zona_id: Number(zona),
+            const r = await api<{ busca_ativa_criados: number; busca_ativa_existentes: number }>(
+              '/alertas/chamado',
+              'POST',
+              { codigo: a.codigo, zona_id: Number(zona) },
+            )
+            void navegar('/admin/chamados', {
+              state: { aviso: avisoDoRecebido(r.busca_ativa_criados + r.busca_ativa_existentes) },
             })
-            void navegar(`/admin/chamados/${r.chamado_id}`)
           })
         }}
       >

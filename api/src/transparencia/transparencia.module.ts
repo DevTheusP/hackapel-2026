@@ -1,9 +1,9 @@
 import { Controller, Get, Module, Query } from '@nestjs/common';
 import { InjectRepository, TypeOrmModule } from '@nestjs/typeorm';
-import { In, Not, Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { z } from 'zod';
 import { Publico } from '../auth/auth.guard.js';
-import { Chamado } from '../chamados/chamado.entity.js';
+import { Chamado, dePessoa } from '../chamados/chamado.entity.js';
 import { agora, latSchema, lonSchema } from '../comum/comum.js';
 import { GeoService } from '../geo/geo.service.js';
 import { Relato } from '../relatos/relato.entity.js';
@@ -66,7 +66,8 @@ export class TransparenciaController {
   @Get('transparencia')
   async transparencia() {
     const total = (status: Chamado['status']) =>
-      this.chamados.countBy({ status, origem: Not('busca_ativa') });
+      // Só chamados de pessoas: o chamado de fora é só a entrada da busca ativa
+      this.chamados.countBy(dePessoa({ status }));
     const [
       aguardando,
       andamento,
@@ -97,7 +98,7 @@ export class TransparenciaController {
           status: true,
           criado_em: true,
         },
-        where: { origem: Not('busca_ativa') },
+        where: dePessoa(),
         order: { id: 'DESC' },
         take: 5,
       }),

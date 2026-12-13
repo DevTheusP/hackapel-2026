@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { api } from '../api/cliente.ts'
 import type { Fonte, Recebimento, Saude } from '../api/tipos.ts'
 import { data } from '../comum/textos.ts'
@@ -18,7 +17,7 @@ export default function Integracoes() {
 
   return (
     <>
-      <Topo titulo="Integrações" />
+      <Topo titulo="Integrações" voltar={{ para: '/admin/chamados', rotulo: 'Voltar' }} />
       <Estado />
       <form
         className="bloco lin"
@@ -160,7 +159,6 @@ function Recebidos({ id }: { id: number }) {
           <th>Id externo</th>
           <th>Resultado</th>
           <th>Busca ativa</th>
-          <th>Chamado</th>
         </tr>
       </thead>
       <tbody>
@@ -177,9 +175,6 @@ function Recebidos({ id }: { id: number }) {
             <td>
               {r.busca_ativa_criados} novas
               {r.busca_ativa_existentes > 0 && `, ${r.busca_ativa_existentes} já abertas`}
-            </td>
-            <td>
-              {r.chamado_id ? <Link to={`/admin/chamados/${r.chamado_id}`}>Abrir</Link> : '—'}
             </td>
           </tr>
         ))}

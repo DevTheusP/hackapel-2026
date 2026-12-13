@@ -30,8 +30,7 @@ Frase do relato usada na avaliação da IA: `Cheguei na casa da Dona Maria, ela 
 | `chamado.status` | `aguardando_atendimento` → `em_andamento` (primeiro relato ou "Ninguém atendeu") → `concluido_sucesso` ou `concluido_inconclusivo` (observação obrigatória) |
 | `chamado.local_tipo` | `ponto` · `rua` · `bairro` · `zona` · `null` |
 | `voluntario.status` | `pendente` · `aprovado` · `rejeitado` · `inativo` |
-| `vulneravel.status` | `ativo` · `visitado_inativo` |
-| `vulneravel.cadastrado_por` | `familia` · `vizinho` · `voluntario` |
+| `vulneravel.status` | `pendente` (aguarda a Defesa Civil; fora do mapa e da busca ativa) → `ativo` · `visitado_inativo`. Recusar apaga o cadastro na hora |
 | `relato.status` | `pendente` (a IA ainda vai ler) · `processado` |
 | `relato.origem_transcricao` | `whisper` · `sem_video` · `falhou` · `null` |
 | `relato.origem_resumo` | `ia` · `fallback` · `null` |
@@ -64,9 +63,10 @@ Resposta **202**: `{"chamado_id": 12, "busca_ativa_criados": 5, "busca_ativa_exi
 - O token aparece **uma vez**, ao criar a fonte ou gerar outro. No banco fica só o hash.
 
 ## Busca ativa
+- **O chamado de fora é só entrada (13/12).** Painel, app, mapa e página pública mostram só chamados de pessoa: a busca ativa (`origem=busca_ativa`) ou um chamado já ligado a uma pessoa (`vulneravel_id`). O chamado recebido por integração, alerta ou formulário, sem pessoa, fica no banco, gera as buscas e não aparece em lista nenhuma. O registro dele fica no log da integração (`/integracoes/{id}/recebimentos`).
 - Um chamado por pessoa `ativa` dentro da área. Quem já tem busca ativa aberta não ganha outra: o chamado novo é ligado ao que existe.
 - A pessoa ligada ao próprio chamado de origem não entra na busca dele.
-- `busca_ativa_automatica: true` envia na hora. Com `false`, espera `POST /chamados/{id}/aprovar`.
+- `busca_ativa_automatica: true` envia na hora. Com `false`, espera `POST /chamados/{id}/aprovar`, que o painel chama na própria busca ativa (aprova só ela).
 - A ação vem da categoria (Configurações), se o chamado não disser qual é.
 - Quem foi cadastrado depois do chamado não entra sozinho: use "Buscar de novo" (`POST /chamados/{id}/busca-ativa`).
 
@@ -90,10 +90,10 @@ Todo chamado da lista do voluntário, da lista do painel e de `vulneraveis` no d
 | Rota | Entrada → saída |
 |---|---|
 | `GET /saude` | `{ok, ia, transcricao, banco}` |
-| `GET /transparencia` | números gerais, por zona e os últimos chamados (só categoria e zona) |
+| `GET /transparencia` | números gerais, por zona e os últimos chamados de pessoa (só categoria e zona) |
 | `GET /zonas/de?lat=&lon=` | `{zona: {id, nome}}` ou `{zona: null}` |
 | `POST /voluntarios` | `nome, contato, senha (≥ 8), lat, lon, aceite_termos: true` → 201, `pendente`. 409 se o telefone já existe |
-| `POST /vulneraveis` | `nome, endereco, lat, lon, cadastrado_por, aceite_termos: true` + `idade, mora_sozinho, acamado, mobilidade_reduzida, deficiencia, observacao (≤ 300), contato_referencia` → 201 `{id, protocolo, zona_id, zona_nome}` |
+| `POST /vulneraveis` | sem login, feito por vizinho, familiar ou conhecido (voluntário não cadastra). `nome, endereco, lat, lon, aceite_termos: true` + `idade, mora_sozinho, acamado, mobilidade_reduzida, deficiencia, observacao (≤ 300), apoio_nome (≤ 120), apoio_contato (≤ 40)` → 201 `{id, protocolo, zona_id, zona_nome}`, `pendente`. Não guarda quem cadastrou. Apoio é opcional: sem ele, painel e app mostram "Sem apoio" |
 | `POST /integracoes/chamados` | webhook, com o token da fonte |
 
 ### Voluntário (app)
@@ -115,18 +115,19 @@ Vídeo: 1 por relato, até **60 s** e **10 MB**, MP4. Repetir o mesmo `id` não 
 ### Defesa Civil (painel)
 | Rota | O que faz |
 |---|---|
-| `GET /chamados?origem=&status=&categoria=&zona_id=` | `origem` e `status` aceitam vários, separados por vírgula |
-| `GET /chamados/mapa` · `GET /chamados/{id}` | pontos e áreas · detalhe com pessoas achadas, interessados e relatos |
+| `GET /chamados?origem=&status=&categoria=&zona_id=` | só chamados de pessoa (ver Busca ativa). `origem` e `status` aceitam vários, separados por vírgula |
+| `GET /chamados/mapa` · `GET /chamados/{id}` | buscas ativas abertas no ponto da casa (`area_geojson` nulo) · detalhe com pessoas achadas, interessados e relatos |
 | `POST /chamados` | chamado manual: campos do webhook, sem `id_externo`, + `vulneravel_id` e `gerar_busca_ativa` |
 | `PATCH /chamados/{id}` | `{vulneravel_id}`: liga ou desliga uma pessoa |
 | `POST /chamados/{id}/concluir` | `{status, conclusao_observacao}` |
 | `POST /chamados/{id}/manter-ativo` | `{comentario}` (o painel preenche com o motivo da IA; editável). O chamado segue `em_andamento`, sem duplicar, e o comentário entra no histórico |
 | `GET /ia/concordancia` | `{decisoes, concordou, taxa_concordancia, motivos_editados, sugeridas_pela_ia, sugeridas_pela_regra}` |
-| `POST /chamados/{id}/aprovar` · `/busca-ativa` | envia as buscas aguardando aprovação · busca de novo com `{raio_m}` (opcional; bairro e zona ignoram o raio). Quem já teve busca deste chamado, aberta ou concluída, não ganha outra |
+| `POST /chamados/{id}/aprovar` · `/busca-ativa` | numa busca ativa, envia só ela (409 se já foi); num chamado de origem, envia todas as buscas dele aguardando aprovação · busca de novo com `{raio_m}` (opcional; bairro e zona ignoram o raio). Quem já teve busca deste chamado, aberta ou concluída, não ganha outra |
 | `GET /voluntarios?status=` · `GET /voluntarios/{id}` | lista e ficha |
 | `PATCH /voluntarios/{id}` · `POST /voluntarios/{id}/desativar` | aprovar ou rejeitar (`motivo_rejeicao`) · apagar dados a pedido |
 | `GET /vulneraveis?busca=&zona_id=&status=` · `GET /vulneraveis/{id}` | `busca` procura nome e protocolo |
 | `POST /vulneraveis/{id}/inativar` · `/reativar` · `DELETE /vulneraveis/{id}` | sai da busca ativa (só a Defesa Civil, depois que família ou vizinho confirmou) · volta para a busca ativa · exclusão definitiva, com chamados, relatos e vídeos |
+| `POST /vulneraveis/{id}/aprovar` · `POST /vulneraveis/{id}/recusar` | aprovar: `pendente` → `ativo` (entra no mapa e na busca ativa). Recusar: exclusão definitiva, 204. 409 se não estiver `pendente` |
 | `GET` e `POST /integracoes` · `PATCH /integracoes/{id}` | fontes; criar devolve o token · `{ativa}` |
 | `POST /integracoes/{id}/token` · `GET /integracoes/{id}/recebimentos` | gera outro token (o antigo para de valer) · últimos recebimentos, com erro |
 | `GET` e `PUT /configuracoes` | `{busca_ativa_raio_m, busca_ativa_automatica, categorias: [{nome, acao}]}` |
@@ -173,10 +174,10 @@ Variáveis da API, com explicação: `api/.env.example`. No celular de verdade, 
 | O quê | Valor |
 |---|---|
 | Defesa Civil | `ADMIN_EMAIL` e `ADMIN_SENHA` do `.env.example` |
-| Voluntários | 4 aprovados, contatos de `(53) 9XXXX-0001` a `0004`, senha `voluntario-local` |
+| Voluntários | 4 aprovados, contatos de `(53) 90000-0001` a `0004` (faixa que não existe no Brasil), senha `voluntario-local` |
 | Voluntária pendente | 1 cadastro adicional, de Luísa Farias, para testar a aprovação no painel |
 | Pessoas vulneráveis | 12 no Laranjal, Areal, Centro e Fragata, sendo 5 a menos de 300 m do ponto da demo (`-31.7665, -52.233`) e mais 2 a menos de 600 m |
 | Fonte | "Central 199 (exemplo)", token `token-local-de-exemplo` |
-| Chamados | 1 recebido por integração, com as buscas ativas dele |
+| Chamados | 4 recebidos por integração, todos de hoje, que só aparecem pelas buscas ativas que geraram: falta de luz no Areal e árvore no Centro (por ponto), **vendaval no Centro** (zona, concluído: reaproveita a busca da Cecília e abre a do Rubens, já concluída) e **alagamento na Fragata** (zona, pendente: busca da Alzira sem voluntário). Um em cada aba do painel: **em campo** (Neli, Diego a caminho), **precisa de decisão** (Valdir, relato do Diego com sugestão da IA) e **encerrado** (Cecília, relato da Elisa, concluído). O Laranjal fica livre para o chamado ao vivo |
 
 Recomeçar do zero: `npm run demo:zerar` na `api/`.
