@@ -12,3 +12,4 @@
 | 12/12 ~21:40 | IA da v2: transcreve o áudio do voluntário (faster-whisper `small`, MIT) e organiza o relato em situação/necessidades/resumo (Qwen3 4B, fallback por palavras-chave). A IA só sugere; abrir chamado, priorizar e concluir é sempre da Defesa Civil. Foto não passa por IA | DevTheusP |
 | 12/12 ~21:40 | Zonas = microrregiões do kit (sintéticas sem `DADOS_DIR`); chamados 1 e 2 vêm do seed para a demo não depender de criar chamado ao vivo | DevTheusP |
 | 12/12 ~22:30 | Qwen3 4B roda no Colab (GPU T4) via Ollama + túnel cloudflared durante o dev e a demo (`ai/colab/ollama-colab.ipynb`). Código não muda: só `OLLAMA_URL`. Instalação oficial segue local; Whisper segue local; fallback por palavras-chave cobre queda do Colab. Só dado sintético no Colab | DevTheusP |
+| 12/12 ~22:50 | Demo usa `qwen3:8b` no Colab (T4 gratuita); `qwen3:4b` segue como configuração oficial sem GPU. Troca final só depois de comparar os dois no `ai/eval/avaliar.py` | DevTheusP |
