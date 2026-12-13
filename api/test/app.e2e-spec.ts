@@ -422,7 +422,7 @@ describe('API (e2e)', () => {
     expect(JSON.stringify(publico)).not.toMatch(/Maria|Fictícia|Vendaval/);
   });
 
-  it('"Ninguém atendeu" tira a pessoa da busca; reativar devolve', async () => {
+  it('"Ninguém atendeu" mantém a pessoa na busca e sugere nova visita; só a Defesa Civil inativa', async () => {
     const maria = await novaPessoa('Maria');
     const novoChamado = () =>
       chamar('post', '/chamados', admin)
@@ -437,26 +437,121 @@ describe('API (e2e)', () => {
         .send(marca)
         .expect(200);
     await marcar();
+    await marcar(); // reenvio da fila offline não repete o comentário
 
     const { body: pessoa } = await chamar(
       'get',
       `/vulneraveis/${maria.id}`,
       admin,
     );
-    expect(pessoa).toMatchObject({
-      status: 'visitado_inativo',
-      visitado_inativo_por: 'Carla',
+    expect(pessoa.status).toBe('ativo');
+    expect((await doVoluntario(token)).map((c) => c.id)).toContain(busca.id);
+    const { body: detalhe } = await chamar(
+      'get',
+      `/chamados/${busca.id}`,
+      admin,
+    );
+    expect(detalhe).toMatchObject({
+      status: 'em_andamento',
+      sugestao_ia: { decisao: 'concluido_inconclusivo' },
     });
+    expect(detalhe.comentarios).toHaveLength(1);
+    expect(detalhe.comentarios[0].texto).toContain('Ninguém atendeu');
+
+    // Família confirmou que ela não mora mais ali: a Defesa Civil inativa
+    await chamar('post', `/vulneraveis/${maria.id}/inativar`, admin).expect(
+      200,
+    );
     expect((await doVoluntario(token)).map((c) => c.id)).not.toContain(
       busca.id,
     );
     expect((await novoChamado()).body.busca_ativa_total).toBe(0);
-
     await chamar('post', `/vulneraveis/${maria.id}/reativar`, admin).expect(
       200,
     );
-    await marcar(); // reenvio atrasado do app não desfaz a reativação
     expect((await doVoluntario(token)).map((c) => c.id)).toContain(busca.id);
+  });
+
+  it('IA sugere após cada relato; "manter ativo" vira comentário; correção conta na concordância', async () => {
+    await novaPessoa('Maria');
+    await chamar('post', '/chamados', admin)
+      .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
+      .expect(201);
+    const { token } = await novoVoluntario('(53) 90000-0002');
+    const [busca] = await doVoluntario(token);
+    const relatar = async (texto: string) => {
+      await chamar('post', '/relatos', token)
+        .send({
+          id: randomUUID(),
+          chamado_id: busca.id,
+          criado_em: quando,
+          texto,
+        })
+        .expect(202);
+      return vi.waitFor(async () => {
+        const r = await chamar('get', `/chamados/${busca.id}`, admin);
+        expect(
+          r.body.relatos.every(
+            (x: { status: string }) => x.status === 'processado',
+          ),
+        ).toBe(true);
+        expect(r.body.sugestao_ia).not.toBeNull();
+        return r.body;
+      });
+    };
+
+    const primeiro = await relatar('Ela está bem, tudo certo na casa.');
+    expect(primeiro.sugestao_ia).toMatchObject({
+      decisao: 'concluido_sucesso',
+      origem: 'fallback',
+    });
+    expect(primeiro.relatos[0].sugestao.decisao).toBe('concluido_sucesso');
+
+    // A Defesa Civil discorda: mantém ativo e escreve o comentário
+    const comentario =
+      'Último atendimento inconclusivo: só falou com o vizinho.';
+    const { body: mantido } = await chamar(
+      'post',
+      `/chamados/${busca.id}/manter-ativo`,
+      admin,
+    )
+      .send({ comentario })
+      .expect(200);
+    expect(mantido).toMatchObject({
+      status: 'em_andamento',
+      sugestao_ia: null,
+    });
+    expect(mantido.comentarios[0]).toMatchObject({
+      autor: 'defesa_civil',
+      texto: comentario,
+    });
+
+    // Segundo vídeo no mesmo chamado: não duplica, soma ao histórico
+    const segundo = await relatar('Bati na porta e não encontrei ninguém.');
+    expect(segundo.relatos).toHaveLength(2);
+    expect(segundo.sugestao_ia.decisao).toBe('concluido_inconclusivo');
+
+    await chamar('post', `/chamados/${busca.id}/concluir`, admin)
+      .send({
+        status: 'concluido_inconclusivo',
+        conclusao_observacao: 'Duas tentativas',
+      })
+      .expect(200);
+    await chamar('post', `/chamados/${busca.id}/manter-ativo`, admin)
+      .send({ comentario: 'x' })
+      .expect(409);
+
+    const { body: numeros } = await chamar(
+      'get',
+      '/ia/concordancia',
+      admin,
+    ).expect(200);
+    expect(numeros).toMatchObject({
+      decisoes: 2,
+      concordou: 1,
+      taxa_concordancia: 50,
+      motivos_editados: 1,
+    });
   });
 
   it('excluir pessoa apaga buscas, relatos e vídeos, e mantém o chamado geral', async () => {

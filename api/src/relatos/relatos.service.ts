@@ -132,17 +132,36 @@ export class RelatosService implements OnApplicationBootstrap {
       : { texto: null, origem: 'sem_video' as const };
     const texto = [transcricao, relato.texto].filter(Boolean).join('\n');
     const analise = texto ? await this.ia.resumir(texto) : null;
+    // Depois de cada vídeo, a IA sugere a decisão com a memória do chamado e as correções da Defesa Civil
+    const decisao = analise
+      ? await this.ia.sugerirDecisao(
+          texto,
+          analise.resumo,
+          await this.chamados.correcoesRecentes(),
+          await this.chamados.historicoParaIa(relato.chamado_id, id),
+        )
+      : null;
     // update (e não save): se a pessoa foi excluída no meio, o relato não volta
-    await this.relatos.update(
+    const { affected } = await this.relatos.update(
       { id },
       {
         transcricao,
         origem_transcricao: origem,
         resumo: analise?.resumo ?? null,
         origem_resumo: analise?.origem ?? null,
+        sugestao: decisao?.sugestao ?? null,
+        origem_sugestao: decisao?.origem ?? null,
         status: 'processado',
       },
     );
+    if (affected && decisao && analise)
+      await this.chamados.registrarSugestao(
+        relato.chamado_id,
+        id,
+        decisao.sugestao,
+        decisao.origem,
+        analise.resumo.urgencia_mencionada,
+      );
   }
 
   private async transcreverVideo(chave: string) {

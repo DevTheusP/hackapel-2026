@@ -12,6 +12,12 @@ import { agora, Fila, normalizar } from '../comum/comum.js';
 import type { Acao, Categoria } from '../config/configuracao.entity.js';
 import { ConfiguracaoService } from '../config/configuracao.service.js';
 import { GeoService, type LocalInformado } from '../geo/geo.service.js';
+import {
+  MAX_CORRECOES,
+  type Correcao,
+  type Decisao,
+  type Sugestao,
+} from '../ia/decisao.js';
 import { Arquivo, Relato } from '../relatos/relato.entity.js';
 import { Voluntario } from '../voluntarios/voluntario.entity.js';
 import { VoluntariosService } from '../voluntarios/voluntarios.service.js';
@@ -20,12 +26,16 @@ import {
   ABERTOS,
   BuscaOrigem,
   Chamado,
+  Comentario,
+  DecisaoIa,
   Interesse,
   SemAtendimento,
+  type DecisaoFinal,
 } from './chamado.entity.js';
 import type {
   ChamadoRecebido,
   Concluir,
+  ManterAtivo,
   CriarChamado,
   FiltroChamados,
   NinguemAtendeu,
@@ -65,6 +75,10 @@ export class ChamadosService {
     private readonly voluntarios: Repository<Voluntario>,
     @InjectRepository(Relato) private readonly relatos: Repository<Relato>,
     @InjectRepository(Arquivo) private readonly arquivos: Repository<Arquivo>,
+    @InjectRepository(Comentario)
+    private readonly comentarios: Repository<Comentario>,
+    @InjectRepository(DecisaoIa)
+    private readonly decisoes: Repository<DecisaoIa>,
     @Inject(STORAGE) private readonly storage: Storage,
     private readonly nomes: VoluntariosService,
     private readonly geo: GeoService,
@@ -338,12 +352,16 @@ export class ChamadosService {
 
   async detalhe(id: number) {
     const chamado = await this.exigir(id);
-    const [ligados, interesses, relatos] = await Promise.all([
+    const [ligados, interesses, relatos, comentarios] = await Promise.all([
       this.origens.findBy({ origem_id: id }),
       this.interesses.findBy({ chamado_id: id }),
       this.relatos.find({
         where: { chamado_id: id },
         order: { criado_em: 'DESC' },
+      }),
+      this.comentarios.find({
+        where: { chamado_id: id },
+        order: { id: 'DESC' },
       }),
     ]);
     const pessoa = chamado.vulneravel_id
@@ -409,6 +427,7 @@ export class ChamadosService {
             ]
           : [];
       }),
+      comentarios,
       relatos: await Promise.all(
         relatos.map(async (r) => {
           const video = arquivos.find((a) => a.relato_id === r.id);
@@ -426,13 +445,175 @@ export class ChamadosService {
   }
 
   async concluir(id: number, dados: Concluir) {
-    await this.exigir(id);
+    const chamado = await this.exigir(id);
     const { affected } = await this.chamados.update(
       { id, status: In(ABERTOS) },
-      { ...dados, concluido_em: agora() },
+      { ...dados, concluido_em: agora(), sugestao_ia: null },
     );
     if (!affected) throw new ConflictException('Este chamado já foi concluído');
+    await this.registrarDecisao(
+      chamado,
+      dados.status,
+      dados.conclusao_observacao ?? null,
+    );
     return this.detalhe(id);
+  }
+
+  /**
+   * "Manter ativo": o atendimento não resolveu (inconclusivo ou ainda falta algo).
+   * O chamado continua aberto, sem duplicar, e o motivo vira comentário para a próxima visita.
+   */
+  async manterAtivo(id: number, { comentario }: ManterAtivo) {
+    const chamado = await this.exigir(id);
+    const { affected } = await this.chamados.update(
+      { id, status: In(ABERTOS) },
+      { status: 'em_andamento', sugestao_ia: null },
+    );
+    if (!affected) throw new ConflictException('Este chamado já foi concluído');
+    await this.comentar(id, 'defesa_civil', comentario);
+    await this.registrarDecisao(chamado, 'manter_ativo', comentario);
+    return this.detalhe(id);
+  }
+
+  // ---------- IA: sugestão, memória e retroalimentação ----------
+
+  /** Guarda a sugestão da IA depois de um vídeo processado. */
+  async registrarSugestao(
+    chamado_id: number,
+    relato_id: string,
+    sugestao: Sugestao,
+    origem: 'ia' | 'fallback',
+    urgente: boolean,
+  ) {
+    const sugestao_ia = { ...sugestao, origem, relato_id, criado_em: agora() };
+    const { affected } = await this.chamados.update(
+      { id: chamado_id, status: In(ABERTOS) },
+      { sugestao_ia },
+    );
+    if (affected || !urgente) return;
+    // Relato com urgência que chegou depois da conclusão: reabre e avisa
+    const reaberto = await this.chamados.update(
+      { id: chamado_id, status: Not(In(ABERTOS)) },
+      { status: 'em_andamento', concluido_em: null, sugestao_ia },
+    );
+    if (reaberto.affected)
+      await this.comentar(
+        chamado_id,
+        'sistema',
+        'Reaberto: chegou um relato com urgência depois da conclusão.',
+      );
+  }
+
+  /** Memória do chamado para a IA: comentários e relatos anteriores, do mais antigo ao mais novo. */
+  async historicoParaIa(
+    chamado_id: number,
+    exceto_relato: string,
+  ): Promise<string[]> {
+    const [comentarios, relatos] = await Promise.all([
+      this.comentarios.find({ where: { chamado_id }, order: { id: 'ASC' } }),
+      this.relatos.find({
+        where: { chamado_id, status: 'processado', id: Not(exceto_relato) },
+        order: { criado_em: 'ASC' },
+      }),
+    ]);
+    const linhas = [
+      ...relatos.flatMap((r) =>
+        r.resumo?.resumo
+          ? [{ quando: r.criado_em, texto: `Relato: ${r.resumo.resumo}` }]
+          : [],
+      ),
+      ...comentarios.map((c) => ({
+        quando: c.criado_em,
+        texto: `Comentário: ${c.texto}`,
+      })),
+    ];
+    return linhas
+      .sort((a, b) => a.quando.localeCompare(b.quando))
+      .map((l) => l.texto)
+      .slice(-10);
+  }
+
+  /** Últimas decisões em que a Defesa Civil corrigiu a IA: voltam ao prompt como exemplo. */
+  async correcoesRecentes(): Promise<Correcao[]> {
+    const lista = await this.decisoes.find({
+      where: [
+        { concordou: false, texto: Not(IsNull()) },
+        { motivo_editado: true, texto: Not(IsNull()) },
+      ],
+      order: { id: 'DESC' },
+      take: MAX_CORRECOES,
+    });
+    return lista.reverse().map((d) => ({
+      texto: d.texto ?? '',
+      decisao: decisaoDoExemplo(d.decisao_final, d.sugestao_decisao),
+      ...(d.motivo_final ? { motivo: d.motivo_final.slice(0, 300) } : {}),
+    }));
+  }
+
+  /** Concordância IA × Defesa Civil, para o painel e o pitch. */
+  async concordancia() {
+    const [total, concordou, motivo_editado, porOrigem] = await Promise.all([
+      this.decisoes.count(),
+      this.decisoes.countBy({ concordou: true }),
+      this.decisoes.countBy({ motivo_editado: true }),
+      this.decisoes.countBy({ origem: 'ia' }),
+    ]);
+    return {
+      decisoes: total,
+      concordou,
+      taxa_concordancia: total
+        ? Math.round((concordou / total) * 1000) / 10
+        : null,
+      motivos_editados: motivo_editado,
+      sugeridas_pela_ia: porOrigem,
+      sugeridas_pela_regra: total - porOrigem,
+    };
+  }
+
+  private async comentar(
+    chamado_id: number,
+    autor: Comentario['autor'],
+    texto: string,
+  ) {
+    await this.comentarios.insert({
+      chamado_id,
+      autor,
+      texto,
+      criado_em: agora(),
+    });
+  }
+
+  /** Só há o que comparar quando havia uma sugestão esperando a decisão. */
+  private async registrarDecisao(
+    chamado: Chamado,
+    decisao_final: DecisaoFinal,
+    motivo_final: string | null,
+  ) {
+    const s = chamado.sugestao_ia;
+    if (!s) return;
+    const relato = s.relato_id
+      ? await this.relatos.findOneBy({ id: s.relato_id })
+      : null;
+    const texto =
+      [relato?.transcricao, relato?.texto].filter(Boolean).join('\n') || null;
+    await this.decisoes.insert({
+      chamado_id: chamado.id,
+      relato_id: s.relato_id,
+      texto,
+      sugestao_decisao: s.decisao,
+      sugestao_motivo: s.motivo,
+      origem: s.origem,
+      decisao_final,
+      motivo_final,
+      concordou:
+        (s.decisao === 'concluido_sucesso') ===
+        (decisao_final === 'concluido_sucesso'),
+      motivo_editado:
+        decisao_final === 'manter_ativo' &&
+        !!motivo_final &&
+        !motivo_final.includes(s.motivo),
+      criado_em: agora(),
+    });
   }
 
   async ligarPessoa(id: number, vulneravel_id: number | null) {
@@ -586,16 +767,29 @@ export class ChamadosService {
     // Reenvio da fila offline: não desfaz uma reativação feita depois
     if (await this.semAtendimento.existsBy({ id })) return resposta;
 
+    // A pessoa continua ativa e no mapa: quem não atende pode ser quem está em perigo.
+    // Vira sugestão de inconclusivo e pede nova visita; só a Defesa Civil inativa.
     if (ABERTOS.includes(chamado.status)) {
-      await this.vulneraveis.update(
-        { id: chamado.vulneravel_id, status: 'ativo' },
+      await this.iniciar(chamado_id);
+      const nome = (await this.nomes.nomes([voluntario_id])).get(voluntario_id);
+      await this.comentar(
+        chamado_id,
+        'sistema',
+        `Ninguém atendeu na visita de ${nome ?? 'um voluntário'}. Fazer nova visita.`,
+      );
+      await this.chamados.update(
+        { id: chamado_id, status: In(ABERTOS) },
         {
-          status: 'visitado_inativo',
-          visitado_inativo_em: criado_em,
-          visitado_inativo_por: voluntario_id,
+          sugestao_ia: {
+            decisao: 'concluido_inconclusivo',
+            motivo:
+              'Ninguém atendeu: não dá para confirmar como a pessoa está. Pedir nova visita.',
+            origem: 'fallback',
+            relato_id: null,
+            criado_em: criado_em,
+          },
         },
       );
-      await this.iniciar(chamado_id);
     }
     await this.chamados.update({ id: chamado_id }, { sem_atendimento: true });
     // Por último: se algo falhar antes, o app reenvia e tudo é refeito
@@ -709,8 +903,15 @@ const COLUNAS_DA_LISTA = {
   sem_atendimento: true,
   conclusao_observacao: true,
   concluido_em: true,
+  sugestao_ia: true,
   criado_em: true,
 } as const;
+
+/** Decisão da Defesa Civil escrita como exemplo para a IA. */
+function decisaoDoExemplo(final: DecisaoFinal, sugerida: Decisao): Decisao {
+  if (final !== 'manter_ativo') return final;
+  return sugerida === 'concluido_sucesso' ? 'manter_em_andamento' : sugerida;
+}
 
 /** Categoria desconhecida não pode derrubar um chamado: vira "outro". */
 function acharCategoria(categorias: Categoria[], nome: string): Categoria {

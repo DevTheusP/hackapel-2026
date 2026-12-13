@@ -85,6 +85,13 @@ export class VulneraveisController {
     return this.vulneraveis.buscar(id);
   }
 
+  /** Só a Defesa Civil, depois que família ou vizinho confirmou que a pessoa não mora mais ali. */
+  @Post(':id/inativar')
+  @HttpCode(200)
+  inativar(@Param('id', { schema: idSchema }) id: number) {
+    return this.vulneraveis.inativar(id);
+  }
+
   @Post(':id/reativar')
   @HttpCode(200)
   reativar(@Param('id', { schema: idSchema }) id: number) {

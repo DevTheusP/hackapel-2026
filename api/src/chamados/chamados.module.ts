@@ -7,10 +7,15 @@ import { Vulneravel } from '../vulneraveis/vulneravel.entity.js';
 import {
   BuscaOrigem,
   Chamado,
+  Comentario,
+  DecisaoIa,
   Interesse,
   SemAtendimento,
 } from './chamado.entity.js';
-import { ChamadosController } from './chamados.controller.js';
+import {
+  ChamadosController,
+  ConcordanciaController,
+} from './chamados.controller.js';
 import { ChamadosService } from './chamados.service.js';
 
 @Module({
@@ -20,6 +25,8 @@ import { ChamadosService } from './chamados.service.js';
       BuscaOrigem,
       Interesse,
       SemAtendimento,
+      Comentario,
+      DecisaoIa,
       Vulneravel,
       Voluntario,
       Relato,
@@ -27,7 +34,7 @@ import { ChamadosService } from './chamados.service.js';
     ]),
     VoluntariosModule,
   ],
-  controllers: [ChamadosController],
+  controllers: [ChamadosController, ConcordanciaController],
   providers: [ChamadosService],
   exports: [ChamadosService],
 })

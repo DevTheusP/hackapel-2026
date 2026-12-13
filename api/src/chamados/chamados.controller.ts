@@ -17,6 +17,8 @@ import {
 import { idSchema } from '../comum/comum.js';
 import {
   concluirSchema,
+  manterAtivoSchema,
+  type ManterAtivo,
   criarChamadoSchema,
   filtroChamadosSchema,
   interesseSchema,
@@ -70,6 +72,15 @@ export class ChamadosController {
     return this.chamados.concluir(id, dados);
   }
 
+  @Post(':id/manter-ativo')
+  @HttpCode(200)
+  manterAtivo(
+    @Param('id', { schema: idSchema }) id: number,
+    @Body({ schema: manterAtivoSchema }) dados: ManterAtivo,
+  ) {
+    return this.chamados.manterAtivo(id, dados);
+  }
+
   @Patch(':id')
   ligarPessoa(
     @Param('id', { schema: idSchema }) id: number,
@@ -116,5 +127,16 @@ export class ChamadosController {
     @UsuarioAtual() eu: Usuario,
   ) {
     return this.chamados.ninguemAtendeu(id, eu.id, dados);
+  }
+}
+
+/** Retroalimentação: quanto a sugestão da IA bate com a decisão da Defesa Civil. */
+@Controller('ia')
+export class ConcordanciaController {
+  constructor(private readonly chamados: ChamadosService) {}
+
+  @Get('concordancia')
+  concordancia() {
+    return this.chamados.concordancia();
   }
 }

@@ -71,9 +71,11 @@ Você recebe o relato do voluntário e o resumo já organizado. Responda só com
 decisao:
 - concluido_sucesso: a pessoa está bem, foi levada para um lugar seguro (abrigo, hospital, casa de parente), ou o que faltava já foi resolvido na visita.
 - concluido_inconclusivo: não dá para confirmar a situação da pessoa (ninguém atendeu, endereço não existe, relato vago). A Defesa Civil vai pedir nova visita.
+Se houver histórico de visitas anteriores, use-o: uma visita nova pode confirmar o que a anterior não conseguiu.
 - manter_em_andamento: ainda falta algo que precisa de outra ação (remédio, remoção, atendimento de saúde, água, comida) ou há risco imediato.
 
-motivo: uma frase curta em português explicando a sugestão, sem inventar.`;
+motivo: uma frase curta em português explicando a sugestão, sem inventar. Ela vira o comentário do chamado para o próximo voluntário.
+- Em concluido_inconclusivo, diga o que impediu a confirmação e o que alguém informou (vizinho, parente), se o relato disser.`;
 
 const EXEMPLOS_DECISAO: [string, Sugestao][] = [
   [
@@ -106,11 +108,15 @@ const EXEMPLOS_DECISAO: [string, Sugestao][] = [
   ],
 ];
 
-/** Mensagens do chat: sistema, exemplos fixos, correções da Defesa Civil e o relato. */
+/**
+ * Mensagens do chat: sistema, exemplos fixos, correções da Defesa Civil e o relato.
+ * `historico` é a memória do chamado: comentários e relatos anteriores, do mais antigo ao mais novo.
+ */
 export function mensagensDecisao(
   texto: string,
   resumo: Resumo,
   correcoes: Correcao[] = [],
+  historico: string[] = [],
 ) {
   const exemplos: [string, Sugestao][] = [
     ...EXEMPLOS_DECISAO,
@@ -130,7 +136,15 @@ export function mensagensDecisao(
     ]),
     {
       role: 'user',
-      content: `Relato: ${texto}\nResumo organizado: ${JSON.stringify(resumo)}`,
+      content: [
+        historico.length
+          ? `Histórico deste chamado (visitas anteriores):\n${historico.map((h) => `- ${h}`).join('\n')}`
+          : '',
+        `Relato: ${texto}`,
+        `Resumo organizado: ${JSON.stringify(resumo)}`,
+      ]
+        .filter(Boolean)
+        .join('\n'),
     },
   ];
 }

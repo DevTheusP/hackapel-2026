@@ -94,6 +94,12 @@ export const concluirSchema = z
   );
 export type Concluir = z.infer<typeof concluirSchema>;
 
+/** "Manter ativo": o comentário vem preenchido com o motivo da IA e a Defesa Civil pode editar. */
+export const manterAtivoSchema = z.object({
+  comentario: z.string().trim().min(1, 'Escreva o comentário').max(2000),
+});
+export type ManterAtivo = z.infer<typeof manterAtivoSchema>;
+
 export const ligarPessoaSchema = z.object({
   vulneravel_id: idSchema.nullable(),
 });

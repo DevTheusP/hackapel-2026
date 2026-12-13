@@ -96,6 +96,15 @@ export class VulneraveisService {
     return { ...dados, chamados };
   }
 
+  async inativar(id: number) {
+    const { affected } = await this.vulneraveis.update(
+      { id },
+      { status: 'visitado_inativo', visitado_inativo_em: agora() },
+    );
+    if (!affected) throw new NotFoundException('Pessoa não encontrada');
+    return this.buscar(id);
+  }
+
   async reativar(id: number) {
     const { affected } = await this.vulneraveis.update(
       { id },

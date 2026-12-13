@@ -5,6 +5,7 @@ import {
   PrimaryColumn,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { Sugestao } from '../ia/decisao.js';
 import type { Resumo } from '../ia/resumo.js';
 
 @Entity('relato')
@@ -23,6 +24,10 @@ export class Relato {
   @Column({ type: 'simple-json', nullable: true }) resumo: Resumo | null;
   @Column({ type: 'varchar', nullable: true })
   origem_resumo: 'ia' | 'fallback' | null;
+  /** Decisão sugerida depois deste vídeo (a Defesa Civil confirma ou troca). */
+  @Column({ type: 'simple-json', nullable: true }) sugestao: Sugestao | null;
+  @Column({ type: 'varchar', nullable: true })
+  origem_sugestao: 'ia' | 'fallback' | null;
   /** pendente = a IA ainda não terminou. */
   @Column({ type: 'varchar' }) status: 'pendente' | 'processado';
   @Column({ type: 'varchar' }) criado_em: string;

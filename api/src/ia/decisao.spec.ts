@@ -65,4 +65,17 @@ describe('mensagensDecisao', () => {
     expect(textos).toContain(`relato ${MAX_CORRECOES + 1}`);
     expect(msgs.at(-1)?.content).toContain('Relato: relato novo');
   });
+
+  it('põe a memória do chamado (visitas anteriores) junto do relato novo', () => {
+    const msgs = mensagensDecisao(
+      'voltei e ela está bem',
+      base,
+      [],
+      ['Comentário: ninguém atendeu, vizinho disse que ela vai à filha'],
+    );
+    const ultima = msgs.at(-1)?.content ?? '';
+    expect(ultima).toContain('Histórico deste chamado');
+    expect(ultima).toContain('vizinho disse');
+    expect(ultima.indexOf('Histórico')).toBeLessThan(ultima.indexOf('Relato:'));
+  });
 });

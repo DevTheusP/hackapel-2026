@@ -88,11 +88,12 @@ export class IaService implements OnApplicationBootstrap {
     texto: string,
     resumo: Resumo,
     correcoes: Correcao[] = [],
+    historico: string[] = [],
   ): Promise<{ sugestao: Sugestao; origem: OrigemResumo }> {
     if (this.modo() === 'ollama') {
       try {
         const sugestao = await this.chamarOllama(
-          mensagensDecisao(texto, resumo, correcoes),
+          mensagensDecisao(texto, resumo, correcoes, historico),
           sugestaoSchema,
         );
         // Rede de segurança: com urgência, o chamado nunca é sugerido como concluído.
