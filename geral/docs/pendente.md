@@ -110,6 +110,9 @@ Fora do código, em paralelo a qualquer etapa e até 15h30: deck, roteiro do pit
 ## Bugs
 | Passo do roteiro | O que acontece | Pasta provável | Quem corrige | Estado |
 |---|---|---|---|---|
+| 5 | O envio de vídeo do ensaio depende de jq, ffprobe e /proc, ausentes no Git Bash deste PC. | `geral/scripts/` | filipe (Codex) | em andamento 06:08 |
+| 5 | O script envia sempre ao primeiro chamado da fila, mesmo quando a visita é em outra busca. | `geral/scripts/` | filipe (Codex) | em andamento 06:08 |
+| 6.3 | O gerador do ZIP lê três documentos do disco e pode misturar alterações locais ao código do último commit. | `entregas/fonte/` | filipe (Codex) | em andamento 06:08 |
 | 5 e 7 | O selo “Ninguém atendeu” continua no chamado aberto depois de um relato posterior. | `api/src/chamados/` | filipe (Codex) | corrigido · O selo segue a prioridade na lista, no detalhe e nas buscas do chamado de origem. Chrome confirmou o selo antes e a retirada após o relato. |
 | 5 e 7 | Visita sem resposta sincronizada depois de um relato mais recente sobrescreve a sugestão pendente no painel. | `api/src/chamados/` | filipe (Codex) | corrigido · Sincronização nas duas ordens e reenvio do mesmo registro mantiveram o vínculo com o relato urgente e um único comentário. |
 | 5 a 7 | O cálculo isolado de prioridade comparava os horários de relato e visita sem resposta como texto, ignorando o fuso. | `api/src/chamados/` | filipe (Codex) | corrigido · O teste unitário reproduziu a inversão e agora cobre instantes anteriores, iguais e posteriores. A API já normalizava em UTC. O teste de ponta a ponta confirmou a ordem no detalhe e a prioridade nas duas consultas. |
