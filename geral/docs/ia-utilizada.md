@@ -82,3 +82,4 @@
 | godinhojoao | Claude Code (Claude Opus 5.5) | Chamado de fora só como entrada (painel, app, mapa e página pública só com chamados de pessoa), aprovação na própria busca, seed com chamados de hoje cruzando por zona e docs do novo escopo |
 | godinhojoao | Claude Code (Claude Opus 5.5) | Retirada da sugestão de decisão da IA, resultado escolhido pelo voluntário, período sem nova busca e raio por categoria; painel e app feitos em paralelo por dois agentes (forks), revisados e testados; docs do novo escopo |
 | godinhojoao | Claude Code (Claude Opus 5.5) | Insights públicos (estatísticas + boletim por IA local conferido), seção na página de transparência, SSR da página pública e testes de hidratação |
+| godinhojoao | Claude Code (Claude Opus 5.5) | Marca e ícone FarolPel (SVG desenhado no código e PNG gerado com Chrome headless), landing animada e revisão visual por screenshots |

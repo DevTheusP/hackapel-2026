@@ -1,6 +1,6 @@
-# Plataforma NUPDEC [nome a definir]
+# FarolPel
 
-**Os voluntários do NUPDEC chegam antes em quem não pode sair sozinho.**
+**FarolPel: leva a Defesa Civil até a porta de quem está fora do digital em Pelotas.** O "P" da marca é um farol (`geral/marca/`).
 
 Solução da equipe para o desafio **Pelotas Resiliente** do HACKAPEL 2026. Estende os NUPDECs (Núcleos Comunitários de Proteção e Defesa Civil) que Pelotas já tem, com foco em quem está **fora do digital**: idosos, acamados e pessoas sem celular, que não recebem alerta e não pedem ajuda. A Defesa Civil faz o chamado por elas:
 - **voluntários** se cadastram e a Defesa Civil aprova; **famílias e vizinhos** cadastram quem não usa celular (idosos, acamados, pessoas com deficiência);
