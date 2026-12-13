@@ -110,6 +110,8 @@ Fora do código, em paralelo a qualquer etapa e até 15h30: deck, roteiro do pit
 ## Bugs
 | Passo do roteiro | O que acontece | Pasta provável | Quem corrige | Estado |
 |---|---|---|---|---|
+| — | A consulta de alertas demora até 8 s quando o INMET não responde. A próxima consulta pode repetir toda a espera. | `api/src/alertas/` | filipe (Codex) | em andamento 05:35 |
+| 2 | O teste do cadastro de uma integração às vezes excede o tempo enquanto espera a exibição do token. | `dashboard/src/` | filipe (Codex) | em andamento 05:35 |
 | — | Duplo clique nos botões do painel podia enviar a mesma ação duas vezes, inclusive ao ativar ou desativar uma integração | `dashboard/src/` | filipe (Codex) | corrigido · 32 testes e Chrome com resposta lenta, erro 503 e nova tentativa. Um PATCH por clique duplo. |
 | 6 | A transcrição local com Whisper bloqueava requisições. O cliente do app recebeu `ECONNRESET` e `GET /saude` levou até 10,2 s | `api/src/ia/` | filipe (Codex) | corrigido · Whisper em thread dedicada. No ensaio com MP4 sintético de 15,75 s, 34 de 34 consultas a `GET /saude` responderam em até 6 ms. Testes cobrem queda da thread, fechamento do canal e erro do modelo. |
 | — | `GET /locais` com dois parâmetros `busca` devolvia 500 | `api/src/transparencia/` | filipe (Codex) | corrigido · O teste de integração reproduziu o 500 antes da correção. Agora verifica 422 com busca repetida, listas vazias sem busca ou com busca curta e sugestões após remover espaços das pontas. |
