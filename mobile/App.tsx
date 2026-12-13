@@ -1,11 +1,10 @@
-import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, BackHandler, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provedor, useApp } from './src/Contexto';
-import { ContextoNavegacao, type Rota } from './src/navegacao';
-import { prepararBanco } from './src/offline/banco';
+import { ContextoNavegacao, TelaVisivel, type Rota } from './src/navegacao';
+import { ProvedorDoBanco } from './src/offline/abrir';
 import { CadastroPessoa } from './src/telas/CadastroPessoa';
 import { CadastroVoluntario } from './src/telas/CadastroVoluntario';
 import { DetalheChamado, ListaChamados } from './src/telas/Chamados';
@@ -13,23 +12,26 @@ import { Conta } from './src/telas/Conta';
 import { Fila } from './src/telas/Fila';
 import { Inicio, Login } from './src/telas/Entrada';
 import { NovoRelato, RelatoSalvo } from './src/telas/Relato';
+import { RotaAteACasa } from './src/telas/Rota';
 import { Termos } from './src/telas/Termos';
 import { cor } from './src/ui';
 
 export default function App() {
   return (
     <SafeAreaProvider>
-      <SQLiteProvider databaseName="nupdec.db" onInit={prepararBanco}>
+      <ProvedorDoBanco>
         <Provedor>
           <Telas />
         </Provedor>
-      </SQLiteProvider>
+      </ProvedorDoBanco>
       <StatusBar style="dark" />
     </SafeAreaProvider>
   );
 }
 
 const SEM_LOGIN: Rota['tela'][] = ['inicio', 'login', 'cadastro', 'pessoa', 'termos'];
+/** Continuam montadas quando outra tela abre por cima: ler os termos não apaga o que foi preenchido. */
+const COM_RASCUNHO: Rota['tela'][] = ['cadastro', 'pessoa', 'relato'];
 
 function Telas() {
   const { carregando, logado, eu } = useApp();
@@ -41,14 +43,19 @@ function Telas() {
   const navegacao = useMemo(
     () => ({
       ir: (rota: Rota) => setPilha((p) => [...p, rota]),
-      voltar: () => setPilha((p) => p.slice(0, -1)),
+      // Sem login, tira a última tela que aparece (as de voluntário ficam escondidas)
+      voltar: () =>
+        setPilha((p) => {
+          const i = p.findLastIndex((r) => logado || SEM_LOGIN.includes(r.tela));
+          return p.filter((_, j) => j !== i);
+        }),
       recomecar: (rota: Rota) => setPilha([rota]),
     }),
-    [],
+    [logado],
   );
   // Saiu ou a sessão venceu: telas de voluntário saem da frente
   const visivel = logado ? pilha : pilha.filter((r) => SEM_LOGIN.includes(r.tela));
-  const rota = visivel.at(-1) ?? casa;
+  const telas = [casa, ...visivel];
   const temVolta = visivel.length > 0;
 
   useEffect(() => {
@@ -67,7 +74,17 @@ function Telas() {
     );
   return (
     <ContextoNavegacao value={navegacao}>
-      <Atual rota={rota} />
+      {telas.map((rota, i) => {
+        const naFrente = i === telas.length - 1;
+        if (!naFrente && !COM_RASCUNHO.includes(rota.tela)) return null;
+        return (
+          <TelaVisivel key={`${i}-${rota.tela}`} value={naFrente}>
+            <View style={naFrente ? { flex: 1 } : { display: 'none' }}>
+              <Atual rota={rota} />
+            </View>
+          </TelaVisivel>
+        );
+      })}
     </ContextoNavegacao>
   );
 }
@@ -94,6 +111,8 @@ function Atual({ rota }: { rota: Rota }) {
       return <DetalheChamado inicial={rota.chamado} />;
     case 'relato':
       return <NovoRelato chamado={rota.chamado} />;
+    case 'rota':
+      return <RotaAteACasa chamado={rota.chamado} />;
     case 'enviado':
       return <RelatoSalvo id={rota.id} nome={rota.nome} resultado={rota.resultado} />;
   }

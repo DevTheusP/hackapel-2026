@@ -4,7 +4,7 @@ import type { Chamado, Resultado } from './api/tipos';
 export type Rota =
   | { tela: 'inicio' | 'login' | 'cadastro' | 'pessoa' | 'termos' }
   | { tela: 'chamados' | 'conta' | 'fila' }
-  | { tela: 'chamado' | 'relato'; chamado: Chamado }
+  | { tela: 'chamado' | 'relato' | 'rota'; chamado: Chamado }
   | { tela: 'enviado'; id: string; nome: string; resultado?: Resultado };
 
 type Navegacao = {
@@ -13,6 +13,8 @@ type Navegacao = {
   /** Troca a pilha inteira: usado ao entrar, sair e terminar um relato. */
   recomecar: (rota: Rota) => void;
 };
+/** `false` quando outra tela está por cima desta. */
+export const TelaVisivel = createContext(true);
 export const ContextoNavegacao = createContext<Navegacao | null>(null);
 
 export function useNavegacao(): Navegacao {

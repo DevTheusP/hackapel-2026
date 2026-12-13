@@ -107,6 +107,32 @@ describe('offline', () => {
     expect(r.avisos[0]).toBe('Relato de "Maria": Enviado e encaminhado à Defesa Civil.');
   });
 
+  it('o que foi enviado já vale na lista guardada, mesmo sem baixar a lista nova', async () => {
+    await salvarChamados(db, [chamado(1), chamado(2)]);
+    await porNaFila(db, { ...base, id: 'a', tipo: 'interesse', chamado_id: 1, dados: { interesse: true } });
+    await porNaFila(db, { ...base, id: 'b', tipo: 'relato', chamado_id: 2, dados: relato({ resultado: 'resolvido' }) });
+    await enviarFila(db, 'token');
+    expect(await naFila()).toEqual([]);
+    expect(await lerChamados(db)).toEqual([chamado(1, { eu_tenho_interesse: true, interessados: 2 })]);
+  });
+
+  it('gravação feita durante uma transação desfeita não se perde', async () => {
+    const falha = db.transacao(async (tx) => {
+      await tx.runAsync('DELETE FROM fila');
+      await new Promise((ok) => setTimeout(ok, 20));
+      throw new Error('desfaz');
+    });
+    const gravar = porNaFila(db, { ...base, id: 'a', tipo: 'interesse', chamado_id: 1, dados: { interesse: true } });
+    await expect(falha).rejects.toThrow('desfaz');
+    await gravar;
+    expect(await naFila()).toEqual(['a']);
+  });
+
+  it('quem saiu da conta durante o download não deixa dados no celular', async () => {
+    await salvarChamados(db, [chamado(1)], undefined, undefined, () => false);
+    expect(await lerChamados(db)).toEqual([]);
+  });
+
   it('marcar e desmarcar sem sinal guarda só a última escolha', async () => {
     await porNaFila(db, { ...base, id: 'a', tipo: 'interesse', chamado_id: 1, dados: { interesse: true } });
     await porNaFila(db, { ...base, id: 'b', tipo: 'interesse', chamado_id: 1, dados: { interesse: false } });

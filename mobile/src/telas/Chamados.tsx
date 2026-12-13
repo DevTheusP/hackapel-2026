@@ -4,7 +4,7 @@ import { useApp } from '../Contexto';
 import { Icone } from '../icones';
 import { MapaOffline } from '../mapa/MapaOffline';
 import { useNavegacao } from '../navegacao';
-import { Aviso, Botao, Cartao, cor, Secao, Selo, Tela, Texto } from '../ui';
+import { Aviso, Botao, Cartao, cor, Erro, Secao, Selo, Tela, Texto, useAcao } from '../ui';
 import { mascaraTelefone } from './telefone';
 
 const quando = (iso: string) =>
@@ -54,7 +54,12 @@ function SeloInteresse({ c }: { c: Chamado }) {
       </Selo>
     );
   if (n === 0) return <Selo tipo="laranja">Ninguém vai ainda</Selo>;
-  return <Selo tipo="cinza">{n === 1 ? '1 pessoa vai' : `${n} pessoas vão`}</Selo>;
+  // Azul suave: alguém já vai, sem disputar atenção com o laranja de quem está sem ninguém
+  return (
+    <Selo tipo="azul" icone="pessoa">
+      {n === 1 ? '1 voluntário vai' : `${n} voluntários vão`}
+    </Selo>
+  );
 }
 
 /** Motivos que o cartão ainda não mostra (a idade já está no nome; "ninguém vai" no selo). */
@@ -185,8 +190,9 @@ export function ListaChamados() {
 }
 
 export function DetalheChamado({ inicial }: { inicial: Chamado }) {
-  const { chamados, registrar, fila } = useApp();
-  const { ir, voltar, recomecar } = useNavegacao();
+  const { chamados, registrar } = useApp();
+  const { ir, voltar } = useNavegacao();
+  const { ocupado, erro, executar } = useAcao();
   const c = chamados.find((x) => x.id === inicial.id);
   const { vulneravel: p, ...dados } = c ?? inicial;
   const ponto = p ?? (dados.lat !== null && dados.lon !== null ? dados : null);
@@ -198,25 +204,9 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
       </Tela>
     );
 
-  const visitaNaFila = fila.some(
-    (i) => i.chamado_id === c.id && i.tipo === 'ninguem_atendeu' && !i.erro,
-  );
   const vou = c.eu_tenho_interesse;
-  const ninguemAtendeu = () =>
-    Alert.alert(
-      'Ninguém atendeu?',
-      `Confirme só se você foi até a casa. A visita a ${p!.nome} termina como inconclusiva e não vai para a Defesa Civil. Se chegar outro chamado na área, ${p!.nome} entra de novo na busca ativa.`,
-      [
-        { text: 'Voltar', style: 'cancel' },
-        {
-          text: 'Confirmar',
-          onPress: () => {
-            void registrar(c, { tipo: 'ninguem_atendeu', dados: null });
-            recomecar({ tela: 'chamados' });
-          },
-        },
-      ],
-    );
+  const marcar = (interesse: boolean) =>
+    void executar(() => registrar(c, { tipo: 'interesse', dados: { interesse } }));
   const lista = p ? condicoes(p) : [];
 
   return (
@@ -231,20 +221,11 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
               Cheguei: registrar a visita
             </Botao>
             <View style={s.lado}>
-              {p && !visitaNaFila && (
-                <Botao tipo="secundario" compacto icone="porta" onPress={ninguemAtendeu}>
-                  Ninguém atendeu
-                </Botao>
-              )}
               <Botao
                 tipo="secundario"
                 compacto
-                onPress={() =>
-                  void registrar(c, {
-                    tipo: 'interesse',
-                    dados: { interesse: false },
-                  })
-                }
+                ocupado={ocupado}
+                onPress={() => marcar(false)}
               >
                 Não vou mais
               </Botao>
@@ -254,15 +235,11 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
           <>
             <Botao
               icone="certo"
-              onPress={() => void registrar(c, { tipo: 'interesse', dados: { interesse: true } })}
+              ocupado={ocupado}
+              onPress={() => marcar(true)}
             >
               Eu vou
             </Botao>
-            {p && !visitaNaFila && (
-              <Botao tipo="liso" icone="porta" onPress={ninguemAtendeu}>
-                Ninguém atendeu
-              </Botao>
-            )}
           </>
         )
       }
@@ -273,12 +250,10 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
         </Texto>
         <View style={s.selos}>
           <SeloInteresse c={c} />
-          {c.origem === 'busca_ativa' && <Selo tipo="azul">Não pediu ajuda</Selo>}
+          {c.origem === 'busca_ativa' && <Selo tipo="cinza">Não pediu ajuda</Selo>}
         </View>
       </View>
-      {visitaNaFila && (
-        <Aviso tipo="azul">Visita sem resposta salva como inconclusiva. Não vai para a Defesa Civil.</Aviso>
-      )}
+      <Erro>{erro}</Erro>
       {bloqueado(c) && (
         <Aviso tipo="amarelo">
           <Texto tipo="forte">Liberado a partir de {quando(c.liberado_em!)}</Texto>
@@ -317,19 +292,12 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
         <Texto tipo="grande">{endereco(c)}</Texto>
 
         {ponto && ponto.lat !== null && ponto.lon !== null && (
-          <MapaOffline lat={ponto.lat} lon={ponto.lon} />
-        )}
-        {ponto && (
-          <View style={s.lado}>
-            <Botao
-              tipo="secundario"
-              compacto
-              icone="local"
-              onPress={() => void abrirEmOutroApp(ponto)}
-            >
-              Rota em outro app
+          <>
+            <MapaOffline lat={ponto.lat} lon={ponto.lon} />
+            <Botao tipo="secundario" icone="local" onPress={() => ir({ tela: 'rota', chamado: c })}>
+              Ver a rota até a casa
             </Botao>
-          </View>
+          </>
         )}
       </Cartao>
       {c.origem === 'busca_ativa'
@@ -380,7 +348,11 @@ function AntesDeIr({ p }: { p: Pessoa }) {
           tipo="secundario"
           compacto
           icone="telefone"
-          onPress={() => void Linking.openURL(`tel:${contato.replace(/[^0-9+]/g, '')}`)}
+          onPress={() =>
+            void Linking.openURL(`tel:${contato.replace(/[^0-9+]/g, '')}`).catch(() =>
+              Alert.alert('Não deu para abrir o telefone', `Ligue para ${mascaraTelefone(contato)}.`),
+            )
+          }
         >
           Ligar para o apoio
         </Botao>
@@ -404,15 +376,3 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
 });
-
-/** Abre o app de mapas do celular (rota, inclusive offline se ele tiver o mapa baixado). */
-async function abrirEmOutroApp({ lat, lon }: { lat: number | null; lon: number | null }) {
-  const geo = `geo:${lat},${lon}?q=${lat},${lon}`;
-  try {
-    await Linking.openURL(geo);
-  } catch {
-    await Linking.openURL(
-      `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=18/${lat}/${lon}`,
-    );
-  }
-}

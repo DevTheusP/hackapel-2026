@@ -2,15 +2,15 @@ import { CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo
 import { randomUUID } from 'expo-crypto';
 import * as Location from 'expo-location';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler, Platform, Pressable, StyleSheet, Text as TextoRN, View } from 'react-native';
+import { use, useEffect, useRef, useState } from 'react';
+import { Alert, BackHandler, Linking, Platform, Pressable, StyleSheet, Text as TextoRN, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Chamado, Resultado } from '../api/tipos';
 import { useApp } from '../Contexto';
 import { Icone, type NomeIcone } from '../icones';
 import { pegarGps } from '../mapa/CampoLocal';
 import type { Ponto } from '../mapa/pagina';
-import { useNavegacao } from '../navegacao';
+import { TelaVisivel, useNavegacao } from '../navegacao';
 import { apagarVideo, guardarVideo } from '../offline/arquivos';
 import { Aviso, Botao, Campo, cor, Erro, Selo, Tela, Texto, useAcao } from '../ui';
 import { comprimir } from '../video/comprimir';
@@ -37,6 +37,9 @@ export function NovoRelato({ chamado }: { chamado: Chamado }) {
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const gps = useRef<Ponto | null>(null);
   const pediuGps = useRef(false);
+  const visivel = use(TelaVisivel);
+  /** Para a gravação em curso; `null` quando não está gravando. */
+  const pararDeGravar = useRef<(() => void) | null>(null);
 
   const comecarGps = () => {
     if (pediuGps.current) return;
@@ -48,14 +51,15 @@ export function NovoRelato({ chamado }: { chamado: Chamado }) {
   };
 
   const sair = () => {
-    if (!video) return voltar();
-    Alert.alert('Descartar o vídeo?', 'O vídeo gravado ainda não foi salvo.', [
+    if (ocupado) return; // salvando: sair agora apagaria o vídeo no meio da cópia
+    if (!video && !texto.trim()) return voltar();
+    Alert.alert('Descartar o relato?', 'O que você gravou ou escreveu ainda não foi salvo.', [
       { text: 'Continuar aqui', style: 'cancel' },
       {
         text: 'Descartar',
         style: 'destructive',
         onPress: () => {
-          apagarVideo(video.uri);
+          apagarVideo(video?.uri ?? null);
           voltar();
         },
       },
@@ -64,10 +68,14 @@ export function NovoRelato({ chamado }: { chamado: Chamado }) {
 
   // Voltar do Android também pergunta antes de perder o vídeo
   useEffect(() => {
+    if (!visivel) return;
     const escuta = BackHandler.addEventListener('hardwareBackPress', () => {
       if (modo === 'camera') {
-        if (!video) return false;
-        setModo('revisao');
+        // Gravando, "voltar" para a gravação em vez de fechar a câmera e perder o vídeo
+        if (pararDeGravar.current) pararDeGravar.current();
+        else if (video) setModo('revisao');
+        else if (texto.trim()) setModo('escrito');
+        else return false;
         return true;
       }
       sair();
@@ -79,12 +87,16 @@ export function NovoRelato({ chamado }: { chamado: Chamado }) {
   if (modo === 'camera')
     return (
       <Camera
-        aoComecar={comecarGps}
+        aoComecar={(parar) => {
+          pararDeGravar.current = parar;
+          comecarGps();
+        }}
+        aoParar={() => (pararDeGravar.current = null)}
         aoEscrever={() => {
           comecarGps();
           setModo(video ? 'revisao' : 'escrito');
         }}
-        aoSair={video ? () => setModo('revisao') : voltar}
+        aoSair={video ? () => setModo('revisao') : texto.trim() ? () => setModo('escrito') : voltar}
         aoTerminar={(v) => {
           apagarVideo(video?.uri ?? null);
           setVideo(v);
@@ -97,7 +109,8 @@ export function NovoRelato({ chamado }: { chamado: Chamado }) {
     void executar(async () => {
       if (!resultado) return;
       const id = randomUUID();
-      const guardado = video && (await guardarVideo(await comprimir(video.uri), id));
+      const comprimido = video ? await comprimir(video.uri) : null;
+      const guardado = comprimido ? await guardarVideo(comprimido, id) : null;
       await registrar(chamado, {
         tipo: 'relato',
         id,
@@ -111,8 +124,13 @@ export function NovoRelato({ chamado }: { chamado: Chamado }) {
           video_chave: null,
           resultado,
         },
+      }).catch((e) => {
+        // Não entrou na fila: o vídeo original continua aqui para tentar de novo
+        apagarVideo(guardado?.uri ?? null);
+        throw e;
       });
-      if (video) apagarVideo(video.uri);
+      apagarVideo(comprimido);
+      apagarVideo(video?.uri ?? null);
       recomecar({ tela: 'enviado', id, nome: chamado.vulneravel?.nome ?? chamado.titulo, resultado });
     });
 
@@ -138,7 +156,7 @@ export function NovoRelato({ chamado }: { chamado: Chamado }) {
     >
       {video ? (
         <>
-          <Previa uri={video.uri} />
+          {visivel && <Previa uri={video.uri} />}
           <View style={s.linha}>
             <Texto tipo="sec">Vídeo de {video.segundos} s</Texto>
             <Botao tipo="secundario" compacto icone="video" desligado={ocupado} onPress={() => setModo('camera')}>
@@ -236,11 +254,13 @@ function Previa({ uri }: { uri: string }) {
 
 function Camera({
   aoComecar,
+  aoParar,
   aoTerminar,
   aoEscrever,
   aoSair,
 }: {
-  aoComecar: () => void;
+  aoComecar: (parar: () => void) => void;
+  aoParar: () => void;
   aoTerminar: (v: Gravado) => void;
   aoEscrever: () => void;
   aoSair: () => void;
@@ -263,14 +283,18 @@ function Camera({
     return () => clearInterval(timer);
   }, [inicio]);
 
-  if (!camera?.granted || !microfone?.granted)
+  // Ainda lendo as permissões: sem isto, a tela de pedir permissão piscava a cada visita
+  if (!camera || !microfone) return <View style={{ flex: 1, backgroundColor: '#000' }} />;
+  const negada =
+    (!camera.granted && !camera.canAskAgain) || (!microfone.granted && !microfone.canAskAgain);
+  if (!camera.granted || !microfone.granted)
     return (
       <Tela titulo="Registrar a visita" aoVoltar={aoSair}>
         <Texto>
           Para gravar o relato, o app precisa da câmera, do microfone e da localização (para a
           Defesa Civil saber onde foi a visita).
         </Texto>
-        {(camera?.canAskAgain === false || microfone?.canAskAgain === false) && (
+        {negada && (
           <Aviso tipo="amarelo">
             A permissão foi negada. Libere a câmera e o microfone nas configurações do celular, ou
             escreva o relato.
@@ -279,13 +303,14 @@ function Camera({
         <Botao
           onPress={() =>
             void (async () => {
+              if (negada) return Linking.openSettings();
               await pedirCamera();
               await pedirMicrofone();
               await Location.requestForegroundPermissionsAsync().catch(() => null);
-            })()
+            })().catch(() => undefined)
           }
         >
-          Permitir câmera, microfone e localização
+          {negada ? 'Abrir as configurações' : 'Permitir câmera, microfone e localização'}
         </Botao>
         <Botao tipo="secundario" icone="escrever" onPress={aoEscrever}>
           Escrever em vez de gravar
@@ -298,7 +323,7 @@ function Camera({
     setErro(null);
     setPassou(0);
     setInicio(comeco);
-    aoComecar();
+    aoComecar(() => ref.current?.stopRecording());
     try {
       const v = await ref.current?.recordAsync({
         maxDuration: MAXIMO, // para sozinho em 60 s
@@ -309,6 +334,8 @@ function Camera({
       setErro('O vídeo não foi gravado. Tente de novo.');
     } catch {
       setErro('O vídeo não foi gravado. Tente de novo.');
+    } finally {
+      aoParar();
     }
     setInicio(null);
   };

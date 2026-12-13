@@ -1,14 +1,40 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
-import type { Chamado, Resultado } from '../api/tipos';
+import type { Chamado, Eu, Resultado } from '../api/tipos';
 
 /**
  * Banco SQLite do celular: chamados baixados e fila do que foi feito sem sinal.
  * Uma fila só, para tudo ser enviado na ordem em que aconteceu.
  */
-export type BancoOffline = Pick<
+export type Executor = Pick<
   SQLiteDatabase,
-  'execAsync' | 'runAsync' | 'getFirstAsync' | 'getAllAsync' | 'withTransactionAsync'
+  'execAsync' | 'runAsync' | 'getFirstAsync' | 'getAllAsync'
 >;
+export type BancoOffline = Executor & {
+  /** Tudo ou nada. Dentro dela, use só o `tx` recebido. */
+  transacao: (tarefa: (tx: Executor) => Promise<void>) => Promise<void>;
+};
+
+/**
+ * Uma operação por vez. Sem isso, uma gravação feita durante uma transação de outra tela
+ * entra nela e some se ela for desfeita.
+ */
+export function umaPorVez(db: Executor & Pick<SQLiteDatabase, 'withTransactionAsync'>): BancoOffline {
+  let ultima: Promise<unknown> = Promise.resolve();
+  const naVez = <T>(fazer: () => Promise<T>): Promise<T> => {
+    const esta = ultima.then(fazer);
+    ultima = esta.catch(() => undefined);
+    return esta;
+  };
+  return {
+    execAsync: (...a: Parameters<Executor['execAsync']>) => naVez(() => db.execAsync(...a)),
+    runAsync: (...a: never[]) => naVez(() => (db.runAsync as (...x: never[]) => Promise<never>)(...a)),
+    getFirstAsync: (...a: never[]) =>
+      naVez(() => (db.getFirstAsync as (...x: never[]) => Promise<never>)(...a)),
+    getAllAsync: (...a: never[]) =>
+      naVez(() => (db.getAllAsync as (...x: never[]) => Promise<never>)(...a)),
+    transacao: (tarefa) => naVez(() => db.withTransactionAsync(() => tarefa(db))),
+  } as BancoOffline;
+}
 
 export type DadosDoRelato = {
   texto: string | null;
@@ -42,7 +68,7 @@ export type ItemDaFila =
   | (Base & { tipo: 'ninguem_atendeu'; dados: null });
 type Linha = Omit<Base, 'erro'> & { tipo: string; dados: string; erro: string | null };
 
-export async function prepararBanco(db: BancoOffline): Promise<void> {
+export async function prepararBanco(db: Executor): Promise<void> {
   await db.execAsync(`
     PRAGMA journal_mode = WAL;
     DROP TABLE IF EXISTS ocorrencia;
@@ -67,16 +93,22 @@ export async function prepararBanco(db: BancoOffline): Promise<void> {
   `);
 }
 
-/** Troca a lista inteira pela que veio da API: chamado concluído some do celular. */
+/**
+ * Troca a lista inteira pela que veio da API: chamado concluído some do celular.
+ * `aindaVale` é conferido na hora de gravar: quem saiu da conta durante o download não deixa dados.
+ */
 export async function salvarChamados(
   db: BancoOffline,
   chamados: Chamado[],
   agora: string = new Date().toISOString(),
+  eu?: Eu,
+  aindaVale: () => boolean = () => true,
 ): Promise<void> {
-  await db.withTransactionAsync(async () => {
-    await db.runAsync('DELETE FROM chamado');
+  await db.transacao(async (tx) => {
+    if (!aindaVale()) return;
+    await tx.runAsync('DELETE FROM chamado');
     for (const [ordem, chamado] of chamados.entries()) {
-      await db.runAsync(
+      await tx.runAsync(
         'INSERT INTO chamado (id, ordem, dados, baixado_em) VALUES (?, ?, ?, ?)',
         chamado.id,
         ordem,
@@ -84,8 +116,9 @@ export async function salvarChamados(
         agora,
       );
     }
+    if (eu) await guardar(tx, 'eu', JSON.stringify(eu));
+    await guardar(tx, 'baixado_em', agora);
   });
-  await guardar(db, 'baixado_em', agora);
 }
 
 export async function lerChamados(db: BancoOffline): Promise<Chamado[]> {
@@ -102,21 +135,23 @@ export async function porNaFila(
   db: BancoOffline,
   item: Omit<ItemDaFila, 'erro'>,
 ): Promise<void> {
-  // Marcou e desmarcou sem sinal: só vale a última escolha
-  if (item.tipo === 'interesse')
-    await db.runAsync(
-      "DELETE FROM fila WHERE tipo = 'interesse' AND chamado_id = ?",
+  await db.transacao(async (tx) => {
+    // Marcou e desmarcou sem sinal: só vale a última escolha
+    if (item.tipo === 'interesse')
+      await tx.runAsync(
+        "DELETE FROM fila WHERE tipo = 'interesse' AND chamado_id = ?",
+        item.chamado_id,
+      );
+    await tx.runAsync(
+      'INSERT INTO fila (id, tipo, chamado_id, titulo, dados, criado_em) VALUES (?, ?, ?, ?, ?, ?)',
+      item.id,
+      item.tipo,
       item.chamado_id,
+      item.titulo,
+      JSON.stringify(item.dados),
+      item.criado_em,
     );
-  await db.runAsync(
-    'INSERT INTO fila (id, tipo, chamado_id, titulo, dados, criado_em) VALUES (?, ?, ?, ?, ?, ?)',
-    item.id,
-    item.tipo,
-    item.chamado_id,
-    item.titulo,
-    JSON.stringify(item.dados),
-    item.criado_em,
-  );
+  });
 }
 
 export async function atualizarDados(
@@ -131,11 +166,32 @@ export async function marcarErro(db: BancoOffline, id: string, erro: string | nu
   await db.runAsync('UPDATE fila SET erro = ? WHERE id = ?', erro, id);
 }
 
-export async function tirarDaFila(db: BancoOffline, id: string): Promise<void> {
+export async function tirarDaFila(db: Executor, id: string): Promise<void> {
   await db.runAsync('DELETE FROM fila WHERE id = ?', id);
 }
 
-export async function guardar(db: BancoOffline, chave: string, valor: string): Promise<void> {
+/**
+ * O servidor aceitou: sai da fila e já vale na lista guardada. Se o sinal cair antes de baixar a
+ * lista nova, a visita feita não volta a aparecer e o "Eu vou" não se desfaz.
+ */
+export async function concluirEnvio(db: BancoOffline, item: ItemDaFila): Promise<void> {
+  await db.transacao(async (tx) => {
+    await tirarDaFila(tx, item.id);
+    if (visitaEncerrada(item)) {
+      await tx.runAsync('DELETE FROM chamado WHERE id = ?', item.chamado_id);
+    } else if (item.tipo === 'interesse') {
+      const linha = await tx.getFirstAsync<{ dados: string }>(
+        'SELECT dados FROM chamado WHERE id = ?',
+        item.chamado_id,
+      );
+      if (!linha) return;
+      const [novo] = aplicarFila([JSON.parse(linha.dados) as Chamado], [item]);
+      await tx.runAsync('UPDATE chamado SET dados = ? WHERE id = ?', JSON.stringify(novo), item.chamado_id);
+    }
+  });
+}
+
+export async function guardar(db: Executor, chave: string, valor: string): Promise<void> {
   await db.runAsync('INSERT OR REPLACE INTO guardado (chave, valor) VALUES (?, ?)', chave, valor);
 }
 

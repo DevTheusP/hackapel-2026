@@ -2,13 +2,15 @@ import { Directory, File, Paths, UploadType } from 'expo-file-system';
 
 const pasta = () => new Directory(Paths.document, 'relatos');
 
-/** Traz o vídeo para a pasta do app: a pasta temporária pode ser limpa pelo sistema. */
+/**
+ * Copia o vídeo para a pasta do app: a pasta temporária pode ser limpa pelo sistema.
+ * O original fica: só é apagado depois que o relato entra na fila.
+ */
 export async function guardarVideo(uri: string, id: string): Promise<{ uri: string; bytes: number }> {
   pasta().create({ idempotent: true, intermediates: true });
   const destino = new File(pasta(), `${id}.mp4`);
   const origem = new File(uri);
   await origem.copy(destino);
-  apagarVideo(uri);
   return { uri: destino.uri, bytes: destino.size ?? 0 };
 }
 

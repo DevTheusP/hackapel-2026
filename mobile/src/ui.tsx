@@ -1,8 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -76,12 +75,15 @@ export function Tela({
   aoAtualizar,
   acao,
   faixa = true,
+  semRolagem,
 }: {
   titulo: string;
   /** Botão à direita da barra (ex.: conta). */
   acao?: ReactNode;
   /** Faixa da fila de envio no topo. */
   faixa?: boolean;
+  /** O conteúdo ocupa a tela toda (mapa), sem rolar. */
+  semRolagem?: boolean;
   secao?: string;
   aoVoltar?: () => void;
   children: ReactNode;
@@ -94,7 +96,8 @@ export function Tela({
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: cor.fundo }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      // Android novo desenha o app atrás do teclado: sem isto, ele cobre o campo e o botão
+      behavior="padding"
     >
       <View style={[s.barra, { paddingTop: borda.top + 6, minHeight: borda.top + 60 }]}>
         {aoVoltar && (
@@ -137,6 +140,9 @@ export function Tela({
       </View>
       {faixa && <Rede />}
       <Avisos />
+      {semRolagem ? (
+        <View style={{ flex: 1 }}>{children}</View>
+      ) : (
       <ScrollView
         contentContainerStyle={[s.corpo, { paddingBottom: rodape ? 20 : borda.bottom + 24 }]}
         keyboardShouldPersistTaps="handled"
@@ -159,6 +165,7 @@ export function Tela({
         )}
         {children}
       </ScrollView>
+      )}
       {rodape && <View style={[s.rodape, { paddingBottom: borda.bottom + 12 }]}>{rodape}</View>}
     </KeyboardAvoidingView>
   );
@@ -470,20 +477,32 @@ export const Erro = ({ children }: { children: string | null }) =>
     </View>
   ) : null;
 
+/** Erro do celular (módulo nativo) vem em inglês e com nome de função: não mostra para a pessoa. */
+function mensagemDe(e: unknown): string {
+  if (e instanceof Error && !('code' in e)) return e.message;
+  console.warn('Erro do celular:', String(e));
+  return 'Não deu certo agora. Tente de novo.';
+}
+
 /** Executa uma ação guardando "enviando" e a mensagem de erro. */
 export function useAcao() {
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const emCurso = useRef(false);
   const executar = async (acao: () => Promise<unknown>): Promise<boolean> => {
+    // Toque duplo chega antes de o botão desligar: sem isto, o relato entrava duas vezes
+    if (emCurso.current) return false;
+    emCurso.current = true;
     setOcupado(true);
     setErro(null);
     try {
       await acao();
       return true;
     } catch (e) {
-      setErro((e as Error).message);
+      setErro(mensagemDe(e));
       return false;
     } finally {
+      emCurso.current = false;
       setOcupado(false);
     }
   };

@@ -1,6 +1,6 @@
 # Termos de uso e política de privacidade
 
-**NUPDEC Pelotas** · Versão 1 · 12/12/2026
+**FarolPel** · Versão 1 · 12/12/2026
 
 > Os campos marcados com [confirmar] precisam ser preenchidos pela Prefeitura de Pelotas, e o texto precisa passar pelo jurídico antes do uso real.
 

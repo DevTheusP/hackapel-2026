@@ -2,6 +2,7 @@ import { api, API_URL, ErroDaApi } from '../api/cliente';
 import { apagarVideo, existeVideo, subirVideo } from './arquivos';
 import {
   atualizarDados,
+  concluirEnvio,
   lerFila,
   marcarErro,
   tirarDaFila,
@@ -39,13 +40,15 @@ export async function enviarFila(db: BancoOffline, token: string): Promise<Resul
     if (item.erro) continue;
     try {
       await enviar(db, item, token);
-      await concluir(db, item);
+      await concluirEnvio(db, item);
+      if (item.tipo === 'relato') apagarVideo(item.dados.video_local);
       if (item.tipo === 'relato') resultado.avisos.push(`Relato de "${item.titulo}": ${AVISO_DO_ENVIO[item.dados.resultado ?? 'sem']}`);
     } catch (e) {
       const erro = e instanceof ErroDaApi ? e : new ErroDaApi(0, 'Não deu para enviar agora');
       // Só a nossa API diz que o chamado não existe: 404 de túnel ou proxy fora do ar não apaga nada
       if (erro.status === 404 && erro.daApi) {
-        await concluir(db, item);
+        await tirarDaFila(db, item.id);
+        if (item.tipo === 'relato') apagarVideo(item.dados.video_local);
         resultado.avisos.push(`"${item.titulo}" não existe mais. O que estava na fila foi apagado.`);
       } else if (tentarDepois(erro.status) || erro.status === 404) {
         resultado.parou = erro;
@@ -57,11 +60,6 @@ export async function enviarFila(db: BancoOffline, token: string): Promise<Resul
     }
   }
   return resultado;
-}
-
-async function concluir(db: BancoOffline, item: ItemDaFila) {
-  await tirarDaFila(db, item.id);
-  if (item.tipo === 'relato') apagarVideo(item.dados.video_local);
 }
 
 async function enviar(db: BancoOffline, item: ItemDaFila, token: string) {

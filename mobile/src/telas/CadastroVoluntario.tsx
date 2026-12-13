@@ -22,7 +22,7 @@ export function CadastroVoluntario() {
   const enviar = () => {
     const parou = !nome.trim()
       ? f.marcar('nome', 'Escreva o seu nome.')
-      : contato.trim().length < 8
+      : contato.replace(/[^0-9A-Za-z]/g, '').length < 10
         ? f.marcar('contato', 'Escreva o seu telefone com DDD.')
         : senha.length < 8
           ? f.marcar('senha', 'A senha precisa ter no mínimo 8 caracteres.')
@@ -38,7 +38,10 @@ export function CadastroVoluntario() {
         metodo: 'POST',
         corpo: { nome, contato, senha, ...ponto, aceite_termos: aceite },
       });
-      await entrar(contato, senha);
+      // Sem isto, tentar de novo dizia "telefone já cadastrado"
+      await entrar(contato, senha).catch(() => {
+        throw new Error('Cadastro feito! Só faltou entrar: volte e toque em "Já sou voluntário".');
+      });
       recomecar({ tela: 'conta' });
     });
   };

@@ -15,8 +15,8 @@ export function MapaPonto({ ponto, aoMover }: { ponto: Ponto; aoMover: (p: Ponto
       <WebView
         key={base.vez}
         // baseUrl: o OpenStreetMap recusa pedido sem endereço de origem
-        source={{ html: paginaDoMapa(base.ponto), baseUrl: 'https://nupdec.localhost/' }}
-        applicationNameForUserAgent="NUPDEC-Voluntario/1.0"
+        source={{ html: paginaDoMapa(base.ponto), baseUrl: 'https://farolpel.localhost/' }}
+        applicationNameForUserAgent="FarolPel-Voluntario/1.0"
         nestedScrollEnabled
         onMessage={(e) => {
           const p = JSON.parse(e.nativeEvent.data) as Ponto;

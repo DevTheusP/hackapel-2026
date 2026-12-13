@@ -23,4 +23,10 @@ describe('mascaraTelefone', () => {
     expect(mascaraTelefone('(53) 9XXXX-0001')).toBe('(53) 9XXXX-0001');
     expect(mascaraTelefone('(53) 9X')).toBe('(53) 9X');
   });
+
+  it('tira o +55 que o teclado preenche, sem mexer no DDD 55', () => {
+    expect(mascaraTelefone('+55 53 90000-0003')).toBe('(53) 90000-0003');
+    expect(mascaraTelefone('5553900000003')).toBe('(53) 90000-0003');
+    expect(mascaraTelefone('(55) 90000-00031')).toBe('(55) 90000-0003');
+  });
 });

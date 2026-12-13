@@ -1,6 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
-import { Alert } from 'react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import App from './App';
 import type { Chamado } from './src/api/tipos';
 
@@ -10,19 +8,8 @@ let mockBanco: unknown;
 let mockPonto = { latitude: -31.77, longitude: -52.34 };
 
 jest.mock('expo-sqlite', () => {
-  const React = jest.requireActual('react');
-  const { abrir } = jest.requireActual('./src/offline/bancoDeTeste');
-  return {
-    SQLiteProvider: ({ children, onInit }: { children: ReactNode; onInit: (db: unknown) => Promise<void> }) => {
-      const [pronto, setPronto] = React.useState(false);
-      React.useEffect(() => {
-        mockBanco ??= abrir();
-        void onInit(mockBanco).then(() => setPronto(true));
-      }, [onInit]);
-      return pronto ? children : null;
-    },
-    useSQLiteContext: () => mockBanco,
-  };
+  const { abrirCru } = jest.requireActual('./src/offline/bancoDeTeste');
+  return { openDatabaseAsync: async () => (mockBanco ??= abrirCru()) };
 });
 jest.mock(
   'react-native-safe-area-context',
@@ -43,6 +30,11 @@ jest.mock('expo-location', () => ({
   Accuracy: { High: 4 },
   requestForegroundPermissionsAsync: async () => ({ granted: true }),
   getCurrentPositionAsync: async () => ({ coords: mockPonto }),
+  getLastKnownPositionAsync: async () => null,
+  watchPositionAsync: async (_: unknown, receber: (p: unknown) => void) => {
+    receber({ coords: mockPonto });
+    return { remove: () => undefined };
+  },
 }));
 jest.mock('react-native-webview', () => ({ WebView: () => null }));
 jest.mock('expo-video', () => ({ useVideoPlayer: () => ({}), VideoView: () => null }));
@@ -222,26 +214,72 @@ describe('App', () => {
     });
   });
 
-  it('visita sem resposta encerra como inconclusiva e envia ao reconectar', async () => {
+  it('mostra a rota até a casa sem internet, calculada no celular', async () => {
     mockToken = 't';
-    const alerta = jest.spyOn(Alert, 'alert').mockImplementation();
+    respostas['GET /chamados/voluntario'] = [
+      // Rua das Hortênsias (dados do seed); o voluntário está a alguns quarteirões
+      { ...BUSCA, vulneravel: { ...BUSCA.vulneravel!, lat: -31.7601, lon: -52.3012 } },
+    ];
+    mockPonto = { latitude: -31.7585, longitude: -52.3085 };
+    const app = await render(<App />);
+    await tocar(/Maria, 82 anos/);
+    expect(screen.queryByText('Ninguém atendeu')).not.toBeOnTheScreen();
+    mockRede = { isConnected: false };
+    await app.rerender(<App />);
+    const antes = pedidos.length;
+    await tocar('Ver a rota até a casa');
+    expect(await screen.findByText(/^Faltam .* min a pé$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Caminho: /)).toBeOnTheScreen();
+    await act(async () => {
+      fireEvent.press(screen.getByRole('radio', { name: 'Como você vai De carro' }));
+    });
+    expect(screen.getByText(/^Faltam [^·]*$/)).toBeOnTheScreen();
+    expect(pedidos).toHaveLength(antes);
+    await tocar('Voltar');
+    expect(await screen.findByText('Maria, 82 anos')).toBeOnTheScreen();
+  });
+
+  it('ler os termos no meio do cadastro não apaga o que foi escrito', async () => {
+    await render(<App />);
+    await tocar('Cadastrar morador fora do digital');
+    await escrever('Nome do morador', 'Maria');
+    await tocar('Ler os termos');
+    expect(screen.getByText('Termos de uso')).toBeOnTheScreen();
+    await tocar('Voltar');
+    expect(screen.getByLabelText('Nome do morador')).toHaveDisplayValue('Maria');
+  });
+
+  it('toque duplo em "Salvar relato" guarda um relato só', async () => {
+    mockToken = 't';
     const app = await render(<App />);
     await tocar(/Maria, 82 anos/);
     mockRede = { isConnected: false };
     await app.rerender(<App />);
-    await tocar('Ninguém atendeu');
-    expect(alerta.mock.calls[0][1]).toMatch(/inconclusiva e não vai para a Defesa Civil/);
-    expect(pedidos.some((p) => p.rota.includes('ninguem'))).toBe(false);
-    await act(async () => alerta.mock.calls[0][2]![1].onPress!());
-    expect(await screen.findByText('Sem sinal · 1 item guardado')).toBeOnTheScreen();
-    // A visita tem resultado: sai da lista antes mesmo de enviar
-    expect(screen.queryByText('Maria, 82 anos')).not.toBeOnTheScreen();
-    mockRede = { isConnected: true };
-    await app.rerender(<App />);
-    await waitFor(() =>
-      expect(pedidos.map((p) => p.rota)).toContain('POST /chamados/7/ninguem-atendeu'),
-    );
-    alerta.mockRestore();
+    await tocar('Eu vou');
+    await tocar('Cheguei: registrar a visita');
+    await tocar('Escrever em vez de gravar');
+    await escrever('O que você viu', 'Está bem');
+    await act(async () => {
+      fireEvent.press(screen.getByRole('radio', { name: 'Resolvido' }));
+    });
+    const salvar = screen.getByRole('button', { name: 'Salvar relato' });
+    await act(async () => {
+      fireEvent.press(salvar);
+      fireEvent.press(salvar);
+    });
+    expect(await screen.findByText('Relato de Maria salvo')).toBeOnTheScreen();
+    expect(screen.getByText('Sem sinal · 2 itens guardados')).toBeOnTheScreen();
+  });
+
+  it('diz no cartão quantos voluntários já vão', async () => {
+    mockToken = 't';
+    respostas['GET /chamados/voluntario'] = [
+      { ...BUSCA, interessados: 1 },
+      { ...BUSCA, id: 8, interessados: 2 },
+    ];
+    await render(<App />);
+    expect(await screen.findByText('1 voluntário vai')).toBeOnTheScreen();
+    expect(screen.getByText('2 voluntários vão')).toBeOnTheScreen();
   });
 
   it('mostra a prioridade e o motivo no cartão e na ficha', async () => {

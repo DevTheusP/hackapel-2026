@@ -1,6 +1,5 @@
 import { randomUUID } from 'expo-crypto';
 import { useNetworkState } from 'expo-network';
-import { useSQLiteContext } from 'expo-sqlite';
 import {
   createContext,
   use,
@@ -14,6 +13,7 @@ import {
 import { AppState } from 'react-native';
 import { api, ErroDaApi } from './api/cliente';
 import type { Chamado, Eu } from './api/tipos';
+import { useBanco } from './offline/abrir';
 import { apagarTodosOsVideos, apagarVideo } from './offline/arquivos';
 import {
   apagarTudo,
@@ -35,8 +35,7 @@ import { apagarToken, guardarToken, lerToken } from './sessao';
 
 type NovoItem =
   | { tipo: 'relato'; id?: string; dados: DadosDoRelato }
-  | { tipo: 'interesse'; dados: { interesse: boolean } }
-  | { tipo: 'ninguem_atendeu'; dados: null };
+  | { tipo: 'interesse'; dados: { interesse: boolean } };
 
 type Valor = {
   carregando: boolean;
@@ -69,7 +68,7 @@ export function useApp(): Valor {
 const INTERVALO = 30_000;
 
 export function Provedor({ children }: { children: ReactNode }) {
-  const db = useSQLiteContext();
+  const db = useBanco();
   const rede = useNetworkState();
   const online = rede.isConnected !== false;
   const [carregando, setCarregando] = useState(true);
@@ -91,6 +90,8 @@ export function Provedor({ children }: { children: ReactNode }) {
     (novos: string[]) => setAvisos((a) => [...new Set([...a, ...novos])]),
     [],
   );
+
+  const limparAvisos = useCallback(() => setAvisos([]), []);
 
   const recarregar = useCallback(async () => {
     const [perfil, lista, itens, quando] = await Promise.all([
@@ -130,19 +131,17 @@ export function Provedor({ children }: { children: ReactNode }) {
             ? await api<Chamado[]>('/chamados/voluntario', { token: t })
             : [];
         // Saiu da conta enquanto baixava: não grava nada
-        if (tokenAtual.current !== t) return;
-        await guardar(db, 'eu', JSON.stringify(perfil));
-        await salvarChamados(db, lista);
+        await salvarChamados(db, lista, undefined, perfil, () => tokenAtual.current === t);
       } catch (e) {
         if (e instanceof ErroDaApi && e.status === 401 && tokenAtual.current === t) {
           // Sessão vencida: a fila fica guardada para a mesma pessoa entrar de novo
           mudarToken(null);
-          await apagarToken();
+          await apagarToken().catch(() => undefined);
           avisar(['Entre de novo para continuar. O que estava na fila foi guardado.']);
         }
         // Sem conexão: segue com o que está salvo
       } finally {
-        await recarregar();
+        await recarregar().catch((e) => console.warn('Leitura do celular falhou:', String(e)));
         setSincronizando(false);
       }
     };
@@ -155,7 +154,7 @@ export function Provedor({ children }: { children: ReactNode }) {
   useEffect(() => {
     void (async () => {
       mudarToken(await lerToken().catch(() => null));
-      await recarregar();
+      await recarregar().catch((e) => console.warn('Leitura do celular falhou:', String(e)));
       setCarregando(false);
     })();
   }, [mudarToken, recarregar]);
@@ -187,7 +186,7 @@ export function Provedor({ children }: { children: ReactNode }) {
       fila,
       sincronizando,
       avisos,
-      limparAvisos: () => setAvisos([]),
+      limparAvisos,
       async entrar(contato, senha) {
         const r = await api<{ token: string; voluntario_id: number }>('/auth/voluntario', {
           metodo: 'POST',
@@ -206,7 +205,8 @@ export function Provedor({ children }: { children: ReactNode }) {
       async sair() {
         const t = tokenAtual.current;
         await limparCelular();
-        if (t) await api('/auth/sair', { metodo: 'POST', token: t }).catch(() => undefined);
+        // Não espera a resposta: sem sinal, levaria 20 s com a pessoa já em outra tela
+        if (t) void api('/auth/sair', { metodo: 'POST', token: t }).catch(() => undefined);
       },
       async sairDaPlataforma() {
         await api('/voluntarios/eu', { metodo: 'DELETE', token: tokenAtual.current });
@@ -250,6 +250,7 @@ export function Provedor({ children }: { children: ReactNode }) {
       fila,
       sincronizando,
       avisos,
+      limparAvisos,
       db,
       limparCelular,
       mudarToken,

@@ -3,7 +3,7 @@ import { useApp } from '../Contexto';
 import { Icone, type NomeIcone } from '../icones';
 import { useNavegacao } from '../navegacao';
 import type { ItemDaFila } from '../offline/banco';
-import { Aviso, Botao, Cartao, cor, emMB, Secao, Selo, Tela, Texto } from '../ui';
+import { Aviso, Botao, Cartao, cor, emMB, Erro, Secao, Selo, Tela, Texto, useAcao } from '../ui';
 
 type TipoSelo = Parameters<typeof Selo>[0]['tipo'];
 
@@ -108,6 +108,7 @@ function CartaoItem({
 export function Fila() {
   const { fila, online, sincronizando, sincronizar, tentarDeNovo, descartar } = useApp();
   const { voltar } = useNavegacao();
+  const { erro, executar } = useAcao();
   const recusados = fila.filter((i) => i.erro);
   const esperando = fila.filter((i) => !i.erro);
   const temEsperando = esperando.length > 0;
@@ -115,7 +116,7 @@ export function Fila() {
   const confirmarApagar = (item: ItemDaFila) =>
     Alert.alert('Apagar este item?', 'O que está guardado neste celular será perdido.', [
       { text: 'Voltar', style: 'cancel' },
-      { text: 'Apagar', style: 'destructive', onPress: () => void descartar(item) },
+      { text: 'Apagar', style: 'destructive', onPress: () => void executar(() => descartar(item)) },
     ]);
 
   const renderItem = (item: ItemDaFila) => (
@@ -124,7 +125,7 @@ export function Fila() {
       item={item}
       online={online}
       sincronizando={sincronizando}
-      aoTentarDeNovo={() => void tentarDeNovo(item)}
+      aoTentarDeNovo={() => void executar(() => tentarDeNovo(item))}
       aoApagar={() => confirmarApagar(item)}
     />
   );
@@ -152,6 +153,7 @@ export function Fila() {
         )
       }
     >
+      <Erro>{erro}</Erro>
       {!fila.length ? (
         <View style={s.vazio}>
           <View style={s.certo}>

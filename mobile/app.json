@@ -1,14 +1,14 @@
 {
   "expo": {
     "name": "FarolPel",
-    "slug": "nupdec",
+    "slug": "farolpel",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "br.nupdec.voluntario"
+      "bundleIdentifier": "br.farolpel.voluntario"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "br.nupdec.voluntario"
+      "package": "br.farolpel.voluntario"
     },
     "plugins": [
       "expo-sqlite",

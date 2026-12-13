@@ -4,8 +4,11 @@
  * texto (por exemplo, com X no lugar dos dígitos) entra como foi escrito.
  */
 export function mascaraTelefone(texto: string): string {
-  if (!/^[\d\s()-]*$/.test(texto)) return texto;
-  const d = texto.replace(/\D/g, '').slice(0, 11);
+  if (!/^[+\d\s()-]*$/.test(texto)) return texto;
+  let d = texto.replace(/\D/g, '');
+  // O teclado preenche com +55. Quem digita já vem com a máscara "(": 55 ali é o DDD de Santa Maria
+  if (d.length > 11 && d.startsWith('55') && !texto.trim().startsWith('(')) d = d.slice(2);
+  d = d.slice(0, 11);
   if (!d) return '';
   if (d.length <= 2) return `(${d}`;
   const ddd = d.slice(0, 2);

@@ -4,7 +4,9 @@ App do voluntário (iOS e Android): cadastro, chamados offline, interesse, relat
 
 ## Stack
 - **React Native + Expo SDK 58** (TypeScript strict), Node 24 LTS (`.nvmrc`).
-- **Offline:** `expo-sqlite` (`src/offline/banco.ts`): tabelas `chamado` (lista baixada da API, trocada inteira) e `fila` (relato, interesse e "Ninguém atendeu", uma ordem só). `sincronizar.ts` envia um item por vez e recomeça do passo que falhou.
+- **Offline:** `expo-sqlite` (`src/offline/banco.ts`): tabelas `chamado` (lista baixada da API, trocada inteira) e `fila` (relato e interesse, uma ordem só). `sincronizar.ts` envia um item por vez e recomeça do passo que falhou.
+- **Banco:** abra só com `useBanco()` (`src/offline/abrir.tsx`). A conexão é uma só, nunca fecha e faz uma operação por vez. Não volte para o `SQLiteProvider`: ele fecha o banco no meio da sincronização (`prepareAsync rejected`). Transação: `db.transacao((tx) => ...)`, usando só o `tx` dentro.
+- **Telas com rascunho** (`COM_RASCUNHO` em `App.tsx`) continuam montadas quando outra abre por cima; use `TelaVisivel` para saber se a tela está na frente.
 - **Sessão:** token no `expo-secure-store`. Sair apaga token, chamados, fila e vídeos.
 - **API:** `EXPO_PUBLIC_API_URL` (padrão `http://localhost:8000`). No celular de verdade use o IP do notebook; no emulador Android, `http://10.0.2.2:8000`.
 - **Lint:** ESLint com `eslint-config-expo`. **Testes:** Jest (`jest-expo`) + React Native Testing Library.
@@ -17,6 +19,7 @@ npx expo start       # QR code para o Expo Go (o vídeo vai sem compressão extr
 npm run android      # build local, com a compressão do vídeo
 npm run gerar:leaflet                          # se atualizar o Leaflet
 npm run gerar:mapa                             # se trocar o recorte de Pelotas ou o MapLibre
+python3 scripts/gerar-ruas.py                  # se atualizar as ruas da rota (precisa de duckdb)
 node ../geral/scripts/sincronizar-termos.mjs   # se mudar os termos
 npm run lint && npm run typecheck
 npm test
@@ -35,6 +38,7 @@ npm test
 - **Vídeo do relato (importante):** máx. 60 s (`expo-camera`, `maxDuration: 60`, `videoQuality: '480p'`) e **comprimido no celular antes de entrar na fila** (alvo ~6,5 MB/min, limite 10 MB) com `react-native-compressor` (MIT, licença conferida).
   - Essa biblioteca tem código nativo: **não roda no Expo Go**. O `require` fica dentro de `src/video/comprimir.ts`: no Expo Go o vídeo segue como a câmera gravou (480p) e é recusado só se passar de 10 MB. Para testar a compressão, use build local.
 - **Mapa:** Leaflet numa `react-native-webview` (`src/mapa/`) para marcar o ponto no cadastro. Na visita, mapa **offline** de Pelotas (`MapaOffline.tsx`): MapLibre GL 5 + PMTiles com o recorte do OpenStreetMap em `assets/mapa/` (1,7 MB), tudo embutido por `npm run gerar:mapa` em `src/mapa/offline.gerado.ts`. Fontes Noto (OFL-1.1) e dados ODbL. Nada de Google Maps.
+- **Rota offline:** `src/mapa/rota.ts` calcula o caminho no celular (Dijkstra, a pé ou de carro respeitando a mão) com as ruas de `src/mapa/ruas.gerado.ts` (Overture Maps: OpenStreetMap e TomTom, ODbL; 0,6 MB), geradas por `scripts/gerar-ruas.py`. Tela em `src/telas/Rota.tsx`.
 - Navegação: pilha simples em `App.tsx` + `src/navegacao.ts`.
 - Só dependências MIT, BSD, ISC ou Apache.
 
