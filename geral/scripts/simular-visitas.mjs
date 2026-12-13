@@ -100,7 +100,8 @@ async function passo() {
   if (!abertos.length) return console.log('Nenhuma visita aberta fora da demo. Esperando um evento novo…');
   const c = um(abertos);
   const sorte = Math.random();
-  const resultado = sorte < 0.6 ? 'resolvido' : sorte < 0.85 ? 'nao_resolvido' : 'inconclusivo';
+  // Mesma proporção da massa do seed: um pouco mais resolvido que encaminhado, poucos não encontrados
+  const resultado = sorte < 0.5 ? 'resolvido' : sorte < 0.9 ? 'nao_resolvido' : 'inconclusivo';
   await chamar(`/chamados/${c.id}/interesse`, { metodo: 'PUT', token, corpo: { interesse: true } });
   await chamar('/relatos', {
     metodo: 'POST',

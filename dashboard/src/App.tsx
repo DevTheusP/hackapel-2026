@@ -25,7 +25,8 @@ export function Rotas() {
     <Suspense fallback={<p className="sec">Carregando…</p>}>
       <Routes>
         <Route path="/" element={<Publica />} />
-        <Route path="/como-funciona" element={<Publica />} />
+        {/* A antiga página "Como funciona" virou a seção #como da página inicial */}
+        <Route path="/como-funciona" element={<Navigate to={{ pathname: '/', hash: '#como' }} replace />} />
         <Route path="/participar" element={<Publica />} />
         <Route path="/transparencia" element={<Publica />} />
         <Route path="/termos" element={<Termos />} />

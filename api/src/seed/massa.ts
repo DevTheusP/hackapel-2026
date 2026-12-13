@@ -9,7 +9,7 @@ import type { VoluntariosService } from '../voluntarios/voluntarios.service.js';
 import type { VulneraveisService } from '../vulneraveis/vulneraveis.service.js';
 
 /**
- * Massa de demonstração (SEED_MORADORES, padrão 187): moradores fora do digital em grupos
+ * Massa de demonstração (SEED_MORADORES, padrão 140): moradores fora do digital em grupos
  * pelas 4 zonas, eventos dos últimos 10 dias e visitas com resultados variados, para a
  * página pública e o boletim terem números de verdade. Tudo inventado e reproduzível
  * (sorteio com semente fixa). Os grupos ficam longe dos casos da demo e do Laranjal ao vivo.
@@ -151,6 +151,9 @@ const TEXTOS: Record<Resultado, string[]> = {
   ],
 };
 
+/** R resolvido · E encaminhado · N não encontrado · A esperando · W voluntário a caminho */
+const PADRAO = 'RERWERAERENRERAERWER';
+
 /** Sorteio com semente: a massa sai igual toda vez. */
 function sorteador(semente: number) {
   let s = semente;
@@ -183,6 +186,7 @@ export async function semearMassa(d: Dependencias, total: number) {
     voluntarios.push(id);
   }
 
+  let visitaN = 0;
   const porGrupo = Math.ceil(total / GRUPOS.length);
   let criados = 0;
   for (const [g, [lat, lon]] of GRUPOS.entries()) {
@@ -238,18 +242,20 @@ export async function semearMassa(d: Dependencias, total: number) {
         { id: busca.id },
         { criado_em: iso(quando + 60_000) },
       );
-      const sorte = r.n();
+      // Proporção fixa a cada 20 visitas: 8 resolvidas, 7 encaminhadas, 1 sem encontrar o
+      // morador, 2 esperando e 2 com voluntário a caminho (o sorteio puro desviava demais)
+      const tipo = PADRAO[visitaN++ % PADRAO.length];
       const voluntario = r.um(voluntarios);
-      if (sorte < 0.13) continue; // ainda ninguém foi
+      if (tipo === 'A') continue; // ainda ninguém foi
       await d.chamados.marcarInteresse(busca.id, voluntario, true);
-      if (sorte < 0.22) {
+      if (tipo === 'W') {
         await d.chamados.iniciar(busca.id); // voluntário a caminho
         continue;
       }
       const resultado: Resultado =
-        sorte < 0.66
+        tipo === 'R'
           ? 'resolvido'
-          : sorte < 0.86
+          : tipo === 'E'
             ? 'nao_resolvido'
             : 'inconclusivo';
       const visita = iso(quando + r.entre(0.5, 30) * 3_600_000);

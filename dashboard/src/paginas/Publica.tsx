@@ -12,7 +12,6 @@ const titulos: Record<string, string> = {
   '/': 'Início',
   '/transparencia': 'Transparência',
   '/participar': 'Participar',
-  '/como-funciona': 'Como funciona',
 }
 
 export default function Publica() {
@@ -40,7 +39,7 @@ export default function Publica() {
           <small>Pelotas</small>
         </Link>
         <nav>
-          <NavLink to="/como-funciona">Como funciona</NavLink>
+          <NavLink to="/" end>Início</NavLink>
           <NavLink to="/transparencia">Transparência</NavLink>
           <NavLink to="/participar">Participar</NavLink>
         </nav>
@@ -88,7 +87,6 @@ export default function Publica() {
             <Link className="botao" to="/transparencia">Ver transparência</Link>
           </div>
         )}
-        {pathname === '/como-funciona' && <ComoFunciona />}
         {pathname === '/participar' && <Participar />}
         {transparencia && dados && <Balanco t={dados} />}
       </main>
@@ -115,32 +113,6 @@ function Indicadores({ t }: { t: Transparencia }) {
   )
 }
 
-function ComoFunciona() {
-  return (
-    <>
-      <section className="como">
-        <div>
-          <strong>Como funciona</strong>
-          <h1>E se o alerta não chegar pelo celular?</h1>
-        </div>
-        <div>
-          <p>Em Pelotas, voluntários dos núcleos comunitários ajudam a Defesa Civil a chegar até a porta de quem precisa.</p>
-          <Link className="botao escuro" to="/transparencia">Ver resultados</Link>
-        </div>
-      </section>
-      <ol className="caminho">
-        <li><h2>Cadastro</h2>Familiares, vizinhos ou voluntários cadastram quem precisa de apoio.</li>
-        <li><h2>Chamado</h2>A Defesa Civil avalia os alertas e decide onde abrir um chamado.</li>
-        <li><h2>Visita</h2>O voluntário consulta a lista offline e envia o relato quando o sinal volta.</li>
-      </ol>
-      <div className="chamada rede">
-        Quer fazer parte da rede?
-        <Link className="botao" to="/participar">Quero participar</Link>
-      </div>
-    </>
-  )
-}
-
 function Participar() {
   return (
     <>
@@ -149,7 +121,7 @@ function Participar() {
           <strong>Participar</strong>
           <h1>Seja voluntário em Pelotas.</h1>
           <p>Um Núcleo Comunitário de Proteção e Defesa Civil (NUPDEC) reúne moradores que ajudam a cuidar do bairro antes e depois das chuvas.</p>
-          <Link className="botao" to="/como-funciona">Entenda como funciona</Link>
+          <a className="botao" href="/#como">Entenda como funciona</a>
         </div>
         <ol>
           <li><h2>Faça seu cadastro</h2>No aplicativo, informe seu nome, contato e localização. Leia e aceite os termos para enviar a inscrição.</li>

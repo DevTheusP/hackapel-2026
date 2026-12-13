@@ -351,7 +351,7 @@ export class SeedService implements OnApplicationBootstrap {
         token: TOKEN_DO_SEED,
         senha: SENHA_DO_SEED,
       },
-      Number(process.env.SEED_MORADORES ?? 187),
+      Number(process.env.SEED_MORADORES ?? 140),
     );
     this.logger.log('Banco de demonstração criado (dados inventados)');
   }
