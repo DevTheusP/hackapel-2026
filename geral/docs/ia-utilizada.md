@@ -59,3 +59,4 @@
 | DevTheusP | Claude Code (Opus 5.5) | U9: regra de prioridade da busca ativa (API, app e painel), testes e ensaio com Playwright e emulador |
 | DevTheusP | Claude Code (Opus 5.5) | Pesquisa de fontes e texto da justificativa da prioridade para o pitch |
 | DevTheusP | Antigravity | U7: redesenho de `dashboard/src/paginas/Voluntarios.tsx` (pendentes no topo, aprovação em 1 clique e recusa com motivo na linha, filtros por busca e selects) e menu em `dashboard/src/App.tsx` (contador visível de pendentes e links diretos para Pessoas e Mapa), mais `Voluntarios.test.tsx` e prints em Chromium com API local. |
+| DevTheusP | Claude Code (Opus 5.5) | U3: máscara do telefone, erro no campo, cadastros em blocos e hierarquia da tela inicial no app, com teste da máscara e ensaio no emulador |
