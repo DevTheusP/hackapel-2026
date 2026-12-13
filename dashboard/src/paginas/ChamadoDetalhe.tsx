@@ -79,7 +79,9 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
     [c.area_geojson],
   )
   const temMapa = pontos.length + poligonos.length > 0
-  const pessoa = <Pessoa c={c} ligar={(v) => void agir('', 'PATCH', { vulneravel_id: v })} />
+  const pessoa = (
+    <Pessoa c={c} enviando={acao.enviando} ligar={(v) => void agir('', 'PATCH', { vulneravel_id: v })} />
+  )
   const pessoaDepois = !c.vulneravel && Boolean(c.local_tipo)
 
   return (
@@ -231,7 +233,7 @@ function Comentarios({ comentarios }: { comentarios: Comentario[] }) {
   )
 }
 
-function Pessoa({ c, ligar }: { c: Detalhe; ligar: (id: number | null) => void }) {
+function Pessoa({ c, enviando, ligar }: { c: Detalhe; enviando: boolean; ligar: (id: number | null) => void }) {
   const v = c.vulneravel
   if (!v && !estaAberto(c.status)) return null
   if (!v) {
@@ -250,14 +252,14 @@ function Pessoa({ c, ligar }: { c: Detalhe; ligar: (id: number | null) => void }
             Este chamado é sobre uma pessoa cadastrada?
           </summary>
           {explicacao}
-          <BuscaPessoa aoEscolher={(p) => ligar(p.id)} />
+          <BuscaPessoa desabilitada={enviando} aoEscolher={(p) => ligar(p.id)} />
         </details>
       )
     return (
       <section className="bloco">
         <h2>Pessoa vulnerável (opcional)</h2>
         {explicacao}
-        <BuscaPessoa aoEscolher={(p) => ligar(p.id)} />
+        <BuscaPessoa desabilitada={enviando} aoEscolher={(p) => ligar(p.id)} />
       </section>
     )
   }
@@ -279,7 +281,7 @@ function Pessoa({ c, ligar }: { c: Detalhe; ligar: (id: number | null) => void }
         </p>
       )}
       {c.origem !== 'busca_ativa' && (
-        <button className="liso" onClick={() => ligar(null)}>
+        <button className="liso" disabled={enviando} onClick={() => ligar(null)}>
           Desligar do chamado
         </button>
       )}

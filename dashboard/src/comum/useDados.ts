@@ -46,7 +46,11 @@ export function useDados<T>(rota: string | null, aCada?: number) {
 export function useAcao() {
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  const emCurso = useRef(false)
   const executar = async (acao: () => Promise<unknown>) => {
+    // Dois envios podem chegar antes de o React desabilitar o botão.
+    if (emCurso.current) return false
+    emCurso.current = true
     setEnviando(true)
     setErro(null)
     try {
@@ -56,6 +60,7 @@ export function useAcao() {
       setErro((e as Error).message)
       return false
     } finally {
+      emCurso.current = false
       setEnviando(false)
     }
   }

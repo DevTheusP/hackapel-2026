@@ -471,6 +471,25 @@ describe('Painel', () => {
     expect(await screen.findByRole('heading', { name: 'Busca ativa: Iolanda' })).toBeInTheDocument()
   })
 
+  it('duplo clique em Desativar envia uma única alteração e permite tentar de novo após erro', async () => {
+    sessao.entrar('t1')
+    simularApi({
+      'GET /integracoes': { corpo: [{ id: 1, nome: 'Central', ativa: true, recebidos: 0 }] },
+      'PATCH /integracoes/1': { status: 503, corpo: { detail: 'Tente novamente' } },
+    })
+    abrir('/admin/integracoes')
+    const botao = await screen.findByRole('button', { name: 'Desativar' })
+    fireEvent.click(botao)
+    fireEvent.click(botao)
+    expect(pedidos.filter((p) => p.metodo === 'PATCH')).toHaveLength(1)
+    expect(botao).toBeDisabled()
+    expect(await screen.findByText('Tente novamente')).toBeInTheDocument()
+    expect(botao).toBeEnabled()
+    fireEvent.click(botao)
+    expect(await screen.findByText('Tente novamente')).toBeInTheDocument()
+    expect(pedidos.filter((p) => p.metodo === 'PATCH')).toHaveLength(2)
+  })
+
   it('o token da integração aparece uma vez, ao cadastrar', async () => {
     sessao.entrar('t1')
     simularApi({
