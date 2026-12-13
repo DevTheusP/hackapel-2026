@@ -355,7 +355,7 @@ const PASSOS: [string, string][] = [
   ['Antes de sair, uma ligação', 'Se a pessoa tem um familiar ou vizinho de contato, o voluntário liga antes. Se ninguém atender, ele vai até lá.'],
   ['A visita', 'O voluntário vai até a casa e registra o que viu, com um vídeo curto ou um texto.'],
   ['Como ficou', 'Ele conta como ficou: tudo resolvido, precisa de ajuda da Defesa Civil ou não encontrou a pessoa.'],
-  ['Pelotas acompanha', 'O resultado das visitas aparece aqui embaixo, para todo mundo ver.'],
+  ['A Defesa Civil age', 'Se a pessoa precisa de ajuda, a Defesa Civil vai até ela: remédio, abrigo, retirada de casa. Quem antes nem aparecia nos registros agora é visto e cuidado.'],
 ]
 
 /** Página inicial: o farol, quem está fora do digital e o caminho do chamado até a porta. */
