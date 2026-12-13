@@ -69,7 +69,7 @@ Só o visual das telas que já existem. Nada de tela nova (o cadastro direto pel
 ### Etapa 5: só se sobrar tempo antes das 11h
 | ID | Tarefa | Pastas | Pronto quando | Depende de | Quem | Estado |
 |---|---|---|---|---|---|---|
-| 5.1 | Alertas do INMET no painel (opcional no `features.md`) | `dashboard/src/paginas/Alertas.tsx` | Aviso ativo aparece, ou "indisponível" se o INMET cair | | | |
+| 5.1 | Alertas do INMET no painel (opcional no `features.md`) | `dashboard/src/paginas/Alertas.tsx` | Aviso ativo aparece, ou "indisponível" se o INMET cair | | filipe (Codex) | em andamento |
 | 5.2 | Rodar com Postgres + SeaweedFS (instalação oficial, fora da demo) | `api/` | `npm run db:up && npm run start:dev` sobe e o roteiro passa | | | |
 
 ### Etapa 6: 11h, code freeze (só bug daqui em diante)
