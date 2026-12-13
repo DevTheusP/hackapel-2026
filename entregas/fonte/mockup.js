@@ -1,14 +1,14 @@
 // Interação do mockup: só muda o estado e redesenha. Não chama a API nem a IA.
 let s = inicial();
 const passos = [
-  ['Carla se cadastra como voluntária no celular', () => s.enviouCadastro],
-  ['A Defesa Civil aprova o cadastro no painel', () => s.aprovado],
-  ['A vizinha cadastra a Dona Neusa no celular', () => s.neusa],
-  ['Chega um chamado e o sistema gera a busca ativa (raio 300 m)', () => s.chamadoNovo],
-  ['Carla marca “Eu vou” na busca ativa da Dona Maria', () => s.interesse],
-  ['Sem sinal, ela grava o vídeo de até 1 min (toque na faixa do topo)', () => s.fila > 0 || s.recebido],
-  ['O sinal volta: o vídeo sobe e a IA transcreve, resume e sugere', () => s.recebido],
-  ['A Defesa Civil revisa a sugestão da IA e decide', () => s.concluida],
+  ['Carla se cadastra como voluntária no celular (máscara + LGPD)', () => s.enviouCadastro],
+  ['A Defesa Civil aprova em 1 clique no topo da lista do painel', () => s.aprovado],
+  ['A vizinha cadastra a Dona Neusa no celular (sem login)', () => s.neusa],
+  ['Webhook dispara busca ativa (raio por categoria + prioridade vida primeiro)', () => s.chamadoNovo],
+  ['Carla vê a prioridade no app e marca “Eu vou” na Dona Maria', () => s.interesse],
+  ['Sem sinal, grava vídeo direto (até 1 min) e vê na fila com selos', () => s.fila > 0 || s.recebido],
+  ['O sinal volta: sobe tudo (“Tudo enviado”) e a IA analisa com travas', () => s.recebido],
+  ['A Defesa Civil revisa o vídeo + sugestão da IA e grava a decisão', () => s.concluida],
 ];
 const enviar = () => { s.fila = 0; s.recebido = true; s.app = 'fila'; };
 const acoes = {

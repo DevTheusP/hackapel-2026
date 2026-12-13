@@ -34,6 +34,6 @@ A IA roda **exclusivamente na API** (`api/src/ia/`), em segundo plano após o en
 |---|---|
 | Claude Code (Claude Opus 5.5) | Análise dos dados do kit (só números agregados foram para a IA), pesquisa, definição da arquitetura e contrato da API, implementação das três apps (`api/`, `dashboard/`, `mobile/`), testes, prompt e avaliação estatística da IA, transcrição Whisper, sugestão de decisão, documentação e entregas |
 | OpenAI Codex (GPT-6) | Análise do repositório, configuração de skills, protótipos no Figma e em HTML/OpenPencil, guia mobile, seed da demo, script de webhook e ajustes no app |
-| Antigravity | Implementação da sugestão da IA, botões de decisão e histórico no detalhe do chamado no painel (`ChamadoDetalhe.tsx`), testes Vitest e atualização dos documentos de entrega |
+| Antigravity | Implementação da sugestão da IA, botões de decisão e histórico no painel (`ChamadoDetalhe.tsx`), fila de trabalho em abas (`Chamados.tsx`), busca ativa com confirmação em 1 clique (`BuscaAtiva.tsx`), aprovação rápida de voluntários e menu (`Voluntarios.tsx`, `App.tsx`), redesenho da fila e conta no app (`Fila.tsx`, `Conta.tsx`), testes Vitest/Jest e atualização dos documentos de entrega |
 
 Registro detalhado por integrante: `geral/docs/ia-utilizada.md`.
