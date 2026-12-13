@@ -222,6 +222,15 @@ export function BuscaAtiva({
                 v.endereco
               )}
             </div>
+            {aberto && v.prioridade && v.prioridade.motivos.length > 0 && (
+              <div className="lin" style={{ gap: 6, flexWrap: 'wrap' }}>
+                {v.prioridade.nivel === 'vida' && <span className="selo laranja">Prioridade máxima</span>}
+                {v.prioridade.nivel === 'alta' && <span className="selo amarelo">Prioridade alta</span>}
+                <span className="sec" style={{ fontSize: 14 }}>
+                  {v.prioridade.motivos.slice(0, 3).join(' · ')}
+                </span>
+              </div>
+            )}
             {sugestao && (
               <div className="lin entre" style={{ paddingTop: 2 }}>
                 <span className="lin">
