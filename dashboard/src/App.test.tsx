@@ -130,19 +130,10 @@ describe('Painel', () => {
     expect(pedidos.map(p => p.rota)).toEqual(['/auth/sair'])
   })
 
-  it('Defesa Civil na página pública exige novo login mesmo depois de usar o painel', async () => {
-    sessao.entrar('anterior')
-    simularApi({
-      'POST /auth/admin': { status: 401, corpo: { detail: 'E-mail ou senha incorretos' } },
-    })
+  it('a página pública não mostra o acesso da Defesa Civil (o painel fica em /login)', () => {
+    simularApi({})
     abrir('/participar')
-    fireEvent.click(screen.getByRole('link', { name: 'Defesa Civil' }))
-    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'a@b.com' } })
-    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'x' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha incorretos')
-    expect(pedidos.map(p => p.token)).toEqual(['Bearer anterior', undefined])
-    expect(sessao.token()).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Defesa Civil' })).not.toBeInTheDocument()
   })
 
   it('sem login, /admin leva ao login; senha errada mostra o erro', async () => {

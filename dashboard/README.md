@@ -12,3 +12,7 @@ npm run dev     # suba a API antes (api/)
 O login abre `/admin/chamados`. A sessão fica na aba e sobrevive a uma atualização das telas internas. Para encerrar, use **Defesa Civil → Sair** no menu do painel ou volte à tela de login.
 
 Testes: `npm test`. Lint: `npm run lint`.
+
+## Link do app na página Participar
+
+O botão "Baixar o app" usa `VITE_LINK_APP` (endereço na loja). Enquanto o app não está publicado, deixe vazio: o botão mostra "em breve nas lojas".
