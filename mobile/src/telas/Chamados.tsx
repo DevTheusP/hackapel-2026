@@ -17,7 +17,7 @@ const ACAO = {
   checagem_pos_evento: 'Ver como a pessoa está depois da tempestade',
 };
 
-const comIdade = (p: Pessoa) => (p.idade === null ? p.nome : `${p.nome}, ${p.idade}\u00a0anos`);
+const comIdade = (p: Pessoa) => (p.idade === null ? p.nome : `${p.nome}, ${p.idade} anos`);
 
 function condicoes(p: Pessoa): string {
   const lista = [
@@ -124,7 +124,7 @@ export function ListaChamados() {
 }
 
 export function DetalheChamado({ inicial }: { inicial: Chamado }) {
-  const { chamados, registrar } = useApp();
+  const { chamados, registrar, fila } = useApp();
   const { ir, voltar, recomecar } = useNavegacao();
   const c = chamados.find((x) => x.id === inicial.id);
   const { vulneravel: p, ...dados } = c ?? inicial;
@@ -137,6 +137,9 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
       </Tela>
     );
 
+  const visitaNaFila = fila.some(
+    (i) => i.chamado_id === c.id && i.tipo === 'ninguem_atendeu' && !i.erro,
+  );
   const ninguemAtendeu = () =>
     Alert.alert(
       'Ninguém atendeu?',
@@ -169,7 +172,7 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
               Eu vou
             </Botao>
           )}
-          {p && (
+          {p && !visitaNaFila && (
             <Botao tipo="secundario" onPress={ninguemAtendeu}>
               Ninguém atendeu
             </Botao>
@@ -186,6 +189,7 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
       }
     >
       {c.origem === 'busca_ativa' && <SeloBusca />}
+      {visitaNaFila && <Aviso tipo="azul">Visita sem resposta salva na fila.</Aviso>}
       {bloqueado(c) && (
         <Aviso tipo="amarelo">
           <Texto tipo="forte">Liberado a partir de {quando(c.liberado_em!)}</Texto>

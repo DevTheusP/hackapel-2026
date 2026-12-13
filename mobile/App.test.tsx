@@ -199,19 +199,29 @@ describe('App', () => {
     });
   });
 
-  it('ninguém atendeu: pede confirmação e tira a pessoa da lista', async () => {
+  it('mantém a busca após uma visita sem resposta e envia a confirmação ao reconectar', async () => {
     mockToken = 't';
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation();
-    await render(<App />);
+    const app = await render(<App />);
     await tocar(/Maria, 82 anos/);
+    mockRede = { isConnected: false };
+    await app.rerender(<App />);
     await tocar('Ninguém atendeu');
+    expect(alerta.mock.calls[0][1]).toMatch(/continua no mapa.*inconclusiva.*nova visita/);
     expect(pedidos.some((p) => p.rota.includes('ninguem'))).toBe(false);
-    respostas['GET /chamados/voluntario'] = [];
     await act(async () => alerta.mock.calls[0][2]![1].onPress!());
-    expect(await screen.findByText('Nenhum chamado agora')).toBeOnTheScreen();
+    expect(await screen.findByText('Offline · 1 na fila')).toBeOnTheScreen();
+    await tocar(/Maria, 82 anos/);
+    expect(screen.getByText('Visita sem resposta salva na fila.')).toBeOnTheScreen();
+    expect(screen.queryByText('Ninguém atendeu')).not.toBeOnTheScreen();
+    mockRede = { isConnected: true };
+    await app.rerender(<App />);
     await waitFor(() =>
       expect(pedidos.map((p) => p.rota)).toContain('POST /chamados/7/ninguem-atendeu'),
     );
+    expect(await screen.findByText('Ninguém atendeu')).toBeOnTheScreen();
+    expect(screen.getByText('Maria, 82 anos')).toBeOnTheScreen();
+    alerta.mockRestore();
   });
 
   it('cadastro pendente não vê chamados e lê os termos sem sinal', async () => {

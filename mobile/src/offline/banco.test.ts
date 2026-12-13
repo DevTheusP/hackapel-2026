@@ -82,6 +82,7 @@ describe('offline', () => {
     await porNaFila(db, { ...base, id: 'b', tipo: 'ninguem_atendeu', chamado_id: 2, dados: null });
     expect(aplicarFila([chamado(1), chamado(2)], await lerFila(db))).toEqual([
       chamado(1, { eu_tenho_interesse: true, interessados: 2 }),
+      chamado(2),
     ]);
   });
 

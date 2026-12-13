@@ -147,17 +147,16 @@ export async function apagarTudo(db: BancoOffline): Promise<void> {
 
 /** Mostra na lista o que o voluntário já fez e ainda não foi enviado. */
 export function aplicarFila(chamados: Chamado[], fila: ItemDaFila[]): Chamado[] {
-  const pendentes = fila.filter((i) => !i.erro);
-  return chamados
-    .filter((c) => !pendentes.some((i) => i.tipo === 'ninguem_atendeu' && i.chamado_id === c.id))
-    .map((c) => {
-      const i = pendentes.find((x) => x.tipo === 'interesse' && x.chamado_id === c.id);
-      if (i?.tipo !== 'interesse' || i.dados.interesse === c.eu_tenho_interesse) return c;
-      const { interesse } = i.dados;
-      return {
-        ...c,
-        eu_tenho_interesse: interesse,
-        interessados: Math.max(0, c.interessados + (interesse ? 1 : -1)),
-      };
-    });
+  // A visita sem resposta não encerra a busca, mesmo antes da sincronização.
+  const interesses = fila.filter((i) => i.tipo === 'interesse' && !i.erro);
+  return chamados.map((c) => {
+    const i = interesses.find((x) => x.chamado_id === c.id);
+    if (i?.tipo !== 'interesse' || i.dados.interesse === c.eu_tenho_interesse) return c;
+    const { interesse } = i.dados;
+    return {
+      ...c,
+      eu_tenho_interesse: interesse,
+      interessados: Math.max(0, c.interessados + (interesse ? 1 : -1)),
+    };
+  });
 }

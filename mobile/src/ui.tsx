@@ -166,7 +166,7 @@ function Rede() {
   if (!fila.length) return null;
   const bytes = fila.reduce((t, i) => t + (i.tipo === 'relato' ? i.dados.bytes : 0), 0);
   const partes = [
-    online ? null : 'Salvo no aparelho',
+    online ? null : 'Offline',
     `${fila.length} na fila`,
     bytes ? emMB(bytes) : null,
   ];
