@@ -44,3 +44,4 @@
 | Celina | Codex | Extração de vetores e medidas do .fig entregue, revisão da página pública e painel React, testes de interface e comparação no Edge com API local. |
 | Celina | Codex | Diagnóstico de processos duplicados do painel e da API e verificação das portas locais. |
 | Celina | Codex | Integração das mudanças do dashboard com as da equipe, correção do lint do Markdown e verificação da entrega. |
+| Celina | Codex | 4.3 · Agregação dos chamados públicos por categoria e zona, tratamento de indisponibilidade e testes com dados sintéticos no Vitest e no Edge. |

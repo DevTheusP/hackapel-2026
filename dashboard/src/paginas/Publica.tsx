@@ -1,20 +1,35 @@
-import { Link, NavLink, useLocation } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { Link, NavLink, useLocation, useNavigationType } from 'react-router'
 import type { Transparencia } from '../api/tipos.ts'
 import casas from '../comum/casas.svg'
 import visita from '../comum/visita.svg'
-import { data, maiuscula } from '../comum/textos.ts'
-import { Espera } from '../comum/ui.tsx'
+import { dataCurta, maiuscula, plural } from '../comum/textos.ts'
 import { useDados } from '../comum/useDados.ts'
 import './publica.css'
 
+const titulos: Record<string, string> = {
+  '/': 'Início',
+  '/transparencia': 'Transparência',
+  '/participar': 'Participar',
+  '/como-funciona': 'Como funciona',
+}
+
 export default function Publica() {
   const { pathname } = useLocation()
+  const navegacao = useNavigationType()
+  const topo = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    document.title = `${titulos[pathname]} · NUPDEC Pelotas`
+    if (navegacao === 'PUSH') topo.current?.scrollIntoView?.()
+  }, [pathname, navegacao])
+
   const inicio = pathname === '/'
-  const { dados, erro } = useDados<Transparencia>(
-    inicio || pathname === '/transparencia' ? '/transparencia' : null, 15000,
+  const transparencia = pathname === '/transparencia'
+  const { dados, erro, recarregar } = useDados<Transparencia>(
+    inicio || transparencia ? '/transparencia' : null, 15000,
   )
   return (
-    <div className={inicio ? 'publica inicio' : 'publica'}>
+    <div ref={topo} className={inicio ? 'publica inicio' : 'publica'}>
       <header>
         <Link className="marca" to="/">
           <img width="48" height="40" src={casas} alt="" />
@@ -29,28 +44,56 @@ export default function Publica() {
       </header>
       <main>
         {inicio && (
-          <>
-            <section className="capa">
-              <div>
-                <strong>Proteção e Defesa Civil comunitária</strong>
-                <h1>Quem cuida do<br />seu bairro é você.</h1>
-                <p>Nos núcleos comunitários de Pelotas, voluntários ajudam a Defesa Civil a avisar e visitar moradores que não recebem alertas pelo celular.</p>
-                <div className="lin">
-                  <Link className="botao" to="/participar">Quero ser voluntário</Link>
-                  <Link to="/como-funciona">Como funciona</Link>
-                </div>
+          <section className="capa">
+            <div>
+              <strong>Proteção e Defesa Civil comunitária</strong>
+              <h1>Quem cuida do<br />seu bairro é você.</h1>
+              <p>Nos núcleos comunitários de Pelotas, voluntários ajudam a Defesa Civil a avisar e visitar moradores que não recebem alertas pelo celular.</p>
+              <div className="lin">
+                <Link className="botao" to="/participar">Quero ser voluntário</Link>
+                <Link to="/como-funciona">Como funciona</Link>
               </div>
-              <img src={visita} alt="Voluntária da Defesa Civil visitando uma moradora" />
-            </section>
-            <section className="numeros">
-              {dados ? <Indicadores t={dados} /> : <Espera erro={erro} />}
-              <strong>Pelotas &nbsp; / &nbsp; Dados de demonstração</strong>
-            </section>
-          </>
+            </div>
+            <img src={visita} alt="Voluntária da Defesa Civil visitando uma moradora" />
+          </section>
+        )}
+        {(inicio || transparencia) && (
+          <section className={inicio ? 'numeros' : 'resultados'} aria-label="Indicadores de Pelotas">
+            {transparencia && (
+              <div className="lin entre">
+                <h1>A rede em Pelotas</h1>
+                {dados && (
+                  <b>Dados de demonstração &nbsp; / &nbsp;
+                    <time dateTime={dados.atualizado_em}>{dataCurta(dados.atualizado_em)}</time>
+                  </b>
+                )}
+              </div>
+            )}
+            {dados && <Indicadores t={dados} />}
+            {!dados && !erro && <p role="status">Carregando indicadores…</p>}
+            {erro && (
+              <div className="lin aviso-publico" role="status">
+                <span>
+                  {dados
+                    ? `Não foi possível atualizar. Última atualização em ${dataCurta(dados.atualizado_em)}.`
+                    : 'Os indicadores estão indisponíveis no momento.'}
+                </span>
+                <button type="button" onClick={() => void recarregar()}>Tentar novamente</button>
+              </div>
+            )}
+            {inicio && <strong>Pelotas &nbsp; / &nbsp; Dados de demonstração</strong>}
+          </section>
+        )}
+        {dados && (inicio || transparencia) && <Distribuicao t={dados} />}
+        {inicio && dados && (
+          <div className="chamada">
+            Acompanhe os atendimentos em Pelotas.
+            <Link className="botao" to="/transparencia">Ver transparência</Link>
+          </div>
         )}
         {pathname === '/como-funciona' && <ComoFunciona />}
         {pathname === '/participar' && <Participar />}
-        {pathname === '/transparencia' && (dados ? <Resultados t={dados} /> : <Espera erro={erro} />)}
+        {transparencia && dados && <Balanco t={dados} />}
       </main>
       <footer>
         <Link to="/termos">Termos e privacidade</Link>
@@ -61,12 +104,14 @@ export default function Publica() {
 }
 
 function Indicadores({ t }: { t: Transparencia }) {
+  const abertos = t.chamados_aguardando + t.chamados_em_andamento
+  const concluidos = t.chamados_concluidos_sucesso + t.chamados_concluidos_inconclusivo
   return (
     <div className="indicadores">
-      <div><b>{t.voluntarios_aprovados}</b>voluntários aprovados</div>
-      <div><b>{t.vulneraveis_cadastrados}</b>pessoas cadastradas</div>
-      <div><b>{t.chamados_aguardando + t.chamados_em_andamento}</b>chamados abertos</div>
-      <div><b>{t.chamados_concluidos_sucesso + t.chamados_concluidos_inconclusivo}</b>ocorrências concluídas</div>
+      <div><b>{t.voluntarios_aprovados}</b>{t.voluntarios_aprovados === 1 ? 'voluntário aprovado' : 'voluntários aprovados'}</div>
+      <div><b>{t.vulneraveis_cadastrados}</b>{t.vulneraveis_cadastrados === 1 ? 'pessoa cadastrada' : 'pessoas cadastradas'}</div>
+      <div><b>{abertos}</b>{abertos === 1 ? 'chamado aberto' : 'chamados abertos'}</div>
+      <div><b>{concluidos}</b>{concluidos === 1 ? 'ocorrência concluída' : 'ocorrências concluídas'}</div>
     </div>
   )
 }
@@ -121,45 +166,88 @@ function Participar() {
   )
 }
 
-function Resultados({ t }: { t: Transparencia }) {
+// A API entrega apenas os chamados mais recentes. Os totais da cidade vêm dos indicadores.
+function agruparChamados(chamados: Transparencia['ultimos_chamados']) {
+  const grupos = new Map<string, { zona: string; categoria: string; quantidade: number }>()
+  for (const { zona_nome, categoria } of chamados) {
+    const chave = JSON.stringify([zona_nome, categoria])
+    const grupo = grupos.get(chave)
+    if (grupo) grupo.quantidade++
+    else grupos.set(chave, { zona: zona_nome ?? 'Sem zona', categoria, quantidade: 1 })
+  }
+  return grupos
+}
+
+function Distribuicao({ t }: { t: Transparencia }) {
+  const grupos = agruparChamados(t.ultimos_chamados)
+  const total = t.voluntarios_aprovados
+  return (
+    <section className="regioes" aria-label="Dados por categoria e zona">
+      <div>
+        <h2>Últimos chamados</h2>
+        {grupos.size === 0 ? (
+          <p>Nenhum chamado registrado.</p>
+        ) : (
+          <p className="recorte">
+            {t.ultimos_chamados.length === 1
+              ? 'Chamado mais recente por categoria e zona.'
+              : `Os ${t.ultimos_chamados.length} mais recentes por categoria e zona.`}
+          </p>
+        )}
+        {Array.from(grupos, ([chave, grupo]) => (
+          <article key={chave}>
+            <b>{grupo.zona}</b>
+            <div className="lin entre">
+              <h3>{maiuscula(grupo.categoria)}</h3>
+              <span>{plural(grupo.quantidade, 'chamado', 'chamados')}</span>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div>
+        <h2>Por zona</h2>
+        {t.por_zona.length === 0 && <p>Nenhuma zona cadastrada.</p>}
+        {t.por_zona.map(z => (
+          <div key={z.id} className="zona">
+            <div className="lin entre">
+              <b>{z.nome}</b>
+              <span>
+                {total > 0
+                  ? `${z.voluntarios_aprovados} de ${plural(total, 'voluntário', 'voluntários')}`
+                  : 'Nenhum voluntário aprovado'}
+              </span>
+            </div>
+            {total > 0 && (
+              <meter
+                aria-label={`Voluntários em ${z.nome}`}
+                aria-valuetext={`${z.voluntarios_aprovados} de ${total}`}
+                value={z.voluntarios_aprovados}
+                max={total}
+              />
+            )}
+            <small>{plural(z.vulneraveis, 'cadastro ativo', 'cadastros ativos')}</small>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Balanco({ t }: { t: Transparencia }) {
   return (
     <>
-      <section className="resultados">
-        <div className="lin entre">
-          <h1>A rede em Pelotas</h1>
-          <b>Dados de demonstração &nbsp; / &nbsp; {data(t.atualizado_em)}</b>
-        </div>
-        <Indicadores t={t} />
-      </section>
-      <section className="regioes">
-        <div>
-          <h2>Últimos chamados</h2>
-          {t.ultimos_chamados.map(c => (
-            <article key={c.id}>
-              <b>{c.zona_nome ?? 'Sem zona'}</b>
-              <div className="lin entre">
-                <h3>{maiuscula(c.categoria)}</h3>
-                <span>{data(c.criado_em)}</span>
-              </div>
-            </article>
-          ))}
-          {!t.ultimos_chamados.length && <p>Nenhum chamado registrado.</p>}
-        </div>
-        <div>
-          <h2>Por zona</h2>
-          {t.por_zona.map(z => (
-            <div key={z.id} className="zona">
-              <div className="lin entre"><b>{z.nome}</b>{z.voluntarios_aprovados} de {t.voluntarios_aprovados} voluntários</div>
-              <progress aria-label={z.nome} value={z.voluntarios_aprovados} max={t.voluntarios_aprovados || 1} />
-              <small>{z.vulneraveis} pessoas cadastradas</small>
-            </div>
-          ))}
-        </div>
-      </section>
       <details className="balanco">
         <summary>Detalhes dos atendimentos</summary>
-        <p>{t.buscas_ativas_total} buscas ativas geradas · {t.pessoas_checadas} pessoas visitadas</p>
-        <p>{t.chamados_total} chamados · {t.chamados_aguardando} aguardando · {t.chamados_em_andamento} em andamento · {t.chamados_concluidos_sucesso} concluídos com sucesso · {t.chamados_concluidos_inconclusivo} inconclusivos</p>
+        <p>
+          {plural(t.buscas_ativas_total, 'busca ativa gerada', 'buscas ativas geradas')} ·{' '}
+          {plural(t.pessoas_checadas, 'pessoa visitada', 'pessoas visitadas')}
+        </p>
+        <p>
+          {plural(t.chamados_total, 'chamado', 'chamados')} · {t.chamados_aguardando} aguardando ·{' '}
+          {t.chamados_em_andamento} em andamento ·{' '}
+          {plural(t.chamados_concluidos_sucesso, 'concluído com sucesso', 'concluídos com sucesso')} ·{' '}
+          {plural(t.chamados_concluidos_inconclusivo, 'inconclusivo', 'inconclusivos')}
+        </p>
       </details>
       <div className="chamada">
         Conheça o núcleo comunitário do seu bairro.

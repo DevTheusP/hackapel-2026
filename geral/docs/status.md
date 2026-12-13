@@ -68,6 +68,8 @@
 | Celina | Codex | Revisão pelo NUPDEC-Pelotas.fig, incluindo as quatro páginas públicas, tabelas, modais e navegação do painel | 8 testes, tipos e build OK. Comparação visual com API local, login, menu e ficha verificados. Cadastro segue pelo app, alertas seguem pelo INMET (indisponível no teste), sem envio manual. 4.3 tem implementação local para revisão do grupo. |
 | Celina | Codex | Encerramento dos servidores locais de teste da 4.1 | API e painel respondiam 200. Vite reiniciado sem conflito e encerrado. Verificadas portas 5173 e 8000. |
 | Celina | Codex | Integração do painel com a main até c99fee5 e correção do aviso de lint dos termos | Indicador de concordância preservado. Lint, tipos, build e 10 testes do dashboard passaram. 4.1 continua parcial para validação da equipe. |
+| Celina | Codex | 4.3 · Página pública do NUPDEC, conceito do arquivo entregue e dados agregados por zona e categoria | Em andamento |
+| Celina | Codex | 4.3 · Página pública conforme o conceito escolhido em entregas/wireframe/NUPDEC-Pelotas.fig | Concluída. Totais gerais separados do agrupamento dos até 5 chamados recentes por categoria e zona. Testados falha e retorno da API. Edge com API e SQLite em memória, 4 rotas de 320 a 1440 px, 17 testes, lint, tipos e build OK. |
 
 ## Quadro
 - [x] Desafio registrado em `docs/challenge.md`

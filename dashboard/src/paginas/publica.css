@@ -70,7 +70,17 @@
 .numeros, .rede { background: var(--azul); color: white; }
 .numeros { padding: 25px var(--margem) 22px; min-height: 191px; }
 .numeros strong { font-size: 12px; margin-top: 33px; }
-.numeros .sec { color: white; }
+.aviso-publico { padding-block: 12px; }
+.aviso-publico button {
+  border: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: white;
+  color: var(--azul);
+  cursor: pointer;
+  font-weight: 700;
+}
+.aviso-publico button:focus-visible { outline-color: white; }
 .indicadores { display: grid; grid-template-columns: repeat(4,1fr); gap: 52px; }
 .indicadores b { font-size: 54px; display: block; line-height: 1.16; margin-bottom: 7px; letter-spacing: -.04em; }
 .numeros .indicadores div::first-letter { text-transform: uppercase; }
@@ -111,21 +121,30 @@
 .resultados h1 { font-size: clamp(38px,5vw,56px); }
 .resultados .indicadores { margin-top: 42px; gap: 3%; }
 .resultados .indicadores div {
-  display: flex; align-items: center; gap: 20px; padding: 14px; background: white;
+  display: grid; grid-template-columns: max-content 1fr; align-items: center;
+  gap: 20px; padding: 14px; background: white; overflow-wrap: anywhere;
   min-height: 83px; color: var(--tinta); font-size: 16px; font-weight: 700; border-radius: 12px;
 }
 .resultados .indicadores b { font-size: 44px; margin: 0; min-width: 56px; }
-.regioes { padding-block: 48px 0; }
+.resultados .lin > b { font-size: 15px; }
+.resultados time { white-space: nowrap; }
+.regioes { padding-block: 48px 0; background: #fffbf6; overflow-wrap: anywhere; }
 .regioes h2 { margin-bottom: 36px; font-size: 36px; letter-spacing: -.03em; }
+.recorte { margin: -28px 0 18px; color: var(--azul); font-size: 15px; }
 .regioes article, .zona { margin-bottom: 32px; min-height: 75px; }
 .regioes article { padding-left: 20px; border-left: 6px solid var(--laranja); }
 .regioes article > b { display: block; color: var(--azul); margin-bottom: 8px; }
-.zona progress { appearance: none; border: 0; display: block; width: 100%; height: 18px; margin: 14px 0 4px; background: var(--creme); border-radius: 6px; }
-.zona progress::-moz-progress-bar { background: var(--laranja); border-radius: 6px; }
-.zona progress::-webkit-progress-bar { background: var(--creme); border-radius: 6px; }
-.zona progress::-webkit-progress-value { background: var(--laranja); border-radius: 6px; }
+.zona meter { appearance: none; border: 0; display: block; width: 100%; height: 18px; margin: 14px 0 4px; background: var(--creme); border-radius: 6px; }
+.zona meter::-moz-meter-bar { background: var(--laranja); border-radius: 6px; }
+.zona meter::-webkit-meter-bar { background: var(--creme); border: 0; border-radius: 6px; height: 100%; }
+.zona meter::-webkit-meter-optimum-value { background: var(--laranja); border-radius: 6px; }
 .balanco { padding: 0 var(--margem) 22px; }
 .balanco summary { cursor: pointer; color: var(--azul); font-weight: 700; }
+.balanco p { margin-top: 8px; }
+@media (min-width: 1001px) and (max-width: 1160px) {
+  .resultados .indicadores div { gap: 10px; padding: 10px; }
+  .resultados .indicadores b { min-width: 0; font-size: 36px; }
+}
 @media (max-width: 1000px) {
   .publica header { flex-wrap: wrap; padding-block: 14px; }
   .publica nav { order: 3; width: 100%; justify-content: center; margin: 0; }
