@@ -243,7 +243,7 @@ def resumir(texto: str) -> tuple[dict, str]: ...                    # (resumo, o
 - **Onde roda o Ollama:** no dev e na demo, em um Colab com GPU (`ai/colab/ollama-colab.ipynb`); o notebook usa `qwen3:8b` e imprime o link do túnel para colocar em `OLLAMA_URL` (com `OLLAMA_MODEL=qwen3:8b`). A instalação oficial continua local (`ollama pull qwen3:4b`). Só dado sintético vai ao Colab.
 - `AI_MODE=fallback` força o fallback (sem Ollama e sem Whisper). **Nunca lança exceção.**
 - **Fallback do resumo:** palavras-chave e regex (`remédio`, `água`, `sem luz`, `tirar de casa|remover`, `não encontrei|ninguém em casa`, `está bem|tudo certo`, `passando mal|desmaiou|sangrando` → `urgencia_mencionada`). É também a linha de base da avaliação.
-- **Avaliação:** `api/eval/relatos.jsonl` (40 relatos sintéticos `{texto, esperado}`, com negação, gíria e relato confuso). `node eval/avaliar.ts` (na `api/`, com a API rodando em `AI_MODE=ollama`) imprime o % de campos corretos da IA e do fallback. Mais 5 áudios gravados pela equipe com o texto de referência para medir a transcrição [a medir]. Os números vão para o pitch.
+- **Avaliação:** `api/eval/relatos.jsonl` (40 relatos sintéticos `{texto, esperado}`, com negação, gíria e relato confuso). `node eval/avaliar.ts` (na `api/`, com a API rodando em `AI_MODE=ollama`) imprime o % de campos corretos da IA e do fallback. Teste estatístico cego (150 relatos, dupla rotulagem, IC 95% e McNemar): `node eval/estatistica.ts`, resultados em `geral/docs/avaliacao-ia.md`. Mais 5 áudios gravados pela equipe com o texto de referência para medir a transcrição [a medir]. Os números vão para o pitch.
 - Aquecimento: a API chama o Whisper e o Ollama uma vez ao subir.
 
 ## Portas e variáveis

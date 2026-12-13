@@ -1,0 +1,50 @@
+{"texto": "casa 34: vó tá bem n precisa de nd 👍", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "td certo na 12\ndona cida e o marido\nremedio tem comida tem", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "nada a declarar casa 7 seu jorge tranquilo", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "bah passei na tia neusa ela tá tri\no filho dela tá junto", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "casa 51 a filha q respondeu, a mae tá deitada mas tá bem n falta nd", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "18: blz tão os 3 em casa, luz voltou hj de manha", "esperado": {"situacao": "ok", "pessoas_no_local": 3, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "o véio da 22 tá de boa\nsó reclamou do cachorro do vizinho latindo a noite td kkk", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "casa 9 ok\ndona marta\nagua n entrou", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "já passei lá ontem tb, hj tá td certo com seu ari remedia tem pra semana", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "40: familia toda em casa 5 pessoas ñ precisam de nada graças a deus", "esperado": {"situacao": "ok", "pessoas_no_local": 5, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "chuva braba aqui tchê\ncasa 3 dona lurdes ok", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "seu tonho cadeirante tá bem a nora tá cuidando dele, cadeira tá ok", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "casa 27 vó e neto td certo geladeiraa funcionando comida tem", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "q chuva... 61 tá ok ela disse q n precisa nada só quer q pare de chover", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "casa 15 dona zilá nada a declarar ✅", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "29 ok msm, casal de idosos. agua da enchente chegou no patio mas n entrou", "esperado": {"situacao": "ok", "pessoas_no_local": 2, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "seu valdir 33 bem\ngas tem luz tem remedio tem", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "casa 8: acamada tá bem cuidada filha e genro junto n falta nada", "esperado": {"situacao": "ok", "pessoas_no_local": 3, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "tô na 44 agr, dona eva bem blz", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "capaz q ia precisar d algo mas n, seu leco tá td certo casa 70", "esperado": {"situacao": "ok", "pessoas_no_local": 1, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "casa 5 dona nair sem remedio de pressão acabou ontem", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remedio"], "urgencia_mencionada": false}}
+{"texto": "luz caio desde ontem na 19\no seu beto usa oxigenio em casa e a maquina parou\ntá com falta de ar", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["energia", "atendimento_saude"], "urgencia_mencionada": true}}
+{"texto": "26: sem agua pra beber torneira seca, ela e 2 netos", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 3, "necessidades": ["agua"], "urgencia_mencionada": false}}
+{"texto": "vó lia acamada precisa de fralda geriatrica e tá sem comida tb", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["outro", "alimento"], "urgencia_mencionada": false}}
+{"texto": "casa 13 tão sem luz e sem gás\nfamilia de 4", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 4, "necessidades": ["energia", "outro"], "urgencia_mencionada": false}}
+{"texto": "seu dico caiu no patio cortou a perna tá sangrando bastante", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true}}
+{"texto": "URGENTE casa 38 agua subindo rapido dona ivone e o marido ilhados no segundo andar precisa tirar eles", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 2, "necessidades": ["remocao"], "urgencia_mencionada": true}}
+{"texto": "47 cobertor e roupa seca pra 3 crianças e a mãe perderam td", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 4, "necessidades": ["outro"], "urgencia_mencionada": false}}
+{"texto": "tia rosa diabetica insulina acabou e a geladeira tá sem luz", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["remedio", "energia"], "urgencia_mencionada": false}}
+{"texto": "casa 2 o guri tá c febre alta e respirando mal, a mãe pediu medico\nleite tb tá acabando", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 2, "necessidades": ["atendimento_saude", "alimento"], "urgencia_mencionada": true}}
+{"texto": "casa d madeira destelhou td no vendaval, dona ema n tem onde ficar", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["abrigo"], "urgencia_mencionada": false}}
+{"texto": "seu joão 56 desmaiou agora pouco chama ambulancia rapido", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["atendimento_saude"], "urgencia_mencionada": true}}
+{"texto": "comida n tem, remedio tem\ncasa 63 casal", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 2, "necessidades": ["alimento"], "urgencia_mencionada": false}}
+{"texto": "cadeira de rodas da dona vera quebrou, o filho tá c ela", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 2, "necessidades": ["outro"], "urgencia_mencionada": false}}
+{"texto": "casa 20 sem luz, resto ok, ela tá sozinha", "esperado": {"situacao": "precisa_ajuda", "pessoas_no_local": 1, "necessidades": ["energia"], "urgencia_mencionada": false}}
+{"texto": "casa 11 vazia, vizinho disse q a dona tereza foi pra casa da filha ontem", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "levamo o seu antonio pro abrigo do ginasio, tá sem remedio la", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": ["remedio"], "urgencia_mencionada": false}}
+{"texto": "21: a vó foi pro hospital de ambulancia de madrugada casa fechada", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "familia da 35 já tá no abrigo os 4", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "tiramos a acamada da 17 de barco agr\nela e a cuidadora tão no abrigo, precisam de fralda e cobertor", "esperado": {"situacao": "removido", "pessoas_no_local": 0, "necessidades": ["outro"], "urgencia_mencionada": false}}
+{"texto": "casa 30 ninguem em casa bati varias vezes", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "n achei o numero 88, a rua acaba no 80", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "casa 4 fechada cachorro latindo ninguem atendeu", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "fui na 52 n tinha ngm, vizinho n sabe pra onde foram", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "agua tá na cintura n deu pra chegar na 66 😕", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "casa 39 ninguem atende o telefone tb, tô preocupado", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "a vizinha acha q o seu nei foi pra casa do irmão mas n tem ctz, casa trancada", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "casa 24 ngm em casa volto amanha", "esperado": {"situacao": "nao_encontrado", "pessoas_no_local": 0, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "passei la já", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false}}
+{"texto": "depois te falo da 31 to sem bateria", "esperado": {"situacao": null, "pessoas_no_local": null, "necessidades": [], "urgencia_mencionada": false}}

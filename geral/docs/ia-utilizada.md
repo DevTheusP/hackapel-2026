@@ -12,3 +12,4 @@
 | DevTheusP | Claude Code (Claude Opus 5.5) | Leitura do item 7.4 sobre onde a IA pode rodar e notebook `ai/colab/ollama-colab.ipynb` (Ollama + Qwen3 no Colab com túnel). |
 | godinhojoao | Claude Code (Claude Opus 5.5) | Esqueleto das apps `api/`, `dashboard/` e `mobile/` (código, testes, lint, CI), divisão das skills por app e reorganização do repo em `geral/`. |
 | DevTheusP | Claude Code (Claude Opus 5.5) | IA ligada ao Colab, diagnóstico do timeout (`num_predict` e aquecimento), prompt com exemplos e avaliação com 40 relatos sintéticos escritos pela IA. |
+| DevTheusP | Claude Code (Claude Opus 5.5) | Teste estatístico da IA: 4 subagentes (3 geraram 150 relatos sintéticos em estilos diferentes sem ver o prompt, 1 fez a 2ª rotulagem cega), script `api/eval/estatistica.ts` e `geral/docs/avaliacao-ia.md`. |
