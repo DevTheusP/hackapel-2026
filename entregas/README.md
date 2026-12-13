@@ -11,7 +11,13 @@
 | 3. Links dos repositórios | `obrigatorias/3-links-repositorios.txt` | Pronto. **O repo é privado: a banca precisa de acesso** |
 | 4. Código-fonte | `obrigatorias/4-codigo-fonte.zip` | **Gerar de novo depois do code freeze** (o zip não vai para o git) |
 | 5. Wireframe | `obrigatorias/5-wireframe.pdf` | Pronto, com o fluxograma na página 2 |
-| 6. UX/Design | `obrigatorias/6-ux-design.pdf` | Pronto, com as personas no começo |
+| 6. UX/Design | [Web](obrigatorias/6-FarolPel-Web.fig) e [App](obrigatorias/6-FarolPel-App.fig) | Os dois arquivos estão reunidos em `obrigatorias/6-ux-design-figma.zip` para envio local. |
+
+O Figma web tem 24 quadros. Comece por **Início** para ver o site ou por **Acesso da Defesa Civil** para entrar no painel. No app, os 22 quadros incluem a rota, o relato e a fila offline. Abra **Chamados** e selecione o primeiro morador para seguir a visita. **Relato sem sinal** inicia o percurso offline.
+
+Cada quadro tem uma camada **Referência fiel**. Oculte-a para editar os textos na camada **Edição**. Os elementos gráficos de fundo são imagens. Os cliques demonstram estados fixos. A versão móvel usa React Native Web com recursos do aparelho simulados. Os arquivos foram relidos no OpenPencil. A importação no Figma oficial segue pendente.
+
+O Git ignora o ZIP. Para recriá-lo na raiz do projeto com PowerShell, execute `Compress-Archive -Path entregas/obrigatorias/6-FarolPel-*.fig -DestinationPath entregas/obrigatorias/6-ux-design-figma.zip -Force`.
 
 ## Exigidos pelo edital, sem campo na plataforma
 Citar no pitch. Os três também vão dentro do zip, em `entrega/`.

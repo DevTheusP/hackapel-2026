@@ -122,3 +122,5 @@
 | garyt | OpenAI Codex (GPT-6) | Sincronizacao Git com verificacao do remoto e preservacao das alteracoes locais. |
 | garyt | OpenAI Codex (GPT-6) | Sincronização de main, preservando as alterações locais e conferindo o push. |
 | garyt | OpenAI Codex (GPT-6) | Revisao, commit e sincronizacao Git dos arquivos de entrega do FarolPel. |
+| garyt | OpenAI Codex (GPT-6) | Atualização dos protótipos Figma do FarolPel a partir do dashboard e das telas do app com React Native Web, dados sintéticos, captura local, montagem e verificação no OpenPencil. |
+| garyt | OpenAI Codex (GPT-6) | Conferencia dos arquivos de design e sincronizacao Git da entrega dos prototipos. |

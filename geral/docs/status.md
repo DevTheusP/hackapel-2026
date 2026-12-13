@@ -224,3 +224,6 @@ Cada um marca ✅ na célula do seu marco quando atingir (critérios em `docs/di
 | garyt | Codex | Sincronizacao de main | Fast-forward de 4 commits ate 890582a, 14 arquivos locais preservados e push conferido sem commits a publicar. |
 | garyt | Codex | Sincronização de main | Fast-forward de 2 commits até 41fad24, preservando 14 arquivos locais. Push conferido. |
 | garyt | Codex | Entregas FarolPel | 14 arquivos reunidos para envio. Conferidos os quatro PDFs, a sintaxe do JavaScript e o CSS e JS incorporados ao mockup. |
+| garyt | Codex | Design FarolPel | Atualização dos dois arquivos .fig locais conforme web e app em andamento. |
+| garyt | Codex | Design FarolPel concluído | 24 quadros web e 22 do app em entregas/obrigatorias. OpenPencil confirmou imagens e 279 interações com destino válido. ZIP local conferido. Pendentes importação no Figma oficial e envio. |
+| garyt | Codex | Entrega dos prototipos | Arquivos .fig e previa PNG conferidos. Preparados 11 arquivos de design e documentacao para envio na main. |

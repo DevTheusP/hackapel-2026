@@ -9,7 +9,7 @@ As marcações de materiais indicam arquivos preparados no repositório. A equip
 - [x] Requisitos funcionais com IA agregada (`geral/docs/projeto.md`)
 - [x] Utilização de IA no desenvolvimento (`geral/docs/ia-utilizada.md`)
 - [x] Wireframe de baixa fidelidade (`entregas/obrigatorias/5-wireframe.pdf`; Figma em `entregas/wireframe/`)
-- [x] UX/Design dos protótipos (`entregas/obrigatorias/6-ux-design.pdf`)
+- [x] UX/Design dos protótipos ([Web](obrigatorias/6-FarolPel-Web.fig) e [App](obrigatorias/6-FarolPel-App.fig), reunidos localmente em `6-ux-design-figma.zip`)
 - [ ] Software livre: código aberto, licença MIT, roda sem nada pago
 - [x] Apresentação de apoio ao pitch (`obrigatorias/2-pitch.pptx`)
 
