@@ -66,3 +66,4 @@
 | 5. Produto, pitch e entregas | godinhojoao | | | | |
 
 Cada um marca ✅ na célula do seu marco quando atingir (critérios em `docs/divisao.md`).
+| DevTheusP | Claude Code | 1.1 Whisper local (`geral/docs/pendente.md`): onnxruntime reinstalado, modelo em `models/whisper`, typecheck sem o pacote opcional, `geral/scripts/enviar-relato.sh` | Concluído. Vídeo de 21 s com fala em português transcrito pela API (`origem_transcricao: whisper`), resumo e sugestão em fallback, ~8 s em CPU; 33 unitários, lint e tipos OK. Pendente: testar com o Qwen do Colab (2.2). |

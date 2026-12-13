@@ -17,6 +17,9 @@ Escopo congelado: só entra aqui o que já está em `geral/docs/features.md` ou 
 - App: emulador Android local (`npx expo start` → `a`). No emulador, a API fica em `http://10.0.2.2:8000`.
 - Qwen: `qwen3:8b` no Colab (`ai/colab/ollama-colab.ipynb`), ligado só na hora de gravar, via `OLLAMA_URL`. Se o Colab cair, o fallback segura.
 - Whisper: local na API (`TRANSCRICAO=whisper`). O ffmpeg tira o áudio do vídeo e só o áudio vai para o Whisper.
+  - Modelo: ~240 MB em `models/whisper`, baixado no primeiro uso (lento). Melhor copiar a pasta de quem já tem por pendrive ou rede local.
+  - Node 26: se der `Cannot find module 'onnxruntime-node'`, apague `api/node_modules/onnxruntime-node` e rode `npm install` de novo.
+  - Para testar sem o app: `geral/scripts/enviar-relato.sh <video.mp4>` faz login do voluntário do seed, upload e relato.
 
 ## Roteiro da demo (é o teste de aceitação)
 As etapas 1 a 3 existem para estes passos funcionarem.
@@ -35,7 +38,7 @@ Pegue sempre da etapa mais baixa que ainda tem linha livre. Dentro de uma etapa,
 ### Etapa 1: base da demo (começar já, tudo em paralelo)
 | ID | Tarefa | Pastas | Pronto quando | Depende de | Quem | Estado |
 |---|---|---|---|---|---|---|
-| 1.1 | Whisper local: instalar `@huggingface/transformers` (+ `onnxruntime-node`), baixar o `whisper-small` para `models/whisper`, transcrever um vídeo de teste pela API; corrigir o typecheck que falha sem o pacote | `api/src/ia/`, `api/package.json` | `GET /api/saude` mostra `transcricao: whisper` e um vídeo com fala vira texto no relato | | DevTheusP (Claude Code) | em andamento |
+| 1.1 | Whisper local: instalar `@huggingface/transformers` (+ `onnxruntime-node`), baixar o `whisper-small` para `models/whisper`, transcrever um vídeo de teste pela API; corrigir o typecheck que falha sem o pacote | `api/src/ia/`, `api/package.json` | `GET /api/saude` mostra `transcricao: whisper` e um vídeo com fala vira texto no relato | | DevTheusP (Claude Code) | feito: vídeo de 21 s com fala transcrito pela API (`origem_transcricao: whisper`), ~8 s em CPU; typecheck passa sem o pacote |
 | 1.2 | App no emulador Android: conectar na API (`10.0.2.2:8000`), login do voluntário do seed, baixar chamados, gravar vídeo com a câmera virtual e ver o upload chegar. Se a câmera virtual não servir para a demo, adicionar "escolher vídeo da galeria" no relato | `mobile/` | Um vídeo gravado no emulador chega na API (aparece no detalhe do chamado) | | | |
 | 1.3 | Seed bonito para gravar: nomes, bairros reais de Pelotas, pessoas vulneráveis perto do ponto do chamado simulado, 1 voluntário aprovado e 1 pendente | `api/src/seed/` | A busca ativa do chamado simulado acha pelo menos 3 pessoas | | | |
 | 1.4 | Disparo do webhook para a gravação: botão "Simular chamado" na tela Integrações **ou** script `geral/scripts/demo-webhook.sh` com curl (conferir antes se já existe). Usar o ponto/bairro do seed (1.3) | `dashboard/src/paginas/Integracoes.tsx` ou `geral/scripts/` | Um clique ou comando cria o chamado de integração e os chamados de busca ativa | | | |
