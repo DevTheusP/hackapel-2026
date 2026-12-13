@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation, useNavigationType } from 'react-router'
 import type { Insights, Necessidade, Transparencia } from '../api/tipos.ts'
+import { Contador } from '../comum/Contador.tsx'
 import { CenaFarol, MarcaFarolPel, PessoasConectadas } from '../comum/Farol.tsx'
 import { dataCurta, maiuscula, plural } from '../comum/textos.ts'
 import { useDados } from '../comum/useDados.ts'
@@ -103,10 +104,10 @@ function Indicadores({ t }: { t: Transparencia }) {
   const concluidos = t.chamados_concluidos_sucesso + t.chamados_concluidos_inconclusivo
   return (
     <div className="indicadores">
-      <div><b>{t.voluntarios_aprovados}</b>{t.voluntarios_aprovados === 1 ? 'Voluntário aprovado' : 'Voluntários aprovados'}</div>
-      <div><b>{t.vulneraveis_cadastrados}</b>{t.vulneraveis_cadastrados === 1 ? 'Morador fora do digital' : 'Moradores fora do digital'}</div>
-      <div><b>{abertos}</b>{abertos === 1 ? 'Visita esperando' : 'Visitas esperando'}</div>
-      <div><b>{concluidos}</b>{concluidos === 1 ? 'Visita concluída' : 'Visitas concluídas'}</div>
+      <div><b><Contador valor={t.voluntarios_aprovados} /></b>{t.voluntarios_aprovados === 1 ? 'Voluntário aprovado' : 'Voluntários aprovados'}</div>
+      <div><b><Contador valor={t.vulneraveis_cadastrados} /></b>{t.vulneraveis_cadastrados === 1 ? 'Morador fora do digital' : 'Moradores fora do digital'}</div>
+      <div><b><Contador valor={abertos} /></b>{abertos === 1 ? 'Visita esperando' : 'Visitas esperando'}</div>
+      <div><b><Contador valor={concluidos} /></b>{concluidos === 1 ? 'Visita concluída' : 'Visitas concluídas'}</div>
     </div>
   )
 }
@@ -289,10 +290,10 @@ function DepoisDosEventos({ i }: { i: Insights }) {
         </small>
       </div>
       <div className="indicadores resultado">
-        <div><b>{i.resolvidos}</b>{i.resolvidos === 1 ? 'Resolvido na visita' : 'Resolvidos na visita'}</div>
-        <div><b>{i.encaminhados}</b>{i.encaminhados === 1 ? 'Encaminhado à Defesa Civil' : 'Encaminhados à Defesa Civil'}</div>
-        <div><b>{i.inconclusivos}</b>{i.inconclusivos === 1 ? 'Morador não encontrado' : 'Moradores não encontrados'}</div>
-        <div><b>{i.em_aberto}</b>{i.em_aberto === 1 ? 'Esperando visita' : 'Esperando visita'}</div>
+        <div><b><Contador valor={i.resolvidos} /></b>{i.resolvidos === 1 ? 'Resolvido na visita' : 'Resolvidos na visita'}</div>
+        <div><b><Contador valor={i.encaminhados} /></b>{i.encaminhados === 1 ? 'Encaminhado à Defesa Civil' : 'Encaminhados à Defesa Civil'}</div>
+        <div><b><Contador valor={i.inconclusivos} /></b>{i.inconclusivos === 1 ? 'Morador não encontrado' : 'Moradores não encontrados'}</div>
+        <div><b><Contador valor={i.em_aberto} /></b>{i.em_aberto === 1 ? 'Esperando visita' : 'Esperando visita'}</div>
       </div>
       <div className="detalhes">
           <div>

@@ -327,3 +327,59 @@
 /* Cartões de números centralizados */
 .inicio .numeros .indicadores div, .indicadores.resultado div { text-align: center; }
 .inicio .numeros .icone-numero { display: block; margin: 0 auto; }
+
+/* ===================== Movimento ===================== */
+/* Topo fixo; ganha sombra e fica translúcido quando a página rola */
+.publica header { position: sticky; top: 0; z-index: 20; background: #ffebd8ee; backdrop-filter: blur(10px); }
+.publica:not(.inicio) header { background: #fffbf6ee; }
+@supports (animation-timeline: scroll()) {
+  .publica header { animation: topo-sombra linear both; animation-timeline: scroll(); animation-range: 0 120px; }
+  @keyframes topo-sombra { to { box-shadow: 0 8px 30px #19011a1f; } }
+  /* o farol desce mais devagar que a página (parallax leve) */
+  .cena-farol { animation: parallax linear both; animation-timeline: scroll(); animation-range: 0 700px; }
+  @keyframes parallax { to { transform: translateY(70px) scale(.97); } }
+}
+
+/* Entrada do topo ao abrir a página */
+.capa-farol > div > * { animation: sobe .8s cubic-bezier(.2,.7,.2,1) both; }
+.capa-farol > div > :nth-child(2) { animation-delay: .1s; }
+.capa-farol > div > :nth-child(3) { animation-delay: .22s; }
+.capa-farol > div > :nth-child(4) { animation-delay: .34s; }
+@keyframes sobe { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+/* Entradas ao rolar */
+@supports (animation-timeline: view()) {
+  .inicio .numeros .indicadores > div, .indicadores.resultado > div {
+    animation: cartao linear both; animation-timeline: view(); animation-range: entry 0% entry 60%;
+  }
+  .inicio .numeros .indicadores > div:nth-child(2), .indicadores.resultado > div:nth-child(2) { animation-range: entry 8% entry 68%; }
+  .inicio .numeros .indicadores > div:nth-child(3), .indicadores.resultado > div:nth-child(3) { animation-range: entry 16% entry 76%; }
+  .inicio .numeros .indicadores > div:nth-child(4), .indicadores.resultado > div:nth-child(4) { animation-range: entry 24% entry 84%; }
+  @keyframes cartao { from { opacity: 0; transform: translateY(40px) scale(.94); } to { opacity: 1; transform: none; } }
+
+  /* passos chegam alternando de lado, como a trilha */
+  .passos-farol .trilha-passos li:nth-child(odd) { animation: da-esquerda linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  .passos-farol .trilha-passos li:nth-child(even) { animation: da-direita linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  @keyframes da-esquerda { from { opacity: 0; transform: translateX(-60px); } to { opacity: 1; transform: none; } }
+  @keyframes da-direita { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: none; } }
+
+  /* bonecos aparecem um a um */
+  .pessoa { animation: aparece linear both; animation-timeline: view(); animation-range: entry 10% entry 70%; }
+  @keyframes aparece { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+  /* barras crescem até o tamanho certo */
+  .barra i { animation: cresce linear both; animation-timeline: view(); animation-range: entry 20% cover 40%; transform-origin: left; }
+  @keyframes cresce { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* títulos das seções */
+  .conectados h2, .passos-farol h2, .insights-topo h2, .numeros-topo h2 { animation: titulo linear both; animation-timeline: view(); animation-range: entry 0% entry 50%; }
+  @keyframes titulo { from { opacity: 0; transform: translateY(24px); letter-spacing: .02em; } to { opacity: 1; transform: none; } }
+}
+/* hover nos cartões */
+.inicio .numeros .indicadores > div, .indicadores.resultado > div { transition: transform .25s, box-shadow .25s; }
+.inicio .numeros .indicadores > div:hover, .indicadores.resultado > div:hover { transform: translateY(-4px); box-shadow: 0 18px 40px #19011a1f; }
+.publica .botao { transition: transform .2s, box-shadow .2s; }
+.publica .botao:hover { transform: translateY(-2px); box-shadow: 0 10px 24px #ff7f0040; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) {
+  .publica header, .cena-farol { animation: none !important; }
+}
