@@ -47,7 +47,7 @@ const VULNERAVEIS: Linha[] = [
   // A menos de 300 m do ponto da demonstração
   [
     'Maria de Lourdes Silveira',
-    'Rua dos Juncos, 128 · Laranjal',
+    'Rua dos Juncos, 128',
     80,
     -31.7668,
     -52.2336,
@@ -59,7 +59,7 @@ const VULNERAVEIS: Linha[] = [
   ],
   [
     'Pedro Nunes',
-    'Rua das Garças, 54 · Laranjal',
+    'Rua das Garças, 54',
     77,
     -31.7659,
     -52.2325,
@@ -71,7 +71,7 @@ const VULNERAVEIS: Linha[] = [
   ],
   [
     'Iolanda Marques',
-    'Travessa Lagoa Clara, 17 · Laranjal',
+    'Travessa Lagoa Clara, 17',
     88,
     -31.7672,
     -52.2318,
@@ -83,7 +83,7 @@ const VULNERAVEIS: Linha[] = [
   ],
   [
     'Osvaldo Ramos',
-    'Rua das Garças, 182 · Laranjal',
+    'Rua das Garças, 182',
     71,
     -31.7653,
     -52.2334,
@@ -95,7 +95,7 @@ const VULNERAVEIS: Linha[] = [
   ],
   [
     'Teresa Machado',
-    'Rua dos Juncos, 215 · Laranjal',
+    'Rua dos Juncos, 215',
     83,
     -31.7676,
     -52.2342,
@@ -108,7 +108,7 @@ const VULNERAVEIS: Linha[] = [
   // Entre 300 m e 600 m
   [
     'Jurema Costa',
-    'Alameda dos Salgueiros, 85 · Laranjal',
+    'Alameda dos Salgueiros, 85',
     79,
     -31.7665,
     -52.2285,
@@ -120,7 +120,7 @@ const VULNERAVEIS: Linha[] = [
   ],
   [
     'Adão Pires',
-    'Travessa do Vento Sul, 41 · Laranjal',
+    'Travessa do Vento Sul, 41',
     85,
     -31.7625,
     -52.233,
@@ -133,7 +133,7 @@ const VULNERAVEIS: Linha[] = [
   // Outras regiões
   [
     'Neli Monteiro',
-    'Rua das Hortênsias, 112 · Areal',
+    'Rua das Hortênsias, 112',
     74,
     -31.7601,
     -52.3012,
@@ -145,7 +145,7 @@ const VULNERAVEIS: Linha[] = [
   ],
   [
     'Valdir Cardoso',
-    'Travessa dos Ipês, 28 · Areal',
+    'Travessa dos Ipês, 28',
     81,
     -31.7585,
     -52.2985,
@@ -157,7 +157,7 @@ const VULNERAVEIS: Linha[] = [
   ],
   [
     'Cecília Alves',
-    'Rua das Figueiras, 318 · Centro',
+    'Rua das Figueiras, 318',
     90,
     -31.764,
     -52.3421,
@@ -169,7 +169,7 @@ const VULNERAVEIS: Linha[] = [
   ],
   [
     'Rubens Ferreira',
-    'Rua dos Pessegueiros, 73 · Centro',
+    'Rua dos Pessegueiros, 73',
     69,
     -31.7702,
     -52.339,
@@ -181,7 +181,7 @@ const VULNERAVEIS: Linha[] = [
   ],
   [
     'Alzira Duarte',
-    'Rua das Acácias, 205 · Fragata',
+    'Rua das Acácias, 205',
     78,
     -31.7551,
     -52.3802,
