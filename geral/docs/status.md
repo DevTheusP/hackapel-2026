@@ -3,6 +3,8 @@
 ## Quem está fazendo o quê
 | Pessoa | Ferramenta de IA | Está fazendo | Estado |
 |---|---|---|---|
+| filipe | Codex | Urgência pendente após vídeo sem transcrição e seis avisos de lint da API | Em andamento. Verificar a fila de decisão, a prioridade e o comportamento após decisão humana. |
+| filipe | Codex | Urgência na fila de decisão e lint da API | Concluído. Passaram 75 testes unitários e 18 de ponta a ponta da API, tipos, build e lint sem avisos. No Chrome, com dados sintéticos e transcrição desligada, o vídeo manteve o chamado em Precisa de decisão com prioridade máxima e link para o relato urgente. O teste da API confirma que um novo vídeo após a decisão não reabre a sugestão. |
 | filipe | Codex | Pendências da revisão de bugs · Demora na consulta do INMET e falha intermitente no teste do token de integração | Em andamento. Reproduzir com fontes simuladas, validar a recuperação dos alertas e conferir a exibição única do token. |
 | filipe | Codex | Consulta de alertas e teste do token de integração | Concluído. Falha simulada do INMET com resposta em cerca de 2 s, segunda consulta imediata e nível do canal preservado. Teste do token com atraso e atualização da lista. Após a atualização da equipe em ff2379a, passaram 75 testes unitários e 17 de integração da API, 33 do painel, tipos e builds. Lint sem erros e 6 avisos anteriores na API. O recálculo com os dados salvos preservou os resultados dos 150 relatos. |
 | filipe | Codex | Passos 3 e 6 · Retomar as correções locais do zoom do mapa e do bloqueio da API pelo Whisper | Em andamento. Validar a troca rápida de tela e a resposta da API durante a transcrição, com dados sintéticos. |

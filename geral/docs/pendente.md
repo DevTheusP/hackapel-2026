@@ -110,8 +110,8 @@ Fora do código, em paralelo a qualquer etapa e até 15h30: deck, roteiro do pit
 ## Bugs
 | Passo do roteiro | O que acontece | Pasta provável | Quem corrige | Estado |
 |---|---|---|---|---|
-| 6 e 7 | Vídeo sem transcrição nem texto apaga uma sugestão urgente pendente e tira a busca da aba Precisa de decisão. | `api/src/chamados/`, `api/src/relatos/` | filipe (Codex) | em andamento 05:48 |
-| — | Seis avisos de lint na API em chamados, integrações e pessoas vulneráveis. | `api/src/` | filipe (Codex) | em andamento 05:48 |
+| 6 e 7 | Vídeo sem transcrição nem texto apaga uma sugestão urgente pendente e tira a busca da aba Precisa de decisão. | `api/src/chamados/`, `api/src/relatos/` | filipe (Codex) | corrigido · Dois vídeos consecutivos preservaram a urgência. Após a decisão humana, um terceiro vídeo não reabriu a sugestão. No Chrome, conferidos a fila, a prioridade máxima e o link para o relato original. |
+| — | Seis avisos de lint na API em chamados, integrações e pessoas vulneráveis. | `api/src/` | filipe (Codex) | corrigido · Lint com `--deny-warnings` passou. Os testes conferem os campos públicos de pessoas e integrações, inclusive a ausência do token e do hash na listagem. |
 | — | A consulta de alertas demorava até 8 s a cada tentativa quando o INMET não respondia. | `api/src/alertas/` | filipe (Codex) | corrigido · Com a falha simulada, a espera caiu de 8 s para cerca de 2 s e a segunda consulta foi imediata. Três testes cobrem resposta tardia, falha e recuperação independente das fontes. |
 | 2 | O teste do cadastro de uma integração às vezes excedia o tempo enquanto esperava a exibição do token. | `dashboard/src/App.test.tsx` | filipe (Codex) | corrigido · O teste anterior falhou com uma resposta após 1,25 s. Com relógio simulado, o teste confirma um único envio e que o token não reaparece na atualização da lista. Passou isoladamente e na suíte do painel. |
 | — | Duplo clique nos botões do painel podia enviar a mesma ação duas vezes, inclusive ao ativar ou desativar uma integração | `dashboard/src/` | filipe (Codex) | corrigido · 32 testes e Chrome com resposta lenta, erro 503 e nova tentativa. Um PATCH por clique duplo. |
