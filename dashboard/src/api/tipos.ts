@@ -33,6 +33,16 @@ export type Saude = {
   banco: 'postgres' | 'sqlite'
 }
 
+/** GET /ia/concordancia: quanto a sugestão da IA bate com a decisão da Defesa Civil */
+export type Concordancia = {
+  decisoes: number
+  concordou: number
+  taxa_concordancia: number | null
+  motivos_editados: number
+  sugeridas_pela_ia: number
+  sugeridas_pela_regra: number
+}
+
 export type Progresso = {
   busca_ativa_total: number
   busca_ativa_aguardando: number

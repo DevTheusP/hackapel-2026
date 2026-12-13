@@ -13,6 +13,7 @@ export default function VulneravelDetalhe() {
   const { id } = useParams()
   const { dados: v, erro, recarregar } = useDados<Detalhe>(`/vulneraveis/${id}`)
   const [excluindo, setExcluindo] = useState(false)
+  const [inativando, setInativando] = useState(false)
   const navegar = useNavigate()
   const acao = useAcao()
   if (!v) return <Espera erro={erro} />
@@ -20,6 +21,11 @@ export default function VulneravelDetalhe() {
   return (
     <>
       <Topo titulo={v.nome}>
+        {v.status === 'ativo' && (
+          <button className="bt sec2" onClick={() => setInativando(true)}>
+            Inativar
+          </button>
+        )}
         <button className="bt sec2" onClick={() => setExcluindo(true)}>
           Excluir a pedido
         </button>
@@ -27,7 +33,7 @@ export default function VulneravelDetalhe() {
       {v.status === 'visitado_inativo' && (
         <div className="destaque">
           <span>
-            <strong>Visitado sem atendimento</strong> em {data(v.visitado_inativo_em)}
+            <strong>Inativada</strong> em {data(v.visitado_inativo_em)}
             {v.visitado_inativo_por && ` por ${v.visitado_inativo_por}`}. Está fora do mapa e da
             busca ativa.
           </span>
@@ -45,7 +51,7 @@ export default function VulneravelDetalhe() {
           </button>
         </div>
       )}
-      {!excluindo && <Erro>{acao.erro}</Erro>}
+      {!excluindo && !inativando && <Erro>{acao.erro}</Erro>}
       <div className="dois">
         <section className="bloco">
           <dl>
@@ -91,6 +97,34 @@ export default function VulneravelDetalhe() {
           {!v.chamados.length && <p className="sec">Nenhum chamado.</p>}
         </section>
       </div>
+      {inativando && (
+        <Modal titulo={`Inativar ${v.nome}?`} aoFechar={() => setInativando(false)}>
+          <p>
+            A pessoa sai do mapa e não entra em novas buscas ativas, mas o cadastro continua salvo e
+            dá para reativar. Use só depois que a família ou um vizinho confirmar que ela não mora
+            mais no endereço. Se ninguém atendeu, não inative: peça nova visita.
+          </p>
+          <Erro>{acao.erro}</Erro>
+          <div className="lin">
+            <button
+              className="bt"
+              disabled={acao.enviando}
+              onClick={() =>
+                void acao.executar(async () => {
+                  await api(`/vulneraveis/${v.id}/inativar`, 'POST')
+                  setInativando(false)
+                  await recarregar()
+                })
+              }
+            >
+              Inativar
+            </button>
+            <button className="bt sec2" onClick={() => setInativando(false)}>
+              Voltar
+            </button>
+          </div>
+        </Modal>
+      )}
       {excluindo && (
         <Modal titulo={`Excluir ${v.nome} (${v.protocolo})?`} aoFechar={() => setExcluindo(false)}>
           <p>

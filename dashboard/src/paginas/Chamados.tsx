@@ -1,5 +1,5 @@
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import type { Chamado, Configuracao, Zonas } from '../api/tipos.ts'
+import type { Chamado, Concordancia, Configuracao, Zonas } from '../api/tipos.ts'
 import { data, maiuscula, ORIGEM, plural, STATUS } from '../comum/textos.ts'
 import { Abas, Campo, Erro, Espera, SeloStatus, Topo, Vazio } from '../comum/ui.tsx'
 import { useDados } from '../comum/useDados.ts'
@@ -22,6 +22,24 @@ export function Progresso({ c }: { c: Chamado }) {
           · aguardando {c.busca_ativa_aguardando}, em andamento {c.busca_ativa_em_andamento},
           concluídas {c.busca_ativa_concluidos}
         </span>
+      </span>
+    </div>
+  )
+}
+
+/** Retroalimentação: a IA só sugere; aqui a Defesa Civil vê quanto ela acerta. */
+export function ConcordanciaIa() {
+  const { dados: c } = useDados<Concordancia>('/ia/concordancia', 15000)
+  if (!c?.decisoes || c.taxa_concordancia === null) return null
+  const reescritos = c.motivos_editados
+    ? ` A Defesa Civil reescreveu ${plural(c.motivos_editados, 'motivo', 'motivos')}.`
+    : ''
+  return (
+    <div className="destaque" aria-label="Concordância da IA">
+      <span>
+        <strong>A IA acertou a sugestão em {c.taxa_concordancia.toLocaleString('pt-BR')}%</strong>{' '}
+        de {plural(c.decisoes, 'decisão', 'decisões')} da Defesa Civil.{reescritos} Cada correção
+        entra como exemplo nas próximas sugestões.
       </span>
     </div>
   )
@@ -59,6 +77,7 @@ export default function Chamados() {
           Criar chamado à mão
         </Link>
       </Topo>
+      <ConcordanciaIa />
       <div className="filtros">
         <Abas
           atual={origem}
