@@ -14,7 +14,7 @@ Ritmo calmo: cerca de 2,4 palavras por segundo. Os tempos abaixo já contam isso
 | 2:15 a 2:45 | 6 | O que é novo e o benefício |
 | 2:45 a 2:55 | 7 | Transparência com IA |
 | 2:55 a 3:15 | 8 | Depois do hackathon |
-| 3:15 a 3:45 | 9 | Custo e crescimento |
+| 3:15 a 3:45 | 9 | Código aberto e escala |
 | 3:45 a 4:00 | 10 | Equipe |
 | 4:00 a 4:15 | 11 | Fechamento |
 
@@ -57,9 +57,8 @@ O vídeo mostra, nesta ordem: o painel recebendo as buscas do Laranjal; a volunt
 ## 2:55 a 3:15 · Depois do hackathon (slide 8)
 > "Para sair do papel: campanha para vizinhos e familiares cadastrarem quem está fora do digital, voluntários de qualquer bairro e os NUPDECs como parceiros. A Defesa Civil decide e a COINPEL hospeda. O primeiro passo é um piloto no Laranjal."
 
-## 3:15 a 3:45 · Custo e crescimento (slide 9)
-> "Pelotas inteira roda num servidor comum, sem GPU e já com a IA local — na própria estrutura da COINPEL ou por cerca de R$ 6 mil por ano na nuvem. O código é livre, sem licença paga: sustentamos com implantação e suporte via CPSI. Para outra cidade, muda só o mapa: são 497 municípios no RS."
-[fonte](https://www.huge-networks.com/pt/cloud-compute) [estimativa]
+## 3:15 a 3:45 · Código aberto e escala (slide 9)
+> "Pelotas inteira roda num servidor comum, sem GPU, na própria estrutura da COINPEL. Como é 100% código aberto, não tem licença paga nem trava de fornecedor — a prefeitura pode adotar, auditar e replicar fácil. Sustentamos com implantação e suporte mensal, via contrato de CPSI. E para levar a outra cidade, troca só o mapa e os bairros: são 497 municípios só no RS."
 
 ## 3:45 a 4:00 · Equipe (slide 10)
 Uma frase curta cada, sem pausa:
