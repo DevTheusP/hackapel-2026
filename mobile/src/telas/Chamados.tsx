@@ -2,6 +2,7 @@ import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import type { Chamado, Pessoa } from '../api/tipos';
 import { useApp } from '../Contexto';
 import { Icone } from '../icones';
+import { MapaOffline } from '../mapa/MapaOffline';
 import { useNavegacao } from '../navegacao';
 import { Aviso, Botao, Cartao, cor, Secao, Selo, Tela, Texto } from '../ui';
 
@@ -313,6 +314,9 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
       <Cartao>
         <Texto tipo="forte">Onde</Texto>
         <Texto tipo="grande">{endereco(c)}</Texto>
+        {ponto && ponto.lat !== null && ponto.lon !== null && (
+          <MapaOffline lat={ponto.lat} lon={ponto.lon} />
+        )}
         {(ponto || contato) && (
           <View style={s.lado}>
             {ponto && (
@@ -320,13 +324,9 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
                 tipo="secundario"
                 compacto
                 icone="local"
-                onPress={() =>
-                  void Linking.openURL(
-                    `https://www.openstreetmap.org/?mlat=${ponto.lat}&mlon=${ponto.lon}#map=18/${ponto.lat}/${ponto.lon}`,
-                  )
-                }
+                onPress={() => void abrirEmOutroApp(ponto)}
               >
-                Abrir no mapa
+                Rota em outro app
               </Botao>
             )}
             {contato && (
@@ -336,10 +336,15 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
                 icone="telefone"
                 onPress={() => void Linking.openURL(`tel:${contato.replace(/[^0-9+]/g, '')}`)}
               >
-                Ligar
+                Ligar ao contato
               </Botao>
             )}
           </View>
+        )}
+        {contato && (
+          <Texto tipo="sec">
+            Contato de um familiar ou vizinho: {contato}. A pessoa pode não ter telefone.
+          </Texto>
         )}
       </Cartao>
       {c.origem === 'busca_ativa'
@@ -379,3 +384,15 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
 });
+
+/** Abre o app de mapas do celular (rota, inclusive offline se ele tiver o mapa baixado). */
+async function abrirEmOutroApp({ lat, lon }: { lat: number | null; lon: number | null }) {
+  const geo = `geo:${lat},${lon}?q=${lat},${lon}`;
+  try {
+    await Linking.openURL(geo);
+  } catch {
+    await Linking.openURL(
+      `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=18/${lat}/${lon}`,
+    );
+  }
+}

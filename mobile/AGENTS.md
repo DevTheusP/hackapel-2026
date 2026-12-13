@@ -16,6 +16,7 @@ npm install
 npx expo start       # QR code para o Expo Go (o vídeo vai sem compressão extra)
 npm run android      # build local, com a compressão do vídeo
 npm run gerar:leaflet                          # se atualizar o Leaflet
+npm run gerar:mapa                             # se trocar o recorte de Pelotas ou o MapLibre
 node ../geral/scripts/sincronizar-termos.mjs   # se mudar os termos
 npm run lint && npm run typecheck
 npm test
@@ -33,7 +34,7 @@ npm test
 - **Sem EAS nem outro serviço de nuvem** (regra do edital): build local ou Expo Go.
 - **Vídeo do relato (importante):** máx. 60 s (`expo-camera`, `maxDuration: 60`, `videoQuality: '480p'`) e **comprimido no celular antes de entrar na fila** (alvo ~6,5 MB/min, limite 10 MB) com `react-native-compressor` (MIT, licença conferida).
   - Essa biblioteca tem código nativo: **não roda no Expo Go**. O `require` fica dentro de `src/video/comprimir.ts`: no Expo Go o vídeo segue como a câmera gravou (480p) e é recusado só se passar de 10 MB. Para testar a compressão, use build local.
-- **Mapa:** Leaflet numa `react-native-webview` (`src/mapa/`), embutido no app. Nada de Google Maps.
+- **Mapa:** Leaflet numa `react-native-webview` (`src/mapa/`) para marcar o ponto no cadastro. Na visita, mapa **offline** de Pelotas (`MapaOffline.tsx`): MapLibre GL 5 + PMTiles com o recorte do OpenStreetMap em `assets/mapa/` (1,7 MB), tudo embutido por `npm run gerar:mapa` em `src/mapa/offline.gerado.ts`. Fontes Noto (OFL-1.1) e dados ODbL. Nada de Google Maps.
 - Navegação: pilha simples em `App.tsx` + `src/navegacao.ts`.
 - Só dependências MIT, BSD, ISC ou Apache.
 

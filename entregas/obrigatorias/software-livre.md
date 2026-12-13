@@ -9,6 +9,7 @@ O código da solução usa a licença **MIT** (arquivo `LICENSE`): qualquer pess
 | Armazenamento de vídeos | Disco local ou SeaweedFS (S3) | Apache-2.0 |
 | Painel | React 19, Vite 8, React Router, Leaflet + OpenStreetMap | MIT / BSD-2 / ODbL |
 | Aplicativo | React Native, Expo, `expo-sqlite`, `expo-camera`, `expo-video`, `react-native-webview`, `react-native-compressor`, `react-native-nitro-modules` | MIT |
+| Mapa offline do aplicativo | MapLibre GL 5, PMTiles, estilo Protomaps, fontes Noto, recorte de Pelotas do OpenStreetMap (1,7 MB, dentro do app) | BSD-3 / OFL-1.1 (fontes) / ODbL (dados) |
 | IA (resumo e sugestão) | Ollama + Qwen3 (`qwen3:4b` local ou `qwen3:8b` em GPU) | MIT / Apache-2.0 |
 | Transcrição de vídeo | `@huggingface/transformers` + Whisper `small` + `ffmpeg` | Apache-2.0 / MIT / LGPL |
 
