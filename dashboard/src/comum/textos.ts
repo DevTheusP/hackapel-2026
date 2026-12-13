@@ -63,3 +63,11 @@ export function condicoes(v: Vulneravel): string[] {
 }
 
 export const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
+
+export function dataCurta(iso: string | null) {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  const mes = d.toLocaleString('pt-BR', { month: 'short' }).replace('.', '')
+  const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+  return `${d.getDate()} ${mes}, ${hora.replace(':', 'h')}`
+}

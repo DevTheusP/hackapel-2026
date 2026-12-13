@@ -1,17 +1,30 @@
 import type { ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router'
 import type { StatusChamado } from '../api/tipos.ts'
 import { STATUS } from './textos.ts'
 
+const orientacoes: Record<string, string> = {
+  '/admin/chamados': 'Acompanhe os chamados da equipe por zona.',
+  '/admin/voluntarios': 'Revise as inscrições e acompanhe a situação de cada voluntário.',
+  '/admin/alertas': 'Consulte os avisos para Pelotas e o nível do canal.',
+}
+
 export function Topo({ titulo, children }: { titulo: string; children?: ReactNode }) {
+  const { pathname } = useLocation()
+  const orientacao = orientacoes[pathname]
   useEffect(() => {
     document.title = `${titulo} · NUPDEC Pelotas`
   }, [titulo])
   return (
-    <div className="topo">
-      <h1>{titulo}</h1>
-      <div className="lin">{children}</div>
-    </div>
+    <header className="topo">
+      <p className="contexto">Painel interno <span>/</span> Pelotas</p>
+      <div className="lin entre">
+        <h1>{titulo}</h1>
+        {children && <div className="lin">{children}</div>}
+      </div>
+      {orientacao && <p className="orientacao">{orientacao}</p>}
+    </header>
   )
 }
 

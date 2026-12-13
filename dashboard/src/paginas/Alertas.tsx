@@ -2,54 +2,63 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api } from '../api/cliente.ts'
 import type { Alertas as Dados, Aviso, Zona, Zonas } from '../api/tipos.ts'
-import { ACAO, data } from '../comum/textos.ts'
-import { Erro, Espera, Topo, Vazio } from '../comum/ui.tsx'
+import { ACAO, data, dataCurta } from '../comum/textos.ts'
+import { Erro, Espera, Modal, Topo } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 
 export default function Alertas() {
   const { dados, erro } = useDados<Dados>('/alertas', 60000)
   const { dados: zonas } = useDados<Zonas>('/zonas')
+  const [selecionado, selecionar] = useState<string | null>(null)
+  const aviso = dados?.avisos.find(a => a.codigo === selecionado)
   return (
     <>
-      <Topo titulo="Alertas" />
-      {!dados ? (
-        <Espera erro={erro} />
-      ) : (
-        <div className="dois alertas">
-          <section>
-            <h2>Avisos do INMET para Pelotas</h2>
-            {dados.fonte === 'indisponivel' && (
-              <Erro>O INMET não respondeu. Consulte alertas2.inmet.gov.br.</Erro>
-            )}
-            {dados.fonte === 'inmet' && !dados.avisos.length && (
-              <Vazio>Nenhum aviso em vigor para Pelotas.</Vazio>
-            )}
-            {dados.avisos.map((a) => (
-              <CartaoAviso
-                key={a.codigo}
-                a={a}
-                zonas={zonas?.features.map((f) => f.properties) ?? []}
-              />
-            ))}
-            <p className="sec">Fonte: INMET. Consultado em {data(dados.atualizado_em)}.</p>
-          </section>
-          <section className="bloco">
-            <h2>Nível do canal</h2>
-            {dados.nivel_canal ? (
-              <>
-                <p className="num">
-                  {dados.nivel_canal.nivel_m.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} m
-                </p>
-                <p className="sec">
-                  Medido em {data(dados.nivel_canal.atualizado_em)}. Fonte:{' '}
-                  {dados.nivel_canal.fonte}.
-                </p>
-              </>
-            ) : (
-              <p className="sec">A medição não está disponível agora.</p>
-            )}
-          </section>
-        </div>
+      <Topo titulo="Alertas">
+        <button className="bt" onClick={() => selecionar('')}>Consultar alertas</button>
+      </Topo>
+      <section className="quadro alertas-inmet">
+        {!dados ? <Espera erro={erro} /> : (
+          <>
+            <table>
+              <thead><tr><th>Título</th><th>Área</th><th>Início</th><th>Situação</th></tr></thead>
+              <tbody>
+                {dados.avisos.map(a => (
+                  <tr key={a.codigo} className="clicavel" onClick={() => selecionar(a.codigo)}>
+                    <td><button className="titulo-aviso">{a.descricao}</button></td>
+                    <td>Pelotas</td>
+                    <td>{dataCurta(a.inicio)}</td>
+                    <td><span className="situacao">{a.severidade ?? 'Ativo'}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!dados.avisos.length && <p className="sem-avisos">
+              {dados.fonte === 'indisponivel' ? 'INMET indisponível. Consulte alertas2.inmet.gov.br.' : 'Nenhum aviso em vigor para Pelotas.'}
+            </p>}
+          </>
+        )}
+      </section>
+      {selecionado !== null && (
+        <Modal titulo="Alertas do INMET" aoFechar={() => selecionar(null)}>
+          {!dados ? <Espera erro={erro} /> : (
+            <>
+              <p className="sec">Fonte: INMET. Consultado em {data(dados.atualizado_em)}.</p>
+              {dados.avisos.length > 0 && (
+                <select aria-label="Aviso" value={selecionado} onChange={e => selecionar(e.target.value)}>
+                  <option value="">Selecione um aviso para abrir um chamado</option>
+                  {dados.avisos.map(a => <option key={a.codigo} value={a.codigo}>{a.descricao}</option>)}
+                </select>
+              )}
+              {aviso && <CartaoAviso key={aviso.codigo} a={aviso} zonas={zonas?.features.map(f => f.properties) ?? []} />}
+              <h3>Nível do canal</h3>
+              {dados.nivel_canal ? (
+                <p>{dados.nivel_canal.nivel_m.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} m
+                  {' · '}{dados.nivel_canal.fonte} · {data(dados.nivel_canal.atualizado_em)}</p>
+              ) : <p>A medição não está disponível agora.</p>}
+            </>
+          )}
+          <button className="bt sec2" onClick={() => selecionar(null)}>Fechar</button>
+        </Modal>
       )}
     </>
   )

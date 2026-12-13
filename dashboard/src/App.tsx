@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
+import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
+import simbolo from './comum/defesa-civil.svg'
 import { api, sessao } from './api/cliente.ts'
 import type { Voluntario } from './api/tipos.ts'
 import { useDados } from './comum/useDados.ts'
@@ -24,6 +25,9 @@ export function Rotas() {
     <Suspense fallback={<p className="sec">Carregando…</p>}>
       <Routes>
         <Route path="/" element={<Publica />} />
+        <Route path="/como-funciona" element={<Publica />} />
+        <Route path="/participar" element={<Publica />} />
+        <Route path="/transparencia" element={<Publica />} />
         <Route path="/termos" element={<Termos />} />
         <Route path="/login" element={<Login />} />
         <Route path="/admin" element={<Painel />}>
@@ -54,13 +58,9 @@ export default function App() {
 }
 
 const MENU = [
-  ['chamados', 'Chamados'],
-  ['mapa', 'Mapa'],
   ['voluntarios', 'Voluntários'],
-  ['pessoas', 'Pessoas vulneráveis'],
   ['alertas', 'Alertas'],
-  ['integracoes', 'Integrações'],
-  ['configuracoes', 'Configurações'],
+  ['chamados', 'Chamados'],
 ] as const
 
 function Painel() {
@@ -79,30 +79,39 @@ function Painel() {
   return (
     <div className="painel">
       <nav aria-label="Painel">
-        <strong className="logo">NUPDEC Pelotas</strong>
+        <details className="menu-painel" onBlur={e => {
+          if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
+        }} onKeyDown={e => {
+          if (e.key === 'Escape') e.currentTarget.open = false
+        }}>
+          <summary title="Mais opções do painel">
+            <img src={simbolo} alt="" width="50" height="46" />
+            <span>Defesa Civil<small>Pelotas &nbsp;/&nbsp; RS</small></span>
+          </summary>
+          <div onClick={e => e.currentTarget.closest('details')?.removeAttribute('open')}>
+            <Link to="mapa">Mapa</Link>
+            <Link to="pessoas">Pessoas vulneráveis</Link>
+            <Link to="integracoes">Integrações</Link>
+            <Link to="configuracoes">Configurações</Link>
+            <button type="button" onClick={() => {
+              api('/auth/sair', 'POST').catch(() => undefined).finally(sessao.sair)
+            }}>Sair</button>
+          </div>
+        </details>
         {MENU.map(([rota, texto]) => (
           <NavLink key={rota} to={rota}>
             {texto}
             {rota === 'voluntarios' && pendentes?.length ? (
-              <em aria-label={`${pendentes.length} aguardando`}>{pendentes.length}</em>
+              <span className="oculto" aria-label={`${pendentes.length} aguardando`}>{pendentes.length}</span>
             ) : null}
           </NavLink>
         ))}
-        <button
-          type="button"
-          className="fim"
-          onClick={() => {
-            api('/auth/sair', 'POST')
-              .catch(() => undefined)
-              .finally(sessao.sair)
-          }}
-        >
-          Sair
-        </button>
+        <Link className="fim" to="/">Página pública</Link>
       </nav>
       <main>
         <Outlet />
       </main>
+      <footer>Ambiente de demonstração <span>•</span> Dados fictícios</footer>
     </div>
   )
 }

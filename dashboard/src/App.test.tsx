@@ -136,6 +136,46 @@ describe('Painel', () => {
     expect(pedidos.find((p) => p.rota.startsWith('/chamados'))?.token).toBe('Bearer t1')
   })
 
+  it('abre o formulário rápido e envia o chamado para a zona escolhida', async () => {
+    localStorage.setItem('nupdec.token', 't1')
+    simularApi({
+      'GET /zonas': { corpo: { features: [{ properties: { id: 3, nome: 'Laranjal' } }] } },
+      'GET /configuracoes': { corpo: CONFIG },
+      'GET /chamados': { corpo: [] },
+      'POST /chamados': { corpo: { id: 7 } },
+      'GET /chamados/7': { corpo: detalhe },
+    })
+    abrir('/admin/chamados')
+    fireEvent.click(await screen.findByRole('button', { name: 'Novo chamado' }))
+    const modal = within(screen.getByRole('dialog'))
+    await modal.findByText('Laranjal')
+    fireEvent.change(modal.getByLabelText('Título'), { target: { value: 'Checagem' } })
+    fireEvent.change(modal.getByLabelText('Zona de destino'), { target: { value: '3' } })
+    fireEvent.click(modal.getByRole('button', { name: 'Abrir chamado' }))
+    await waitFor(() => expect(pedidos.find(p => p.metodo === 'POST')?.corpo).toMatchObject({
+      titulo: 'Checagem', local: { zona_id: 3 },
+    }))
+  })
+
+  it('filtra voluntários, abre a ficha e aprova a inscrição', async () => {
+    localStorage.setItem('nupdec.token', 't1')
+    simularApi({
+      'GET /voluntarios': { corpo: [
+        { id: 3, nome: 'Ana Costa', zona_nome: 'Laranjal', status: 'pendente' },
+        { id: 4, nome: 'Bruno Dias', zona_nome: 'Barro Duro', status: 'aprovado' },
+      ] },
+      'PATCH /voluntarios/3': { corpo: {} },
+    })
+    abrir('/admin/voluntarios')
+    await screen.findByText('Bruno Dias')
+    fireEvent.change(screen.getByLabelText('Buscar por nome'), { target: { value: 'ana' } })
+    expect(screen.queryByText('Bruno Dias')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Ana Costa' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Aprovar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(pedidos.find(p => p.metodo === 'PATCH')?.corpo).toEqual({ status: 'aprovado' })
+  })
+
   it('sessão vencida volta para o login', async () => {
     localStorage.setItem('nupdec.token', 'velho')
     simularApi({ 'GET /chamados': { status: 401, corpo: { detail: 'Entre na sua conta' } } })

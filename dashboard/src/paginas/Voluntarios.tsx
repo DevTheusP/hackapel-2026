@@ -1,14 +1,19 @@
 import { useState } from 'react'
 import { api } from '../api/cliente.ts'
 import type { StatusVoluntario, Voluntario } from '../api/tipos.ts'
-import { data, VOLUNTARIO } from '../comum/textos.ts'
-import { Abas, Campo, Erro, Espera, Modal, Topo, Vazio } from '../comum/ui.tsx'
+import { data } from '../comum/textos.ts'
+import { Campo, Erro, Espera, Modal, Topo, Vazio } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 
-type Acao = { tipo: 'rejeitar' | 'desativar'; v: Voluntario }
+type Acao = { tipo: 'rejeitar' | 'desativar' | 'ficha'; v: Voluntario }
+const situacoes = { pendente: 'Pendente', aprovado: 'Aprovado', rejeitado: 'Recusado', inativo: 'Inativo' }
+const filtros = { pendente: 'Pendentes', aprovado: 'Aprovados', rejeitado: 'Recusados' }
 
 export default function Voluntarios() {
-  const [aba, setAba] = useState<StatusVoluntario>('pendente')
+  const [aba, setAba] = useState<StatusVoluntario | null>(null)
+  const [busca, setBusca] = useState('')
+  const [zona, setZona] = useState('')
+  const [cadastro, setCadastro] = useState(false)
   const { dados: todos, erro, recarregar } = useDados<Voluntario[]>('/voluntarios', 5000)
   const [modal, setModal] = useState<Acao | null>(null)
   const acao = useAcao()
@@ -17,79 +22,82 @@ export default function Voluntarios() {
       await api(`/voluntarios/${rota}`, metodo, corpo)
       await recarregar()
     })
-  const contar = (s: StatusVoluntario) => todos?.filter((v) => v.status === s).length ?? 0
-  const lista = todos?.filter((v) => v.status === aba)
+  const zonas = [...new Set(todos?.map(v => v.zona_nome).filter(z => z != null))].sort()
+  const lista = todos?.filter(v =>
+    (!aba || v.status === aba) && (!zona || v.zona_nome === zona) &&
+    (v.nome ?? '').toLocaleLowerCase().includes(busca.trim().toLocaleLowerCase()),
+  )
+  const ficha = modal?.tipo === 'ficha' ? modal.v : null
 
   return (
     <>
       <Topo titulo="Voluntários">
-        {contar('pendente') > 0 && (
-          <span className="selo laranja">{contar('pendente')} aguardando</span>
-        )}
+        <button className="bt adicionar" onClick={() => setCadastro(true)}>Cadastrar voluntário</button>
       </Topo>
-      <Abas
-        atual={aba}
-        aoMudar={setAba}
-        opcoes={(Object.keys(VOLUNTARIO) as StatusVoluntario[]).map((s) => [
-          s,
-          `${VOLUNTARIO[s]} (${contar(s)})`,
-        ])}
-      />
-      {!modal && <Erro>{acao.erro}</Erro>}
-      {!lista ? (
-        <Espera erro={erro} />
-      ) : !lista.length ? (
-        <Vazio>Ninguém aqui.</Vazio>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>Contato</th>
-              <th>Zona</th>
-              <th>Cadastro</th>
-              <th>{aba === 'rejeitado' ? 'Motivo' : 'Decisão'}</th>
-              <th>
-                <span className="oculto">Ações</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {lista.map((v) => (
-              <tr key={v.id}>
-                <td>{v.nome ?? `Voluntário inativo nº ${v.id}`}</td>
-                <td>{v.contato ?? 'Apagado'}</td>
-                <td>{v.zona_nome ?? 'Fora das zonas'}</td>
-                <td>{data(v.criado_em)}</td>
-                <td>{v.motivo_rejeicao ?? data(v.decidido_em)}</td>
-                <td className="acoes">
-                  {(aba === 'pendente' || aba === 'rejeitado') && (
-                    <button
-                      className="bt peq"
-                      disabled={acao.enviando}
-                      onClick={() => void agir(String(v.id), 'PATCH', { status: 'aprovado' })}
-                    >
-                      Aprovar
+      <section className="quadro voluntarios">
+        <div className="filtro-voluntarios">
+          <input type="search" placeholder="Buscar por nome" aria-label="Buscar por nome"
+            value={busca} onChange={e => setBusca(e.target.value)} />
+          <select aria-label="Zona" value={zona} onChange={e => setZona(e.target.value)}>
+            <option value="">Todas as zonas</option>
+            {zonas.map(z => <option key={z}>{z}</option>)}
+          </select>
+          {(Object.keys(filtros) as (keyof typeof filtros)[]).map(s => (
+            <button className="bt sec2" key={s} aria-pressed={aba === s}
+              onClick={() => setAba(aba === s ? null : s)}>{filtros[s]}</button>
+          ))}
+        </div>
+        {!lista ? <Espera erro={erro} /> : lista.length === 0 ? <Vazio>Ninguém aqui.</Vazio> : (
+          <table>
+            <thead><tr><th>Nome</th><th>Zona</th><th>Origem</th><th>Situação</th></tr></thead>
+            <tbody>
+              {lista.map(v => (
+                <tr key={v.id} className="clicavel" onClick={() => setModal({tipo: 'ficha', v})}>
+                  <td>
+                    <button className="nome-voluntario">
+                      <span aria-hidden="true">{v.nome?.split(' ').slice(0,2).map(p => p[0]).join('').toUpperCase() || '—'}</span>
+                      {v.nome ?? `Voluntário inativo nº ${v.id}`}
                     </button>
-                  )}
-                  {aba === 'pendente' && (
-                    <button
-                      className="bt sec2 peq"
-                      onClick={() => setModal({ tipo: 'rejeitar', v })}
-                    >
-                      Rejeitar
-                    </button>
-                  )}
-                  {(aba === 'aprovado' || aba === 'rejeitado') && (
-                    <button className="liso" onClick={() => setModal({ tipo: 'desativar', v })}>
-                      Desativar a pedido
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  </td>
+                  <td>{v.zona_nome ?? 'Fora das zonas'}</td>
+                  <td>Aplicativo</td>
+                  <td><span className={`situacao ${v.status}`}>{situacoes[v.status]}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+      {cadastro && (
+        <Modal titulo="Cadastrar voluntário" aoFechar={() => setCadastro(false)}>
+          <p>O voluntário faz o cadastro no aplicativo, informa a localização e aceita os termos. A inscrição aparece em Pendentes para revisão.</p>
+          <button className="bt" onClick={() => { setCadastro(false); setAba('pendente'); setBusca(''); setZona('') }}>Ver pendentes</button>
+          <button className="bt sec2" onClick={() => setCadastro(false)}>Fechar</button>
+        </Modal>
+      )}
+      {ficha && (
+        <Modal titulo="Dados do voluntário" aoFechar={() => setModal(null)}>
+          <Campo rotulo="Nome completo"><input readOnly value={ficha.nome ?? 'Inativo'} /></Campo>
+          <Campo rotulo="Contato"><input readOnly value={ficha.contato ?? 'Apagado'} /></Campo>
+          <Campo rotulo="Zona"><input readOnly value={ficha.zona_nome ?? 'Fora das zonas'} /></Campo>
+          <p className="sec">Cadastro em {data(ficha.criado_em)}{ficha.decidido_em && ` · Decisão em ${data(ficha.decidido_em)}`}</p>
+          {ficha.motivo_rejeicao && <p>{ficha.motivo_rejeicao}</p>}
+          <Erro>{acao.erro}</Erro>
+          <div className="lin">
+            {(ficha.status === 'pendente' || ficha.status === 'rejeitado') && (
+              <button className="bt" disabled={acao.enviando} onClick={async () => {
+                if (await agir(String(ficha.id), 'PATCH', { status: 'aprovado' })) setModal(null)
+              }}>Aprovar</button>
+            )}
+            {ficha.status === 'pendente' && (
+              <button className="bt sec2" onClick={() => setModal({ tipo: 'rejeitar', v: ficha })}>Recusar</button>
+            )}
+            {(ficha.status === 'aprovado' || ficha.status === 'rejeitado') && (
+              <button className="bt sec2" onClick={() => setModal({ tipo: 'desativar', v: ficha })}>Desativar a pedido</button>
+            )}
+            <button className="bt sec2" onClick={() => setModal(null)}>Fechar</button>
+          </div>
+        </Modal>
       )}
       {modal?.tipo === 'rejeitar' && (
         <Rejeitar
