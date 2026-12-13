@@ -17,7 +17,7 @@ const ACAO = {
   checagem_pos_evento: 'Ver como a pessoa está depois da tempestade',
 };
 
-const comIdade = (p: Pessoa) => (p.idade === null ? p.nome : `${p.nome}, ${p.idade} anos`);
+const comIdade = (p: Pessoa) => (p.idade === null ? p.nome : `${p.nome}, ${p.idade}\u00a0anos`);
 
 function condicoes(p: Pessoa): string {
   const lista = [
@@ -55,13 +55,13 @@ const SeloBusca = () => (
   <View
     style={{
       alignSelf: 'flex-start',
-      backgroundColor: cor.amareloFundo,
-      borderRadius: 6,
-      paddingHorizontal: 8,
-      paddingVertical: 2,
+      backgroundColor: cor.azulFundo,
+      borderRadius: 8,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
     }}
   >
-    <Texto tipo="sec" style={{ color: '#5c4300', fontWeight: '600' }}>
+    <Texto tipo="sec" style={{ color: cor.azul, fontWeight: '600', fontSize: 14 }}>
       Busca ativa: esta pessoa não pediu ajuda
     </Texto>
   </View>
@@ -70,7 +70,7 @@ const SeloBusca = () => (
 const bloqueado = (c: Chamado) => c.liberado_em !== null && new Date(c.liberado_em) > new Date();
 
 export function ListaChamados() {
-  const { chamados, baixado_em, fila, sincronizar, sincronizando, online } = useApp();
+  const { chamados, baixado_em, fila, sincronizar, sincronizando } = useApp();
   const { ir } = useNavegacao();
   return (
     <Tela
@@ -91,7 +91,7 @@ export function ListaChamados() {
     >
       <Texto tipo="sec">
         {baixado_em ? `Salvos no celular em ${quando(baixado_em)}` : 'Nada baixado ainda'}
-        {sincronizando ? ' · atualizando…' : online ? '' : ' · sem sinal'}
+        {sincronizando ? ' · atualizando…' : ''}
       </Texto>
       {!chamados.length && (
         <Aviso tipo="azul">
@@ -156,6 +156,7 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
   return (
     <Tela
       titulo={p ? comIdade(p) : c.titulo}
+      secao="Chamados"
       aoVoltar={voltar}
       rodape={
         <>
@@ -191,7 +192,13 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
           <Texto>Não saia antes disso: ainda há risco.</Texto>
         </Aviso>
       )}
-      <Interessados c={c} />
+      {c.eu_tenho_interesse ? (
+        <Aviso tipo="verde">
+          <Interessados c={c} />
+        </Aviso>
+      ) : (
+        <Interessados c={c} />
+      )}
       {p && <Texto tipo="forte">{ACAO[c.acao]}</Texto>}
       {p && (
         <Cartao>

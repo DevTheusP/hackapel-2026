@@ -35,4 +35,5 @@
 | filipe | Codex | Correção do alerta de visita sem resposta de acordo com a decisão da equipe de 13/12. |
 | filipe | Codex | Criação e verificação do seed da 1.3 em SQLite em memória. Na sincronização, a tabela de status preservou a versão remota e recebeu apenas o registro local. |
 | filipe | Codex | Configuração da API do Android, roteiro de ensaio e simulação das chamadas HTTP com vídeo MP4 sintético em banco descartável. Sem gravação nativa. |
+| filipe | Codex | Ajustes visuais do app de campo com a prévia NUPDEC Mobile. Validação em React Native Web com dados fictícios e conferência do fluxo web com Playwright e API local. |
 | DevTheusP | Antigravity | Implementação da tarefa 2.1 no painel (`dashboard/src/paginas/ChamadoDetalhe.tsx`, `dashboard/src/api/tipos.ts`, `dashboard/src/App.test.tsx`): bloco `sugestao_ia`, botões "Concluir" e "Manter ativo" pré-preenchidos, histórico de comentários, transcrição e resumo dos relatos. |

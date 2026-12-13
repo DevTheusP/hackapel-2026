@@ -24,7 +24,7 @@ export default function App() {
           <Telas />
         </Provedor>
       </SQLiteProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
     </SafeAreaProvider>
   );
 }
