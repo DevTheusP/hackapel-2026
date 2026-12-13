@@ -5,7 +5,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, BackHandler, Platform, Pressable, StyleSheet, Text as TextoRN, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Chamado } from '../api/tipos';
+import type { Chamado, Resultado } from '../api/tipos';
 import { useApp } from '../Contexto';
 import { Icone, type NomeIcone } from '../icones';
 import { pegarGps } from '../mapa/CampoLocal';
@@ -34,6 +34,7 @@ export function NovoRelato({ chamado }: { chamado: Chamado }) {
   const [modo, setModo] = useState<Modo>('camera');
   const [video, setVideo] = useState<Gravado | null>(null);
   const [texto, setTexto] = useState('');
+  const [resultado, setResultado] = useState<Resultado | null>(null);
   const gps = useRef<Ponto | null>(null);
   const pediuGps = useRef(false);
 
@@ -94,6 +95,7 @@ export function NovoRelato({ chamado }: { chamado: Chamado }) {
 
   const salvar = () =>
     void executar(async () => {
+      if (!resultado) return;
       const id = randomUUID();
       const guardado = video && (await guardarVideo(await comprimir(video.uri), id));
       await registrar(chamado, {
@@ -107,10 +109,11 @@ export function NovoRelato({ chamado }: { chamado: Chamado }) {
           video_segundos: video?.segundos ?? null,
           bytes: guardado?.bytes ?? 0,
           video_chave: null,
+          resultado,
         },
       });
       if (video) apagarVideo(video.uri);
-      recomecar({ tela: 'enviado', id, nome: chamado.vulneravel?.nome ?? chamado.titulo });
+      recomecar({ tela: 'enviado', id, nome: chamado.vulneravel?.nome ?? chamado.titulo, resultado });
     });
 
   return (
@@ -120,11 +123,15 @@ export function NovoRelato({ chamado }: { chamado: Chamado }) {
       rodape={
         <>
           <Erro>{erro}</Erro>
-          <Botao ocupado={ocupado} desligado={!video && !texto.trim()} onPress={salvar}>
+          <Botao
+            ocupado={ocupado}
+            desligado={(!video && !texto.trim()) || !resultado}
+            onPress={salvar}
+          >
             {ocupado ? 'Preparando o vídeo…' : 'Salvar relato'}
           </Botao>
           <Texto tipo="sec" style={{ textAlign: 'center' }}>
-            Funciona sem sinal. Envia sozinho depois.
+            {resultado ? 'Funciona sem sinal. Envia sozinho depois.' : 'Escolha como foi a visita para salvar.'}
           </Texto>
         </>
       }
@@ -164,7 +171,61 @@ export function NovoRelato({ chamado }: { chamado: Chamado }) {
           </Botao>
         </>
       )}
+      <EscolherResultado valor={resultado} aoMudar={setResultado} />
     </Tela>
+  );
+}
+
+const RESULTADOS: { valor: Resultado; titulo: string; ajuda: string }[] = [
+  {
+    valor: 'resolvido',
+    titulo: 'Resolvido',
+    ajuda: 'A pessoa está bem ou o que precisava foi resolvido. Não vai para a Defesa Civil.',
+  },
+  {
+    valor: 'nao_resolvido',
+    titulo: 'Não resolvido: encaminhar à Defesa Civil',
+    ajuda: 'Ainda falta algo que você não consegue resolver. A Defesa Civil assume.',
+  },
+  {
+    valor: 'inconclusivo',
+    titulo: 'Inconclusivo: não consegui ver a pessoa',
+    ajuda: 'Ninguém atendeu ou não deu para ver. Não vai para a Defesa Civil.',
+  },
+];
+
+/** Quem decide o resultado da visita é o voluntário. A IA só organiza o relato. */
+function EscolherResultado({
+  valor,
+  aoMudar,
+}: {
+  valor: Resultado | null;
+  aoMudar: (r: Resultado) => void;
+}) {
+  return (
+    <View style={{ gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel="Como foi a visita">
+      <Texto tipo="forte">Como foi a visita?</Texto>
+      {RESULTADOS.map((r) => {
+        const marcado = r.valor === valor;
+        return (
+          <Pressable
+            key={r.valor}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: marcado }}
+            accessibilityLabel={r.titulo}
+            accessibilityHint={r.ajuda}
+            onPress={() => aoMudar(r.valor)}
+            style={[s.resultado, marcado && s.resultadoMarcado]}
+          >
+            <View style={[s.bolinha, marcado && s.bolinhaMarcada]} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Texto tipo="forte">{r.titulo}</Texto>
+              <Texto tipo="sec">{r.ajuda}</Texto>
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -316,17 +377,28 @@ function Camera({
 }
 
 /** Depois de salvar: mostra o estado do relato na fila, ao vivo. */
-export function RelatoSalvo({ id, nome }: { id: string; nome: string }) {
+const DEPOIS_DE_ENVIAR: Record<Resultado, string> = {
+  resolvido: 'Marcado como resolvido. Não vai para a Defesa Civil.',
+  nao_resolvido: 'Encaminhado à Defesa Civil, que assume daqui.',
+  inconclusivo: 'Marcado como inconclusivo. Não vai para a Defesa Civil.',
+};
+
+export function RelatoSalvo({ id, nome, resultado }: { id: string; nome: string; resultado?: Resultado }) {
   const { fila, online, sincronizando } = useApp();
   const { recomecar, ir } = useNavegacao();
   const item = fila.find((i) => i.id === id);
   const estado: { selo: TipoSelo; icone: NomeIcone; rotulo: string; texto: string } = !item
-    ? { selo: 'verde', icone: 'certo', rotulo: 'Enviado', texto: 'A Defesa Civil já recebeu o relato.' }
+    ? {
+        selo: 'verde',
+        icone: 'certo',
+        rotulo: 'Enviado',
+        texto: resultado ? DEPOIS_DE_ENVIAR[resultado] : 'O relato foi enviado.',
+      }
     : item.erro
       ? { selo: 'laranja', icone: 'alerta', rotulo: 'Não aceito', texto: `A Defesa Civil não aceitou: ${item.erro}. Veja na fila de envio.` }
       : !online
         ? { selo: 'amarelo', icone: 'semSinal', rotulo: 'Guardado', texto: 'Está guardado no celular e vai sozinho quando voltar o sinal.' }
-        : { selo: 'azul', icone: 'enviando', rotulo: sincronizando ? 'Enviando' : 'Na fila', texto: 'Enviando para a Defesa Civil…' };
+        : { selo: 'azul', icone: 'enviando', rotulo: sincronizando ? 'Enviando' : 'Na fila', texto: 'Enviando o relato…' };
   return (
     <Tela
       titulo="Relato salvo"
@@ -420,6 +492,20 @@ const s = StyleSheet.create({
   },
   escreverTexto: { color: '#fff', fontSize: 16, fontWeight: '700' },
   salvo: { alignItems: 'center', gap: 14, paddingTop: 24 },
+  resultado: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 56,
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: cor.borda,
+    backgroundColor: cor.papel,
+  },
+  resultadoMarcado: { borderColor: cor.azul, backgroundColor: cor.azulFundo },
+  bolinha: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: cor.sec },
+  bolinhaMarcada: { borderWidth: 7, borderColor: cor.azul },
   certo: {
     width: 76,
     height: 76,

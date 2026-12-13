@@ -1,11 +1,11 @@
 import { createContext, use } from 'react';
-import type { Chamado } from './api/tipos';
+import type { Chamado, Resultado } from './api/tipos';
 
 export type Rota =
   | { tela: 'inicio' | 'login' | 'cadastro' | 'pessoa' | 'termos' }
   | { tela: 'chamados' | 'conta' | 'fila' }
   | { tela: 'chamado' | 'relato'; chamado: Chamado }
-  | { tela: 'enviado'; id: string; nome: string };
+  | { tela: 'enviado'; id: string; nome: string; resultado?: Resultado };
 
 type Navegacao = {
   ir: (rota: Rota) => void;

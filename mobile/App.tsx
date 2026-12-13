@@ -95,6 +95,6 @@ function Atual({ rota }: { rota: Rota }) {
     case 'relato':
       return <NovoRelato chamado={rota.chamado} />;
     case 'enviado':
-      return <RelatoSalvo id={rota.id} nome={rota.nome} />;
+      return <RelatoSalvo id={rota.id} nome={rota.nome} resultado={rota.resultado} />;
   }
 }

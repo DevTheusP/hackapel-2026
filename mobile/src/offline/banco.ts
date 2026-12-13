@@ -1,5 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
-import type { Chamado } from '../api/tipos';
+import type { Chamado, Resultado } from '../api/tipos';
 
 /**
  * Banco SQLite do celular: chamados baixados e fila do que foi feito sem sinal.
@@ -21,6 +21,11 @@ export type DadosDoRelato = {
   video_chave: string | null;
   /** Vezes que o vídeo subiu e o servidor não achou: no limite, vira erro em vez de laço. */
   reenvios?: number;
+  /**
+   * Como foi a visita. Fica no JSON de `dados` (sem coluna nova): item antigo da fila,
+   * salvo antes desta versão, não tem o campo e vai sem resultado.
+   */
+  resultado?: Resultado | null;
 };
 type Base = {
   id: string;
@@ -147,11 +152,18 @@ export async function apagarTudo(db: BancoOffline): Promise<void> {
   await db.execAsync('DELETE FROM chamado; DELETE FROM fila; DELETE FROM guardado;');
 }
 
+/** A visita já tem resultado guardado: o chamado sai da lista, mesmo antes de enviar. */
+export function visitaEncerrada(item: ItemDaFila): boolean {
+  if (item.erro) return false;
+  if (item.tipo === 'ninguem_atendeu') return true;
+  return item.tipo === 'relato' && !!item.dados.resultado;
+}
+
 /** Mostra na lista o que o voluntário já fez e ainda não foi enviado. */
 export function aplicarFila(chamados: Chamado[], fila: ItemDaFila[]): Chamado[] {
-  // A visita sem resposta não encerra a busca, mesmo antes da sincronização.
+  const encerrados = new Set(fila.filter(visitaEncerrada).map((i) => i.chamado_id));
   const interesses = fila.filter((i) => i.tipo === 'interesse' && !i.erro);
-  return chamados.map((c) => {
+  return chamados.filter((c) => !encerrados.has(c.id)).map((c) => {
     const i = interesses.find((x) => x.chamado_id === c.id);
     if (i?.tipo !== 'interesse' || i.dados.interesse === c.eu_tenho_interesse) return c;
     const { interesse } = i.dados;

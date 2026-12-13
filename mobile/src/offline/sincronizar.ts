@@ -17,6 +17,13 @@ export type Resultado = {
   parou: ErroDaApi | null;
 };
 
+const AVISO_DO_ENVIO = {
+  resolvido: 'Enviado como resolvido.',
+  nao_resolvido: 'Enviado e encaminhado à Defesa Civil.',
+  inconclusivo: 'Enviado como inconclusivo.',
+  sem: 'Enviado.',
+} as const;
+
 /** Depois disso, o vídeo que não chega vira erro na tela (com "Tentar de novo") em vez de travar a fila. */
 export const MAX_REENVIOS = 3;
 const VIDEO_NAO_CHEGOU = /v[íi]deo/i;
@@ -33,7 +40,7 @@ export async function enviarFila(db: BancoOffline, token: string): Promise<Resul
     try {
       await enviar(db, item, token);
       await concluir(db, item);
-      if (item.tipo === 'relato') resultado.avisos.push(`Relato de "${item.titulo}": Enviado. A Defesa Civil vai analisar.`);
+      if (item.tipo === 'relato') resultado.avisos.push(`Relato de "${item.titulo}": ${AVISO_DO_ENVIO[item.dados.resultado ?? 'sem']}`);
     } catch (e) {
       const erro = e instanceof ErroDaApi ? e : new ErroDaApi(0, 'Não deu para enviar agora');
       // Só a nossa API diz que o chamado não existe: 404 de túnel ou proxy fora do ar não apaga nada
@@ -108,6 +115,7 @@ async function enviarRelato(db: BancoOffline, item: ItemRelato, token: string) {
         texto: dados.texto,
         video_chave: dados.video_chave,
         video_segundos: dados.video_segundos,
+        resultado: dados.resultado ?? null,
       },
       token,
     });

@@ -205,7 +205,7 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
   const ninguemAtendeu = () =>
     Alert.alert(
       'Ninguém atendeu?',
-      `Confirme só se você foi até a casa. ${p!.nome} continua no mapa. A Defesa Civil receberá a sugestão de marcar a visita como inconclusiva e fazer uma nova visita.`,
+      `Confirme só se você foi até a casa. A visita a ${p!.nome} termina como inconclusiva e não vai para a Defesa Civil. Se chegar outro chamado na área, ${p!.nome} entra de novo na busca ativa.`,
       [
         { text: 'Voltar', style: 'cancel' },
         {
@@ -217,7 +217,6 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
         },
       ],
     );
-  const contato = p?.apoio_contato;
   const lista = p ? condicoes(p) : [];
 
   return (
@@ -278,7 +277,7 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
         </View>
       </View>
       {visitaNaFila && (
-        <Aviso tipo="azul">Visita sem resposta salva. Ela vai para a Defesa Civil.</Aviso>
+        <Aviso tipo="azul">Visita sem resposta salva como inconclusiva. Não vai para a Defesa Civil.</Aviso>
       )}
       {bloqueado(c) && (
         <Aviso tipo="amarelo">
@@ -297,6 +296,7 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
           <Texto>{motivos(c).join(' · ')}</Texto>
         </Aviso>
       )}
+      {p && <AntesDeIr p={p} />}
       {p && (p.observacao || lista.length > 0) && (
         <Cartao>
           <Texto tipo="forte">Antes de bater na porta</Texto>
@@ -315,47 +315,21 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
       <Cartao>
         <Texto tipo="forte">Onde</Texto>
         <Texto tipo="grande">{endereco(c)}</Texto>
-        {p && (
-          <Texto tipo="sec">
-            Apoio:{' '}
-            {p.apoio_nome || p.apoio_contato
-              ? [p.apoio_nome, p.apoio_contato && mascaraTelefone(p.apoio_contato)]
-                  .filter(Boolean)
-                  .join(' · ')
-              : 'Sem apoio'}
-          </Texto>
-        )}
+
         {ponto && ponto.lat !== null && ponto.lon !== null && (
           <MapaOffline lat={ponto.lat} lon={ponto.lon} />
         )}
-        {(ponto || contato) && (
+        {ponto && (
           <View style={s.lado}>
-            {ponto && (
-              <Botao
-                tipo="secundario"
-                compacto
-                icone="local"
-                onPress={() => void abrirEmOutroApp(ponto)}
-              >
-                Rota em outro app
-              </Botao>
-            )}
-            {contato && (
-              <Botao
-                tipo="secundario"
-                compacto
-                icone="telefone"
-                onPress={() => void Linking.openURL(`tel:${contato.replace(/[^0-9+]/g, '')}`)}
-              >
-                Ligar para o apoio
-              </Botao>
-            )}
+            <Botao
+              tipo="secundario"
+              compacto
+              icone="local"
+              onPress={() => void abrirEmOutroApp(ponto)}
+            >
+              Rota em outro app
+            </Botao>
           </View>
-        )}
-        {contato && (
-          <Texto tipo="sec">
-            Contato de um familiar ou vizinho: {contato}. A pessoa pode não ter telefone.
-          </Texto>
         )}
       </Cartao>
       {c.origem === 'busca_ativa'
@@ -377,6 +351,41 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
         </Texto>
       </View>
     </Tela>
+  );
+}
+
+/**
+ * O apoio (familiar ou vizinho, opcional) serve para checar antes de gastar a ida.
+ * O app nunca liga nem avisa ninguém sozinho: o botão só abre o discador.
+ */
+function AntesDeIr({ p }: { p: Pessoa }) {
+  const contato = p.apoio_contato;
+  if (!contato && !p.apoio_nome)
+    return (
+      <Aviso tipo="azul">
+        <Texto tipo="forte">Sem apoio: vá direto até a casa.</Texto>
+      </Aviso>
+    );
+  const quem = [p.apoio_nome, contato && mascaraTelefone(contato)].filter(Boolean).join(' · ');
+  return (
+    <Aviso tipo="amarelo">
+      <Texto tipo="forte">
+        {contato
+          ? 'Ligue para o apoio antes de ir. Se ninguém atender, vá até a casa.'
+          : 'Apoio sem telefone: vá até a casa.'}
+      </Texto>
+      <Texto>Apoio (familiar ou vizinho): {quem}</Texto>
+      {contato && (
+        <Botao
+          tipo="secundario"
+          compacto
+          icone="telefone"
+          onPress={() => void Linking.openURL(`tel:${contato.replace(/[^0-9+]/g, '')}`)}
+        >
+          Ligar para o apoio
+        </Botao>
+      )}
+    </Aviso>
   );
 }
 

@@ -37,7 +37,8 @@ export type Chamado = {
   lon: number | null;
   zona_nome: string | null;
   liberado_em: string | null;
-  status: 'aguardando_atendimento' | 'em_andamento';
+  /** O app só recebe os abertos. `encaminhado` (não resolvido) fica com a Defesa Civil. */
+  status: 'aguardando_atendimento' | 'em_andamento' | 'encaminhado';
   chamado_origem_titulo: string | null;
   vulneravel: Pessoa | null;
   interessados: number;
@@ -45,6 +46,12 @@ export type Chamado = {
   /** Vida primeiro: a API ordena e explica (ver contract.md, Prioridade). */
   prioridade?: Prioridade;
 };
+
+/**
+ * O voluntário diz como foi a visita (quem decide é ele, não a IA):
+ * resolvido encerra; nao_resolvido encaminha à Defesa Civil; inconclusivo encerra sem encaminhar.
+ */
+export type Resultado = 'resolvido' | 'nao_resolvido' | 'inconclusivo';
 
 export type Prioridade = {
   pontos: number;

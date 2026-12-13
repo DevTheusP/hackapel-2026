@@ -82,13 +82,29 @@ describe('offline', () => {
     expect((await lerChamados(db)).map((c) => c.id)).toEqual([3, 2]);
   });
 
-  it('mostra na lista o que ainda está na fila', async () => {
+  it('mostra na lista o que ainda está na fila e tira a visita que já tem resultado', async () => {
     await porNaFila(db, { ...base, id: 'a', tipo: 'interesse', chamado_id: 1, dados: { interesse: true } });
     await porNaFila(db, { ...base, id: 'b', tipo: 'ninguem_atendeu', chamado_id: 2, dados: null });
-    expect(aplicarFila([chamado(1), chamado(2)], await lerFila(db))).toEqual([
-      chamado(1, { eu_tenho_interesse: true, interessados: 2 }),
-      chamado(2),
-    ]);
+    await porNaFila(db, { ...base, id: 'c', tipo: 'relato', chamado_id: 3, dados: relato({ resultado: 'resolvido' }) });
+    // Item antigo da fila, sem resultado: o chamado continua na lista
+    await porNaFila(db, { ...base, id: 'd', tipo: 'relato', chamado_id: 4, dados: relato() });
+    expect(
+      aplicarFila([chamado(1), chamado(2), chamado(3), chamado(4)], await lerFila(db)),
+    ).toEqual([chamado(1, { eu_tenho_interesse: true, interessados: 2 }), chamado(4)]);
+  });
+
+  it('envia o resultado escolhido junto com o relato; item antigo vai sem resultado', async () => {
+    const corpos: unknown[] = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = jest.fn(async (url: string, init: RequestInit) => {
+      if (url.endsWith('/relatos')) corpos.push(JSON.parse(String(init.body)));
+      return original(url, init);
+    }) as unknown as typeof fetch;
+    await porNaFila(db, { ...base, id: 'r1', tipo: 'relato', chamado_id: 1, dados: relato({ resultado: 'nao_resolvido' }) });
+    await porNaFila(db, { ...base, id: 'r2', tipo: 'relato', chamado_id: 2, dados: relato() });
+    const r = await enviarFila(db, 'token');
+    expect(corpos).toMatchObject([{ resultado: 'nao_resolvido' }, { resultado: null }]);
+    expect(r.avisos[0]).toBe('Relato de "Maria": Enviado e encaminhado à Defesa Civil.');
   });
 
   it('marcar e desmarcar sem sinal guarda só a última escolha', async () => {
@@ -108,7 +124,7 @@ describe('offline', () => {
     ]);
     expect(subirVideo).toHaveBeenCalledWith('file:///v.mp4', 'http://localhost:8000/api/arquivos/x');
     expect(apagarVideo).toHaveBeenCalledWith('file:///v.mp4');
-    expect(r.avisos).toEqual(['Relato de "Maria": Enviado. A Defesa Civil vai analisar.']);
+    expect(r.avisos).toEqual(['Relato de "Maria": Enviado.']);
     expect(await naFila()).toEqual([]);
   });
 

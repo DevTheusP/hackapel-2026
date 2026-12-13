@@ -180,6 +180,11 @@ describe('App', () => {
     await app.rerender(<App />);
     await tocar(/Maria, 82 anos/);
     expect(screen.getByText('Bata forte na porta')).toBeOnTheScreen();
+    // Com apoio: liga antes de ir; o app só abre o discador
+    expect(
+      screen.getByText('Ligue para o apoio antes de ir. Se ninguém atender, vá até a casa.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Ligar para o apoio' })).toBeOnTheScreen();
     await tocar('Eu vou');
     expect(await screen.findByText('Você vai')).toBeOnTheScreen();
     expect(screen.getByText('Sem sinal · 1 item guardado')).toBeOnTheScreen();
@@ -189,6 +194,11 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Gravar' })).toBeOnTheScreen();
     await tocar('Escrever em vez de gravar');
     await escrever('O que você viu', 'Precisa de remédio hoje');
+    // Sem escolher como foi a visita, não dá para salvar
+    expect(screen.getByText('Escolha como foi a visita para salvar.')).toBeOnTheScreen();
+    await act(async () => {
+      fireEvent.press(screen.getByRole('radio', { name: 'Não resolvido: encaminhar à Defesa Civil' }));
+    });
     await tocar('Salvar relato');
     expect(await screen.findByText('Relato de Maria salvo')).toBeOnTheScreen();
     expect(screen.getByText(/guardado no celular e vai sozinho/)).toBeOnTheScreen();
@@ -198,7 +208,7 @@ describe('App', () => {
     // volta o sinal: envia sozinho, na ordem, e a tela mostra ao vivo
     mockRede = { isConnected: true };
     await app.rerender(<App />);
-    expect(await screen.findByText('A Defesa Civil já recebeu o relato.')).toBeOnTheScreen();
+    expect(await screen.findByText('Encaminhado à Defesa Civil, que assume daqui.')).toBeOnTheScreen();
     await tocar('Voltar aos chamados');
     expect(await screen.findByText('Buscas ativas')).toBeOnTheScreen();
     const envios = pedidos.filter((p) => /interesse|relatos/.test(p.rota));
@@ -208,10 +218,11 @@ describe('App', () => {
       texto: 'Precisa de remédio hoje',
       lat: -31.77,
       video_chave: null,
+      resultado: 'nao_resolvido',
     });
   });
 
-  it('mantém a busca após uma visita sem resposta e envia a confirmação ao reconectar', async () => {
+  it('visita sem resposta encerra como inconclusiva e envia ao reconectar', async () => {
     mockToken = 't';
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation();
     const app = await render(<App />);
@@ -219,20 +230,17 @@ describe('App', () => {
     mockRede = { isConnected: false };
     await app.rerender(<App />);
     await tocar('Ninguém atendeu');
-    expect(alerta.mock.calls[0][1]).toMatch(/continua no mapa.*inconclusiva.*nova visita/);
+    expect(alerta.mock.calls[0][1]).toMatch(/inconclusiva e não vai para a Defesa Civil/);
     expect(pedidos.some((p) => p.rota.includes('ninguem'))).toBe(false);
     await act(async () => alerta.mock.calls[0][2]![1].onPress!());
     expect(await screen.findByText('Sem sinal · 1 item guardado')).toBeOnTheScreen();
-    await tocar(/Maria, 82 anos/);
-    expect(screen.getByText('Visita sem resposta salva. Ela vai para a Defesa Civil.')).toBeOnTheScreen();
-    expect(screen.queryByText('Ninguém atendeu')).not.toBeOnTheScreen();
+    // A visita tem resultado: sai da lista antes mesmo de enviar
+    expect(screen.queryByText('Maria, 82 anos')).not.toBeOnTheScreen();
     mockRede = { isConnected: true };
     await app.rerender(<App />);
     await waitFor(() =>
       expect(pedidos.map((p) => p.rota)).toContain('POST /chamados/7/ninguem-atendeu'),
     );
-    expect(await screen.findByText('Ninguém atendeu')).toBeOnTheScreen();
-    expect(screen.getByText('Maria, 82 anos')).toBeOnTheScreen();
     alerta.mockRestore();
   });
 
