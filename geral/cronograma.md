@@ -11,7 +11,7 @@ Conferência local de 13/12 com base em `origin/main` (`70e6a2a`). A equipe deve
 | Campo | Material local | Conferência antes do envio |
 |---|---|---|
 | 1. Objetivos | [Objetivo geral](docs/projeto.md#objetivo-geral) e [cinco objetivos específicos](../entregas/obrigatorias/1-objetivos.txt) | Incluir o objetivo geral junto dos específicos. |
-| 2. Pitch | [Apresentação](../entregas/obrigatorias/2-pitch.pptx) | Corrigir a referência a Whisper. A IA atua somente no boletim público. |
+| 2. Pitch | [Apresentação](../entregas/obrigatorias/2-pitch-final.pdf) | Corrigir a referência a Whisper. A IA atua somente no boletim público. |
 | 3. Repositório | [Link do repositório único](../entregas/obrigatorias/3-links-repositorios.txt) | Confirmar o acesso da banca. |
 | 4. Código-fonte | [Arquivo ZIP](../entregas/obrigatorias/4-codigo-fonte.zip) | Gerar novamente com a versão atual. O ZIP conferido não inclui a tela de rota offline. |
 | 5. Wireframe | [Wireframe de baixa fidelidade](../entregas/obrigatorias/5-wireframe-farolpel.pdf) | Fluxograma na página 2. Rota offline na página 4. |

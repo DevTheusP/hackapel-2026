@@ -4,7 +4,7 @@ Revisado em 13/12 com o código atual. A plataforma tem 10 campos: 6 obrigatóri
 
 - [x] **Nome da solução**: FarolPel
 - [x] **1. Objetivo geral e específicos** (texto): colar [`obrigatorias/1-objetivos.txt`](obrigatorias/1-objetivos.txt)
-- [ ] **2. Apresentação do pitch** (arquivo): [`obrigatorias/2-pitch-final.pdf`](obrigatorias/2-pitch-final.pdf), que segue o [`roteiro-pitch.md`](../geral/docs/pitch/roteiro-pitch.md). Antes de enviar: nomes e funções no slide 10 e o valor anual por cidade.
+- [ ] **2. Apresentação do pitch** (arquivo): [`obrigatorias/2-pitch-final.pdf`](obrigatorias/2-pitch-final.pdf) (ou o [`2-pitch-final.pptx`](obrigatorias/2-pitch-final.pptx), com o vídeo embutido), que segue o [`roteiro-pitch.md`](../geral/docs/pitch/roteiro-pitch.md). Antes de enviar: nomes e funções no slide 10 e o valor anual por cidade.
 - [x] **3. Links dos repositórios** (texto): colar [`obrigatorias/3-links-repositorios.txt`](obrigatorias/3-links-repositorios.txt)
 - [ ] **4. Código-fonte** (.zip): `obrigatorias/4-codigo-fonte.zip`, gerado com `bash entregas/fonte/gerar-zip.sh` (fica fora do git). Gerar de novo se entrar commit de código.
 - [x] **5. Wireframe** (arquivo): [`obrigatorias/5-wireframe.pdf`](obrigatorias/5-wireframe.pdf)
@@ -22,7 +22,7 @@ Revisado em 13/12 com o código atual. A plataforma tem 10 campos: 6 obrigatóri
 - [x] Software livre (licença MIT, roda sem nada pago): [`obrigatorias/software-livre.md`](obrigatorias/software-livre.md)
 
 ## Não enviar (versões antigas)
-`2-pitch.pptx` (antigo), `2-pitch.pdf` (LaTeX do Edmar, anterior ao roteiro final), `5-wireframe-farolpel.pdf` (Figma, sem as telas de hoje), `6-ux-design.pdf` (gerado às 9h) e `6-ux-design-farolpel.pdf` (PDF anterior aos Figma), `opcionais/personas.pdf` e `opcionais/fluxograma.pdf` (versões das 9h).
+`5-wireframe-farolpel.pdf` (Figma, sem as telas de hoje), `6-ux-design.pdf` (gerado às 9h) e `6-ux-design-farolpel.pdf` (PDF anterior aos Figma), `opcionais/personas.pdf` e `opcionais/fluxograma.pdf` (versões das 9h).
 
 ## Fora da plataforma
 - [ ] Termo de Cessão assinado pelos 5 (sem ele, desclassifica)

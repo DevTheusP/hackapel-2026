@@ -11,7 +11,7 @@ As marcações de materiais indicam arquivos preparados no repositório. A equip
 - [x] Wireframe de baixa fidelidade (`entregas/obrigatorias/5-wireframe.pdf`; Figma em `entregas/wireframe/`)
 - [x] UX/Design dos protótipos ([Web](obrigatorias/6-FarolPel-Web.fig) e [App](obrigatorias/6-FarolPel-App.fig), reunidos localmente em `6-ux-design-figma.zip`)
 - [ ] Software livre: código aberto, licença MIT, roda sem nada pago
-- [x] Apresentação de apoio ao pitch (`obrigatorias/2-pitch.pptx`)
+- [x] Apresentação de apoio ao pitch (`obrigatorias/2-pitch-final.pdf`, ou `obrigatorias/2-pitch-final.pptx` com o vídeo embutido)
 
 ## Opcionais
 - [x] Matriz SWOT
