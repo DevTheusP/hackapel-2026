@@ -1,0 +1,27 @@
+{
+  "id": "3f2b8c1e-9a4d-4e7b-8c21-5d6f7a8b9c0d",
+  "ocorrencia_id": 7,
+  "voluntario_id": 5,
+  "voluntario_nome": "Carla",
+  "lat": -31.7771,
+  "lon": -52.2412,
+  "foto_url": "/api/arquivos/3f2b8c1e-9a4d-4e7b-8c21-5d6f7a8b9c0d.jpg",
+  "audio_url": "/api/arquivos/3f2b8c1e-9a4d-4e7b-8c21-5d6f7a8b9c0d.webm",
+  "texto": null,
+  "transcricao": "Cheguei na casa da Dona Maria, ela está bem, mas caiu uma árvore no pátio, a luz está cortada e ela está sem o remédio da pressão, precisa que alguém traga hoje",
+  "origem_transcricao": "whisper",
+  "resumo": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+      "remedio"
+    ],
+    "urgencia_mencionada": false,
+    "resumo": "Idosa bem, árvore caída no pátio, sem luz e sem o remédio da pressão."
+  },
+  "origem_resumo": "ia",
+  "status": "processado",
+  "erro": null,
+  "criado_em": "2026-12-13T12:41:00-03:00",
+  "sincronizado_em": "2026-12-13T12:44:10-03:00"
+}

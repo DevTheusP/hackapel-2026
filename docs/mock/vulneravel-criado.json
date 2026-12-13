@@ -1,0 +1,19 @@
+{
+  "id": 13,
+  "nome": "Neusa",
+  "idade": 84,
+  "endereco": "casa dos fundos",
+  "lat": -31.7765,
+  "lon": -52.2395,
+  "zona_id": 1,
+  "zona_nome": "Barro Duro",
+  "mora_sozinho": true,
+  "acamado": false,
+  "mobilidade_reduzida": true,
+  "deficiencia": null,
+  "observacao": "não consegue andar direito",
+  "contato_referencia": "(53) 9XXXX-0113",
+  "cadastrado_por": "vizinho",
+  "protocolo": "NP-0013",
+  "criado_em": "2026-12-13T10:05:00-03:00"
+}

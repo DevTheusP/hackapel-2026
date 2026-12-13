@@ -1,0 +1,43 @@
+{
+  "voluntarios_aprovados": 5,
+  "vulneraveis_cadastrados": 13,
+  "chamados_abertos": 2,
+  "chamados_total": 2,
+  "ocorrencias_total": 13,
+  "ocorrencias_concluidas": 0,
+  "atualizado_em": "2026-12-13T12:45:00-03:00",
+  "por_zona": [
+    {
+      "zona_id": 1,
+      "nome": "Barro Duro",
+      "voluntarios_aprovados": 4,
+      "vulneraveis": 7
+    },
+    {
+      "zona_id": 2,
+      "nome": "Laranjal",
+      "voluntarios_aprovados": 1,
+      "vulneraveis": 6
+    }
+  ],
+  "ultimos_chamados": [
+    {
+      "id": 2,
+      "titulo": "Checagem pós-temporal: Barro Duro",
+      "tipo": "checagem_pos_evento",
+      "status": "aberto",
+      "criado_em": "2026-12-12T21:00:00-03:00",
+      "ocorrencias_total": 7,
+      "ocorrencias_concluidas": 0
+    },
+    {
+      "id": 1,
+      "titulo": "Retirada antecipada: cheia no Laranjal",
+      "tipo": "retirada_antecipada",
+      "status": "aberto",
+      "criado_em": "2026-12-12T21:00:00-03:00",
+      "ocorrencias_total": 6,
+      "ocorrencias_concluidas": 0
+    }
+  ]
+}

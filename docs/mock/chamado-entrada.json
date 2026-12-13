@@ -1,0 +1,9 @@
+{
+  "tipo": "checagem_pos_evento",
+  "titulo": "Checagem pós-temporal: Barro Duro",
+  "zonas": [
+    1
+  ],
+  "alerta_codigo": "urn:oid:2.49.0.0.76.0.2026.00000.1",
+  "liberado_em": "2026-12-13T12:30:00-03:00"
+}

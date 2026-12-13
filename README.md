@@ -1,10 +1,12 @@
-# Rede Vital
+# Plataforma NUPDEC [nome a definir]
 
-**A Defesa Civil chega primeiro em quem não pede ajuda.**
+**Os voluntários do NUPDEC chegam antes em quem não pode sair sozinho.**
 
-Solução da equipe para o desafio **Pelotas Resiliente** do HACKAPEL 2026. Os endereços do Censo não dizem quem mora na casa. A Rede Vital cruza cadastros de vulnerabilidade (idosos, pessoas com deficiência, acamados, baixa renda) com as áreas de risco e organiza a ida até essas pessoas:
-- **antes** do evento: plano por cenário, com remoção assistida, abrigos, UBS afetadas e lista para avisar de porta em porta;
-- **depois** do evento: busca ativa offline, com o relato do agente virando ficha por IA, fila de atendimento e total de materiais.
+Solução da equipe para o desafio **Pelotas Resiliente** do HACKAPEL 2026, em parceria com os NUPDECs (Núcleos Comunitários de Proteção e Defesa Civil) de Pelotas:
+- **voluntários** se cadastram e a Defesa Civil aprova; **famílias e vizinhos** cadastram quem não usa celular (idosos, acamados, pessoas com deficiência);
+- a Defesa Civil vê os **avisos públicos do INMET** e o nível do canal e abre chamados: **retirada antecipada** na enchente, **checagem pós-evento** na tempestade;
+- o voluntário baixa as ocorrências para o celular, **marca interesse vendo quantos já vão** e manda **foto e áudio mesmo offline**; a **IA transcreve e organiza o relato**, a Defesa Civil decide;
+- uma **página pública** mostra o que é o NUPDEC, como participar e os resultados.
 
 Repositório **privado** da equipe. Licença MIT: o código precisa poder ser aberto, porque o edital exige software livre.
 
@@ -23,10 +25,10 @@ Repositório **privado** da equipe. Licença MIT: o código precisa poder ser ab
 | `docs/pitch/criterios.md` | Como pontuar em cada critério e roteiro de 5 min |
 | `cronograma.md` | Prazos das entregas |
 | `docs/abertura/` | Material da abertura: PDF do desafio, transcrição do áudio, anotações das conversas |
-| `docs/historico/` | Ideias anteriores que não seguem a Rede Vital (só consulta) |
+| `docs/historico/` | Ideias anteriores (só consulta) |
 | `docs/divisao.md` | **Comece aqui para codar:** 5 trilhas, marcos, padrão de qualidade e o prompt de cada IA |
-| `apps/` | `api` (FastAPI), `painel` (Defesa Civil) e `campo` (agente e cidadão, PWA offline) |
-| `ai/` | Módulo de IA (`ficha.py`) e avaliação |
+| `apps/` | `api` (FastAPI), `painel` (Defesa Civil + transparência) e `campo` (voluntário e cadastro de vulnerável, PWA offline) |
+| `ai/` | Transcrição e resumo do relato, e avaliação |
 | `scripts/` | Análise dos dados e seed |
 
 ## Como rodar

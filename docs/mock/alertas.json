@@ -1,0 +1,27 @@
+{
+  "fonte": "mock",
+  "atualizado_em": "2026-12-13T10:00:00-03:00",
+  "avisos": [
+    {
+      "codigo": "urn:oid:2.49.0.0.76.0.2026.00000.1",
+      "descricao": "Tempestade",
+      "severidade": "Perigo",
+      "aviso_cor": "#FF9900",
+      "inicio": "2026-12-13T00:00:00-03:00",
+      "fim": "2026-12-13T12:00:00-03:00",
+      "riscos": [
+        "Chuva entre 30 e 60 mm/h, ventos intensos (60-100 km/h) e queda de granizo. Risco de corte de energia, queda de árvores e alagamentos."
+      ],
+      "instrucoes": [
+        "Não se abrigue debaixo de árvores.",
+        "Evite enfrentar o mau tempo."
+      ],
+      "tipo_sugerido": "checagem_pos_evento"
+    }
+  ],
+  "nivel_canal": {
+    "nivel_m": 1.42,
+    "atualizado_em": "2026-12-13T09:45:00-03:00",
+    "fonte": "mock"
+  }
+}

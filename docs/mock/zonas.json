@@ -1,0 +1,77 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -52.246,
+              -31.782
+            ],
+            [
+              -52.234,
+              -31.782
+            ],
+            [
+              -52.234,
+              -31.77
+            ],
+            [
+              -52.246,
+              -31.77
+            ],
+            [
+              -52.246,
+              -31.782
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 1,
+        "nome": "Barro Duro",
+        "voluntarios_aprovados": 3,
+        "vulneraveis": 7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -52.226,
+              -31.77
+            ],
+            [
+              -52.214,
+              -31.77
+            ],
+            [
+              -52.214,
+              -31.758
+            ],
+            [
+              -52.226,
+              -31.758
+            ],
+            [
+              -52.226,
+              -31.77
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 2,
+        "nome": "Laranjal",
+        "voluntarios_aprovados": 1,
+        "vulneraveis": 6
+      }
+    }
+  ]
+}

@@ -8,3 +8,4 @@
 | DevTheusP | Claude Code (Claude Opus 5.5) | Discussão das ideias do MVP, pesquisa de evidências na imprensa e `docs/ideias-mvp.md`. |
 | DevTheusP | Claude Code (Claude Opus 5.5) | Avaliação da ideia Rede Vital (vinda do Gemini), escolha de onde usar a IA, objetivos e requisitos funcionais. |
 | DevTheusP | Claude Code (Claude Opus 5.5) | Grill da ideia, pesquisa (cadastro de equipamento vital ANEEL, oxigênio domiciliar, Melhor em Casa), versão final da Rede Vital, contrato da API e organização do repositório. |
+| DevTheusP | Claude Code (Claude Opus 5.5) | Troca de rumo para os NUPDECs: contrato v2, mocks, objetivos e RFs, divisão em trilhas; pesquisa sobre NUPDECs e teste da API pública de avisos do INMET. |

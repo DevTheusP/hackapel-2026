@@ -1,51 +1,60 @@
 # <Nome>: <verbo> <o quê> para <quem>   (título vale 4 pontos)
 
-Proposta de título: **Rede Vital: a Defesa Civil chega primeiro em quem não pede ajuda** [equipe decidir]
+Proposta de título: **[nome]: os voluntários do NUPDEC chegam antes em quem não pode sair sozinho** [equipe decidir o nome]
+
+Foco: fortalecer os **NUPDECs** (Núcleos Comunitários de Proteção e Defesa Civil) de Pelotas, em parceria com a Defesa Civil. Os idosos e as pessoas com deficiência que não usam celular são o caso que mostra o valor dos voluntários, não o foco do produto. Contrato técnico: `docs/contract.md`.
 
 ## Problema em 1 frase (com número e fonte)
-Os endereços do Censo "não trazem idade, renda ou mobilidade dos moradores" (slide 22 da abertura), então a Defesa Civil não sabe antes quem, entre os 38.166 domicílios abaixo de 4 m (slide 15), não consegue sair sozinho. Depois do temporal, a ajuda vai para quem pede: a triagem do WhatsApp só enxerga quem mandou mensagem, e a busca de porta em porta do granizo de agosto/2026 levou 15 dias para ~700 casas (A Hora do Sul 30/08, Radiocom 09/09).
+A Defesa Civil depende da comunidade para chegar em cada casa, mas não tem como chamar, organizar e acompanhar os voluntários dos NUPDECs num evento: não sabe quem está disponível, nem onde, nem quem já foi checado. Enquanto isso, quem mais precisa (idoso sozinho, acamado, sem celular) não recebe alerta digital e não pede ajuda. Os endereços do Censo "não trazem idade, renda ou mobilidade dos moradores" (slide 22 da abertura), e a busca de porta em porta do granizo de agosto/2026 levou 15 dias para ~700 casas (A Hora do Sul 30/08, Radiocom 09/09). [confirmar com a Defesa Civil quantos voluntários de NUPDEC Pelotas tem hoje]
 
-## Personas (2): servidor que opera e cidadão afetado
-- **Servidor:** técnico da Defesa Civil (riscos e desastres) que monta o plano por área e a fila de recuperação.
-- **Agente/NUPDEC:** visita a área atingida sem internet e registra a situação de cada família.
-- **Cidadão:** vizinha que cadastra a idosa da casa ao lado e acompanha se ela foi visitada.
+## O que é o NUPDEC (para a página de transparência e o pitch)
+Grupo de voluntários da própria comunidade, formado e capacitado pela Defesa Civil municipal, que ajuda na prevenção, na preparação e na resposta a desastres. Depois da capacitação, os membros são certificados pela Defesa Civil (fonte: boas práticas de NUPDECs do Ministério da Integração, gov.br/mdr). [confirmar com a Defesa Civil de Pelotas como funcionam os núcleos locais e quantos existem]
+
+## Personas
+- **Defesa Civil (administrador):** aprova voluntários, acompanha os alertas, abre chamados e decide o encaminhamento de cada relato.
+- **Voluntário do NUPDEC:** marca interesse nas ocorrências, vai até a casa e manda foto e áudio, mesmo sem internet.
+- **Família ou vizinho:** cadastra a idosa que não usa celular para ela não ser esquecida.
+- **População:** vê na página pública o que o NUPDEC faz e como participar.
 
 ## Objetivo geral
-Prototipar uma plataforma de software livre que permita à Defesa Civil de Pelotas encontrar e priorizar, antes e depois de eventos climáticos, as pessoas vulneráveis que não pedem ajuda (idosos, pessoas com deficiência, acamados e famílias de baixa renda), cruzando cadastros existentes com a área atingida e coletando dados em campo mesmo sem internet.
+Prototipar uma plataforma de software livre que ajude a Defesa Civil de Pelotas a mobilizar e coordenar os voluntários dos NUPDECs antes e depois de eventos climáticos, para que as pessoas vulneráveis que não usam celular sejam retiradas a tempo nas enchentes e checadas depois das tempestades.
 
 ## Objetivos específicos
-- **Implementar** a extração automática da ficha de vulnerabilidade e das necessidades (dano, lona, telhas, remoção) a partir de relato em texto livre, com LLM livre (Qwen3, Apache-2.0), medindo a taxa de acerto em 40 relatos sintéticos contra uma regra de palavras-chave.
-- **Integrar** cadastros de vulnerabilidade (CadÚnico, agentes de saúde e autocadastro, sintéticos na demo) com as camadas de risco do kit (cotas, áreas alagadas 2024, escolas e UBS) por área de evento.
-- **Prototipar** o app de campo (PWA) que funciona offline: lista de visitas da área, registro da visita e fila de sincronização.
-- **Mapear**, para um cenário escolhido (nível do canal ou falha do dique), quem precisa de remoção assistida, a escola-abrigo acessível mais próxima e qual unidade segura assume cada UBS afetada.
-- **Validar** a fila de recuperação ordenada por regra auditável e o total consolidado de materiais por área (telhas, lonas, cestas).
+- **Implementar** o cadastro de voluntários com aprovação pela Defesa Civil e o cadastro de pessoas vulneráveis por família, vizinhos ou voluntários, organizados por zona.
+- **Integrar** os avisos públicos do INMET para Pelotas e o nível do canal da Defesa Civil RS ao painel, para a Defesa Civil abrir chamados de retirada antecipada (enchente) ou de checagem pós-evento (tempestade).
+- **Prototipar** o app do voluntário que funciona offline: baixa todas as ocorrências abertas, marca interesse vendo quantos já vão a cada casa e registra foto e áudio para enviar quando voltar o sinal.
+- **Implementar** a IA que transcreve o áudio do voluntário (Whisper, MIT) e organiza o relato em situação, necessidades e resumo (Qwen3, Apache-2.0), medindo a taxa de acerto em 40 relatos sintéticos contra uma regra de palavras-chave. A IA sugere; a Defesa Civil decide.
+- **Prototipar** a página pública de transparência do NUPDEC, com o que é, como participar e os resultados (voluntários, pessoas cadastradas, chamados e ocorrências atendidas).
 
 ## Requisitos funcionais
 | ID | Requisito | Usa IA? | Como |
 |---|---|---|---|
-| RF1 | Importar cadastros de vulnerabilidade (CSV do CadÚnico e dos agentes de saúde) | Não | Importação no painel; sintéticos sobre endereços do kit |
-| RF2 | Cadastrar um vulnerável pelo app, por formulário | Não | PWA, funciona offline |
-| RF3 | Cadastrar um vulnerável por texto livre ("minha vizinha de 80 anos mora sozinha...") | **Sim** | O LLM extrai a ficha em JSON e a pessoa confere. Fallback: RF2 |
-| RF4 | Escolher um cenário ou área de evento no painel: nível do canal (lido da API hidrometeorológica da Defesa Civil RS ou digitado), falha do dique, ou polígono/bairro | Não | Leaflet + OpenStreetMap, camadas do kit (cotas dentro/fora do dique, áreas alagadas 2024) |
-| RF5 | Mostrar os vulneráveis da área por tipo e quem precisa de remoção assistida | Não | Cruzamento geográfico |
-| RF6 | Indicar a escola-abrigo acessível mais próxima, fora da área de risco | Não | Distância às escolas fora da cota |
-| RF7 | Gerar a lista de campo da área (PWA offline e PDF), usada antes do evento para avisar de porta em porta quem não recebe alerta digital e depois para a busca ativa | Não | Ordenada pela regra do RF10 |
-| RF8 | Registrar a visita em campo sem internet e sincronizar depois | Não | IndexedDB + fila store-and-forward |
-| RF9 | Transformar o relato livre da visita em ficha (vulnerabilidade, dano, necessidades com quantidade) | **Sim** | O LLM extrai os campos no servidor ao sincronizar. Fallback: formulário |
-| RF10 | Ordenar a fila de atendimento | Não | Regra auditável: remoção assistida > idoso sozinho > pessoa com deficiência > baixa renda com criança > demais |
-| RF11 | Somar os materiais necessários por área (telhas, lonas, cestas) | Não | Soma das necessidades das fichas |
-| RF12 | Registrar quem foi atendido e quando (prestação de contas) | Não | Status por ficha e histórico |
-| RF13 | Cidadão acompanha se o vulnerável que cadastrou foi visitado | Não | Consulta pelo app |
-| RF14 | Mostrar as UBS e escolas afetadas pelo cenário e a unidade segura mais próxima que assume o atendimento | Não | Cruzamento das 37 UBS e 37 escolas com a área do cenário |
-| RF15 | Mostrar, para a área do cenário, quantos idosos e famílias de baixa renda o Censo 2022 estima contra quantos estão cadastrados | Não | Agregados por setor censitário, proporcionais aos domicílios dentro do cenário |
+| RF1 | Voluntário se cadastra pelo app (nome, contato, localização) | Não | PWA; zona calculada pela localização |
+| RF2 | Defesa Civil aceita ou rejeita o voluntário | Não | Painel `/admin`; só aprovado recebe ocorrências |
+| RF3 | Família, vizinho ou voluntário cadastra pessoa vulnerável (idade, mora sozinha, acamada, mobilidade, deficiência) | Não | Formulário no app, localização pelo GPS; gera protocolo |
+| RF4 | Organizar voluntários e vulneráveis por zona | Não | Microrregiões do kit como zonas do NUPDEC |
+| RF5 | Mostrar os avisos do INMET para Pelotas e o nível do canal | Não | APIs públicas (INMET `avisos/ativos`, Defesa Civil RS), com mock se caírem |
+| RF6 | Defesa Civil abre chamado de retirada antecipada (enchente) ou checagem pós-evento (tempestade), escolhendo zonas e o horário de liberação | Não | Formulário pré-preenchido pelo aviso; a decisão é humana |
+| RF7 | O chamado gera uma ocorrência por pessoa vulnerável das zonas | Não | Cruzamento por zona |
+| RF8 | Voluntário baixa todas as ocorrências abertas para o celular | Não | IndexedDB; funciona em modo avião |
+| RF9 | Voluntário marca interesse e vê quantos já marcaram em cada ocorrência | Não | Contador por ocorrência, sem atribuição automática |
+| RF10 | Voluntário registra foto e áudio da ocorrência offline e envia quando voltar o sinal | Não | Fila store-and-forward |
+| RF11 | Transcrever o áudio do relato | **Sim** | Whisper `small` local. Fallback: a Defesa Civil ouve o áudio |
+| RF12 | Organizar o relato em situação, pessoas no local, necessidades e resumo | **Sim** | Qwen3 4B local com JSON schema. Fallback: palavras-chave. O painel mostra "a IA sugere" |
+| RF13 | Defesa Civil vê foto, áudio, transcrição e resumo e conclui a ocorrência com o encaminhamento | Não | Painel |
+| RF14 | Página pública de transparência: o que é o NUPDEC, como participar e os números | Não | Só agregados, sem dado pessoal |
 
 ## Métricas
 | Indicador | Hoje | Com a solução | Como medimos |
 |---|---|---|---|
-| Acerto da extração de ficha por texto livre | não existe | [a medir] | 40 relatos sintéticos, % de campos corretos, comparado com regra de palavras-chave |
-| Tempo para montar a lista de prioridade de uma área | dias (agosto/2026: 15 dias de entregas) [confirmar quanto foi montagem da lista] | minutos | Demo |
-| Vulneráveis conhecidos na área de risco | desconhecido | estimados pelo Censo × cadastrados, por cenário | Painel (RF15) |
-| Compras de material por evento | 3 compras em agosto/2026 | 1 compra com total consolidado | Demo |
+| Acerto da IA ao organizar o relato | não existe | [a medir] | 40 relatos sintéticos, % de campos corretos, comparado com a regra de palavras-chave |
+| Acerto da transcrição | não existe | [a medir] | 5 áudios gravados pela equipe com texto de referência |
+| Tempo para chamar e distribuir voluntários numa zona | [confirmar com a Defesa Civil] | minutos | Demo |
+| Casas checadas depois de um evento | agosto/2026: 15 dias para ~700 casas | [estimativa] | Ocorrências concluídas no painel |
+
+## Próximos passos (fora do MVP, só no pitch)
+- Recompensas para os voluntários: cartão da ação para compartilhar (estilo Strava), pontos ou benefício no Nota Fiscal Gaúcha [confirmar viabilidade].
+- Login, notificação push e SMS para o voluntário.
 
 ## Wireframe de baixa fidelidade
 Imagens em `docs/wireframe/` (Excalidraw ou Penpot, ambos livres).

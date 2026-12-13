@@ -1,30 +1,32 @@
-# Mocks do contrato
+# Mocks do contrato (v2, foco NUPDEC)
 
-Cada arquivo é a resposta (ou entrada) **exata** de uma rota de `docs/contract.md`. Os dados são 100% inventados e coerentes com os dados fixos do seed (cenários 1 e 2, Maria = pessoa 1, protocolo RV-0001). Números, endereços e coordenadas são ilustrativos.
+Cada arquivo é a resposta (ou entrada) **exata** de uma rota de `docs/contract.md`. Dados 100% inventados, coerentes com o seed (zonas 1 Barro Duro e 2 Laranjal, Maria = vulnerável 1, protocolo NP-0001, chamados 1 e 2). Contatos no formato `(53) 9XXXX-0000`, nunca número real. Coordenadas e polígonos são ilustrativos.
 
-- **Painel e campo:** copiem para `src/mock/` e usem com `VITE_USE_MOCK=true`.
+As listas mostram o estado **depois** dos passos 2, 3 e 6 da demo: Carla cadastrada, Dona Neusa cadastrada, relato da Maria processado.
+
+- **Painel e app:** copiem para `src/mock/` e usem com `VITE_USE_MOCK=true`.
 - **API:** com `STUB=true`, cada rota devolve o arquivo daqui.
-- **Teste de fumaça:** `scripts/smoke.py` confere se a API real devolve as mesmas chaves e os mesmos tipos destes arquivos.
+- **Teste de fumaça:** `scripts/smoke.py` confere chaves e tipos da API real contra estes arquivos.
 
 Só a trilha 2 edita esta pasta, sempre junto com o `docs/contract.md`.
 
 | Arquivo | Rota |
 |---|---|
 | `saude.json` | GET /saude |
-| `camada-ubs.json` | GET /camadas/ubs (as outras camadas seguem o mesmo formato) |
-| `hidro-nivel.json` | GET /hidro/nivel |
-| `cenarios.json` | GET /cenarios |
-| `cenario-entrada.json` | corpo de POST /cenarios |
-| `cenario-resumo.json` | GET /cenarios/{id}/resumo (inclui `estimativa_censo`) |
-| `lista-campo.json` | GET /cenarios/{id}/lista-campo (cenário 2, **antes** da visita: Maria em prioridade 5) |
-| `fila.json` | GET /fila?cenario_id=2 (**depois** da visita: Maria em prioridade 1) |
-| `materiais.json` | GET /materiais?cenario_id=2 |
-| `pessoas.json` | GET /pessoas?cenario_id=2 |
-| `pessoa-entrada.json` | corpo de POST /pessoas |
-| `pessoa-criada.json` | resposta de POST /pessoas |
-| `ia-ficha-entrada.json` | corpo de POST /ia/ficha |
-| `ia-ficha.json` | resposta de POST /ia/ficha |
-| `visitas-sync-entrada.json` | corpo de POST /visitas/sync |
-| `visitas-sync.json` | resposta de POST /visitas/sync |
-| `visita.json` | resposta de PATCH /visitas/{id} |
-| `acompanhar.json` | GET /acompanhar/{protocolo} (com `risco` e abrigo; `risco` é `null` fora de cenário) |
+| `zonas.json` | GET /zonas |
+| `zona-de.json` | GET /zonas/de?lat=&lon= |
+| `voluntario-entrada.json` | corpo de POST /voluntarios |
+| `voluntario.json` | POST /voluntarios (201), GET /voluntarios/{id}, PATCH /voluntarios/{id} |
+| `voluntarios.json` | GET /voluntarios |
+| `vulneravel-entrada.json` | corpo de POST /vulneraveis |
+| `vulneravel-criado.json` | resposta de POST /vulneraveis |
+| `vulneraveis.json` | GET /vulneraveis?zona_id=1 |
+| `alertas.json` | GET /alertas (versão mock; a real tem `fonte: "inmet"`) |
+| `chamados.json` | GET /chamados (POST e PATCH devolvem um item) |
+| `chamado-entrada.json` | corpo de POST /chamados |
+| `ocorrencias.json` | GET /ocorrencias?voluntario_id=5 (app; antes de a Carla marcar interesse) |
+| `ocorrencias-painel.json` | GET /ocorrencias?chamado_id=2 (painel) |
+| `ocorrencia-detalhe.json` | GET e PATCH /ocorrencias/{id} |
+| `interesse.json` | PUT /ocorrencias/{id}/interesse |
+| `relato.json` | POST /relatos |
+| `transparencia.json` | GET /transparencia |

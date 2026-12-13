@@ -41,3 +41,6 @@ MDT - Modelo Digital de Terreno/
 *.kmz
 *.zip
 /dados/
+
+# Fotos e áudios recebidos pela API
+apps/api/uploads/

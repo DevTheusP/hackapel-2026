@@ -1,5 +1,6 @@
 {
   "ok": true,
-  "ia": "ollama",
-  "versao_contrato": "v1"
+  "ia": "fallback",
+  "transcricao": "indisponivel",
+  "stub": true
 }

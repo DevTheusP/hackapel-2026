@@ -10,6 +10,7 @@
 | edmar | Claude Code | Dados públicos de Pelotas (`docs/dados-publicos.md`, `scripts/baixar_dados_publicos.py`) | Script rodado. GeoPelotas e setores do IBGE conferidos por contagem. Pendente: confirmar licenças das demais fontes. |
 | DevTheusP | Claude Code | Decisão da ideia (Rede Vital), onde entra a IA, objetivos e RFs em `docs/projeto.md`, fluxo e IA em `docs/contract.md` | Concluído. Pendente: equipe revisar objetivos/RFs; definir rotas da API e modelo de dados no contrato. |
 | DevTheusP | Claude Code | Repo arrumado para a Rede Vital: `README.md`, `docs/challenge.md`, `docs/contract.md` (stack, dados, rotas, IA), tarefas abaixo | Concluído. Concluído também: arquivos soltos da raiz movidos para `docs/abertura/` (contexto) e `docs/historico/` (ideias paralelas), com `git mv`. Pendente: equipe validar o contrato. |
+| DevTheusP | Claude Code | Troca de rumo para os NUPDECs: `docs/contract.md` v2, `docs/mock/` novos, `docs/projeto.md`, `docs/divisao.md`, `README.md`, `.env.example` | Concluído. JSON dos mocks validado; API do INMET testada (avisos de Pelotas presentes). Pendente: equipe revisar; confirmar licença do Whisper `small`, nº de NUPDECs/voluntários em Pelotas e cota de alerta do canal; marcos refeitos (sáb 23h esqueletos). |
 
 ## Quadro
 - [x] Desafio registrado em `docs/challenge.md`

@@ -1,0 +1,80 @@
+[
+  {
+    "id": 7,
+    "chamado_id": 2,
+    "chamado_tipo": "checagem_pos_evento",
+    "chamado_titulo": "Checagem pós-temporal: Barro Duro",
+    "liberado_em": "2026-12-13T12:30:00-03:00",
+    "status": "aberta",
+    "vulneravel": {
+      "id": 1,
+      "nome": "Maria",
+      "idade": 80,
+      "endereco": "Rua Fictícia, 101",
+      "lat": -31.7771,
+      "lon": -52.2412,
+      "zona_id": 1,
+      "zona_nome": "Barro Duro",
+      "mora_sozinho": true,
+      "acamado": false,
+      "mobilidade_reduzida": true,
+      "deficiencia": null,
+      "observacao": "anda de bengala",
+      "contato_referencia": "(53) 9XXXX-0101"
+    },
+    "interessados": 0,
+    "eu_tenho_interesse": false
+  },
+  {
+    "id": 13,
+    "chamado_id": 2,
+    "chamado_tipo": "checagem_pos_evento",
+    "chamado_titulo": "Checagem pós-temporal: Barro Duro",
+    "liberado_em": "2026-12-13T12:30:00-03:00",
+    "status": "aberta",
+    "vulneravel": {
+      "id": 13,
+      "nome": "Neusa",
+      "idade": 84,
+      "endereco": "casa dos fundos",
+      "lat": -31.7765,
+      "lon": -52.2395,
+      "zona_id": 1,
+      "zona_nome": "Barro Duro",
+      "mora_sozinho": true,
+      "acamado": false,
+      "mobilidade_reduzida": true,
+      "deficiencia": null,
+      "observacao": "não consegue andar direito",
+      "contato_referencia": "(53) 9XXXX-0113"
+    },
+    "interessados": 0,
+    "eu_tenho_interesse": false
+  },
+  {
+    "id": 8,
+    "chamado_id": 2,
+    "chamado_tipo": "checagem_pos_evento",
+    "chamado_titulo": "Checagem pós-temporal: Barro Duro",
+    "liberado_em": "2026-12-13T12:30:00-03:00",
+    "status": "aberta",
+    "vulneravel": {
+      "id": 2,
+      "nome": "Pedro",
+      "idade": 77,
+      "endereco": "Rua Fictícia, 102",
+      "lat": -31.7748,
+      "lon": -52.2389,
+      "zona_id": 1,
+      "zona_nome": "Barro Duro",
+      "mora_sozinho": false,
+      "acamado": true,
+      "mobilidade_reduzida": null,
+      "deficiencia": null,
+      "observacao": "acamado, mora com a filha",
+      "contato_referencia": "(53) 9XXXX-0102"
+    },
+    "interessados": 4,
+    "eu_tenho_interesse": false
+  }
+]

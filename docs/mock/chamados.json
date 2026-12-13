@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "tipo": "retirada_antecipada",
+    "titulo": "Retirada antecipada: cheia no Laranjal",
+    "zonas": [
+      {
+        "id": 2,
+        "nome": "Laranjal"
+      }
+    ],
+    "alerta_codigo": null,
+    "liberado_em": "2026-12-12T21:00:00-03:00",
+    "status": "aberto",
+    "criado_em": "2026-12-12T21:00:00-03:00",
+    "ocorrencias_total": 6,
+    "ocorrencias_relatadas": 0,
+    "ocorrencias_concluidas": 0
+  },
+  {
+    "id": 2,
+    "tipo": "checagem_pos_evento",
+    "titulo": "Checagem pós-temporal: Barro Duro",
+    "zonas": [
+      {
+        "id": 1,
+        "nome": "Barro Duro"
+      }
+    ],
+    "alerta_codigo": null,
+    "liberado_em": "2026-12-13T12:30:00-03:00",
+    "status": "aberto",
+    "criado_em": "2026-12-12T21:00:00-03:00",
+    "ocorrencias_total": 7,
+    "ocorrencias_relatadas": 1,
+    "ocorrencias_concluidas": 0
+  }
+]
