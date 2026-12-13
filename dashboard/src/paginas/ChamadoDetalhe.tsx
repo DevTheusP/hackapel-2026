@@ -94,9 +94,11 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
             <button className="bt" onClick={() => setConcluindo({ status: 'concluido_sucesso', observacao: '' })}>
               Concluir
             </button>
-            <button className="bt sec2" onClick={() => setMantendoAtivo(true)}>
-              Manter ativo
-            </button>
+            {c.relatos.length > 0 && (
+              <button className="bt sec2" onClick={() => setMantendoAtivo(true)}>
+                Manter ativo
+              </button>
+            )}
           </>
         )}
       </Topo>
@@ -104,8 +106,13 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
         <p className="sec" aria-label="O que acontece com as buscas">
           <strong>Concluir</strong> fecha só este chamado: as{' '}
           {plural(buscasAbertas, 'busca ativa aberta', 'buscas ativas abertas')} continuam e cada uma
-          é decidida no próprio detalhe. <strong>Manter ativo</strong> deixa este chamado em andamento
-          com um comentário.
+          é decidida no próprio detalhe.
+          {c.relatos.length > 0 && (
+            <>
+              {' '}
+              <strong>Manter ativo</strong> deixa este chamado em andamento com um comentário.
+            </>
+          )}
         </p>
       )}
       <Erro>{acao.erro ?? erro}</Erro>
@@ -277,7 +284,7 @@ function Pessoa({ c, enviando, ligar }: { c: Detalhe; enviando: boolean; ligar: 
       </p>
       {v.contato_referencia && (
         <p>
-          Contato: <Telefone numero={v.contato_referencia} />
+          Contato (familiar ou vizinho): <Telefone numero={v.contato_referencia} />
         </p>
       )}
       {c.origem !== 'busca_ativa' && (

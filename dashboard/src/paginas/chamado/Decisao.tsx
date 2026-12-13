@@ -100,7 +100,7 @@ export function PainelDecisao({ c, recarregar }: { c: ChamadoDetalhe; recarregar
     <section className="ia" aria-label="Sugestão da IA">
       <div className="lin entre">
         <div className="lin">
-          <strong>{s.origem === 'ia' ? 'Sugerido pela IA' : 'Sugerido por regras (IA fora do ar)'}</strong>
+          <strong>{s.origem === 'ia' ? 'Sugerido pela IA' : 'Sugerido por regras'}</strong>
           <span className={`selo ${COR_DECISAO[s.decisao]}`}>{DECISAO[s.decisao]}</span>
         </div>
         <span className="sec">

@@ -81,7 +81,7 @@ export default function VulneravelDetalhe() {
             <dd>{simNao(v.deficiencia)}</dd>
             <dt>Cuidados no atendimento</dt>
             <dd className="quebra">{v.observacao ?? 'Nenhum'}</dd>
-            <dt>Contato de referência</dt>
+            <dt>Contato (familiar ou vizinho)</dt>
             <dd>{v.contato_referencia ? <Telefone numero={v.contato_referencia} /> : 'Não informado'}</dd>
             <dt>Cadastro</dt>
             <dd>

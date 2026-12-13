@@ -458,7 +458,7 @@ describe('Painel', () => {
     abrir('/admin/chamados/7')
     const bloco = await screen.findByRole('region', { name: 'Sugestão da IA' })
     expect(within(bloco).getByText('Inconclusivo: nova visita')).toBeInTheDocument()
-    expect(within(bloco).getByText('Sugerido por regras (IA fora do ar)')).toBeInTheDocument()
+    expect(within(bloco).getByText('Sugerido por regras')).toBeInTheDocument()
     expect(within(bloco).getByRole('alert')).toHaveTextContent(/relato de Carla .* fala em urgência/)
     expect(screen.getByText('Não deu para ler o vídeo: assista.')).toBeInTheDocument()
     expect(screen.queryByText('Pessoas no local: 0')).not.toBeInTheDocument()
