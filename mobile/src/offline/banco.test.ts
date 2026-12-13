@@ -40,7 +40,7 @@ describe('offline', () => {
   let db: BancoOffline;
   let pedidos: string[];
   /** Resposta por "METODO /rota"; sem entrada, 200 com a URL de upload. */
-  let respostas: Record<string, number | 'sem-rede'>;
+  let respostas: Record<string, number | 'sem-rede' | { status: number; detail?: string }>;
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -53,13 +53,18 @@ describe('offline', () => {
     globalThis.fetch = jest.fn(async (url: string, init: RequestInit) => {
       const pedido = `${init.method} ${url.split('/api')[1]}`;
       pedidos.push(pedido);
-      const status = respostas[pedido] ?? 200;
-      if (status === 'sem-rede') throw new TypeError('Network request failed');
+      const resposta = respostas[pedido] ?? 200;
+      if (resposta === 'sem-rede') throw new TypeError('Network request failed');
+      // Objeto sem detail = resposta que não é da API (túnel ou proxy): corpo não é JSON
+      const { status, detail } = typeof resposta === 'number' ? { status: resposta, detail: 'recusado' } : resposta;
       return {
         ok: status < 400,
         status,
-        json: async () =>
-          status < 400 ? { url: '/api/arquivos/x', chave: 'relatos/r1/video.mp4' } : { detail: 'recusado' },
+        json: async () => {
+          if (status < 400) return { url: '/api/arquivos/x', chave: 'relatos/r1/video.mp4' };
+          if (detail === undefined) throw new SyntaxError('Unexpected token <');
+          return { detail };
+        },
       };
     }) as unknown as typeof fetch;
   });
@@ -124,12 +129,39 @@ describe('offline', () => {
 
   it('409: o storage perdeu o vídeo, então sobe de novo', async () => {
     await porNaFila(db, { ...base, id: 'r1', tipo: 'relato', chamado_id: 1, dados: relato() });
-    respostas['POST /relatos'] = 409;
+    respostas['POST /relatos'] = { status: 409, detail: 'O vídeo ainda não chegou. Envie de novo.' };
     await enviarFila(db, 'token');
     respostas = {};
     await enviarFila(db, 'token');
     expect(subirVideo).toHaveBeenCalledTimes(2);
     expect(await naFila()).toEqual([]);
+  });
+
+  it('vídeo que nunca chega: depois de 3 tentativas vira erro e libera a fila', async () => {
+    await enfileirarTres();
+    respostas['POST /relatos'] = { status: 409, detail: 'O vídeo ainda não chegou. Envie de novo.' };
+    for (let i = 0; i < 3; i++) await enviarFila(db, 'token');
+    expect(subirVideo).toHaveBeenCalledTimes(3);
+    expect(await lerFila(db)).toMatchObject([{ id: 'r1', erro: expect.stringContaining('Tentar de novo') }]);
+    expect(apagarVideo).not.toHaveBeenCalled();
+    // O item com erro não trava o próximo
+    expect(pedidos).toContain('POST /chamados/2/ninguem-atendeu');
+  });
+
+  it('409 de relato de outra pessoa não sobe o vídeo de novo: vira erro', async () => {
+    await enfileirarTres();
+    respostas['POST /relatos'] = { status: 409, detail: 'Este relato é de outra pessoa' };
+    await enviarFila(db, 'token');
+    expect(subirVideo).toHaveBeenCalledTimes(1);
+    expect(await lerFila(db)).toMatchObject([{ id: 'r1', erro: 'Este relato é de outra pessoa' }]);
+  });
+
+  it('404 que não veio da API (túnel ou proxy fora do ar): guarda tudo e para', async () => {
+    await enfileirarTres();
+    respostas['PUT /chamados/1/interesse'] = { status: 404 };
+    expect((await enviarFila(db, 'token')).parou?.status).toBe(404);
+    expect(await naFila()).toEqual(['i1', 'r1', 'n1']);
+    expect(apagarVideo).not.toHaveBeenCalled();
   });
 
   it('chamado excluído (404): tira da fila, apaga o vídeo, avisa e continua', async () => {

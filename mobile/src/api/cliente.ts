@@ -9,6 +9,8 @@ export class ErroDaApi extends Error {
   constructor(
     readonly status: number,
     mensagem: string,
+    /** A resposta veio da nossa API (JSON com `detail`), e não de um túnel ou proxy no meio. */
+    readonly daApi = false,
   ) {
     super(mensagem);
   }
@@ -38,7 +40,7 @@ export async function api<T>(
     });
     if (res.ok) return (res.status === 204 ? undefined : await res.json()) as T;
     const { detail } = (await res.json().catch(() => ({}))) as { detail?: string };
-    throw new ErroDaApi(res.status, detail ?? `O servidor respondeu ${res.status}`);
+    throw new ErroDaApi(res.status, detail ?? `O servidor respondeu ${res.status}`, detail !== undefined);
   } catch (erro) {
     if (erro instanceof ErroDaApi) throw erro;
     throw new ErroDaApi(0, 'Sem conexão com o servidor. Tente de novo.');

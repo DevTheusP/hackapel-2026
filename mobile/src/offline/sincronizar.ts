@@ -6,6 +6,7 @@ import {
   marcarErro,
   tirarDaFila,
   type BancoOffline,
+  type DadosDoRelato,
   type ItemDaFila,
   type ItemRelato,
 } from './banco';
@@ -15,6 +16,10 @@ export type Resultado = {
   /** Por que parou antes do fim. O que sobrou continua na fila. */
   parou: ErroDaApi | null;
 };
+
+/** Depois disso, o vídeo que não chega vira erro na tela (com "Tentar de novo") em vez de travar a fila. */
+export const MAX_REENVIOS = 3;
+const VIDEO_NAO_CHEGOU = /v[íi]deo/i;
 
 /** Pode dar certo mais tarde: o item fica na fila e a ordem é mantida. */
 const tentarDepois = (status: number) =>
@@ -31,10 +36,11 @@ export async function enviarFila(db: BancoOffline, token: string): Promise<Resul
       if (item.tipo === 'relato') resultado.avisos.push(`Relato de "${item.titulo}": Enviado. A Defesa Civil vai analisar.`);
     } catch (e) {
       const erro = e instanceof ErroDaApi ? e : new ErroDaApi(0, 'Não deu para enviar agora');
-      if (erro.status === 404) {
+      // Só a nossa API diz que o chamado não existe: 404 de túnel ou proxy fora do ar não apaga nada
+      if (erro.status === 404 && erro.daApi) {
         await concluir(db, item);
         resultado.avisos.push(`"${item.titulo}" não existe mais. O que estava na fila foi apagado.`);
-      } else if (tentarDepois(erro.status)) {
+      } else if (tentarDepois(erro.status) || erro.status === 404) {
         resultado.parou = erro;
         break;
       } else {
@@ -86,7 +92,7 @@ async function enviarRelato(db: BancoOffline, item: ItemRelato, token: string) {
     );
     if (status === 413) throw new ErroDaApi(413, 'o vídeo passa de 10 MB');
     // Endereço vencido ou storage fora do ar: recomeça do passo 1 na próxima vez
-    if (status < 200 || status > 299) throw new ErroDaApi(0, 'O vídeo não subiu. Tentaremos de novo.');
+    if (status < 200 || status > 299) await contarReenvio(db, id, dados, `o vídeo não subiu (${status})`);
     dados = { ...dados, video_chave: chave };
     await atualizarDados(db, id, dados);
   }
@@ -106,11 +112,18 @@ async function enviarRelato(db: BancoOffline, item: ItemRelato, token: string) {
       token,
     });
   } catch (e) {
-    if (e instanceof ErroDaApi && e.status === 409 && dados.video_chave) {
-      // O storage perdeu o vídeo: sobe de novo na próxima vez
-      await atualizarDados(db, id, { ...dados, video_chave: null });
-      throw new ErroDaApi(0, e.message);
-    }
+    // 409 também é "relato de outra pessoa": só sobe de novo quando o problema é o vídeo
+    if (e instanceof ErroDaApi && e.status === 409 && dados.video_chave && VIDEO_NAO_CHEGOU.test(e.message))
+      await contarReenvio(db, id, { ...dados, video_chave: null }, e.message);
     throw e;
   }
+}
+
+/** Guarda para subir de novo na próxima rodada; depois de MAX_REENVIOS, vira erro e libera a fila. */
+async function contarReenvio(db: BancoOffline, id: string, dados: DadosDoRelato, motivo: string): Promise<never> {
+  const reenvios = (dados.reenvios ?? 0) + 1;
+  await atualizarDados(db, id, { ...dados, reenvios });
+  if (reenvios >= MAX_REENVIOS)
+    throw new ErroDaApi(422, `${motivo}. O vídeo continua no celular: toque em "Tentar de novo".`);
+  throw new ErroDaApi(0, 'O vídeo não subiu. Tentaremos de novo.');
 }

@@ -18,6 +18,7 @@ import { apagarTodosOsVideos, apagarVideo } from './offline/arquivos';
 import {
   apagarTudo,
   aplicarFila,
+  atualizarDados,
   guardar,
   lerChamados,
   lerFila,
@@ -226,8 +227,12 @@ export function Provedor({ children }: { children: ReactNode }) {
       },
       async tentarDeNovo(item) {
         await marcarErro(db, item.id, null);
+        // O usuário pediu: o vídeo ganha outras tentativas
+        if (item.tipo === 'relato' && item.dados.reenvios)
+          await atualizarDados(db, item.id, { ...item.dados, reenvios: 0 });
         await recarregar();
-        void sincronizar();
+        // Uma rodada em andamento já passou deste item: roda outra depois dela
+        void (emAndamento.current ?? Promise.resolve()).then(sincronizar);
       },
       async descartar(item) {
         await tirarDaFila(db, item.id);

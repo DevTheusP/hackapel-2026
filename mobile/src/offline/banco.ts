@@ -19,6 +19,8 @@ export type DadosDoRelato = {
   bytes: number;
   /** Chave no storage depois que o vídeo subiu: se cair, o envio continua daqui. */
   video_chave: string | null;
+  /** Vezes que o vídeo subiu e o servidor não achou: no limite, vira erro em vez de laço. */
+  reenvios?: number;
 };
 type Base = {
   id: string;
