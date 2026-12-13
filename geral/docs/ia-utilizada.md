@@ -143,3 +143,4 @@
 | godinhojoao | Claude Code | Remoção de quem hospeda nos slides 8 e 9 do pitch e notas (PDF e PPTX gerados de novo). |
 | godinhojoao | Claude Code | Card de recursos necessários no slide 9 e remoção dos travessões do pitch (PDF e PPTX). |
 | godinhojoao | Claude Code | Remoção de frase no slide 7 do pitch (PDF e PPTX). |
+| godinhojoao | Claude Code | Slide 9 do pitch sem receita e sem número de usuários (PDF e PPTX). |
