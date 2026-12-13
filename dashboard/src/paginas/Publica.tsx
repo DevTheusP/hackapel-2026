@@ -421,12 +421,17 @@ function Inicio() {
             <li key={titulo}>
               <h3>{titulo}</h3>
               {texto}
-              {i < PASSOS.length - 1 && (
-                // Rastro até o próximo passo: desce trocando de lado (esquerda ↔ direita)
-                <svg className="trilha" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                  <path d={i % 2 === 0 ? 'M3 0 C3 60, 48 40, 48 100' : 'M48 0 C48 60, 3 40, 3 100'} />
-                </svg>
-              )}
+              {i < PASSOS.length - 1 &&
+                // Rastro até o próximo passo: de lado na mesma linha, depois desce para a linha de baixo
+                (i % 2 === 0 ? (
+                  <svg className="trilha lado" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 10 C30 0, 70 20, 100 10" />
+                  </svg>
+                ) : (
+                  <svg className="trilha desce" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M100 0 C100 55, 0 45, 0 100" />
+                  </svg>
+                ))}
             </li>
           ))}
         </ol>
