@@ -178,17 +178,23 @@ describe('App', () => {
     expect(await screen.findByText('Você vai')).toBeOnTheScreen();
     expect(screen.getByText('Sem sinal · 1 item guardado')).toBeOnTheScreen();
 
+    // abre direto na câmera; dá para escrever em vez de gravar
     await tocar('Cheguei: gravar relato');
-    await escrever('Observação (opcional)', 'Precisa de remédio hoje');
+    expect(screen.getByRole('button', { name: 'Gravar' })).toBeOnTheScreen();
+    await tocar('Escrever em vez de gravar');
+    await escrever('O que você viu', 'Precisa de remédio hoje');
     await tocar('Salvar relato');
-    expect(await screen.findByText('Relato escrito')).toBeOnTheScreen();
+    expect(await screen.findByText('Relato de Maria salvo')).toBeOnTheScreen();
+    expect(screen.getByText(/guardado no celular e vai sozinho/)).toBeOnTheScreen();
     expect(screen.getByText('Sem sinal · 2 itens guardados')).toBeOnTheScreen();
     expect(pedidos.some((p) => p.rota === 'POST /relatos')).toBe(false);
 
-    // volta o sinal: envia sozinho, na ordem
+    // volta o sinal: envia sozinho, na ordem, e a tela mostra ao vivo
     mockRede = { isConnected: true };
     await app.rerender(<App />);
-    expect(await screen.findByText('Tudo enviado.')).toBeOnTheScreen();
+    expect(await screen.findByText('A Defesa Civil já recebeu o relato.')).toBeOnTheScreen();
+    await tocar('Voltar aos chamados');
+    expect(await screen.findByText('Buscas ativas')).toBeOnTheScreen();
     const envios = pedidos.filter((p) => /interesse|relatos/.test(p.rota));
     expect(envios.map((p) => p.rota)).toEqual(['PUT /chamados/7/interesse', 'POST /relatos']);
     expect(envios[1].corpo).toMatchObject({

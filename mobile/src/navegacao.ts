@@ -4,7 +4,8 @@ import type { Chamado } from './api/tipos';
 export type Rota =
   | { tela: 'inicio' | 'login' | 'cadastro' | 'pessoa' | 'termos' }
   | { tela: 'chamados' | 'conta' | 'fila' }
-  | { tela: 'chamado' | 'relato'; chamado: Chamado };
+  | { tela: 'chamado' | 'relato'; chamado: Chamado }
+  | { tela: 'enviado'; id: string; nome: string };
 
 type Navegacao = {
   ir: (rota: Rota) => void;

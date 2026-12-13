@@ -12,7 +12,7 @@ import { DetalheChamado, ListaChamados } from './src/telas/Chamados';
 import { Conta } from './src/telas/Conta';
 import { Fila } from './src/telas/Fila';
 import { Inicio, Login } from './src/telas/Entrada';
-import { NovoRelato } from './src/telas/Relato';
+import { NovoRelato, RelatoSalvo } from './src/telas/Relato';
 import { Termos } from './src/telas/Termos';
 import { cor } from './src/ui';
 
@@ -94,5 +94,7 @@ function Atual({ rota }: { rota: Rota }) {
       return <DetalheChamado inicial={rota.chamado} />;
     case 'relato':
       return <NovoRelato chamado={rota.chamado} />;
+    case 'enviado':
+      return <RelatoSalvo id={rota.id} nome={rota.nome} />;
   }
 }
