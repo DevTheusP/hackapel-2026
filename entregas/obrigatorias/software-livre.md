@@ -28,3 +28,4 @@ cd mobile && npm install && npx expo start         # aplicativo no emulador Andr
 - **Com IA local (Qwen3) no boletim público:** `ollama pull qwen3:4b` e `AI_MODE=ollama` no `api/.env`. Sem isso, o boletim sai com o texto automático.
 - **Com Postgres e SeaweedFS (opcional, Docker):** `cd api && npm run db:up && npm run start:dev`.
 - **Compressão nativa no app:** `react-native-compressor` requer build local (`npx expo run:android|ios`); no Expo Go o app grava direto em 480p pela câmera.
+- **CEP no cadastro:** o app confere o CEP no ViaCEP (serviço público e gratuito, sem chave nem conta). Sem internet, o cadastro segue: vale qualquer CEP de Pelotas (960…) e a pessoa digita rua e bairro.

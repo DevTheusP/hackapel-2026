@@ -31,8 +31,8 @@ Pedidos sobre os seus dados vão para o encarregado (ver item 9).
 ## 4. Quais dados tratamos
 | De quem | Dados |
 |---|---|
-| Voluntário | nome, telefone, senha (guardada de forma que ninguém consegue ler), localização informada no cadastro, zona e data do aceite destes termos |
-| Pessoa vulnerável | nome, idade, endereço ou referência, localização, se mora sozinha, se é acamada, se tem mobilidade reduzida ou deficiência, observação e, se informado, nome e telefone de um apoio (vizinho, familiar ou conhecido). Não guardamos quem fez o cadastro |
+| Voluntário | nome, CPF, telefone, senha (guardada de forma que ninguém consegue ler), localização informada no cadastro, zona e data do aceite destes termos |
+| Pessoa vulnerável | nome, CPF, idade, endereço ou referência, localização, se mora sozinha, se é acamada, se tem mobilidade reduzida ou deficiência, observação e, se informado, nome e telefone de um apoio (vizinho, familiar ou conhecido). Não guardamos quem fez o cadastro |
 | Registro da visita | vídeo de até 1 minuto (imagem e voz) ou texto, localização, data e hora, e as necessidades e a urgência marcadas no texto por palavras-chave (sem IA) |
 
 As informações sobre saúde e deficiência são **dados pessoais sensíveis** (LGPD, art. 5º, II) e recebem cuidado extra.
@@ -62,7 +62,7 @@ Não usamos os dados para propaganda, não os vendemos e não montamos perfis pa
 
 ## 8. Quem vê os dados
 - **Defesa Civil:** todos os dados, para coordenar o atendimento.
-- **Voluntários aprovados:** nome, idade, condições, endereço e apoio das pessoas com chamado aberto. Só o necessário para chegar até elas.
+- **Voluntários aprovados:** nome, idade, condições, endereço e apoio das pessoas com chamado aberto. Só o necessário para chegar até elas. O CPF nunca aparece para os voluntários.
 - **Página pública:** apenas números totais. Nunca nome, endereço ou localização de alguém.
 
 Fora isso, só compartilhamos dados com órgãos de socorro durante uma emergência, ou quando a lei exigir.
@@ -80,7 +80,7 @@ Faça o pedido pelo canal do encarregado (item 2). Se o pedido for sobre uma pes
 ## 10. Por quanto tempo guardamos e como excluir
 - Os dados ficam guardados enquanto o cadastro existir.
 - **Voluntário que sai da plataforma.** Para sair, use o app ("Minha conta" → "Sair da plataforma") ou peça à Defesa Civil.
-  - Apagamos nome, telefone, senha e localização, e a conta fica marcada como **inativa**.
+  - Apagamos nome, CPF, telefone, senha e localização, e a conta fica marcada como **inativa**.
   - Os registros que você fez nas visitas (vídeos e textos) **continuam guardados**, porque fazem parte do registro do atendimento às pessoas.
   - Esses relatos passam a aparecer como "voluntário inativo", sem o seu nome. Os vídeos podem conter a sua imagem e a sua voz. Base para guardar: art. 16 da LGPD [confirmar com o jurídico].
   - Uma conta inativa não entra mais. Para voltar, faça um cadastro novo.
