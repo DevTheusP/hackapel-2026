@@ -56,3 +56,4 @@
 | DevTheusP | Antigravity | U4: redesenho da lista de chamados do painel (`dashboard/src/paginas/Chamados.tsx`) como fila de trabalho com abas e contagens, coluna "A IA sugere", concordância discreta, teste em `dashboard/src/App.test.tsx` e validação visual em Chromium com API local. || DevTheusP | Claude Code (Opus 5.5) | U1: novo fluxo de relato em vídeo do app (câmera direta, tela "Relato salvo"), teste do Jest e ensaio no emulador com adb |
 
 | DevTheusP | Antigravity | U6: enriquecimento da busca ativa no chamado de origem (`dashboard/src/paginas/chamado/BuscaAtiva.tsx`) com barra de progresso em 4 estados, voluntário, relatos, selo da IA, confirmação rápida na linha e redirecionamento em divergência, mais `BuscaAtiva.test.tsx` e print do chamado 4 em Chromium. |
+| DevTheusP | Claude Code (Opus 5.5) | U9: regra de prioridade da busca ativa (API, app e painel), testes e ensaio com Playwright e emulador |
