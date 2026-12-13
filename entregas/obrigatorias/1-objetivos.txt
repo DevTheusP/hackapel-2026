@@ -1,9 +1,13 @@
+OBJETIVO GERAL
+Prototipar uma plataforma de software livre, o FarolPel, que leva a Defesa Civil de Pelotas e os voluntários (em parceria com os NUPDECs) até a porta de quem está fora do digital: quando chega um chamado de evento climático, o sistema encontra os moradores sem celular cadastrados naquela área e cria um chamado para cada um, que o voluntário atende pelo app, mesmo sem internet.
+
+OBJETIVOS ESPECÍFICOS
 Mapear pessoas em situação de invisibilidade digital por meio de um cadastro georreferenciado alimentado por familiares, vizinhos, voluntários ou agentes públicos.
 
 Implementar um sistema de identificação de moradores que possam necessitar de assistência sem depender de uma solicitação direta da vítima.
 
-Desenvolver um aplicativo que permita aos voluntários consultar chamados, registrar visitas e encaminhar casos não resolvidos à Defesa Civil, inclusive sem conexão com a internet.
+Prototipar um aplicativo que permita aos voluntários consultar chamados, registrar visitas e encaminhar casos não resolvidos à Defesa Civil, inclusive sem conexão com a internet.
 
-Reduzir as barreiras de acesso à assistência em situações de desastre por meio da geração automática de chamados de busca ativa para pessoas excluídas dos canais digitais de atendimento.
+Integrar os chamados que já chegam à Defesa Civil (sistema de abertura de chamados feito com a COINPEL, webhook e avisos do INMET) para gerar automaticamente um chamado por pessoa fora do digital que mora na área atingida.
 
 Implementar um boletim público que use inteligência artificial local para comunicar, em linguagem simples, os resultados das visitas registradas pelos voluntários, com verificação dos números e das zonas citadas antes da publicação.

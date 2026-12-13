@@ -1,13 +1,13 @@
 # Entregas do HACKAPEL 2026
 
-**Prazo: dom 13/12 às 15h30.** Enviar na área da equipe.
+**Prazo: dom 13/12 às 15h30.** Enviar na área da equipe. **Lista do que enviar, revisada: [`enviar.md`](enviar.md).**
 
 ## O que vai em cada campo da plataforma
 | Campo | Arquivo | Situação |
 |---|---|---|
-| Nome da solução | | **Equipe decidir.** Os arquivos usam "Plataforma NUPDEC" |
+| Nome da solução | | FarolPel |
 | 1. Objetivos | `obrigatorias/1-objetivos.txt` | Pronto para colar |
-| 2. Apresentação do pitch | `obrigatorias/2-pitch.pptx` | Seis slides com notas de fala e nome provisório. [Roteiro de até cinco minutos](../geral/docs/pitch/roteiro.md). |
+| 2. Apresentação do pitch | `obrigatorias/2-pitch-final.pdf` | 11 slides que seguem o [roteiro final](../geral/docs/pitch/roteiro-pitch.md). Fonte em `fonte/pitch-html/` |
 | 3. Links dos repositórios | `obrigatorias/3-links-repositorios.txt` | Pronto. **O repo é privado: a banca precisa de acesso** |
 | 4. Código-fonte | `obrigatorias/4-codigo-fonte.zip` | **Gerar de novo depois do code freeze** (o zip não vai para o git) |
 | 5. Wireframe | `obrigatorias/5-wireframe.pdf` | Pronto, com o fluxograma na página 2 |
