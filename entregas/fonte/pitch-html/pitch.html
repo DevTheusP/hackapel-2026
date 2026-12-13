@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>FarolPel · pitch</title>
+<!--
+  Pitch final do FarolPel. Segue geral/docs/pitch/roteiro-pitch.md, bloco a bloco.
+  Mesmo visual do tema Beamer do Edmar (entregas/fonte/pitch-latex/beamerthemeFarolPel.sty):
+  cores do guia, letra Inter e a marca do farol-P.
+  PDF: node entregas/fonte/pitch-html/gerar-pdf.mjs
+-->
+<style>
+@font-face { font-family: Inter; font-weight: 400; src: url(../../../dashboard/src/comum/inter/inter-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 700; src: url(../../../dashboard/src/comum/inter/inter-latin-700-normal.woff2) format('woff2'); }
+:root {
+  --tinta: #0b1f3a; --azul: #0b3d91; --vivo: #1f6fd1; --laranja: #f58220; --luz: #ffd27a;
+  --gelo: #eef3f9; --papel: #f7f9fc; --cinza: #4a5b70; --linha: #cfdae8; --queimado: #a8480a;
+}
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #555; }
+body { font-family: Inter, sans-serif; color: var(--tinta); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.slide {
+  width: 1280px; height: 720px; position: relative; overflow: hidden;
+  background: var(--papel); padding: 56px 80px 0; break-after: page; margin: 0 auto 24px;
+}
+@media print { .slide { margin: 0; } html, body { background: none; } }
+.escuro { background: var(--tinta); color: #fff; }
+.sub { font-size: 22px; font-weight: 700; color: var(--queimado); letter-spacing: .02em; }
+h2 { font-size: 54px; line-height: 1.08; margin: 8px 0 0; font-weight: 700; letter-spacing: -.01em; }
+.rodape { position: absolute; left: 80px; right: 80px; bottom: 30px; display: flex; justify-content: space-between; align-items: flex-end; }
+.rodape .n { font-size: 18px; color: var(--cinza); }
+.fonte { position: absolute; right: 140px; bottom: 30px; max-width: 900px; text-align: right; font-size: 15px; color: var(--cinza); }
+.marca { font-weight: 700; display: inline-flex; align-items: flex-end; line-height: 1; }
+.marca svg { height: 1.25em; margin: 0 .02em -.06em .04em; }
+.laranja { color: var(--laranja); } .azul { color: var(--azul); } .cinza { color: var(--cinza); } .luz { color: var(--luz); } .queimado { color: var(--queimado); }
+
+/* 1 · dona Maria */
+.s1 .texto { position: absolute; left: 80px; top: 150px; width: 780px; }
+.s1 .nome { font-size: 74px; font-weight: 700; line-height: 1.05; }
+.s1 .fatos { font-size: 40px; color: var(--gelo); margin-top: 26px; line-height: 1.3; }
+.s1 .pergunta { font-size: 56px; font-weight: 700; color: var(--laranja); margin-top: 44px; }
+.s1 svg.casa { position: absolute; right: 70px; top: 150px; width: 360px; }
+
+/* 2 · números */
+.numeros { display: flex; gap: 48px; margin-top: 48px; }
+.numeros > div { flex: 1; }
+.numeros b { display: block; white-space: nowrap; font-size: 92px; line-height: 1; letter-spacing: -.02em; }
+.numeros span { display: block; font-size: 30px; margin-top: 14px; line-height: 1.25; }
+.frase { font-size: 38px; font-weight: 700; margin-top: 44px; }
+.frase2 { font-size: 28px; color: var(--cinza); margin-top: 10px; }
+
+/* 3 · capa */
+.s3 .texto { position: absolute; left: 80px; top: 170px; width: 560px; }
+.s3 .marca { font-size: 96px; }
+.s3 .linha1 { font-size: 34px; line-height: 1.3; margin-top: 34px; }
+.s3 .linha2 { font-size: 34px; font-weight: 700; color: var(--luz); margin-top: 26px; }
+.s3 svg.cena { position: absolute; right: 60px; top: 90px; width: 560px; }
+.s3 .equipe, .s11 .equipe { position: absolute; bottom: 34px; font-size: 18px; color: #c9d4e3; }
+.s3 .equipe { left: 80px; }
+
+/* 4 · solução */
+.dupla { display: flex; gap: 56px; margin-top: 40px; align-items: flex-start; }
+.dupla svg.mapa { width: 470px; flex: none; }
+.passos { display: flex; flex-direction: column; gap: 26px; }
+.passo { display: flex; gap: 20px; align-items: flex-start; }
+.passo i { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--azul); color: #fff; font-style: normal; font-weight: 700; font-size: 26px; display: grid; place-items: center; }
+.passo b { display: block; font-size: 32px; line-height: 1.15; }
+.passo span { display: block; font-size: 24px; color: var(--cinza); margin-top: 4px; }
+
+/* 5 · demo */
+.telas { display: flex; gap: 26px; margin-top: 30px; align-items: flex-start; }
+.celular { width: 178px; padding: 7px; background: var(--tinta); border-radius: 24px; }
+.celular img { width: 100%; display: block; border-radius: 18px; }
+.paineis { display: flex; flex-direction: column; gap: 14px; margin-left: 10px; }
+.janela img { display: block; border: 1.5px solid var(--linha); border-radius: 12px; }
+.legendas { display: flex; gap: 26px; margin-top: 18px; font-size: 22px; }
+.legendas div { width: 178px; } .legendas div:last-child { width: auto; margin-left: 10px; }
+.legendas b { color: var(--queimado); margin-right: 6px; }
+
+/* 6 · hoje x farolpel */
+.comparo { display: grid; grid-template-columns: 220px 1fr 1fr; margin-top: 30px; font-size: 27px; line-height: 1.25; }
+.comparo > div { padding: 16px 22px; border-bottom: 1.5px solid var(--linha); }
+.comparo .cab { font-weight: 700; font-size: 26px; border-bottom: none; }
+.comparo .rot { font-weight: 700; font-size: 24px; padding-left: 0; }
+.comparo .hoje { color: var(--cinza); }
+.comparo .nos { background: var(--azul); color: #fff; font-weight: 700; border-bottom-color: rgba(255,255,255,.2); }
+.comparo .nos.cab { color: var(--luz); border-radius: 16px 16px 0 0; }
+.comparo .nos.fim { border-radius: 0 0 16px 16px; border-bottom: none; }
+.viavel { font-size: 28px; margin-top: 28px; }
+
+/* 7 · IA */
+.fluxo { display: flex; align-items: center; gap: 22px; margin-top: 56px; }
+.fluxo .caixa { flex: 1; background: var(--gelo); border-radius: 18px; padding: 30px 28px; min-height: 230px; }
+.fluxo .caixa.forte { background: var(--azul); color: #fff; }
+.fluxo .caixa b { display: block; font-size: 34px; line-height: 1.15; }
+.fluxo .caixa span { display: block; font-size: 27px; margin-top: 14px; line-height: 1.25; }
+.fluxo .caixa:not(.forte) span { color: var(--cinza); }
+.fluxo .seta { font-size: 46px; color: var(--laranja); font-weight: 700; }
+.nota { font-size: 28px; margin-top: 40px; }
+
+/* 8 · depois */
+.tres { display: flex; gap: 40px; margin-top: 60px; }
+.tres > div { flex: 1; border-top: 6px solid var(--laranja); padding-top: 22px; }
+.tres b { display: block; font-size: 38px; color: var(--queimado); }
+.tres span { display: block; font-size: 30px; margin-top: 14px; line-height: 1.25; }
+.passo1 { font-size: 46px; font-weight: 700; margin-top: 70px; }
+
+/* 9 · custo */
+.custo { display: flex; gap: 64px; margin-top: 40px; align-items: flex-start; }
+.custo svg { width: 520px; flex: none; }
+.itens > div { margin-bottom: 30px; }
+.itens small { display: block; font-size: 22px; font-weight: 700; color: var(--queimado); }
+.itens span { display: block; font-size: 32px; line-height: 1.2; margin-top: 4px; }
+
+/* 10 · equipe */
+.pessoas { margin-top: 50px; font-size: 40px; line-height: 1.15; }
+.pessoas div { margin-bottom: 24px; }
+.pessoas span { color: var(--cinza); font-weight: 400; }
+
+/* 11 · fecho */
+.s11 .facho { position: absolute; inset: 0; background: linear-gradient(200deg, rgba(255,210,122,.30), rgba(255,210,122,0) 55%); }
+.s11 .texto { position: absolute; left: 80px; top: 110px; }
+.s11 .lema { font-size: 60px; font-weight: 700; line-height: 1.3; }
+.s11 .convite { font-size: 36px; margin-top: 50px; }
+.s11 .marca { position: absolute; left: 80px; bottom: 30px; font-size: 52px; }
+.s11 .equipe { right: 80px; }
+</style>
+</head>
+<body>
+
+<!-- SVG reaproveitado: o glifo farol-P (geral/marca/farolpel-glifo.svg) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="farolp-tinta">
+      <path d="M50 30 H58 A26 26 0 0 1 58 82 H52" fill="none" stroke="#f58220" stroke-width="12" stroke-linecap="round"/>
+      <path d="M22 22 L35 9 L48 22 Z" fill="#0b1f3a"/><rect x="24" y="22" width="22" height="15" rx="2" fill="#0b1f3a"/>
+      <rect x="28" y="25" width="14" height="9" rx="1.5" fill="#ffd27a"/><path d="M24 39 H46 L51 136 H19 Z" fill="#fff"/>
+      <path d="M22.9 62 H47.1 L47.8 76 H22.2 Z" fill="#f58220"/><path d="M21.2 96 H48.8 L49.5 110 H20.5 Z" fill="#f58220"/>
+      <path d="M24 39 H46 L51 136 H19 Z" fill="none" stroke="#0b1f3a" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+    <g id="farolp-branco">
+      <path d="M50 30 H58 A26 26 0 0 1 58 82 H52" fill="none" stroke="#f58220" stroke-width="12" stroke-linecap="round"/>
+      <path d="M22 22 L35 9 L48 22 Z" fill="#fff"/><rect x="24" y="22" width="22" height="15" rx="2" fill="#fff"/>
+      <rect x="28" y="25" width="14" height="9" rx="1.5" fill="#ffd27a"/><path d="M24 39 H46 L51 136 H19 Z" fill="#fff"/>
+      <path d="M22.9 62 H47.1 L47.8 76 H22.2 Z" fill="#f58220"/><path d="M21.2 96 H48.8 L49.5 110 H20.5 Z" fill="#f58220"/>
+      <path d="M24 39 H46 L51 136 H19 Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- 1 · 0:00 a 0:15 · O problema: a dona Maria (sem logo) -->
+<section class="slide escuro s1">
+  <div class="texto">
+    <div class="nome">Dona Maria, 80 anos.</div>
+    <div class="fatos">Mora sozinha.<br>Não usa celular.</div>
+    <div class="pergunta">Como ela pede ajuda?</div>
+  </div>
+  <svg class="casa" viewBox="-40 -60 140 150">
+    <g stroke="#1f6fd1" stroke-width="2.2" stroke-linecap="round" opacity=".7">
+      <path d="M-8 -50 l-4 10"/><path d="M8 -58 l-4 10"/><path d="M24 -46 l-4 10"/><path d="M40 -56 l-4 10"/>
+      <path d="M56 -44 l-4 10"/><path d="M72 -54 l-4 10"/><path d="M-20 -20 l-4 10"/><path d="M84 -22 l-4 10"/>
+      <path d="M-26 10 l-4 10"/><path d="M92 8 l-4 10"/>
+    </g>
+    <path d="M0 30 L30 6 L60 30 V66 H0 Z" fill="#1a3a66"/>
+    <rect x="22" y="38" width="16" height="16" rx="2" fill="#081628"/>
+    <rect x="-30" y="66" width="120" height="8" fill="#0d2b52"/>
+  </svg>
+</section>
+
+<!-- 2 · 0:15 a 0:45 · O problema em números -->
+<section class="slide s2">
+  <div class="sub">O problema</div>
+  <h2>Fora do digital, fora do alerta</h2>
+  <div class="numeros">
+    <div><b class="azul">67.480</b><span>idosos em Pelotas:<br><strong>1 em cada 5</strong></span></div>
+    <div><b class="laranja">3 em 10</b><span>idosos <strong>não usam</strong><br>internet</span></div>
+    <div><b class="azul">3.905</b><span>edificações atingidas pelo ciclone de agosto</span></div>
+  </div>
+  <div class="frase">Alerta no celular não chega em quem não tem celular.</div>
+  <div class="frase2">E o Rio Grande do Sul é o estado mais velho do Brasil.</div>
+  <div class="fonte">IBGE: Censo 2010 e 2022 (SIDRA 1378 e 9514); Censo 2022 RS; PNAD Contínua TIC 2024. Jornal do Comércio, 11/08/2026.</div>
+  <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">2</span></div>
+</section>
+
+<!-- 3 · 0:45 a 1:00 · O quê: FarolPel -->
+<section class="slide escuro s3">
+  <div class="texto">
+    <span class="marca">Farol<svg viewBox="17 9 67 127"><use href="#farolp-branco"/></svg>el</span>
+    <div class="linha1">Dá visibilidade a quem está <b class="laranja">fora do digital</b> e leva a Defesa Civil até a porta.</div>
+    <div class="linha2">O chamado de quem não faz chamado.</div>
+  </div>
+  <svg class="cena" viewBox="0 0 560 440">
+    <defs>
+      <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1f3a"/><stop offset="1" stop-color="#0b3d91"/></linearGradient>
+      <linearGradient id="fachog" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset="1" stop-color="#f58220" stop-opacity="0"/></linearGradient>
+      <clipPath id="moldura"><rect width="560" height="440" rx="28"/></clipPath>
+    </defs>
+    <g clip-path="url(#moldura)">
+      <rect width="560" height="440" fill="url(#ceu)"/>
+      <g fill="#fff" opacity=".6"><circle cx="60" cy="50" r="2.4"/><circle cx="140" cy="90" r="2.4"/><circle cx="230" cy="40" r="2.4"/><circle cx="300" cy="110" r="2.4"/><circle cx="380" cy="60" r="2.4"/><circle cx="90" cy="140" r="2.4"/><circle cx="200" cy="150" r="2.4"/></g>
+      <path d="M478 120 L0 196 L0 345 Z" fill="url(#fachog)"/>
+      <path d="M0 330 Q140 312 280 326 T560 318 V440 H0 Z" fill="#0d2b52"/>
+      <path d="M0 392 Q35 382 70 392 T140 392 T210 392 T280 392 T350 392 T420 392 T490 392 T560 392" fill="none" stroke="#1f6fd1" stroke-width="2" opacity=".8"/>
+      <g fill="#1a3a66">
+        <g transform="translate(40 266)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" rx="2" fill="#5d8fd8"/><g fill="none" stroke="#7aa6e6" stroke-width="2" stroke-linecap="round"><path d="M20 -8 A14 14 0 0 1 40 -8"/><path d="M13 -15 A24 24 0 0 1 47 -15"/></g></g>
+        <g transform="translate(184 266)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" rx="2" fill="#5d8fd8"/><g fill="none" stroke="#7aa6e6" stroke-width="2" stroke-linecap="round"><path d="M20 -8 A14 14 0 0 1 40 -8"/><path d="M13 -15 A24 24 0 0 1 47 -15"/></g></g>
+        <g transform="translate(256 266)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" rx="2" fill="#5d8fd8"/><g fill="none" stroke="#7aa6e6" stroke-width="2" stroke-linecap="round"><path d="M20 -8 A14 14 0 0 1 40 -8"/><path d="M13 -15 A24 24 0 0 1 47 -15"/></g></g>
+        <g transform="translate(112 266)"><circle cx="30" cy="36" r="39" fill="none" stroke="#f58220" stroke-width="2.4"/><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" rx="2" fill="#ffd27a"/></g>
+        <g transform="translate(328 266)"><circle cx="30" cy="36" r="39" fill="none" stroke="#f58220" stroke-width="2.4"/><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" rx="2" fill="#ffd27a"/></g>
+      </g>
+      <g transform="translate(436 84) scale(1.6)">
+        <path d="M8 22 L21 9 L34 22 Z" fill="#eef3f9"/><rect x="10" y="22" width="22" height="15" rx="2" fill="#eef3f9"/>
+        <rect x="14" y="25" width="14" height="9" rx="1.5" fill="#ffd27a"/><path d="M10 39 H32 L38 150 H4 Z" fill="#fff"/>
+        <path d="M8.8 62 H33.2 L34 78 H8 Z" fill="#f58220"/><path d="M7 98 H35 L35.9 114 H6.1 Z" fill="#f58220"/>
+      </g>
+    </g>
+  </svg>
+  <div class="equipe">Equipe Quindim · Hackapel 2026</div>
+</section>
+
+<!-- 4 · 1:00 a 1:15 · Como: a solução -->
+<section class="slide s4">
+  <div class="sub">Nossa solução</div>
+  <h2>Um chamado para cada pessoa</h2>
+  <div class="dupla">
+    <svg class="mapa" viewBox="0 0 600 460">
+      <defs><clipPath id="cm"><rect width="600" height="460" rx="24"/></clipPath></defs>
+      <g clip-path="url(#cm)">
+        <rect width="600" height="460" fill="#eef3f9"/>
+        <g stroke="#fff" stroke-width="10"><path d="M-20 120 L640 60 M-20 262 L640 205 M-20 405 L640 350 M95 -20 L135 480 M245 -20 L285 480 M395 -20 L435 480 M540 -20 L580 480"/></g>
+        <circle cx="310" cy="232" r="185" fill="#f58220" fill-opacity=".16" stroke="#f58220" stroke-width="3"/>
+        <g fill="#b9c8e6">
+          <g transform="translate(28 40) scale(.8)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" fill="#fff"/></g>
+          <g transform="translate(40 330) scale(.8)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" fill="#fff"/></g>
+          <g transform="translate(505 90) scale(.8)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" fill="#fff"/></g>
+          <g transform="translate(470 375) scale(.8)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" fill="#fff"/></g>
+          <g transform="translate(30 180) scale(.8)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" fill="#fff"/></g>
+          <g transform="translate(515 270) scale(.8)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" fill="#fff"/></g>
+        </g>
+        <g fill="#f58220">
+          <g transform="translate(190 105) scale(.95)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" fill="#fff"/></g>
+          <g transform="translate(340 95) scale(.95)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" fill="#fff"/></g>
+          <g transform="translate(160 245) scale(.95)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" fill="#fff"/></g>
+          <g transform="translate(335 290) scale(.95)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" fill="#fff"/></g>
+          <g transform="translate(405 175) scale(.95)"><path d="M0 30 L30 6 L60 30 V66 H0 Z"/><rect x="22" y="38" width="16" height="16" fill="#fff"/></g>
+        </g>
+        <circle cx="310" cy="232" r="21" fill="#0b3d91"/>
+        <path d="M315 218 L300 235 L309 235 L304 247 L320 229 L311 229 Z" fill="#ffd27a"/>
+      </g>
+    </svg>
+    <div class="passos">
+      <div class="passo"><i>1</i><div><b>Chega o chamado</b><span>do sistema da Defesa Civil</span></div></div>
+      <div class="passo"><i>2</i><div><b>Acha quem está fora do digital</b><span>no raio do evento</span></div></div>
+      <div class="passo"><i>3</i><div><b>Abre um chamado por pessoa</b><span>no app dos voluntários</span></div></div>
+      <div class="passo"><i>4</i><div><b>O voluntário vai, mesmo sem sinal</b><span>qualquer morador aprovado, com os NUPDECs</span></div></div>
+    </div>
+  </div>
+  <div class="fonte">Teste da equipe com moradores fictícios. Desenho ilustrativo.</div>
+  <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">4</span></div>
+</section>
+
+<!-- 5 · 1:15 a 2:35 · Demo em vídeo (este slide fica atrás do vídeo e é a reserva) -->
+<section class="slide s5">
+  <div class="sub">Demo</div>
+  <h2>A visita à dona Maria, sem sinal</h2>
+  <div class="telas">
+    <div class="celular"><img src="../pitch-latex/img/app-lista.png" alt=""></div>
+    <div class="celular"><img src="../pitch-latex/img/app-rota.png" alt=""></div>
+    <div class="celular"><img src="../pitch-latex/img/app-registro.png" alt=""></div>
+    <div class="paineis">
+      <div class="janela"><img src="../pitch-latex/img/painel-encaminhado.png" width="440" alt=""></div>
+      <div class="janela"><img src="../pitch-latex/img/painel-relato.png" width="400" alt=""></div>
+    </div>
+  </div>
+  <div class="legendas">
+    <div><b>1</b>“Eu vou”</div><div><b>2</b>Sem internet</div><div><b>3</b>Visita guardada</div><div><b>4</b>O sinal volta e sincroniza sozinho</div>
+  </div>
+  <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">5</span></div>
+</section>
+
+<!-- 6 · 2:35 a 3:05 · O que é novo, o benefício e por que é viável -->
+<section class="slide s6">
+  <div class="sub">O que é novo</div>
+  <h2>O FarolPel enxerga quem ninguém vê</h2>
+  <div class="comparo">
+    <div class="cab"></div><div class="cab hoje">Hoje</div><div class="cab nos">Com o FarolPel</div>
+    <div class="rot">Quem é visto</div><div class="hoje">Quem pede ajuda</div><div class="nos">Também quem nunca pediria</div>
+    <div class="rot">Sem internet</div><div class="hoje">O aviso não chega</div><div class="nos">O app funciona e sincroniza depois</div>
+    <div class="rot">Registro</div><div class="hoje">Porta em porta, sem saber quem foi visto</div><div class="nos fim">Em tempo real: quem foi visto e quem falta</div>
+  </div>
+  <div class="viavel"><b class="queimado">Pronto para usar:</b> recebe os chamados do sistema que a Defesa Civil já tem com a COINPEL.</div>
+  <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">6</span></div>
+</section>
+
+<!-- 7 · 3:05 a 3:15 · Onde entra a IA -->
+<section class="slide s7">
+  <div class="sub">Onde entra a IA</div>
+  <h2>O voluntário decide. A IA só escreve.</h2>
+  <div class="fluxo">
+    <div class="caixa"><b>O sistema conta</b><span>as visitas de cada bairro</span></div>
+    <div class="seta">→</div>
+    <div class="caixa forte"><b>A IA escreve</b><span>o boletim público, com modelo aberto e local</span></div>
+    <div class="seta">→</div>
+    <div class="caixa"><b>O sistema confere</b><span>cada número antes de publicar</span></div>
+  </div>
+  <div class="nota">Nome e endereço nunca vão para a IA.</div>
+  <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">7</span></div>
+</section>
+
+<!-- 8 · 3:15 a 3:40 · Depois do hackathon -->
+<section class="slide s8">
+  <div class="sub">Depois do hackathon</div>
+  <h2>Do hackathon para as ruas</h2>
+  <div class="tres">
+    <div><b>Cadastro</b><span>Vizinhos, familiares e apoios cadastram, sem conta</span></div>
+    <div><b>Voluntários</b><span>Qualquer morador aprovado, com os NUPDECs</span></div>
+    <div><b>Defesa Civil</b><span>Decide e mantém. A COINPEL hospeda</span></div>
+  </div>
+  <div class="passo1">Primeiro passo: <span class="laranja">piloto no Laranjal</span></div>
+  <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">8</span></div>
+</section>
+
+<!-- 9 · 3:40 a 4:15 · Quanto custa e como cresce -->
+<section class="slide s9">
+  <div class="sub">Quanto custa e como cresce</div>
+  <h2>Um servidor para a cidade inteira</h2>
+  <div class="custo">
+    <svg viewBox="0 0 520 330">
+      <circle cx="165" cy="165" r="165" fill="#0b3d91" fill-opacity=".14"/>
+      <circle cx="165" cy="225" r="105" fill="#1f6fd1" fill-opacity=".45"/>
+      <circle cx="165" cy="287" r="43" fill="#f58220"/>
+      <text x="165" y="296" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">1</text>
+      <text x="165" y="215" text-anchor="middle" font-size="34" font-weight="700" fill="#0b1f3a">497</text>
+      <text x="165" y="80" text-anchor="middle" font-size="34" font-weight="700" fill="#0b1f3a">5.570</text>
+      <g stroke="#cfdae8" stroke-width="2"><path d="M240 68 H330"/><path d="M240 205 H330"/><path d="M240 287 H330"/></g>
+      <g font-size="28" fill="#0b1f3a"><text x="340" y="78">no Brasil</text><text x="340" y="215">no RS</text><text x="340" y="297">Pelotas</text></g>
+    </svg>
+    <div class="itens">
+      <div><small>Servidor</small><span>4 processadores e 16 GB, com a IA junto</span></div>
+      <div><small>Custo</small><span>Cerca de R$ 6 mil por ano na nuvem. Zero extra na COINPEL</span></div>
+      <div><small>Negócio</small><span>Código livre: cobramos implantação e suporte mensal</span></div>
+    </div>
+  </div>
+  <div class="fonte">Preço público de referência: Huge Networks, 4 vCPU e 16 GB, R$ 490/mês [estimativa]. Municípios: IBGE. Círculos fora de escala.</div>
+  <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">9</span></div>
+</section>
+
+<!-- 10 · 4:15 a 4:30 · Equipe (preencher nome e o que cada um fez) -->
+<section class="slide s10">
+  <div class="sub">Quem construiu</div>
+  <h2>Equipe Quindim</h2>
+  <div class="pessoas">
+    <div><b>[nome]</b> <span>· [o que fez]</span></div>
+    <div><b>João</b> <span>· [o que fez]</span></div>
+    <div><b>Filipe</b> <span>· [o que fez]</span></div>
+    <div><b>Celina</b> <span>· [o que fez]</span></div>
+    <div><b>Edmar</b> <span>· [o que fez]</span></div>
+  </div>
+  <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">10</span></div>
+</section>
+
+<!-- 11 · 4:30 a 4:40 · Fechamento -->
+<section class="slide escuro s11">
+  <div class="facho"></div>
+  <div class="texto">
+    <div class="lema">Chamado para quem não faz chamado.<br>Voz para quem não tem voz.<br><span class="laranja">Luz para quem está no escuro.</span></div>
+    <div class="convite">Venham levar esse farol para Pelotas com a gente.</div>
+  </div>
+  <span class="marca">Farol<svg viewBox="17 9 67 127"><use href="#farolp-branco"/></svg>el</span>
+  <div class="equipe">Equipe Quindim · Hackapel 2026</div>
+</section>
+
+</body>
+</html>
