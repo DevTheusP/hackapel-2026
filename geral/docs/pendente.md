@@ -87,14 +87,14 @@ Fora do código, em paralelo a qualquer etapa e até 15h30: deck, roteiro do pit
 |---|---|---|---|---|
 | 3 e 8 | Chamado da integração ficava "Aguardando" com buscas dele em andamento; a página pública mostrava "Em andamento: 0" | `api/src/chamados/` | DevTheusP (Claude Code) | corrigido (e2e cobre) |
 | 6 | Conexão com o Colab caía às vezes (`fetch failed`: esta máquina não tem IPv6) e o relato ia para o fallback | `api/src/ia/` | DevTheusP (Claude Code) | corrigido: tenta de novo uma vez |
-| 6 e 7 | App apaga a fila inteira em qualquer 404 (túnel fora do ar) e trava para sempre no 409 | `mobile/src/offline/` | DevTheusP (Claude Code) | em andamento |
-| 4 | Popup do mapa fecha sozinho a cada atualização (5 s) | `dashboard/src/comum/Mapa.tsx` | DevTheusP (Claude Code) | em andamento |
-| 6 | Vídeo sem transcrição deixa a sugestão anterior da IA no painel | `api/src/relatos/` | DevTheusP (Claude Code) | em andamento |
-| 3 | Segundo chamado ligado à mesma busca fica "Aguardando" | `api/src/chamados/` | DevTheusP (Claude Code) | em andamento |
-| — | Exclusão da pessoa deixa comentários e `decisao_ia` (transcrição); nome do voluntário fica no comentário "Ninguém atendeu" | `api/src/vulneraveis/`, `api/src/chamados/` | DevTheusP (Claude Code) | em andamento |
-| — | "Buscar de novo" dá 409 em chamado por bairro/zona e visita de novo quem já foi atendido | `api/src/chamados/` | DevTheusP (Claude Code) | em andamento |
-| 8 | Selo "Ninguém atendeu" continua no chamado concluído | `dashboard/src/paginas/` | DevTheusP (Claude Code) | em andamento |
-| — | Termos com "[Nome da solução]" e regra antiga de "sai do mapa"; rótulo "Visitados sem atendimento" | termos, `dashboard/src/paginas/Vulneraveis.tsx` | DevTheusP (Claude Code) | em andamento |
-| — | `/ia/concordancia` conta como IA a sugestão que a trava de coerência trocou pela regra | `api/src/ia/` | DevTheusP (Claude Code) | em andamento |
+| 6 e 7 | App apaga a fila inteira em qualquer 404 (túnel fora do ar) e trava para sempre no 409 | `mobile/src/offline/` | DevTheusP (Claude Code) | corrigido (jest cobre 404 de túnel, 409 de outra pessoa e limite de 3 reenvios) |
+| 4 | Popup do mapa fecha sozinho a cada atualização (5 s) | `dashboard/src/comum/Mapa.tsx` | DevTheusP (Claude Code) | corrigido (`Mapa.test.tsx`) |
+| 6 | Vídeo sem transcrição deixa a sugestão anterior da IA no painel | `api/src/relatos/` | DevTheusP (Claude Code) | corrigido (e2e cobre) |
+| 3 | Segundo chamado ligado à mesma busca fica "Aguardando" | `api/src/chamados/` | DevTheusP (Claude Code) | corrigido (e2e cobre) |
+| — | Exclusão da pessoa deixa comentários e `decisao_ia` (transcrição); nome do voluntário fica no comentário "Ninguém atendeu" | `api/src/vulneraveis/`, `api/src/chamados/` | DevTheusP (Claude Code) | corrigido (e2e cobre) |
+| — | "Buscar de novo" dá 409 em chamado por bairro/zona e visita de novo quem já foi atendido | `api/src/chamados/` | DevTheusP (Claude Code) | corrigido (e2e e botão no painel para bairro/zona) |
+| 8 | Selo "Ninguém atendeu" continua no chamado concluído | `dashboard/src/paginas/` | DevTheusP (Claude Code) | corrigido (`App.test.tsx`) |
+| — | Termos com "[Nome da solução]" e regra antiga de "sai do mapa"; rótulo "Visitados sem atendimento" | termos, `dashboard/src/paginas/Vulneraveis.tsx` | DevTheusP (Claude Code) | corrigido (termos sincronizados no painel e no app) |
+| — | `/ia/concordancia` conta como IA a sugestão que a trava de coerência trocou pela regra | `api/src/ia/` | DevTheusP (Claude Code) | corrigido (`ia.service.spec.ts`) |
 | 6 | Fala que não é relato (testei com áudio da Wikipédia) vira "não foi possível encontrar ninguém" em vez de relato vago. Não afeta a demo | `api/src/ia/prompt.ts` | | aberto (baixa prioridade) |
 | 3 e 7 | Mapa do detalhe do chamado ficava no zoom da cidade (o StrictMode do `npm run dev` montava o mapa duas vezes e o 2º não enquadrava): as 5 pessoas viravam 1 ponto | `dashboard/src/comum/Mapa.tsx` (1 linha; avisar a Celina, 4.1) | DevTheusP (Claude Code) | corrigido: enquadra o círculo e as pessoas |
