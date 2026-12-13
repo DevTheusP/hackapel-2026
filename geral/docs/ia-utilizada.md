@@ -14,3 +14,4 @@
 | DevTheusP | Claude Code (Claude Opus 5.5) | IA ligada ao Colab, diagnóstico do timeout (`num_predict` e aquecimento), prompt com exemplos e avaliação com 40 relatos sintéticos escritos pela IA. |
 | DevTheusP | Claude Code (Claude Opus 5.5) | Teste estatístico da IA: 4 subagentes (3 geraram 150 relatos sintéticos em estilos diferentes sem ver o prompt, 1 fez a 2ª rotulagem cega), script `api/eval/estatistica.ts` e `geral/docs/avaliacao-ia.md`. |
 | edmar | Claude Code (Claude Opus 5.5) | Pasta `geral/entregas/`: textos das entregas, wireframe, telas de UX/Design, mockup navegável, personas, SWOT, fluxograma e scripts que geram os arquivos. |
+| godinhojoao | Claude Code (Claude Opus 5.5) | Lista de funcionalidades e dados por tela do dashboard e do mobile (`geral/docs/features.md`) e rascunho dos termos de uso com base na LGPD (`geral/docs/termos-de-uso.md`). |
