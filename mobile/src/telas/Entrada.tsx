@@ -8,7 +8,7 @@ export function Inicio() {
   const { ir } = useNavegacao();
   return (
     <Tela
-      titulo="NUPDEC Pelotas"
+      titulo="FarolPel"
       rodape={
         <Texto tipo="sec" style={{ textAlign: 'center' }}>
           Em emergência, ligue 199 (Defesa Civil), 193 (Bombeiros) ou 192 (SAMU).

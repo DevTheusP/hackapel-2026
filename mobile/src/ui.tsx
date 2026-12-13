@@ -158,7 +158,7 @@ export function Tela({
           )
         }
       >
-        {(secao || (!aoVoltar && titulo !== 'NUPDEC Pelotas')) && (
+        {(secao || (!aoVoltar && titulo !== 'FarolPel')) && (
           <Texto tipo="titulo" style={s.tituloPagina}>
             {titulo}
           </Texto>
