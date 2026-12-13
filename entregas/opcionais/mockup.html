@@ -1,280 +1,302 @@
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FarolPel · Demonstração da busca ativa</title>
-<style>*{box-sizing:border-box}
-:root{--azul:#0b3d91;--tinta:#0b1f3a;--linha:#d9e2ee;--laranja:#f58220}
-body{margin:0;color:var(--tinta);background:#eef3f9;font:16px/1.45 "Segoe UI",Arial,sans-serif}
-button,input{cursor:pointer;font:inherit;color:inherit;accent-color:var(--azul)}
-button{border:0;background:none;padding:0;font-weight:600}
-button:focus-visible,input:focus-visible{outline:3px solid #e77513;outline-offset:3px}
-button:disabled{visibility:hidden}
-header,.topo,.acao,#guia,nav button,dl div{display:flex;align-items:center}
-header{background:white;padding:12px max(4%,(100% - 1180px)/2);gap:12px;border-bottom:1px solid var(--linha)}
-.marca{width:42px}
-svg{display:block;width:100%;height:auto}
-header strong{color:var(--azul);font-size:25px;letter-spacing:-1px}
-header span{padding-left:18px;border-left:1px solid var(--linha);font-size:14px;color:#435772}
-.voltar,#anterior{border:1px solid #bdcce0;border-radius:9px;background:white;color:var(--azul);padding:9px 15px;font-size:14px}
-.voltar{margin-left:auto}
-main{width:92%;max-width:1180px;margin:30px auto;display:grid;grid-template-columns:268px minmax(0,1fr);gap:5%}
-aside{border-right:1px solid #cdd9e7;padding-right:24px}
-small{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:var(--azul)}
-h1,h2,h3,h4,p,figure{margin:0}
-h1,h2,h3{letter-spacing:-.035em;line-height:1.16;text-wrap:balance}
-h1{font-size:34px;margin-top:4px}
-h2{font-size:clamp(24px,2.2vw,32px);outline:none;margin-top:5px}
-h3{font-size:24px;margin:9px 0}
-p{color:#435772;margin:10px 0 16px}
-aside p,figcaption,dt{font-size:14px}
-nav{display:grid;gap:3px}
-nav button{gap:14px;padding:9px 13px;border-radius:8px;text-align:left;font-size:15px}
-nav span{font-size:12px;font-variant-numeric:tabular-nums;color:#536782}
-nav button:hover,.voltar:hover,#anterior:hover{background:#dbe6f5}
-nav [aria-current],nav [aria-current]:hover{background:var(--tinta);color:white}
-nav [aria-current] span{color:#ffae63}
-#guia{gap:16px;margin:0 0 22px}
-#anterior{font-size:21px;padding:5px 12px}
-#anterior:disabled{display:none}
-.janela{background:white;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px #16396312,0 1px 3px #17345219}
-.celular{max-width:430px;margin:auto;border:6px solid var(--tinta);border-radius:28px}
-.topo{background:var(--azul);color:white;font-size:19px;font-weight:700;justify-content:space-between;padding:14px 24px}
-.topo span{font-size:14px;font-weight:500}
-.topo .offline{background:#ffdfbd;color:#713300;padding:2px 10px;border-radius:6px}
-.conteudo{padding:clamp(22px,3vw,42px)}
-.celular .conteudo{padding:22px;font-size:15px}
-.abertura,.grade{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
-.abertura h3{font-size:36px}
-.arte{align-self:center}
-dl{margin:16px 0}
-dl div{justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--linha)}
-dt,figcaption{color:#516682}
-dd{margin:0;text-align:right;font-weight:600;font-size:15px}
-.acao{margin-top:20px;gap:20px;justify-content:space-between;background:var(--azul);color:white;border-radius:10px;padding:12px 18px;max-width:100%}
-.acao:hover{background:#1755b7}
-.acao span{font-size:21px;line-height:1}
-.celular .acao,.abertura .acao{width:100%}
-.selo{display:inline-block;border-radius:6px;font-size:13px;padding:5px 9px;background:#ffeedc;color:#843a02;margin:2px 0}
-.ok{color:#116046;font-weight:600}
-article{background:#f2f6fc;padding:18px;margin:16px 0;border-radius:10px;border-left:4px solid var(--laranja)}
-article p:last-child{margin-bottom:0}
-figure{margin:14px 0}
-figure svg{border-radius:10px}
-figcaption{margin-top:5px;font-size:12px}
-.alternar{color:var(--azul);text-decoration:underline;padding:5px 0}
-fieldset{padding:0;margin:0;border:0;min-width:0}
-legend{font-weight:700;margin-bottom:6px}
-label{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer;border-bottom:1px solid var(--linha)}
-input{width:18px;height:18px;flex:none}
-.barra{margin:12px 0;font-size:15px}
-.barra b{float:right}
-meter{display:block;width:100%;height:16px}
-meter::-webkit-meter-optimum-value{background:var(--azul)}
-.barra:nth-child(3) meter::-webkit-meter-optimum-value{background:#e7791b}
-.barra:nth-child(4) meter::-webkit-meter-optimum-value{background:#677b96}
-footer{text-align:center;color:#536782;font-size:13px;padding:0 12px 20px}
-@media(max-width:1000px){
- main{grid-template-columns:215px minmax(0,1fr);gap:3%}
- aside{padding-right:12px}
- nav button{font-size:14px;gap:9px;padding:10px 7px}
- .abertura,.grade{grid-template-columns:1fr;gap:12px}
- .arte{grid-row:1;width:145px;justify-self:center}
-}
-@media(max-width:760px){
- header{gap:8px;padding:10px 4%;flex-wrap:wrap}
- header span{order:4;width:100%;padding:0;border:0;font-size:13px}
- .marca{width:34px}
- .voltar{padding:8px 10px}
- main{display:flex;flex-direction:column;margin:18px auto;gap:24px}
- section{order:-1}
- aside{border:0;padding:0}
- nav{grid-template-columns:1fr 1fr}
- #guia{gap:10px;margin-bottom:14px}
- .conteudo,.celular .conteudo{padding:17px}
- .celular{border:0;border-radius:14px}
- .abertura h3{font-size:27px}
- .arte{width:115px}
- .acao{width:100%;gap:8px}
- dl div{gap:8px}
- dd{font-size:14px}
-}
-@media(max-width:390px){nav{grid-template-columns:1fr}}
-</style></head>
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FarolPel · Mockup das telas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 Inter,system-ui,sans-serif;color:#19011a}
+main{max-width:1160px;margin:auto;padding:24px 16px 80px}
+h1,h2,h3,p{margin:0}
+h1{font-size:28px}h2{font-size:24px;line-height:1.2}h3{font-size:18px}
+a{color:var(--azul,#263db6);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+small{display:block;font-size:14px;color:var(--sec,#57596e)}
+nav,.linha,header,.acoes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{margin:16px 0 32px;gap:20px}
+.grupo{display:flex;justify-content:space-between;align-items:center;margin:36px 0 16px}
+.grupo a{font-size:14px}
+.galeria{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+section{--azul:#263db6;--linha:#dbdfeb;--sec:#57596e;--borda:#9199ba;--acao:#ff7f00;--texto:#19011a;background:#f4f6fc;border:1px solid var(--linha);border-radius:10px;scroll-margin:16px;overflow-wrap:anywhere;overflow:hidden}
+section:target{outline:2px solid var(--azul);outline-offset:3px}
+header{background:var(--azul);color:white;padding:16px 24px;gap:20px}
+header a{color:inherit;font-size:14px}
+header strong{font-size:23px;margin-right:auto}
+header small{color:inherit;font-size:12px;font-weight:500}
+.corpo,article{display:grid;gap:16px;align-content:start;padding:24px}
+article{background:white;border:1px solid var(--linha);border-radius:10px;gap:10px;padding:16px}
+.linha{justify-content:space-between}
+.colunas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.campo{display:block;font-size:14px;font-weight:600}
+.campo span{display:block;background:white;border:1px solid var(--borda);border-radius:10px;padding:10px 12px;font-size:16px;font-weight:400;margin-top:4px}
+.bt,.sec{display:inline-block;padding:11px 18px;border-radius:10px;background:var(--acao);color:var(--texto);font-weight:700;text-align:center}
+.sec{background:white;color:var(--azul);border:1px solid var(--azul)}
+.tabela{overflow:auto;background:white;border-radius:10px;border:1px solid var(--linha)}
+table{width:100%;border-collapse:collapse;text-align:left}
+td,th{padding:12px 16px;min-width:100px}
+th{color:var(--sec);font-size:14px}
+td{border-top:1px solid var(--linha)}
+.mapa{display:block;width:100%;border-radius:10px;background:#ebefff}
+.app{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.app section{--azul:#0b3d91;--acao:#0b3d91;--texto:white;--borda:#787e9c;--linha:#d9dff4;--sec:#595e77;background:#f6f7fc;color:#0b1f3a;border-radius:16px}
+.app header{background:white;color:var(--azul);border-bottom:1px solid var(--linha);padding:12px 18px;gap:8px}
+.app header span{color:#006354;font-size:14px}
+.app header .off{color:#924000}
+.app .corpo{padding:18px;gap:13px}
+.app article{border-radius:16px}
+.app .bt,.app .sec{border-radius:14px;padding:14px}
+.ok,.aviso{background:#def5eb;color:#006354;padding:10px 14px;border-radius:12px}
+.aviso{background:#fff0da;color:#924000}
+.publica section{--azul:#0b3d91;--acao:#f58220;--texto:#0b1f3a;background:#eef3f9;color:var(--texto)}
+.publica header{background:white;color:var(--azul)}
+.publica h2{font-size:30px;max-width:32ch;color:var(--azul)}
+.publica p{max-width:76ch}
+meter{width:100%;accent-color:#0b3d91}
+@media(max-width:650px){header,.corpo{padding:16px;gap:12px}nav{gap:12px}h2{font-size:21px}.publica h2{font-size:24px}td,th{padding:10px}}
+.camera{background:#0b1f3a;color:white;padding:80px 16px;text-align:center;border-radius:14px}
+</style>
+</head>
 <body>
-<header><div class="marca" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Ícone FarolPel: o "P" é um farol (torre = haste, facho = barriga). Cores do guia visual. -->
-  <defs>
-    <radialGradient id="brilho" cx="62%" cy="30%" r="70%">
-      <stop offset="0" stop-color="#1f6fd1"/>
-      <stop offset="1" stop-color="#0b3d91"/>
-    </radialGradient>
-    <linearGradient id="facho" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/>
-      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-  <rect width="1024" height="1024" fill="url(#brilho)"/>
-  <path d="M420 300 L1024 130 L1024 470 Z" fill="url(#facho)"/>
-  <path d="M0 860 Q128 830 256 860 T512 860 T768 860 T1024 860 V1024 H0 Z" fill="#0b1f3a" opacity=".35"/>
-  <g transform="translate(229 135) scale(5.2)">
-    <path d="M50 30 H58 A26 26 0 0 1 58 82 H52" fill="none" stroke="#f58220" stroke-width="12" stroke-linecap="round"/>
-    <path d="M22 22 L35 9 L48 22 Z" fill="#0b1f3a"/>
-    <rect x="24" y="22" width="22" height="15" rx="2" fill="#0b1f3a"/>
-    <rect x="28" y="25" width="14" height="9" rx="1.5" fill="#ffd27a"/>
-    <path d="M24 39 H46 L51 136 H19 Z" fill="#fff"/>
-    <path d="M22.9 62 H47.1 L47.8 76 H22.2 Z" fill="#f58220"/>
-    <path d="M21.2 96 H48.8 L49.5 110 H20.5 Z" fill="#f58220"/>
-    <path d="M24 39 H46 L51 136 H19 Z" fill="none" stroke="#0b1f3a" stroke-width="4" stroke-linejoin="round"/>
-  </g>
-</svg>
+<main id="inicio">
+<h1>FarolPel</h1>
+<small>Mockup das telas · Dados fictícios · Os links levam a outras telas desta demonstração.</small>
+<nav><a href="#app">Aplicativo</a><a href="#painel">Painel da Defesa Civil</a><a href="#site">Página pública</a></nav>
+<div class="grupo" id="app"><h2>Aplicativo</h2><a href="#inicio">Voltar ao início</a></div>
+<div class="galeria app">
+<section id="entrada">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Para voluntários</h2>
+<p>Ajude a Defesa Civil a visitar quem não recebe os alertas pelo celular.</p><a href="#inscricao" class="bt">Quero ser voluntário</a><a href="#login" class="sec">Já tenho cadastro</a><article><h3>Conhece um morador fora do digital?</h3><p>Com autorização dele, você pode fazer o cadastro sem criar uma conta.</p><a href="#morador" class="sec">Cadastrar morador</a></article><a href="#termos-app">Termos de uso</a></div>
+</section>
+<section id="login">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Entrar</h2>
+<div class="campo">Seu telefone<span>Contato cadastrado</span></div><div class="campo">Senha<span>••••••••</span></div><a href="#chamados" class="bt">Entrar</a><a href="#inscricao">Quero ser voluntário</a></div>
+</section>
+<section id="inscricao">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Ser voluntário</h2>
+<h3>Quem é você</h3><div class="campo">Seu nome<span>Ingrid Martins</span></div><div class="campo">CPF<span>Dado oculto</span></div><h3>Como entrar no app</h3><div class="campo">Seu telefone<span>Contato oculto</span></div><div class="campo">Senha<span>••••••••</span></div><a href="#endereco" class="bt">Onde você mora</a></div>
+</section>
+<section id="endereco">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Onde você mora</h2>
+<a href="#endereco" class="sec">Usar minha localização atual</a><div class="linha"><div class="campo">CEP<span>Não exibido</span></div><div class="campo">Número<span>42</span></div></div><div class="campo">Rua<span>Rua das Flores</span></div><div class="campo">Bairro<span>Areal</span></div><a href="#termos-app">✓ Li e aceito os termos de uso</a><a href="#pendente" class="bt">Enviar cadastro</a></div>
+</section>
+<section id="termos-app">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Termos de uso</h2>
+<article><h3>Uso dos dados</h3><p>A Defesa Civil usa os dados do cadastro para organizar as visitas.</p><h3>Privacidade</h3><p>Mantenha os dados das famílias em sigilo. Registre apenas o necessário para o atendimento.</p></article><small>Resumo para a demonstração.</small><a href="#endereco" class="sec">Voltar ao cadastro</a></div>
+</section>
+<section id="pendente">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Minha conta</h2>
+<div class="aviso">Aguardando aprovação</div><p>A Defesa Civil vai analisar seu cadastro. Você poderá ver os chamados depois da aprovação.</p><article><h3>Ingrid Martins</h3><small>Areal · Pelotas</small></article><a href="#revisar-voluntario">Ver análise no painel</a></div>
+</section>
+<section id="conta">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Minha conta</h2>
+<div class="ok">Cadastro aprovado</div><article><h3>Seus dados</h3><p>Ingrid Martins</p><small>Areal · Pelotas</small><small>Termos aceitos em 12/12/2026</small></article><a href="#chamados" class="bt">Ver os chamados</a><a href="#fila">Fila de envio</a><a href="#termos-app">Termos de uso</a><a href="#entrada">Sair</a></div>
+</section>
+<section id="morador">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Cadastrar morador fora do digital</h2>
+<h3>Quem é o morador</h3><div class="campo">Nome do morador<span>Conceição Barbosa</span></div><div class="linha"><div class="campo">Idade<span>88 anos</span></div><div class="campo">CPF<span>Dado oculto</span></div></div><h3>Onde ela mora</h3><div class="campo">Rua<span>Travessa das Garças</span></div><div class="linha"><div class="campo">Número<span>663</span></div><div class="campo">Bairro<span>Areal</span></div></div><a href="#apoio" class="bt">Como ela está</a></div>
+</section>
+<section id="apoio">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Como ela está</h2>
+<article><p>☐ Acamada</p><p>☑ Pouca mobilidade</p><p>☑ Mora sozinha</p><p>☐ Deficiência</p></article><div class="campo">Cuidados importantes<span>Usa andador.</span></div><div class="campo">Nome do apoio<span>Neusa · vizinha</span></div><div class="campo">Telefone do apoio<span>Contato oculto</span></div><a href="#termos-app">✓ Cadastro autorizado e termos aceitos</a><a href="#protocolo" class="bt">Enviar cadastro</a></div>
+</section>
+<section id="protocolo">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Cadastro feito</h2>
+<div class="ok">Cadastro recebido</div><article><small>Protocolo</small><h3>NP-0063</h3><p>Conceição Barbosa · Areal</p></article><p>Guarde o protocolo. A Defesa Civil vai conferir os dados antes de incluir a casa nas buscas.</p><a href="#entrada" class="bt">Concluir</a><a href="#revisar-pessoa">Ver análise no painel</a></div>
+</section>
+<section id="chamados">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Chamados</h2>
+<div class="linha"><a href="#conta">Minha conta</a><a href="#fila">Envios</a></div><h3>Buscas ativas</h3><small>Sua zona e as casas sem voluntário aparecem primeiro.</small><article><a href="#detalhe">Conceição Barbosa, 88 anos</a><p>Retirada antecipada</p><small>Areal · Travessa das Garças, 663</small><small>Sem voluntário</small></article><article><h3>Paulo Lima, 72 anos</h3><p>Checagem pós-evento</p><small>Centro · Sem voluntário</small></article></div>
+</section>
+<section id="detalhe">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Conceição Barbosa, 88 anos</h2>
+<article><h3>Retirada antecipada</h3><p>Pouca mobilidade · Mora sozinha</p><small>Por que esta visita? Alagamento no Areal.</small></article><h3>Antes de bater na porta</h3><p>Usa andador. Tente falar com Neusa, vizinha de Conceição.</p><h3>Onde</h3><p>Travessa das Garças, 663 · Areal</p><a href="#indo" class="bt">Eu vou</a></div>
+</section>
+<section id="indo">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Você vai</h2>
+<article><h3>Conceição Barbosa, 88 anos</h3><p>Travessa das Garças, 663 · Areal</p><small>Retirada antecipada</small></article><a href="#rota" class="sec">Ver rota</a><a href="#registro" class="bt">Registrar a visita</a><a href="#detalhe">Desistir da visita</a></div>
+</section>
+<section id="rota">
+<header><strong>FarolPel</strong><span class="off">● Sem sinal</span></header>
+<div class="corpo"><h2>Rota até a casa</h2>
+<svg class="mapa" viewBox="0 0 320 174" role="img" aria-label="Mapa ilustrativo do Areal"><path fill="#d9dff4" d="M0 0h320v174H0z"/><path fill="#def5eb" d="M0 0h88L55 79H0z"/><path fill="#8fb3e8" d="M295 0Q240 80 310 174h10V0"/><path stroke="white" stroke-width="8" fill="none" d="M0 39H295M0 82H276M0 132H290M90 0L22 174M124 0V174M186 0V174M247 0V174"/><path fill="none" stroke="#0b3d91" stroke-width="5" d="M44 132H124V82H247V39"/><circle cx="44" cy="132" r="7" fill="#0b3d91"/><text x="24" y="118">Você</text><circle cx="247" cy="39" r="8" fill="#f58220" stroke="white" stroke-width="3"/><text x="132" y="29" font-size="13">Trav. das Garças</text><text x="12" y="24">Areal</text></svg><small>Mapa ilustrativo · Areal</small><h3>420 m · 6 min a pé</h3><p>Travessa das Garças, 663</p><a href="#registro" class="bt">Registrar a visita</a></div>
+</section>
+<section id="registro">
+<header><strong>FarolPel</strong><span class="off">● Sem sinal</span></header>
+<div class="corpo"><h2>Registrar a visita</h2>
+<p>Conceição Barbosa · Areal</p><article><h3>Vídeo da visita</h3><small>Até 1 minuto</small><a href="#video" class="bt">Gravar vídeo</a></article><a href="#relato" class="sec">Escrever relato</a></div>
+</section>
+<section id="video">
+<header><strong>FarolPel</strong><span class="off">● Sem sinal</span></header>
+<div class="corpo"><h2>Gravar vídeo</h2>
+<div class="camera">● 00:24 / 01:00</div><small>Simulação da câmera</small><a href="#relato" class="bt">Usar vídeo</a><a href="#registro" class="sec">Gravar novamente</a></div>
+</section>
+<section id="relato">
+<header><strong>FarolPel</strong><span class="off">● Sem sinal</span></header>
+<div class="corpo"><h2>Relato de Conceição</h2>
+<div class="campo">O que aconteceu?<span>A moradora precisa de atendimento médico.</span></div><h3>Resultado da visita</h3><article><p>○ Resolvido</p><p>◉ Não resolvido</p><small>Encaminhar à Defesa Civil</small><p>○ Inconclusivo</p></article><a href="#salvo" class="bt">Salvar relato</a></div>
+</section>
+<section id="salvo">
+<header><strong>FarolPel</strong><span class="off">● Sem sinal</span></header>
+<div class="corpo"><h2>Relato salvo</h2>
+<div class="ok">Guardado no celular</div><p>Conceição Barbosa · Não resolvido</p><p>O aplicativo vai enviar o relato quando a conexão voltar.</p><a href="#chamados" class="bt">Voltar aos chamados</a><a href="#fila" class="sec">Ver fila de envio</a></div>
+</section>
+<section id="fila">
+<header><strong>FarolPel</strong><span class="off">● Sem sinal</span></header>
+<div class="corpo"><h2>O que falta enviar</h2>
+<h3>Esperando envio</h3><article><h3>Conceição Barbosa</h3><p>Visita às 09:42 · Texto</p><small>Não resolvido · 1 item na fila</small></article><a href="#envios">Ver após a volta do sinal</a></div>
+</section>
+<section id="envios">
+<header><strong>FarolPel</strong><span>● Online</span></header>
+<div class="corpo"><h2>Envios</h2>
+<div class="ok">Tudo enviado</div><p>Nenhum relato pendente.</p><a href="#chamados" class="bt">Voltar aos chamados</a><a href="#encaminhado">Ver relato no painel</a></div>
+</section>
 </div>
-<strong>FarolPel</strong><span>Mockup interativo · Dados fictícios</span>
-<button data-ir="0" class="voltar">↻ Recomeçar</button></header>
-<main>
-<aside><small>Pelotas · RS</small><h1>Busca ativa</h1>
-<p>Da casa de uma moradora fora do digital ao boletim público.</p>
-<nav aria-label="Etapas da demonstração"></nav></aside>
-<section><div id="guia"><button id="anterior" aria-label="Etapa anterior">←</button>
-<div><small id="etapa"></small><h2 tabindex="-1"></h2></div></div>
-<div id="tela"></div></section>
+<div class="grupo" id="painel"><h2>Painel da Defesa Civil</h2><a href="#inicio">Voltar ao início</a></div>
+<div class="galeria painel">
+<section id="admin">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong></header>
+<div class="corpo"><h2>Painel da Defesa Civil</h2>
+<div class="colunas"><article><div class="campo">E-mail<span>E-mail institucional</span></div><div class="campo">Senha<span>••••••••</span></div><a href="#lista" class="bt">Entrar</a></article><article><h3>FarolPel</h3><p>Acesso da equipe da Defesa Civil de Pelotas.</p><a href="#home">Voltar à página pública</a></article></div></div>
+</section>
+<section id="lista">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Chamados</h2>
+<div class="linha"><div class="acoes"><b>Sem voluntário (2)</b> Em campo (1) · Encerrados (4) · Todos (7)</div><a href="#novo" class="bt">+ Novo chamado</a></div><div class="colunas"><div class="campo">Categoria<span>Todas ▾</span></div><div class="campo">Zona<span>Todas ▾</span></div></div><div class="tabela"><table><thead><tr><th>Chamado</th><th>Zona</th><th>Abertura</th><th>Atualização</th><th>Situação</th></tr></thead><tbody><tr><td><a href="#caso">Conceição Barbosa, 88 anos</a><small>Alagamento · Retirada antecipada</small></td><td>Areal</td><td>09:15</td><td>09:15</td><td>Sem voluntário</td></tr><tr><td>Paulo Lima, 72 anos<small>Falta de luz · Checagem pós-evento</small></td><td>Centro</td><td>09:30</td><td>09:30</td><td>Sem voluntário</td></tr></tbody></table></div><a href="#encaminhado">Encaminhados à Defesa Civil</a></div>
+</section>
+<section id="novo">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Novo chamado</h2>
+<div class="colunas"><article><div class="campo">Categoria<span>Alagamento ▾</span></div><div class="campo">Título<span>Ruas alagadas no Areal</span></div><div class="campo">Descrição<span>Chuva forte durante a madrugada.</span></div><div class="campo">Zona de destino<span>Areal ▾</span></div><div class="campo">Pessoa vulnerável (opcional)<span>Buscar por nome ou protocolo</span></div></article><article><svg class="mapa" viewBox="0 0 320 174" role="img" aria-label="Mapa ilustrativo do Areal"><path fill="#d9dff4" d="M0 0h320v174H0z"/><path fill="#def5eb" d="M0 0h88L55 79H0z"/><path fill="#8fb3e8" d="M295 0Q240 80 310 174h10V0"/><path stroke="white" stroke-width="8" fill="none" d="M0 39H295M0 82H276M0 132H290M90 0L22 174M124 0V174M186 0V174M247 0V174"/><circle cx="247" cy="39" r="34" fill="#1f6fd1" opacity=".2"/><circle cx="247" cy="39" r="8" fill="#f58220" stroke="white" stroke-width="3"/><text x="132" y="29" font-size="13">Trav. das Garças</text><text x="12" y="24">Areal</text></svg><small>Mapa ilustrativo · Areal</small><p>☑ Buscar pessoas vulneráveis por perto</p><div class="campo">O que o voluntário deve fazer<span>Retirada antecipada ▾</span></div></article></div><div class="acoes"><a href="#caso" class="bt">Criar chamado</a><a href="#lista" class="sec">Cancelar</a></div></div>
+</section>
+<section id="caso">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Conceição Barbosa, 88 anos</h2>
+<div class="colunas"><article><h3>Busca ativa · Sem voluntário</h3><p>Alagamento no Areal · 09:15</p><p>Retirada antecipada</p><small>Origem · Ruas alagadas no Areal</small><a href="#ficha">Ver cadastro da moradora</a></article><article><h3>Local da visita</h3><p>Travessa das Garças, 663 · Areal</p><p>Pouca mobilidade · Mora sozinha</p><small>Apoio · Neusa, vizinha</small></article></div><div class="acoes"><a href="#mapa" class="sec">Ver mapa</a><a href="#detalhe">Ver no aplicativo</a></div></div>
+</section>
+<section id="encaminhado">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Encaminhados à Defesa Civil</h2>
+<div class="colunas"><article><h3>Conceição Barbosa · Areal</h3><p>Não resolvido · Atendimento de saúde</p><small>Ingrid Martins · Visita às 09:42 · Envio às 10:08</small><p>A moradora precisa de atendimento médico.</p></article><article><h3>Encaminhamento</h3><div class="campo">Observação<span>Equipe acionada para atendimento no local.</span></div><div class="acoes"><a href="#conclusao" class="bt">Concluir</a><a href="#devolver" class="sec">Devolver aos voluntários</a></div></article></div></div>
+</section>
+<section id="conclusao">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Concluir chamado</h2>
+<article><h3>Conceição Barbosa · Areal</h3><p>◉ Resolvido　○ Inconclusivo</p><div class="campo">Encaminhamento e observação<span>Equipe confirmou o atendimento da moradora.</span></div><div class="acoes"><a href="#encerrado" class="bt">Confirmar conclusão</a><a href="#encaminhado" class="sec">Cancelar</a></div></article></div>
+</section>
+<section id="devolver">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Devolver aos voluntários</h2>
+<article><div class="campo">Comentário<span>Confirmar se a equipe já chegou à casa.</span></div><div class="acoes"><a href="#lista" class="bt">Manter chamado ativo</a><a href="#encaminhado" class="sec">Cancelar</a></div></article></div>
+</section>
+<section id="encerrado">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Chamado encerrado</h2>
+<article><h3>Conceição Barbosa · Resolvido</h3><p>Equipe confirmou o atendimento da moradora.</p><small>Concluído pela Defesa Civil às 10:35</small><a href="#lista">Voltar aos chamados</a></article></div>
+</section>
+<section id="mapa">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Mapa</h2>
+<div class="colunas"><svg class="mapa" viewBox="0 0 320 174" role="img" aria-label="Mapa ilustrativo do Areal"><path fill="#d9dff4" d="M0 0h320v174H0z"/><path fill="#def5eb" d="M0 0h88L55 79H0z"/><path fill="#8fb3e8" d="M295 0Q240 80 310 174h10V0"/><path stroke="white" stroke-width="8" fill="none" d="M0 39H295M0 82H276M0 132H290M90 0L22 174M124 0V174M186 0V174M247 0V174"/><circle cx="247" cy="39" r="34" fill="#1f6fd1" opacity=".2"/><circle cx="247" cy="39" r="8" fill="#f58220" stroke="white" stroke-width="3"/><text x="132" y="29" font-size="13">Trav. das Garças</text><text x="12" y="24">Areal</text></svg><article><h3>Areal · Pelotas</h3><small>Mapa ilustrativo</small><p>1 busca ativa · Sem voluntário</p><a href="#caso">Conceição Barbosa, 88 anos</a><p>Travessa das Garças, 663</p><a href="#ficha">Ver cadastro</a></article></div></div>
+</section>
+<section id="voluntarios">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Voluntários</h2>
+<div class="acoes"><b>Aguardando (1)</b> Aprovados · Rejeitados · Inativos</div><div class="tabela"><table><thead><tr><th>Nome</th><th>Zona</th><th>Inscrição</th><th>Situação</th></tr></thead><tbody><tr><td>Ingrid Martins</td><td>Areal</td><td>12/12/2026</td><td><a href="#revisar-voluntario">Revisar inscrição</a></td></tr></tbody></table></div></div>
+</section>
+<section id="revisar-voluntario">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Revisar inscrição</h2>
+<div class="colunas"><article><h3>Ingrid Martins</h3><p>Areal · Rua das Flores, 42</p><small>Identificação e contato ocultos</small><p>Termos aceitos em 12/12/2026</p></article><article><h3>Aguardando aprovação</h3><p>Após a aprovação, Ingrid poderá consultar os chamados.</p><div class="acoes"><a href="#conta" class="bt">Aprovar</a><a href="#voluntarios" class="sec">Recusar</a></div></article></div></div>
+</section>
+<section id="pessoas">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Moradores fora do digital</h2>
+<div class="acoes"><b>Pendentes (1)</b> Ativos · Visitados</div><div class="tabela"><table><thead><tr><th>Nome</th><th>Protocolo</th><th>Zona</th><th>Situação</th></tr></thead><tbody><tr><td>Conceição Barbosa</td><td>NP-0063</td><td>Areal</td><td><a href="#revisar-pessoa">Revisar cadastro</a></td></tr></tbody></table></div></div>
+</section>
+<section id="revisar-pessoa">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Revisar cadastro</h2>
+<div class="colunas"><article><h3>Conceição Barbosa, 88 anos</h3><p>Travessa das Garças, 663 · Areal</p><p>Pouca mobilidade · Mora sozinha</p><small>Apoio · Neusa, vizinha</small><div class="acoes"><a href="#ficha" class="bt">Aprovar cadastro</a><a href="#pessoas" class="sec">Recusar</a></div></article><svg class="mapa" viewBox="0 0 320 174" role="img" aria-label="Mapa ilustrativo do Areal"><path fill="#d9dff4" d="M0 0h320v174H0z"/><path fill="#def5eb" d="M0 0h88L55 79H0z"/><path fill="#8fb3e8" d="M295 0Q240 80 310 174h10V0"/><path stroke="white" stroke-width="8" fill="none" d="M0 39H295M0 82H276M0 132H290M90 0L22 174M124 0V174M186 0V174M247 0V174"/><circle cx="247" cy="39" r="34" fill="#1f6fd1" opacity=".2"/><circle cx="247" cy="39" r="8" fill="#f58220" stroke="white" stroke-width="3"/><text x="132" y="29" font-size="13">Trav. das Garças</text><text x="12" y="24">Areal</text></svg></div></div>
+</section>
+<section id="ficha">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Conceição Barbosa</h2>
+<div class="colunas"><article><h3>NP-0063 · Cadastro ativo</h3><p>88 anos · Areal · Travessa das Garças, 663</p><p>Usa andador. Mora sozinha.</p><small>Contato de apoio · Neusa</small></article><article><h3>Histórico de visitas</h3><a href="#encaminhado">Alagamento · 13/12 às 09:42</a><p>Ingrid Martins · Não resolvido</p></article></div></div>
+</section>
+<section id="alertas">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Alertas</h2>
+<div class="colunas"><article><h3>Alertas do INMET</h3><p>Chuva intensa · Pelotas</p><small>Exemplo fictício</small><a href="#inmet">Ver alerta</a></article><article><h3>Nível do canal</h3><p>Canal São Gonçalo</p><small>Sem leitura nesta demonstração</small></article></div></div>
+</section>
+<section id="inmet">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Alertas do INMET</h2>
+<article><h3>Chuva intensa</h3><p>Pelotas · Areal · Alerta fictício</p><div class="acoes"><a href="#novo" class="bt">Criar chamado</a><a href="#alertas" class="sec">Voltar</a></div></article></div>
+</section>
+<section id="fontes">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Integrações</h2>
+<div class="linha"><div class="campo">Nova fonte de chamados<span>Sistema de chamados da Defesa Civil</span></div><a href="#fonte" class="bt">Adicionar fonte</a></div><article><h3>COINPEL</h3><p>Fonte ativa · Último recebimento às 09:15</p><div class="acoes"><a href="#recebimentos">Ver recebimentos</a><a href="#troca">Trocar token</a></div></article></div>
+</section>
+<section id="fonte">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Fonte de chamados</h2>
+<article><h3>Sistema de chamados da Defesa Civil</h3><div class="campo">Token<span>Oculto nesta demonstração</span></div><small>O sistema exibe o token uma única vez.</small><a href="#fontes">Voltar às integrações</a></article></div>
+</section>
+<section id="troca">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Trocar o token da fonte?</h2>
+<p>O token anterior da COINPEL deixará de funcionar.</p><div class="acoes"><a href="#fonte" class="bt">Trocar token</a><a href="#fontes" class="sec">Cancelar</a></div></div>
+</section>
+<section id="recebimentos">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Recebimentos da COINPEL</h2>
+<div class="tabela"><table><thead><tr><th>Horário</th><th>Categoria</th><th>Local</th><th>Resultado</th></tr></thead><tbody><tr><td>09:15</td><td>Alagamento</td><td>Areal</td><td>1 busca ativa criada</td></tr></tbody></table></div><a href="#caso">Ver busca ativa</a></div>
+</section>
+<section id="config">
+<header><strong>FarolPel<small>Painel da Defesa Civil</small></strong><a href="#lista">Chamados</a><a href="#voluntarios">Voluntários</a><a href="#pessoas">Moradores</a><a href="#mapa">Mapa</a><a href="#alertas">Alertas</a><a href="#fontes">Integrações</a><a href="#config">Configurações</a></header>
+<div class="corpo"><h2>Configurações</h2>
+<article><h3>Busca ativa</h3><div class="colunas"><div class="campo">Raio geral da busca (m)<span>300</span></div><div class="campo">Intervalo entre visitas (dias)<span>7</span></div></div><p>☑ Enviar buscas automaticamente aos voluntários</p></article><h3>Categorias</h3><div class="tabela"><table><thead><tr><th>Categoria</th><th>Ação do voluntário</th><th>Raio</th></tr></thead><tbody><tr><td>Alagamento</td><td>Retirada antecipada</td><td>300 m</td></tr><tr><td>Vendaval</td><td>Checagem pós-evento</td><td>500 m</td></tr><tr><td>Falta de luz</td><td>Checagem pós-evento</td><td>1.000 m</td></tr></tbody></table></div><div class="acoes"><a href="#lista" class="bt">Salvar configurações</a></div></div>
+</section>
+</div>
+<div class="grupo" id="site"><h2>Página pública</h2><a href="#inicio">Voltar ao início</a></div>
+<div class="galeria site">
+<section id="home">
+<header><strong>FarolPel</strong><a href="#home">Início</a><a href="#participar">Participar</a><a href="#transparencia">Transparência</a><a href="#admin">Entrar</a></header>
+<div class="corpo"><h2>Quando o alerta não chega pelo celular, o FarolPel chega na porta.</h2>
+<p>Em enchentes e temporais, um voluntário do bairro visita quem não recebe o aviso pelo celular. A Defesa Civil acompanha o resultado.</p><div class="acoes"><a href="#participar" class="bt">Seja voluntário</a><a href="#transparencia">Ver transparência</a></div><h3>Do chamado até a porta</h3><div class="colunas"><article><h3>1. Chamado</h3><p>A Defesa Civil recebe o aviso.</p></article><article><h3>2. Busca ativa</h3><p>O sistema identifica as casas na área atingida.</p></article><article><h3>3. Visita</h3><p>O voluntário registra como encontrou o morador.</p></article></div><a href="#termos">Termos de uso</a></div>
+</section>
+<section id="participar">
+<header><strong>FarolPel</strong><a href="#home">Início</a><a href="#participar">Participar</a><a href="#transparencia">Transparência</a><a href="#admin">Entrar</a></header>
+<div class="corpo"><h2>Seja voluntário em Pelotas.</h2>
+<div class="colunas"><article><h3>Faça seu cadastro</h3><p>Informe seus dados e sua localização no app.</p></article><article><h3>Aguarde a aprovação</h3><p>A Defesa Civil analisa sua inscrição.</p></article><article><h3>Escolha onde ajudar</h3><p>Veja os chamados e marque as visitas que puder fazer.</p></article></div><div class="acoes"><a href="#inscricao" class="bt">Ser voluntário</a><a href="#morador">Cadastrar um morador</a></div></div>
+</section>
+<section id="transparencia">
+<header><strong>FarolPel</strong><a href="#home">Início</a><a href="#participar">Participar</a><a href="#transparencia">Transparência</a><a href="#admin">Entrar</a></header>
+<div class="corpo"><h2>A rede em Pelotas</h2>
+<h3>O que aconteceu nas visitas</h3><div class="colunas"><article><h3>115 visitas registradas</h3><p>Resolvidas · 58<meter aria-label="Resolvidas" min="0" max="115" value="58"></meter></p><p>Encaminhadas · 50<meter aria-label="Encaminhadas" min="0" max="115" value="50"></meter></p><p>Inconclusivas · 7<meter aria-label="Inconclusivas" min="0" max="115" value="7"></meter></p></article><article><h3>Visitas por zona</h3><p>Laranjal · 36</p><p>Centro · 31</p><p>Areal · 30</p><p>Fragata · 18</p></article><article><h3>Boletim público</h3><small>IA simulada · Dados agregados</small><p>Das 115 visitas em Pelotas, 58 foram resolvidas no local. A Defesa Civil recebeu 50 encaminhamentos. Outras 7 visitas foram inconclusivas.</p></article></div><h3>Últimos chamados</h3><div class="tabela"><table><thead><tr><th>Zona</th><th>Categoria</th><th>Situação</th></tr></thead><tbody><tr><td>Areal</td><td>Alagamento</td><td>Encaminhado</td></tr><tr><td>Centro</td><td>Falta de luz</td><td>Sem voluntário</td></tr></tbody></table></div></div>
+</section>
+<section id="termos">
+<header><strong>FarolPel</strong><a href="#home">Início</a><a href="#participar">Participar</a><a href="#transparencia">Transparência</a><a href="#admin">Entrar</a></header>
+<div class="corpo"><h2>Termos de uso</h2>
+<article><small>Resumo para a demonstração</small><h3>Cadastro e atendimento</h3><p>Os dados do cadastro permitem que a Defesa Civil organize a busca ativa e acompanhe as visitas.</p><h3>Privacidade</h3><p>A página pública apresenta estatísticas sem nomes, contatos ou endereços dos moradores.</p></article><a href="#home">Voltar ao início</a></div>
+</section>
+</div>
+<a href="#inicio">Voltar ao início</a>
 </main>
-<footer>Equipe Quindim · HACKAPEL 2026 · Pelotas Resiliente · Simulação offline</footer>
-<template id="visita"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 594 507"><g opacity="1" transform="translate(26 0)"><rect width="568" height="507" fill="#d9eaff" rx="265"/></g><g opacity="1" transform="translate(334 42)"><circle cx="70" cy="70" r="70" fill="#f58220"/></g><g opacity="1" transform="translate(91 64.7235107421875)"><path d="M0 61.276485443115234C0 61.276485443115234 160 61.276485443115234 160 61.276485443115234C159.00307482481003 52.76104736328125 154.6307611465454 45.00180721282959 147.86317443847656 39.738128662109375C141.09558773040771 34.47445011138916 132.49882125854492 32.14662826061249 124 33.276485443115234C118.28138017654419 14.456958770751953 101.2298755645752 1.355690360069275 81.5723648071289 0.6778451800346375C61.91485404968262 0 44.00139331817627 11.895580291748047 37 30.276485443115234C15 29.609818756580353 2.6666667461395264 39.94315147399902 0 61.276485443115234" fill="rgb(255,255,255)" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(277 129)"><path d="M0 125C0 125 159 0 159 0C159 0 317 125 317 125C317 125 317 378 317 378C317 378 0 378 0 378C0 378 0 125 0 125" fill="#f58220" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(278 129)"><path d="M0 119C0 119 158 0 158 0C158 0 213 44 213 44C213 44 213 378 213 378C213 378 0 378 0 378C0 378 0 119 0 119" fill="rgb(255,255,255)" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(245 104)"><path d="M0 150C0 150 191 0 191 0C191 0 349 121 349 121C349 121 349 150 349 150C349 150 191 32 191 32C191 32 15 170 15 170C15 170 0 150 0 150" fill="#0b1f3a" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(320 251)"><path d="M0 256C0 256 0 59 0 59C0 26.415199279785156 26.415199279785156 0 59 0C91.58480072021484 0 118 26.415199279785156 118 59C118 59 118 256 118 256C118 256 0 256 0 256" fill="#0b3d91" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(521 292)"><path d="M0 0C0 0 73 0 73 0C73 0 73 98 73 98C73 98 0 98 0 98C0 98 0 0 0 0" fill="rgb(255,235,216)" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(521 292)"><path d="M36 0C36 0 36 98 36 98M0 49C0 49 73 49 73 49" fill="none" stroke="#0b1f3a" stroke-width="6" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(346 282)"><circle cx="34" cy="34" r="34" fill="rgb(255,235,216)"/></g><g opacity="1" transform="translate(342 299)"><circle cx="28" cy="28" r="28" fill="rgb(189,96,54)"/></g><g opacity="1" transform="translate(342 279)"><path d="M0 41C6.666666507720947 13.666666030883789 23.33333396911621 9.333333969116211 50 28C50 28 58 51 58 51C58 51 34 32 34 32C34 32 0 41 0 41" fill="rgb(255,235,216)" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(326 357)"><path d="M0 150C0 150 0 54 0 54C0 24.176624298095703 24.176624298095703 0 54 0C83.8233757019043 0 108 24.176624298095703 108 54C108 54 108 150 108 150C108 150 0 150 0 150" fill="rgb(255,235,216)" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(278 358)"><path d="M71 28C71 28 28 55 28 55C28 55 0 0 0 0" fill="none" stroke="rgb(189,96,54)" stroke-width="23" stroke-linecap="round" stroke-dasharray="none"/></g><g opacity="1" transform="translate(0 288)"><path d="M0 219C6 149.66666412353516 34.66666793823242 117 86 121C62 73 62.66666603088379 32.66666793823242 88 0C132.66666793823242 21.33333396911621 152 63 146 125C146 125 210 219 210 219C210 219 0 219 0 219" fill="#0b1f3a" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(135 224)"><circle cx="42" cy="42" r="42" fill="rgb(169,78,43)"/></g><g opacity="1" transform="translate(90 215)"><circle cx="34" cy="34" r="34" fill="#0b1f3a"/></g><g opacity="1" transform="translate(108 209)"><path d="M33 85C11 28.333332061767578 26.333332061767578 2.6666665077209473 79 8C79 8 111 47 111 47C111 47 70 49 70 49C70 49 63 85 63 85C63 85 33 85 33 85" fill="#0b1f3a" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(125 201)"><path d="M0 51C0 17 17.333332061767578 0 52 0C80 0 94.66666662693024 13.666666030883789 96 41C96 41 127 51 127 51C127 51 0 51 0 51" fill="#f58220" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(91 313)"><path d="M0 194C0 194 16 74 16 74C18.666666746139526 24.666667938232422 41.66666793823242 0 85 0C128.33333206176758 0 151.66666674613953 24.666667938232422 155 74C155 74 168 194 168 194C168 194 0 194 0 194" fill="#f58220" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(99 416)"><path d="M3 0C3 0 150 0 150 0C150 0 153 21 153 21C153 21 0 21 0 21C0 21 3 0 3 0" fill="rgb(255,255,255)" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-dasharray="none"/></g><g opacity="1" transform="translate(218 355)"><path d="M0 21C0 21 36 52 36 52C36 52 59 0 59 0" fill="none" stroke="rgb(169,78,43)" stroke-width="27" stroke-linecap="round" stroke-dasharray="none"/></g><g opacity="1" transform="translate(1 504)"><path d="M0 0C0 0 593 0 593 0" fill="none" stroke="#0b1f3a" stroke-width="5" stroke-linecap="butt" stroke-dasharray="none"/></g></svg></template>
-<script>// Cada etapa é um ponto de entrada do roteiro. Só as escolhas da visita variam.
-const buscar = seletor => document.querySelector(seletor);
-const etapas = [
-  ['Voluntariado', 'App · Ingrid', 'Quem vai até a casa?'],
-  ['Aprovação', 'Painel · Defesa Civil', 'Revisar inscrição de voluntária'],
-  ['Cadastro da moradora', 'App · Neusa, vizinha', 'Cadastrar moradora sem criar conta'],
-  ['Revisão do cadastro', 'Painel · Defesa Civil', 'Conferir o endereço de Conceição'],
-  ['Alagamento', 'Painel · Defesa Civil', 'Abrir chamado para o Areal'],
-  ['Busca ativa', 'App · Ingrid', 'Escolher uma visita'],
-  ['Rota offline', 'App · Ingrid', 'Chegar à casa sem internet'],
-  ['Registro da visita', 'App · Ingrid', 'Como foi a visita?'],
-  ['Fila de envio', 'App · Ingrid', 'Guardar o relato no celular'],
-  ['Sincronização', 'App · Ingrid', 'Enviar quando o sinal voltar'],
-  ['Consulta', 'Painel · Defesa Civil', 'Consultar o resultado da visita'],
-  ['Transparência', 'Página pública · Pelotas', 'O que aconteceu nas visitas?'],
-];
-const resultados = ['Resolvido', 'Não resolvido', 'Inconclusivo'];
-const relatos = [
-  'A moradora já está em local seguro com a família.',
-  'A moradora precisa de atendimento médico.',
-  'Ninguém atendeu. Não consegui ver a moradora.',
-];
-const destinos = ['Encerrado como resolvido', 'Encaminhado à Defesa Civil', 'Encerrado como inconclusivo'];
-let atual = 0, resultado = 1, video = false;
-const botao = (texto, destino = atual + 1) => `<button class="acao" data-ir="${destino}">${texto} <span>→</span></button>`;
-const selo = texto => `<b class="selo">${texto}</b>`;
-const ficha = linhas => `<dl>${linhas.map(([nome, valor]) => `<div><dt>${nome}</dt><dd>${valor}</dd></div>`).join('')}</dl>`;
-const moradora = `<h3>Conceição Barbosa, 88 anos</h3>
-<p>Travessa das Garças, 663 · Areal</p>${selo('Mora sozinha')} ${selo('Dificuldade para andar')}`;
-const voluntaria = ficha([['Nome', 'Ingrid Martins'], ['Zona', 'Areal · Pelotas'], ['CPF e contato', 'Conferidos · dados ocultos'], ['Termos de uso', 'Lidos e aceitos']]);
-
-function mapa(rota) {
-  return `<figure><svg viewBox="0 0 400 180" role="img" aria-label="${rota ? 'Rota a pé até a casa' : 'Local da moradia no Areal'}">
-  <rect width="400" height="180" fill="#e1e9ee"/>
-  <path fill="#b7deca" d="M0 0H110L82 74H0ZM330 135H400V180H310Z"/>
-  <path fill="#a7d7f5" d="M380 0Q320 70 420 120V0"/>
-  <g stroke="white" stroke-width="8" fill="none">
-  <path d="M0 39H350M0 83H370M0 134H400M60 0L0 166M118 0L53 180M168 0V180M237 0V180M304 0V180"/>
-  <path stroke-width="14" d="M0 172L400 110"/></g>
-  ${rota ? '<path d="M70 134H168V83H304V39" fill="none" stroke="#0b3d91" stroke-width="6" stroke-linejoin="round"/><circle cx="70" cy="134" r="8" fill="#0b3d91" stroke="white" stroke-width="3"/>' : ''}
-  <circle cx="304" cy="39" r="21" fill="#f58220" opacity=".3"/>
-  <circle cx="304" cy="39" r="10" fill="#f58220" stroke="#0b1f3a" stroke-width="3"/>
-  <g font-size="13" fill="#304b68" font-weight="bold"><text x="175" y="28">Trav. das Garças</text><text x="12" y="25">AREAL</text>${rota ? '<text x="30" y="121">Você</text>' : ''}</g></svg>
-  <figcaption>Mapa ilustrativo · Areal, Pelotas</figcaption></figure>`;
-}
-
-function boletim() {
-  const [r, e, i] = [58, 49, 7].map((n, indice) => n + Number(indice === resultado));
-  const faixas = [['Resolvidas', r], ['Encaminhadas', e], ['Inconclusivas', i]];
-  return `<h3>115 visitas registradas</h3>
-  <div class="grade"><div><h4>Resultados</h4>${faixas.map(([nome, n]) =>
-    `<div class="barra">${nome}<b>${n}</b><meter min="0" max="115" value="${n}" aria-label="${nome}"></meter></div>`).join('')}</div>
-  <div><h4>Visitas por zona</h4>${ficha([['Laranjal',36],['Centro',31],['Areal',30],['Fragata',18]])}</div></div>
-  <article><small>Boletim público · IA simulada</small>
-  <p>Em Pelotas, ${r} das 115 visitas foram resolvidas no local. A Defesa Civil recebeu ${e} encaminhamentos. Em ${i} visitas, a equipe não conseguiu ver o morador. O Laranjal teve o maior número de visitas, com 36.</p></article>
-  <p>O sistema calcula os totais. A IA local redige o texto com dados agregados. Se os números ou as zonas não conferirem, o sistema publica um resumo automático por regras.</p>
-  ${botao('Recomeçar', 0)}`;
-}
-
-const telas = [
-  () => `<div class="abertura"><div><small>Prevenir</small><h3>Ser voluntário</h3>
-    <p>Ingrid quer ajudar no Areal. Qualquer pessoa pode se inscrever, inclusive quem participa de um NUPDEC.</p>
-    ${voluntaria}${botao('Enviar cadastro')}</div><div class="arte" aria-hidden="true">${buscar('#visita').innerHTML}</div></div>`,
-  () => `${selo('Aguardando aprovação')}<h3>Voluntários</h3>${voluntaria}
-    <p>Após a aprovação, Ingrid pode entrar no aplicativo e ver os chamados.</p>${botao('Aprovar Ingrid')}`,
-  () => `<p class="ok">✓ Ingrid aprovada</p>${moradora}
-    ${ficha([['CPF', 'Validado · dado oculto'],['CEP, rua e bairro','Conferidos no cadastro'],['Apoio','Neusa · vizinha'],['Termos','Lidos e aceitos com autorização']])}
-    ${botao('Cadastrar moradora')}`,
-  () => `${selo('Pendente · NP-0063')}<div class="grade"><div>${moradora}<p>Apoio indicado por Conceição: Neusa, sua vizinha.</p></div>${mapa(false)}</div>
-    <p>O endereço só entra na busca ativa após a aprovação.</p>${botao('Aprovar cadastro')}`,
-  () => `<p class="ok">✓ Cadastro ativo · NP-0063</p><h3>Ruas alagadas depois da chuva forte</h3>
-    ${ficha([['Categoria','Alagamento'],['Zona atingida','Areal inteiro'],['Orientação','Retirada antecipada'],['Busca ativa','Ativada para moradores fora do digital']])}
-    <p>O aviso também pode chegar por integração. O FarolPel cruza a área atingida com os endereços aprovados.</p>${botao('Criar chamado')}`,
-  () => `<h3>Buscas ativas</h3><p>Olá, Ingrid. Sua zona e as casas sem voluntário aparecem primeiro.</p>
-    <article>${selo('Ninguém vai ainda')}${moradora}<p>Alagamento · Retirada antecipada</p>${botao('Eu vou')}</article>
-    <p>Conceição entrou na lista pelo endereço, sem precisar pedir ajuda.</p>`,
-  () => `<small>Você vai · A pé</small><h3>Rota até a casa</h3>${mapa(true)}
-    <strong>420 m · cerca de 6 min a pé</strong><p>Travessa das Garças, 663 · Areal</p>
-    <p>O app usa as ruas salvas e o GPS. Se possível, ligue antes para Neusa, a vizinha.</p>${botao('Registrar a visita')}`,
-  () => `<h3>Relato de Conceição</h3>
-    <button class="alternar" id="midia">${video ? 'Usar texto' : 'Simular vídeo de 24 s'}</button>
-    <article id="relato"></article>
-    <fieldset><legend>Resultado escolhido por Ingrid</legend>${resultados.map((nome, i) =>
-      `<label><input type="radio" name="resultado" value="${i}" ${resultado === i ? 'checked' : ''}>${nome}${i === 1 ? ' · Encaminhar à Defesa Civil' : ''}</label>`).join('')}</fieldset>
-    ${botao('Salvar relato')}`,
-  () => `${selo('1 item guardado')}<h3>Relato salvo no celular</h3>
-    ${ficha([['Moradora','Conceição Barbosa'],['Registro',video ? 'Vídeo · 24 s' : 'Texto'],['Resultado',resultados[resultado]]])}
-    <p>A visita fica na fila até o celular recuperar a conexão. O envio será automático.</p>${botao('Simular volta do sinal')}`,
-  () => `<p class="ok">✓ Tudo enviado · Fila vazia</p><h3>${destinos[resultado]}</h3>
-    <p>${resultado === 1 ? 'A Defesa Civil assume o caso. A busca sai da lista do aplicativo.' : 'O registro foi sincronizado sem encaminhamento à Defesa Civil.'}</p>${botao('Ver no painel')}`,
-  () => `${selo(resultado === 1 ? 'Encaminhados à Defesa Civil · Só consulta' : 'Encerrados')}
-    ${moradora}<article><small>Ingrid · ${resultados[resultado]}</small>
-    <p>${video ? 'Vídeo da visita · 24 s (simulação sem reprodução)' : relatos[resultado]}</p>
-    ${!video && resultado === 1 ? selo('Palavra-chave · Atendimento de saúde') : ''}</article>
-    <p>O resultado foi escolhido pela voluntária. A página pública mostra somente dados agregados.</p>${botao('Ver boletim público')}`,
-  boletim,
-];
-
-function mostrarRelato() {
-  buscar('#relato').textContent = video ? 'Vídeo simulado · 24 s · Sem acesso à câmera' : relatos[resultado];
-}
-
-function mostrar(indice) {
-  atual = indice;
-  if (!atual) { resultado = 1; video = false; }
-  const [, origem, titulo] = etapas[atual];
-  buscar('nav').innerHTML = etapas.map(([nome], i) =>
-    `<button data-ir="${i}" ${i === atual ? 'aria-current="step"' : ''}><span>${String(i + 1).padStart(2,'0')}</span>${nome}</button>`).join('');
-  buscar('#anterior').disabled = !atual;
-  buscar('#etapa').textContent = `${atual + 1} / ${etapas.length} · ${origem}`;
-  buscar('h2').textContent = titulo;
-  const app = origem.startsWith('App');
-  const offline = atual >= 6 && atual <= 8;
-  buscar('#tela').innerHTML = `<div class="janela ${app && atual ? 'celular' : ''}">
-    <div class="topo">FarolPel <span class="${offline ? 'offline' : ''}">${app ? (offline ? '● Sem sinal' : '● Online') : origem.split(' · ')[1]}</span></div>
-    <div class="conteudo">${telas[atual]()}</div></div>`;
-  if (atual === 7) mostrarRelato();
-  buscar('h2').focus({ preventScroll: true });
-  window.scrollTo(0, 0);
-}
-document.addEventListener('click', evento => {
-  const botao = evento.target.closest('button');
-  if (!botao) return;
-  if (botao.id === 'midia') {
-    video = !video;
-    botao.textContent = video ? 'Usar texto' : 'Simular vídeo de 24 s';
-    mostrarRelato();
-  } else if (botao.id === 'anterior') mostrar(atual - 1);
-  else if (botao.dataset.ir !== undefined) mostrar(Number(botao.dataset.ir));
-});
-document.addEventListener('change', evento => {
-  if (evento.target.name === 'resultado') {
-    resultado = Number(evento.target.value);
-    mostrarRelato();
-  }
-});
-mostrar(0);
-</script></body></html>
+</body>
+</html>
