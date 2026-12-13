@@ -35,7 +35,7 @@ Ritmo calmo: cerca de 2,4 palavras por segundo. Os tempos abaixo já contam isso
 > "Por isso criamos o FarolPel: ele leva a Defesa Civil até a porta de quem está fora do digital. É o chamado de quem não faz chamado."
 
 ## 0:45 a 0:55 · A solução (slide 4)
-> "Quando chega um chamado, o FarolPel acha quem está fora do digital na área e abre uma visita para cada pessoa. Um voluntário vai até a casa."
+> "Antes da crise, familiares ou vizinhos cadastram quem está fora do digital — sem precisar criar conta — e a Defesa Civil aprova. Quando chega um chamado, o FarolPel cruza o raio do evento com esse cadastro e abre uma visita para cada pessoa. Um voluntário vai até a casa."
 
 ## 0:55 a 2:15 · Demo em vídeo (slide 5)
 **Tela:** clicar no vídeo do slide 5 (abre o `farolpel-demo.mp4`, que fica na mesma pasta do PDF). Falar só no começo; depois deixar rodar com as legendas.
@@ -55,7 +55,7 @@ O vídeo mostra, nesta ordem: o painel recebendo as buscas do Laranjal; a volunt
 > "A IA entra na transparência, sem decidir sobre nenhuma pessoa. Depois das visitas, um modelo aberto e local escreve o boletim público da cidade, e o código confere cada número e cada bairro antes de publicar."
 
 ## 2:55 a 3:15 · Depois do hackathon (slide 8)
-> "Para sair do papel: campanha para vizinhos e familiares cadastrarem quem está fora do digital, voluntários de qualquer bairro e os NUPDECs como parceiros. A Defesa Civil decide e a COINPEL hospeda. O primeiro passo é um piloto no Laranjal."
+> "Para sair do papel: campanha com vizinhos, família e NUPDECs para cadastrar quem está fora do digital — sem conta, aprovado pela Defesa Civil —, voluntários de qualquer bairro e a COINPEL hospedando. O primeiro passo é um piloto no Laranjal."
 
 ## 3:15 a 3:45 · Código aberto e escala (slide 9)
 > "Pelotas inteira roda num servidor comum, sem GPU, na própria estrutura da COINPEL. Como é 100% código aberto, não tem licença paga nem trava de fornecedor — a prefeitura pode adotar, auditar e replicar fácil. Sustentamos com implantação e suporte mensal, via contrato de CPSI. E para levar a outra cidade, troca só o mapa e os bairros: são 497 municípios só no RS."

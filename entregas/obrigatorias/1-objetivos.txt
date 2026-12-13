@@ -6,7 +6,7 @@ Mapear pessoas em situação de invisibilidade digital por meio de um cadastro g
 
 Implementar um sistema de identificação de moradores que possam necessitar de assistência sem depender de uma solicitação direta da vítima.
 
-Prototipar um aplicativo que permita aos voluntários consultar chamados, registrar visitas e encaminhar casos não resolvidos à Defesa Civil, inclusive sem conexão com a internet.
+Prototipar um aplicativo que permita aos voluntários consultar chamados, registrar visitas e encaminhar casos não resolvidos à Defesa Civil, inclusive sem conexão com a internet na hora do registro da visita.
 
 Integrar os chamados que já chegam à Defesa Civil (sistema de abertura de chamados feito com a COINPEL, webhook e avisos do INMET) para gerar automaticamente um chamado por pessoa fora do digital que mora na área atingida.
 
