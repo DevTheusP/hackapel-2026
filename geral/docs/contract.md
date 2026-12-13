@@ -8,10 +8,10 @@ O que o produto faz, tela por tela: `geral/docs/features.md`. Este arquivo diz c
 1. **Chega um chamado** de outro sistema (webhook). Exemplo: "sem luz" num ponto do Laranjal. Para disparar na hora, use o `curl` da tela Integrações ou do `api/README.md`.
 2. **O sistema cruza o local com quem está fora do digital** (raio por categoria ou polígono, configuráveis) e cria um chamado de busca ativa por pessoa, direto no app e no painel. Quem foi visto há menos de `reatendimento_dias` não entra.
 3. **O voluntário** vê a busca ativa no app. Se a pessoa tem apoio (familiar ou vizinho), liga antes; se ninguém atender, vai. Marca "Eu vou", fica sem sinal, grava o vídeo (até 1 min) e escolhe o resultado: **resolvido**, **não resolvido** (encaminha à Defesa Civil) ou **inconclusivo**. Fica "Offline · 1 na fila".
-4. **O sinal volta:** o vídeo sobe e a IA transcreve a fala e organiza em situação, necessidades, urgência e resumo, para a Defesa Civil ler.
+4. **O sinal volta:** o vídeo sobe e a Defesa Civil assiste. O texto opcional do voluntário passa por uma regra de palavras-chave (sem IA), que marca necessidades e urgência.
 5. **A Defesa Civil** vê os encaminhados (não resolvidos), conclui ou devolve aos voluntários. A página pública soma, sem dado pessoal.
 
-Frase do relato usada na avaliação da IA: `Cheguei na casa da Dona Maria, ela está bem, mas caiu uma árvore no pátio, a luz está cortada e ela está sem o remédio da pressão, precisa que alguém traga hoje`.
+Exemplo de observação escrita: `Dona Maria está bem, mas caiu uma árvore no pátio, a luz está cortada e ela está sem o remédio da pressão, precisa que alguém traga hoje` (a regra marca `energia`, `remedio`).
 
 ## Convenções
 - JSON em `snake_case`, rotas com prefixo `/api`. Datas ISO 8601 com fuso. `lat`/`lon` em WGS 84; em GeoJSON, `[lon, lat]`.
@@ -32,13 +32,13 @@ Frase do relato usada na avaliação da IA: `Cheguei na casa da Dona Maria, ela 
 | `chamado.local_tipo` | `ponto` · `rua` · `bairro` · `zona` · `null` |
 | `voluntario.status` | `pendente` · `aprovado` · `rejeitado` · `inativo` |
 | `vulneravel.status` | `pendente` (aguarda a Defesa Civil; fora do mapa e da busca ativa) → `ativo` · `visitado_inativo`. Recusar apaga o cadastro na hora |
-| `relato.status` | `pendente` (a IA ainda vai ler) · `processado` |
-| `relato.origem_transcricao` | `whisper` · `sem_video` · `falhou` · `null` |
-| `relato.origem_resumo` | `ia` · `fallback` · `null` |
+| `relato.status` | `pendente` (a regra de palavras-chave ainda vai ler o texto) · `processado` |
+| `relato.transcricao` · `relato.origem_transcricao` | sempre `null` desde 13/12 ~08:20 (o vídeo não passa mais por IA; campos mantidos para não quebrar o app e o painel) |
+| `relato.origem_resumo` | `fallback` (regra de palavras-chave sobre o texto, sem IA) · `null` (sem texto) |
 | `resumo.situacao` | `ok` · `precisa_ajuda` · `removido` · `nao_encontrado` · `null` |
 | `resumo.necessidades[]` | `remocao` · `remedio` · `agua` · `alimento` · `energia` · `abrigo` · `atendimento_saude` · `outro` |
 | `alertas.fonte` | `inmet` · `indisponivel` (nunca inventamos aviso) |
-| `saude.ia` / `saude.transcricao` / `saude.banco` | `ollama`, `fallback` / `whisper`, `indisponivel` / `postgres`, `sqlite` |
+| `saude.ia` / `saude.banco` | `ollama`, `fallback` (estado da IA do boletim público) / `postgres`, `sqlite` |
 
 ## Receber um chamado (webhook)
 ```http
@@ -90,7 +90,7 @@ Todo chamado da lista do voluntário, da lista do painel e de `vulneraveis` no d
 ### Públicas
 | Rota | Entrada → saída |
 |---|---|
-| `GET /saude` | `{ok, ia, transcricao, banco}` |
+| `GET /saude` | `{ok, ia, banco}` |
 | `GET /transparencia` | números gerais, por zona e os últimos chamados de pessoa (só categoria e zona) |
 | `GET /transparencia/insights` | resultado das visitas para a população: `visitas`, `resolvidos`, `encaminhados`, `inconclusivos`, `em_aberto`, `pct_*`, `urgencias`, `horas_ate_visita` (mediana), `por_zona[]`, `por_categoria[]`, `necessidades[]` (pessoas por necessidade, da IA do relato), `necessidades_por_zona[]` e `boletim {texto, origem: ia\|regra, modelo}`. **O código calcula; a IA local (`OLLAMA_MODELO_BOLETIM`) só escreve o boletim**, e o texto só vale se todo número citado existir nas estatísticas (senão, texto da regra). A rota nunca espera a IA: devolve o último boletim para os mesmos números, ou o da regra com `boletim_atualizando: true`, e gera o novo em segundo plano. Sem nome, endereço ou texto livre |
 | `GET /zonas/de?lat=&lon=` | `{zona: {id, nome}}` ou `{zona: null}` |
@@ -137,23 +137,21 @@ Vídeo: 1 por relato, até **60 s** e **10 MB**, MP4. Repetir o mesmo `id` não 
 | `GET /locais?busca=` | `{ruas, bairros}`. A API remove espaços das pontas. Se `busca` faltar ou tiver menos de 2 caracteres, devolve duas listas vazias. Se aparecer mais de uma vez, devolve 422. |
 | `GET /alertas` | avisos do INMET para Pelotas e nível do canal |
 | `POST /alertas/chamado` | `{codigo, zona_id}`: abre um chamado a partir do aviso. Decisão humana, nunca automática |
-| `POST /ia/resumir` | testa a IA com um texto |
 
 ## IA
-A IA só **organiza** o relato para a Defesa Civil ler. Não decide o chamado (quem decide é o voluntário), não prioriza e não conclui. Nunca lança exceção. A sugestão de decisão e a concordância (`/ia/concordancia`, `/ia/analisar`) foram retiradas em 13/12.
+**A IA só entra nos dados dos chamados finalizados, no boletim público** (`GET /transparencia/insights`, RF17). O vídeo e o relato **não passam por IA** desde 13/12 ~08:20 (saíram a transcrição com Whisper e o resumo com Qwen3); a Defesa Civil assiste ao vídeo. A IA também não decide o chamado (quem decide é o voluntário), não prioriza e não conclui. Nunca lança exceção.
+- **Observação escrita do voluntário:** regra de palavras-chave, sem IA (`api/src/ia/resumo.ts`), no formato abaixo. Alimenta a prioridade (urgência) e o "o que mais faltou" da página pública.
 ```json
 {
   "situacao": "precisa_ajuda",
   "pessoas_no_local": 1,
   "necessidades": ["remedio"],
   "urgencia_mencionada": false,
-  "resumo": "Idosa bem, árvore caída no pátio, sem luz e sem o remédio da pressão."
+  "resumo": "..."
 }
 ```
-- **Quando roda:** em segundo plano, depois do 202. A imagem do vídeo não passa por IA, só a fala.
-- **Transcrição** (`TRANSCRICAO=whisper`). O ffmpeg extrai o áudio e o Whisper `small` transcreve localmente em uma thread dedicada. A API reutiliza o modelo entre vídeos e continua atendendo o app e o painel durante a transcrição. Se a transcrição estiver desligada ou falhar, `origem_transcricao` recebe `falhou` e o vídeo continua disponível. Se a thread cair, a API cria outra no próximo relato com fala.
-- **Resumo** (`AI_MODE=ollama`): Qwen3 (Apache-2.0) com saída validada por Zod, limite de `OLLAMA_TIMEOUT_MS` (45 s). Se falhar, regras por palavra-chave (`fallback`).
-- **Qualidade medida:** `geral/docs/avaliacao-ia.md`. O acerto da transcrição ainda não foi medido.
+- **Boletim público** (`AI_MODE=ollama`, `OLLAMA_URL`, `OLLAMA_MODELO_BOLETIM`, padrão `qwen3:4b`, Apache-2.0, via Ollama, MIT; LM Studio descartado por ser fechado, edital 7.4): o código calcula as estatísticas e escreve os fatos; a IA só reescreve esses fatos em 3 ou 4 frases simples. O sistema confere cada número e cada nome de zona citados; se algo não bater, publica o texto do código (`origem: regra`). A rota nunca espera a IA: gera em segundo plano e guarda o texto para os mesmos números.
+- **Qualidade:** o acerto do boletim ainda não foi medido [confirmar]. A avaliação antiga do resumo do relato (`geral/docs/avaliacao-ia.md`) fica só como histórico.
 
 ## Alertas
 - INMET `https://apiprevmet3.inmet.gov.br/avisos/ativos`, filtrando o geocode `4314407` (Pelotas). Citar a fonte.

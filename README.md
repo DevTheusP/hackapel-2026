@@ -6,18 +6,18 @@ Solução da equipe para o desafio **Pelotas Resiliente** do HACKAPEL 2026. Este
 - **voluntários** se cadastram e a Defesa Civil aprova; **famílias e vizinhos** cadastram quem não usa celular (idosos, acamados, pessoas com deficiência);
 - os **chamados chegam de outros sistemas** por integração (falta de luz, alagamento, árvore caída). Para cada um, o sistema cruza o local (ponto, rua, bairro ou zona) com o endereço das pessoas cadastradas e cria sozinho um chamado de **busca ativa** para cada uma: é o chamado de quem não faz chamado;
 - o chamado de fora **é só entrada**: o painel, o app, o mapa e a página pública mostram só os chamados dessas pessoas;
-- o voluntário baixa os chamados para o celular, **marca interesse vendo quantos já vão** e manda um **vídeo curto, mesmo offline**; o voluntário diz se foi **resolvido**, **não resolvido** (vai para a Defesa Civil) ou **inconclusivo**, e a **IA transcreve e resume o vídeo** para a Defesa Civil ler (a IA não decide);
+- o voluntário baixa os chamados para o celular, **marca interesse vendo quantos já vão** e manda um **vídeo curto, mesmo offline**; o voluntário diz se foi **resolvido**, **não resolvido** (vai para a Defesa Civil) ou **inconclusivo**, e a Defesa Civil assiste ao vídeo (a observação escrita passa por uma regra de palavras-chave, **sem IA**, que marca necessidades e urgência);
 - antes de ir, o voluntário liga para o **apoio** da pessoa (familiar ou vizinho), se houver; se ninguém atender, vai assim mesmo. O app não liga nem avisa ninguém sozinho;
 - quem foi visto há menos de X dias não recebe outro chamado; o X e o raio de cada categoria ficam nas **Configurações** do painel;
 - a Defesa Civil também vê os **avisos públicos do INMET** e o nível do canal;
-- uma **página pública**, renderizada no servidor (SSR), mostra o que é o NUPDEC, como participar e o **resultado das visitas** (por zona e o que mais faltou), com um **boletim escrito por IA local** (Qwen3 pequeno via Ollama) a partir dos números, conferidos pelo sistema.
+- uma **página pública**, renderizada no servidor (SSR), mostra o que é o NUPDEC, como participar e o **resultado das visitas** (por zona e o que mais faltou), com um **boletim escrito por IA local** (Qwen3 via Ollama, `qwen3:4b` por padrão) a partir dos dados dos chamados finalizados. **É a única IA do produto:** o código calcula os números e escreve os fatos, a IA só reescreve em linguagem simples, e o sistema confere cada número e cada nome de zona antes de publicar.
 
 Repositório **privado** da equipe. Licença MIT: o código precisa poder ser aberto, porque o edital exige software livre.
 
 ## Apps (uma pasta por app, cada uma com `AGENTS.md`, `CLAUDE.md`, README e skills próprias)
 | Pasta | O que é | Stack | Porta |
 |---|---|---|---|
-| `api/` | API + IA (transcrição com Whisper, resumo com Ollama e fallback) | NestJS, Postgres (Docker) ou SQLite offline, Vitest | :8000 |
+| `api/` | API + IA do boletim público (Ollama local, com texto do código como reserva) | NestJS, Postgres (Docker) ou SQLite offline, Vitest | :8000 |
 | `dashboard/` | Painel da Defesa Civil e página de transparência | React + Vite, Vitest | :5173 |
 | `mobile/` | App do voluntário (iOS e Android), offline | React Native + Expo, SQLite (`expo-sqlite`), Jest | Expo |
 

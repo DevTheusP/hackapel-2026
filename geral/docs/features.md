@@ -33,7 +33,7 @@ Regras gerais:
 | | O **voluntário** escolhe o resultado no relato: **resolvido** → `concluido_sucesso`; **não resolvido** → `encaminhado` (vai para a Defesa Civil e sai do app); **inconclusivo** ou "Ninguém atendeu" → `concluido_inconclusivo` (não vai para a Defesa Civil) |
 | | A Defesa Civil conclui o encaminhado ou devolve aos voluntários (`em_andamento`, com comentário) |
 | Apoio | Contato opcional de familiar ou vizinho. O voluntário (ou a Defesa Civil) liga antes de ir; se ninguém atender, vai. O app não liga nem avisa ninguém sozinho: o botão só abre o discador |
-| IA | Não decide nada aqui. A busca ativa é regra geográfica, quem decide a visita é o voluntário, e a IA só organiza o relato para a Defesa Civil ler |
+| IA | Não decide nada aqui. A busca ativa é regra geográfica, quem decide a visita é o voluntário e o relato não passa por IA. A IA só entra depois, no boletim público feito com os dados dos chamados finalizados |
 
 ## dashboard
 
@@ -100,10 +100,10 @@ Regras gerais:
 |---|---|
 | Ver descrição, local, pessoa ligada, chamado de origem e interessados | `descricao`, `endereco`, `lat`, `lon`, `vulneravel{...}`, `chamado_origem{id, titulo}`, `interessados[]` (`id`, `nome`) |
 | Selo "Ninguém atendeu" | `sem_atendimento` |
-| Assistir o vídeo do relato (até 1 min) e ler a transcrição e o texto | `video_url` (URL assinada, 15 min), `video_segundos`, `transcricao`, `origem_transcricao`, `texto`, `voluntario_nome` ("Voluntário inativo" se saiu), `criado_em`, `sincronizado_em` |
-| Ver o resultado escolhido pelo voluntário e o resumo feito pela IA (a IA não decide) | `resultado`, `situacao`, `pessoas_no_local`, `necessidades`, `urgencia_mencionada`, `resumo`, `origem_resumo` |
+| Assistir o vídeo do relato (até 1 min) e ler o texto (sem transcrição: o vídeo não passa por IA) | `video_url` (URL assinada, 15 min), `video_segundos`, `texto`, `voluntario_nome` ("Voluntário inativo" se saiu), `criado_em`, `sincronizado_em` |
+| Ver o resultado escolhido pelo voluntário e as necessidades e a urgência achadas no texto por palavras-chave (sem IA) | `resultado`, `situacao`, `pessoas_no_local`, `necessidades`, `urgencia_mencionada`, `origem_resumo: fallback` |
 | Ver o apoio da pessoa para ligar antes de mandar voluntários | `vulneravel.apoio_nome`, `vulneravel.apoio_contato` |
-| "Analisando…" enquanto a IA não termina | `status: pendente` → `processado` |
+| "Analisando…" enquanto a regra não lê o texto (instantes) | `status: pendente` → `processado` |
 | Relato é **só leitura**: o painel assiste e lê, mas não edita nem apaga vídeo ou relato | |
 
 ### Voluntários
@@ -146,7 +146,7 @@ Regras gerais:
 ### Estado do sistema
 | Funcionalidade | Dados |
 |---|---|
-| Mostra se a API, a IA, a transcrição e as integrações estão no ar | `ok`, `ia`, `transcricao`, `banco`, último recebimento por fonte |
+| Mostra se a API, a IA do boletim e as integrações estão no ar | `ok`, `ia`, `banco`, último recebimento por fonte |
 
 ### Página pública `/` (sem login)
 | Funcionalidade | Dados |
@@ -154,7 +154,7 @@ Regras gerais:
 | O que é o NUPDEC e como participar (link ou QR do app) | texto fixo |
 | Números gerais | `voluntarios_aprovados`, `vulneraveis_cadastrados`, `chamados_aguardando`, `chamados_em_andamento`, `chamados_concluidos_sucesso`, `chamados_concluidos_inconclusivo`, `chamados_total`, `buscas_ativas_total`, `pessoas_checadas`, `atualizado_em` |
 | Números por zona e últimos chamados | `por_zona[]`, `ultimos_chamados[]` |
-| **Depois dos eventos (Recuperar: registrar e aprender):** boletim em 3 ou 4 frases escrito por IA local e aberta (Qwen3 pequeno via Ollama) a partir dos números do sistema; resultados das visitas (resolvidos, encaminhados, inconclusivos, esperando); o que mais faltou nas casas; visitas por zona; tempo típico até a visita. O selo diz se o texto é da IA ou do sistema | `GET /transparencia/insights` |
+| **Depois dos eventos (Recuperar: registrar e aprender):** boletim em 3 ou 4 frases escrito por IA local e aberta (Qwen3 via Ollama, `qwen3:4b` por padrão), a **única IA do produto**: o código calcula os números e escreve os fatos, a IA só reescreve, e o sistema confere cada número e nome de zona antes de publicar (senão, vale o texto do código); resultados das visitas (resolvidos, encaminhados, inconclusivos, esperando); o que mais faltou nas casas; visitas por zona; tempo típico até a visita. O selo diz se o texto é da IA ou do sistema | `GET /transparencia/insights` |
 | **Página inicial FarolPel:** topo com o farol varrendo o bairro (as casas conectadas recebem o alerta; as de fora do digital ficam no escuro até o facho chegar), seção "Conectados e fora do digital" com o dado do IBGE (17,7 milhões sem internet em 2025, PNAD Contínua TIC), os 6 passos do chamado até a porta e o resultado para a população com a explicação de como a IA entra. Animações só em CSS, desligadas com `prefers-reduced-motion` | `dashboard/src/comum/Farol.tsx` |
 | **Renderizada no servidor (SSR):** `/`, `/transparencia`, `/como-funciona` e `/participar` chegam em HTML pronto, com os números e o boletim; o navegador hidrata e segue atualizando a cada 15 s. O painel (`/admin`) segue só no navegador | middleware do Vite (`dashboard/vite.config.ts`, `src/entrada-servidor.tsx`) |
 | Sem dado pessoal | só agregados |
@@ -254,7 +254,7 @@ Feito por vizinho, familiar ou conhecido; o voluntário não cadastra. Entra `pe
 **Campos**
 | Campo | Rótulo | Placeholder / ajuda | Para que serve |
 |---|---|---|---|
-| `video` | Vídeo (até 1 min) | "Mostre a situação da casa e conte como a pessoa está, quem está com ela e o que está faltando agora. Mostre o rosto das pessoas só se ajudar no atendimento." | A Defesa Civil assiste; a IA transcreve a fala e organiza em situação, necessidades e resumo |
+| `video` | Vídeo (até 1 min) | "Mostre a situação da casa e conte como a pessoa está, quem está com ela e o que está faltando agora. Mostre o rosto das pessoas só se ajudar no atendimento." | A Defesa Civil assiste. O vídeo não passa por IA |
 | `texto` | Observação (opcional, máx. 500 caracteres) | "Ex.: precisa de remédio hoje; árvore caída bloqueando a rua" | Complementa o vídeo, ou substitui quando não dá para falar |
 
 ### Sincronização offline
@@ -264,7 +264,7 @@ Feito por vizinho, familiar ou conhecido; o voluntário não cadastra. Entra `pe
 | Envia sozinha quando o sinal volta, ou em "Enviar agora". Um item por vez, na ordem | conexão |
 | Envio do vídeo em 3 passos: 1) pede a URL assinada; 2) sobe o vídeo direto para o storage (PUT, timeout 300 s); 3) manda os metadados do relato | `POST /relatos/{id}/upload` → `url`, `chave`; `PUT` no storage; `POST /relatos` com `video_chave` |
 | Se cair no meio, recomeça do passo que falhou. O mesmo `id` não duplica (idempotente) | `id` |
-| Tira da fila quando a API confirma o recebimento (não espera a IA) e apaga o vídeo local | `status: pendente` ou `processado` |
+| Tira da fila quando a API confirma o recebimento e apaga o vídeo local | `status: pendente` ou `processado` |
 | Mostra "Enviado. A Defesa Civil vai analisar." | |
 | Chamado ou pessoa excluída (404): tira da fila, apaga o vídeo local e avisa | status HTTP |
 | Indicador "offline · N na fila", com o tamanho total pendente | conexão, total da fila, MB |
@@ -283,7 +283,7 @@ Feito por vizinho, familiar ou conhecido; o voluntário não cadastra. Entra `pe
 | Chave | `relatos/{relato_id}/video.mp4` |
 | Limites | 1 vídeo por relato, máx. **60 s** e **10 MB**, `video/mp4` (H.264 + AAC). Fora disso: 413 (grande demais) ou 422 (tipo ou duração errados) |
 | Upload | Direto do celular para o storage, com URL assinada (PUT, válida por 15 min). A API não recebe o arquivo |
-| IA | Depois do upload, em segundo plano, a API tira a faixa de áudio do vídeo (ffmpeg [confirmar licença, LGPL]) e transcreve com Whisper. A imagem não passa por IA |
+| IA | Nenhuma. Desde 13/12 ~08:20 o vídeo não é transcrito nem resumido (saíram Whisper e ffmpeg) |
 | Leitura | O painel recebe uma URL assinada válida por 15 min e assiste direto do storage. O painel só lê |
 | Exclusão | Excluir pessoa vulnerável apaga os vídeos do storage e as linhas de `arquivo`. Voluntário inativo e pessoa `visitado_inativo` não apagam nada |
 | Escala | Vídeo de 30 a 60 s ≈ 3 a 7 MB, então 10 mil relatos ≈ 30 a 70 GB [estimativa] |

@@ -1,5 +1,7 @@
 # Avaliação da IA do relato de visita
 
+> **Atualização 13/12 ~08:20:** a IA saiu do processamento do relato (transcrição com Whisper e resumo com Qwen3). O vídeo e o texto do relato não passam mais por IA; a única IA do produto é o boletim público feito com os dados dos chamados finalizados (RF17). Os números deste documento ficam só como histórico e não devem ir para o pitch.
+
 > **Atualização 13/12 ~08h:** a sugestão de decisão do chamado pela IA foi **retirada do produto**. Quem decide é o voluntário (resolvido, não resolvido → encaminhado à Defesa Civil, ou inconclusivo). A IA só transcreve e resume o relato. As partes deste documento sobre decisão sugerida, correções e concordância ficam só como histórico (`geral/docs/decisions.md`).
 
 > **Avaliação atual: "Visitas de busca ativa" (13/12, ~05h30), logo abaixo.** Ela mede o escopo de hoje: fala do vídeo da visita → resumo + decisão sugerida do chamado. A avaliação antiga (relatos de WhatsApp, só o resumo) ficou no fim da página como histórico e **não vai para o pitch**.

@@ -10,13 +10,12 @@ O código da solução usa a licença **MIT** (arquivo `LICENSE`): qualquer pess
 | Painel | React 19, Vite 8, React Router, Leaflet + OpenStreetMap | MIT / BSD-2 / ODbL |
 | Aplicativo | React Native, Expo, `expo-sqlite`, `expo-camera`, `expo-video`, `react-native-webview`, `react-native-compressor`, `react-native-nitro-modules` | MIT |
 | Mapa offline do aplicativo | MapLibre GL 5, PMTiles, estilo Protomaps, fontes Noto, recorte de Pelotas do OpenStreetMap (1,7 MB, dentro do app) | BSD-3 / OFL-1.1 (fontes) / ODbL (dados) |
-| IA (resumo e sugestão) | Ollama + Qwen3 (`qwen3:4b` local ou `qwen3:8b` em GPU) | MIT / Apache-2.0 |
-| Transcrição de vídeo | `@huggingface/transformers` + Whisper `small` + `ffmpeg` | Apache-2.0 / MIT / LGPL |
+| IA (boletim público dos chamados finalizados) | Ollama + Qwen3 (`qwen3:4b`, local) | MIT / Apache-2.0 |
 
 **Conferência de licenças:** verificamos a licença declarada das dependências nos três `package-lock.json` (MIT, ISC, BSD, Apache-2.0, MPL-2.0, BlueOak-1.0.0 e equivalentes; `caniuse-lite` usa CC-BY-4.0 para dados; `react-native-compressor` e `react-native-nitro-modules` conferidos como MIT). Refazer a conferência se entrar dependência nova antes do zip final.
 
 ## Como rodar
-Precisa de Node 24 LTS (e `ffmpeg` instalado para transcrever vídeos localmente).
+Precisa de Node 24 LTS. Para a IA do boletim, o Ollama (MIT).
 
 ```bash
 cd api && npm install && npm run start:offline     # API em http://localhost:8000 (SQLite + vídeo em disco + seed da demo)
@@ -25,7 +24,6 @@ cd mobile && npm install && npx expo start         # aplicativo no emulador Andr
 ```
 
 - **Sem configurar nada:** a API usa SQLite, grava vídeos em disco e aplica o fallback por palavras-chave.
-- **Com IA local (Qwen3):** `ollama pull qwen3:4b` e `AI_MODE=ollama` no `api/.env` (ou `OLLAMA_URL` apontando para GPU).
-- **Com transcrição local (Whisper):** `TRANSCRICAO=whisper` no `api/.env` (baixa o modelo `whisper-small` para `models/whisper` no primeiro uso).
+- **Com IA local (Qwen3) no boletim público:** `ollama pull qwen3:4b` e `AI_MODE=ollama` no `api/.env`. Sem isso, o boletim sai com o texto automático.
 - **Com Postgres e SeaweedFS (opcional, Docker):** `cd api && npm run db:up && npm run start:dev`.
 - **Compressão nativa no app:** `react-native-compressor` requer build local (`npx expo run:android|ios`); no Expo Go o app grava direto em 480p pela câmera.
