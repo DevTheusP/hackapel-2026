@@ -10,7 +10,7 @@ Solução da equipe para o desafio **Pelotas Resiliente** do HACKAPEL 2026. Este
 - antes de ir, o voluntário liga para o **apoio** da pessoa (familiar ou vizinho), se houver; se ninguém atender, vai assim mesmo. O app não liga nem avisa ninguém sozinho;
 - quem foi visto há menos de X dias não recebe outro chamado; o X e o raio de cada categoria ficam nas **Configurações** do painel;
 - a Defesa Civil também vê os **avisos públicos do INMET** e o nível do canal;
-- uma **página pública** mostra o que é o NUPDEC, como participar e os resultados.
+- uma **página pública**, renderizada no servidor (SSR), mostra o que é o NUPDEC, como participar e o **resultado das visitas** (por zona e o que mais faltou), com um **boletim escrito por IA local** (Qwen3 pequeno via Ollama) a partir dos números, conferidos pelo sistema.
 
 Repositório **privado** da equipe. Licença MIT: o código precisa poder ser aberto, porque o edital exige software livre.
 

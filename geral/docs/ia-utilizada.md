@@ -81,3 +81,4 @@
 | godinhojoao | Claude Code (Claude Opus 5.5) | Seed com chamados em cada fase, telefone formatado no painel e no app, ficha do voluntário, alinhamento dos filtros e revisão de espaçamento do app com prints do simulador |
 | godinhojoao | Claude Code (Claude Opus 5.5) | Chamado de fora só como entrada (painel, app, mapa e página pública só com chamados de pessoa), aprovação na própria busca, seed com chamados de hoje cruzando por zona e docs do novo escopo |
 | godinhojoao | Claude Code (Claude Opus 5.5) | Retirada da sugestão de decisão da IA, resultado escolhido pelo voluntário, período sem nova busca e raio por categoria; painel e app feitos em paralelo por dois agentes (forks), revisados e testados; docs do novo escopo |
+| godinhojoao | Claude Code (Claude Opus 5.5) | Insights públicos (estatísticas + boletim por IA local conferido), seção na página de transparência, SSR da página pública e testes de hidratação |

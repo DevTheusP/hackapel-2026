@@ -1,10 +1,12 @@
 # Utilização de IA
 
 ## 1. IA dentro da solução
-A IA roda **exclusivamente na API** (`api/src/ia/`), em segundo plano após o envio do vídeo do voluntário, em duas etapas:
+A IA roda **exclusivamente na API** (`api/src/ia/`), em segundo plano após o envio do vídeo do voluntário (etapas 1 e 2) e na página pública (etapa 3):
 
 1. **Transcrição local da fala do vídeo (RF11):** o `ffmpeg` extrai a faixa de áudio do vídeo MP4 e o **Whisper `small`** (`@huggingface/transformers`, MIT) transcreve localmente em CPU, sem enviar nada para fora. A imagem do vídeo não passa por IA. Se a transcrição falhar, a Defesa Civil assiste ao vídeo diretamente no painel.
 2. **Organização do relato (RF12):** o **Qwen3** (Apache-2.0), executado via **Ollama** (MIT), lê a transcrição e o texto opcional do voluntário e devolve um JSON validado por Zod com `situacao`, `pessoas_no_local`, `necessidades`, `urgencia_mencionada` e `resumo`. A urgência é marcada pela IA **ou** por palavras-chave de risco (para não perder casos graves). Se o Ollama estiver fora do ar ou estourar o tempo limite, uma regra por palavras-chave (`fallback`) assume automaticamente.
+3. **Boletim público depois dos eventos (RF17):** na página de transparência, um Qwen3 pequeno (Apache-2.0, via Ollama, local) escreve 3 ou 4 frases para a população a partir das estatísticas dos atendimentos (resultado das visitas, zonas, o que mais faltou nas casas, tempo até a visita). Quem calcula os números é o código; o sistema confere cada número do texto e, se algum não existir nas estatísticas, publica um texto automático no lugar. A página é renderizada no servidor (SSR) já com o boletim.
+
 **Limite humano claro:** a busca ativa é uma regra geográfica (raio ou polígono), não é IA. A IA **não abre chamado, não prioriza e não decide**: quem diz se a visita foi resolvida, não resolvida (encaminhada à Defesa Civil) ou inconclusiva é o voluntário que foi até a casa. A IA serve para a Defesa Civil ler, em segundos, o que o vídeo diz (situação, necessidades e urgência), com o vídeo e a transcrição originais ao lado.
 
 ### Resultados medidos

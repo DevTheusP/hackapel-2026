@@ -154,6 +154,8 @@ Regras gerais:
 | O que é o NUPDEC e como participar (link ou QR do app) | texto fixo |
 | Números gerais | `voluntarios_aprovados`, `vulneraveis_cadastrados`, `chamados_aguardando`, `chamados_em_andamento`, `chamados_concluidos_sucesso`, `chamados_concluidos_inconclusivo`, `chamados_total`, `buscas_ativas_total`, `pessoas_checadas`, `atualizado_em` |
 | Números por zona e últimos chamados | `por_zona[]`, `ultimos_chamados[]` |
+| **Depois dos eventos (Recuperar: registrar e aprender):** boletim em 3 ou 4 frases escrito por IA local e aberta (Qwen3 pequeno via Ollama) a partir dos números do sistema; resultados das visitas (resolvidos, encaminhados, inconclusivos, esperando); o que mais faltou nas casas; visitas por zona; tempo típico até a visita. O selo diz se o texto é da IA ou do sistema | `GET /transparencia/insights` |
+| **Renderizada no servidor (SSR):** `/`, `/transparencia`, `/como-funciona` e `/participar` chegam em HTML pronto, com os números e o boletim; o navegador hidrata e segue atualizando a cada 15 s. O painel (`/admin`) segue só no navegador | middleware do Vite (`dashboard/vite.config.ts`, `src/entrada-servidor.tsx`) |
 | Sem dado pessoal | só agregados |
 
 ### Termos `/termos` (sem login)

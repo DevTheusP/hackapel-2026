@@ -12,4 +12,4 @@ OBJETIVOS ESPECÍFICOS
 
 4. Implementar e validar a inteligência artificial que extrai a fala do vídeo e transcreve localmente (Whisper), organiza o relato em situação, pessoas no local, necessidades, urgência e resumo (Qwen3 com fallback por regras) para a Defesa Civil ler sem assistir a cada vídeo, comparando o acerto com a regra de palavras-chave em 150 falas de visita simuladas. A IA não decide o chamado: quem decide é o voluntário.
 
-5. Prototipar a página pública de transparência do NUPDEC, com o que é, como participar e os totais agregados de voluntários aprovados, pessoas cadastradas, chamados e buscas ativas atendidas por zona e categoria, sem expor dados pessoais.
+5. Prototipar a página pública de transparência do NUPDEC, renderizada no servidor, com os resultados das visitas por zona, o que mais faltou nas casas e um boletim escrito por IA local a partir dessas estatísticas (cada número conferido pelo sistema), sem expor dados pessoais.
