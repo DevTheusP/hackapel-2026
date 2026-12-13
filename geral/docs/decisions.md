@@ -34,3 +34,5 @@
 | 13/12 ~02:40 | Sugestão da IA nunca contradiz o resumo: urgência nunca conclui e pessoa bem ou removida, sem necessidade, nunca vira inconclusivo (cai na regra). Tempo limite do Ollama passa para 45 s (`OLLAMA_TIMEOUT_MS`) | DevTheusP |
 | 13/12 ~02:50 | App da demo roda num celular de verdade com Expo Go (ninguém tem SDK Android; baixar não compensa). Substitui o emulador da decisão de 13/12 ~01:50 | DevTheusP |
 | 13/12 ~02:55 | Volta o emulador: a gravação precisa sair de um PC da equipe e ninguém tem celular aqui. SDK Android baixado no PC do DevTheusP. Substitui a decisão de 13/12 ~02:50 | DevTheusP |
+| 13/12 ~03:35 | O painel guarda a sessão na aba para permitir F5 nas telas internas. Entrar por Defesa Civil, `/admin` ou `/login` encerra a sessão anterior e pede as credenciais. | Celina |
+| 13/12 ~03:35 | Para falas sem informação sobre a visita, a sugestão de inconclusivo usa o motivo neutro da regra. O teste com Qwen ligado ficou para o ensaio 6.2. | Celina |

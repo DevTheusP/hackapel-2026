@@ -72,6 +72,9 @@
 | Celina | Codex | Integração do painel com a main até c99fee5 e correção do aviso de lint dos termos | Indicador de concordância preservado. Lint, tipos, build e 10 testes do dashboard passaram. 4.1 continua parcial para validação da equipe. |
 | Celina | Codex | 4.3 · Página pública do NUPDEC, conceito do arquivo entregue e dados agregados por zona e categoria | Em andamento |
 | Celina | Codex | 4.3 · Página pública conforme o conceito escolhido em entregas/wireframe/NUPDEC-Pelotas.fig | Concluída. Totais gerais separados do agrupamento dos até 5 chamados recentes por categoria e zona. Testados falha e retorno da API. Edge com API e SQLite em memória, 4 rotas de 320 a 1440 px, 17 testes, lint, tipos e build OK. |
+| Celina | Codex | Login explícito do painel e correção da interpretação de falas sem informação da visita no passo 6 | Em andamento |
+| Celina | Codex | Entrada da Defesa Civil no painel | Concluído. 23 testes, lint, tipos e build do dashboard passaram. Edge com API e SQLite em memória confirmou token antigo ignorado, erro de senha, login, F5, retorno pela página pública e saída. |
+| Celina | Codex | Passo 6 · Falas sem informação da visita | Concluído. API com 47 testes unitários, 15 e2e, tipos e build OK. Lint sem erros e 8 avisos em arquivos fora da alteração. No modo local, 5 cenários da rota /ia/analisar e 9 de 9 tentativas sem contato nos 70 casos sintéticos, sem regressão por campo. Ollama simulado nos testes, falta repetir com Qwen no ensaio 6.2. |
 
 ## Quadro
 - [x] Desafio registrado em `docs/challenge.md`
