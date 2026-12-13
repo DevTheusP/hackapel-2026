@@ -89,3 +89,4 @@
 | edmar | Claude Code (Claude Opus 5.5) | Revisão de bugs do app do voluntário (banco offline, navegação, relato, telefone) com testes de regressão |
 | Celina | Codex (OpenAI) | Revisão do texto e diagramação da matriz SWOT do FarolPel, exportada em PNG e PDF. |
 | Celina | Codex (OpenAI) | Redação da fraqueza sobre visitas duplicadas sem conexão, conferência visual do PDF e do PNG e atualização das referências da SWOT. |
+| edmar | Claude Code (Claude Opus 5.5) | Tema LaTeX, slides e falas do pitch, captura das telas e conferência das notícias citadas |
