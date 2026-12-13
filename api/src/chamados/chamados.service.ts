@@ -10,6 +10,7 @@ import {
   In,
   IsNull,
   MoreThan,
+  MoreThanOrEqual,
   Not,
   Raw,
   Repository,
@@ -54,6 +55,7 @@ import {
   chaveDaCategoria,
   compararPrioridade,
   RAIO_DA_CATEGORIA,
+  semRespostaAtual,
   type Prioridade,
 } from './prioridade.js';
 
@@ -370,7 +372,7 @@ export class ChamadosService {
       .map((c) => ({
         ...this.saida(c),
         ...(progresso.get(c.id) ?? SEM_BUSCA),
-        prioridade: prioridade.get(c.id)!,
+        ...prioridade.get(c.id)!,
       }))
       .sort((a, b) => {
         const fa = aberto(a) ? 0 : 1;
@@ -458,7 +460,7 @@ export class ChamadosService {
     return {
       ...this.saida(chamado),
       ...(progresso.get(id) ?? SEM_BUSCA),
-      prioridade: prioridade.get(id)!,
+      ...prioridade.get(id)!,
       area_geojson: chamado.area_geojson,
       vulneravel: pessoa,
       chamado_origem:
@@ -484,8 +486,7 @@ export class ChamadosService {
                   chamado_id: b.id,
                   chamado_status: b.status,
                   enviado: b.enviado,
-                  sem_atendimento: b.sem_atendimento,
-                  prioridade: prioridade.get(b.id)!,
+                  ...prioridade.get(b.id)!,
                 },
               ]
             : [];
@@ -839,7 +840,7 @@ export class ChamadosService {
             : null,
           interessados: contagem.get(c.id) ?? 0,
           eu_tenho_interesse: meus.has(c.id),
-          prioridade: prioridade.get(c.id)!,
+          prioridade: prioridade.get(c.id)!.prioridade,
         };
       })
       .sort((a, b) => {
@@ -900,25 +901,35 @@ export class ChamadosService {
     // Vira sugestão de inconclusivo e pede nova visita; só a Defesa Civil inativa.
     if (ABERTOS.includes(chamado.status)) {
       await this.iniciar(chamado_id);
+      // Uma visita antiga pode sair da fila offline depois do relato da visita seguinte.
+      const superada = await this.relatos.existsBy({
+        chamado_id,
+        status: 'processado',
+        criado_em: MoreThanOrEqual(criado_em),
+      });
       // O nome não fica gravado: é resolvido na leitura (some quando o voluntário sai)
       await this.comentar(
         chamado_id,
         'sistema',
-        `Ninguém atendeu na visita de {voluntario:${voluntario_id}}. Fazer nova visita.`,
+        `Ninguém atendeu na visita de {voluntario:${voluntario_id}}. ` +
+          (superada
+            ? 'Já há relato do mesmo horário ou posterior.'
+            : 'Fazer nova visita.'),
       );
-      await this.chamados.update(
-        { id: chamado_id, status: In(ABERTOS) },
-        {
-          sugestao_ia: {
-            decisao: 'concluido_inconclusivo',
-            motivo:
-              'Ninguém atendeu: não dá para confirmar como a pessoa está. Pedir nova visita.',
-            origem: 'fallback',
-            relato_id: null,
-            criado_em: criado_em,
+      if (!superada)
+        await this.chamados.update(
+          { id: chamado_id, status: In(ABERTOS) },
+          {
+            sugestao_ia: {
+              decisao: 'concluido_inconclusivo',
+              motivo:
+                'Ninguém atendeu: não dá para confirmar como a pessoa está. Pedir nova visita.',
+              origem: 'fallback',
+              relato_id: null,
+              criado_em: criado_em,
+            },
           },
-        },
-      );
+        );
     }
     await this.chamados.update({ id: chamado_id }, { sem_atendimento: true });
     // Por último: se algo falhar antes, o app reenvia e tudo é refeito
@@ -994,8 +1005,11 @@ export class ChamadosService {
       | 'criado_em'
       | 'sugestao_ia'
     >[],
-  ): Promise<Map<number, Prioridade>> {
-    const resultado = new Map<number, Prioridade>();
+  ) {
+    const resultado = new Map<
+      number,
+      { prioridade: Prioridade; sem_atendimento: boolean }
+    >();
     if (!lista.length) return resultado;
     const ids = lista.map((c) => c.id);
     const seisHoras = new Date(Date.now() - 6 * 3_600_000).toISOString();
@@ -1045,9 +1059,14 @@ export class ChamadosService {
                 distancia([c.lon!, c.lat!], [r.lon!, r.lat!]) <= 1000,
             ).length;
       const visitas = relatos.filter((r) => r.chamado_id === c.id);
-      resultado.set(
-        c.id,
-        calcularPrioridade({
+      const ninguem_atendeu_em =
+        semResposta.find((x) => x.chamado_id === c.id)?.criado_em ?? null;
+      resultado.set(c.id, {
+        sem_atendimento: !!semRespostaAtual(
+          ninguem_atendeu_em,
+          visitas[0]?.criado_em,
+        ),
+        prioridade: calcularPrioridade({
           categoria: c.categoria,
           pessoa: (c.vulneravel_id && pessoa.get(c.vulneravel_id)) || null,
           relatos: visitas,
@@ -1056,15 +1075,14 @@ export class ChamadosService {
               r.id === c.sugestao_ia?.relato_id &&
               r.resumo?.urgencia_mencionada,
           ),
-          ninguem_atendeu_em:
-            semResposta.find((x) => x.chamado_id === c.id)?.criado_em ?? null,
+          ninguem_atendeu_em,
           interessados: interesses.filter((i) => i.chamado_id === c.id).length,
           aberto_desde: c.liberado_em ?? c.criado_em,
           chamados_perto: perto,
           aberto: (ABERTOS as readonly string[]).includes(c.status),
           agora: agoraMesmo,
         }),
-      );
+      });
     }
     return resultado;
   }

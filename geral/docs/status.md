@@ -3,6 +3,8 @@
 ## Quem está fazendo o quê
 | Pessoa | Ferramenta de IA | Está fazendo | Estado |
 |---|---|---|---|
+| filipe | Codex | Selo de visita sem resposta e chegada fora de ordem | Em andamento. Conferir a lista, o detalhe e a sugestão após sincronizar. |
+| filipe | Codex | Selo e sincronização de “Ninguém atendeu” | Concluído. Chrome com dados sintéticos confirmou a retirada do selo e o link para o relato urgente após envio atrasado. Passaram 77 testes unitários e 22 de ponta a ponta da API, tipos, build e lint sem avisos. |
 | filipe | Codex | Ordem das visitas com fusos diferentes e pontos de visita sem resposta | Em andamento. Reproduzir os dois casos na API. |
 | filipe | Codex | Prioridade de visita sem resposta | Concluído. O cálculo compara instantes e preserva os 60 pontos com relógio adiantado. A diferença de fuso afetava apenas a função isolada, pois as rotas já convertem para UTC. Passaram 77 testes unitários, 20 de ponta a ponta, tipos, build e lint sem avisos na API. |
 | filipe | Codex | Urgência pendente após vídeo sem transcrição e seis avisos de lint da API | Em andamento. Verificar a fila de decisão, a prioridade e o comportamento após decisão humana. |

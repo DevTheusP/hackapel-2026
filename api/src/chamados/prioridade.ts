@@ -83,6 +83,13 @@ function tempo(minutos: number): string {
   return h === 1 ? '1 hora' : `${h} horas`;
 }
 
+export function semRespostaAtual(visita: string | null, ultimoRelato?: string) {
+  return visita &&
+    (!ultimoRelato || Date.parse(ultimoRelato) < Date.parse(visita))
+    ? visita
+    : null;
+}
+
 export function calcularPrioridade(e: EntradaDaPrioridade): Prioridade {
   const motivos: string[] = [];
   let pontos = 0;
@@ -97,7 +104,6 @@ export function calcularPrioridade(e: EntradaDaPrioridade): Prioridade {
 
   // 1. Risco à vida
   const ultimo = e.relatos[0]?.resumo ?? null;
-  const ultimoEm = e.relatos[0]?.criado_em ?? null;
   if (ultimo?.urgencia_mencionada) {
     vida = true;
     somar(PESOS.urgencia, 'Urgência no último relato');
@@ -107,11 +113,10 @@ export function calcularPrioridade(e: EntradaDaPrioridade): Prioridade {
   } else if (ultimo?.situacao === 'precisa_ajuda') {
     somar(PESOS.precisaAjuda, 'Precisa de ajuda (último relato)');
   }
-  const semResposta =
-    e.ninguem_atendeu_em &&
-    (!ultimoEm || Date.parse(ultimoEm) < Date.parse(e.ninguem_atendeu_em))
-      ? e.ninguem_atendeu_em
-      : null;
+  const semResposta = semRespostaAtual(
+    e.ninguem_atendeu_em,
+    e.relatos[0]?.criado_em,
+  );
   if (semResposta) {
     vida = true;
     // O relógio do celular pode estar adiantado em relação ao servidor.

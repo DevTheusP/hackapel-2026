@@ -103,10 +103,12 @@ Todo chamado da lista do voluntário, da lista do painel e de `vulneraveis` no d
 | `DELETE /voluntarios/eu` | sair da plataforma: apaga os dados pessoais, conta `inativo`, relatos ficam. 204 |
 | `GET /chamados/voluntario` | chamados abertos, já ordenados (ver Prioridade): risco à vida, minha zona, busca ativa, prioridade, menos interessados. Cada um com `prioridade`. 403 se não aprovado |
 | `PUT /chamados/{id}/interesse` | `{interesse: true\|false}` → total atualizado |
-| `POST /chamados/{id}/ninguem-atendeu` | `{id: uuid, criado_em}`. A pessoa **continua ativa**: entra o comentário "Ninguém atendeu... Fazer nova visita" e `sugestao_ia` de inconclusivo |
+| `POST /chamados/{id}/ninguem-atendeu` | `{id: uuid, criado_em}`. A pessoa **continua ativa**. Em chamado aberto, a visita gera comentário e sugestão de inconclusivo. Se já existe relato processado no mesmo instante ou depois, a visita entra apenas no histórico, sem alterar a sugestão nem pedir nova visita. |
 | `POST /relatos/{id}/upload` | passo 1: `{chamado_id, content_type: "video/mp4", bytes, segundos}` → `{url, chave}` |
 | `PUT <url>` | passo 2: o arquivo, com `Content-Type: video/mp4`. URL assinada, vale 15 min. Se começar com `/`, é relativa ao endereço da API (modo disco) |
 | `POST /relatos` | passo 3: `{id, chamado_id, criado_em, lat, lon, texto (≤ 500), video_chave, video_segundos}` → **202** `{id, status}`. Precisa de texto ou vídeo. 409 se o vídeo não chegou ou se o `id` é de relato de outra pessoa (o `detail` diz qual) |
+
+No painel, `sem_atendimento` indica uma visita sem resposta ainda sem relato processado do mesmo instante ou posterior. O selo segue a mesma regra da prioridade, inclusive quando a fila offline chega fora de ordem.
 
 Vídeo: 1 por relato, até **60 s** e **10 MB**, MP4. Repetir o mesmo `id` não duplica.
 

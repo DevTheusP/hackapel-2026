@@ -623,6 +623,59 @@ describe('API (e2e)', () => {
       .expect(202);
   };
 
+  it.each([true, false])(
+    'visita sem resposta anterior ao relato, sincronizada antes dele = %s',
+    async (antes) => {
+      await novaPessoa('Maria');
+      const { body: origem } = await chamar('post', '/chamados', admin)
+        .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
+        .expect(201);
+      const { token } = await novoVoluntario('teste-sincronizacao');
+      const [busca] = await doVoluntario(token);
+      const rota = `/chamados/${busca.id}`;
+      const visita = {
+        id: randomUUID(),
+        criado_em: '2026-12-13T08:45:00-03:00',
+      };
+      const marcar = () =>
+        chamar('post', rota + '/ninguem-atendeu', token)
+          .send(visita)
+          .expect(200);
+      if (antes) {
+        await marcar();
+        expect((await chamar('get', rota, admin)).body.sem_atendimento).toBe(
+          true,
+        );
+      }
+      const id = randomUUID();
+      await chamar('post', '/relatos', token)
+        .send({
+          id,
+          chamado_id: busca.id,
+          criado_em: quando,
+          texto: 'A moradora desmaiou.',
+        })
+        .expect(202);
+      await vi.waitFor(async () => {
+        expect(
+          (await chamar('get', rota, admin)).body.sugestao_ia?.relato_id,
+        ).toBe(id);
+      });
+      await marcar();
+      await marcar();
+      const { body } = await chamar('get', rota, admin);
+      expect(body.sugestao_ia.relato_id).toBe(id);
+      expect(body.sem_atendimento).toBe(false);
+      expect(body.comentarios).toHaveLength(1);
+      if (!antes)
+        expect(body.comentarios[0].texto).not.toContain('Fazer nova visita');
+      const lista = await chamar('get', '/chamados?origem=busca_ativa', admin);
+      expect(lista.body[0].sem_atendimento).toBe(false);
+      const pai = await chamar('get', '/chamados/' + origem.id, admin);
+      expect(pai.body.vulneraveis[0].sem_atendimento).toBe(false);
+    },
+  );
+
   it('ordena relatos e visitas sem resposta pelo instante, mesmo com fusos diferentes', async () => {
     await novaPessoa('Maria');
     await chamar('post', '/chamados', admin)
@@ -890,11 +943,19 @@ describe('API (e2e)', () => {
       const { body } = await chamar('get', `/chamados/${busca}`, admin);
       expect(body.relatos[0].status).toBe('processado');
     });
-    // Comentário e decisão da IA também guardam dado da pessoa
+    // No mesmo instante o relato prevalece. Uma nova visita um minuto depois gera a decisão.
     await chamar('post', `/chamados/${busca}/ninguem-atendeu`, token)
       .send({ id: randomUUID(), criado_em: quando })
       .expect(200);
+    const empate = await chamar('get', `/chamados/${busca}`, admin);
+    expect(empate.body.sem_atendimento).toBe(false);
+    expect(empate.body.sugestao_ia).toBeNull();
+    await chamar('post', `/chamados/${busca}/ninguem-atendeu`, token)
+      .send({ id: randomUUID(), criado_em: '2026-12-13T09:01:00-03:00' })
+      .expect(200);
     const { body: antes } = await chamar('get', `/chamados/${busca}`, admin);
+    expect(antes.sem_atendimento).toBe(true);
+    expect(antes.sugestao_ia.decisao).toBe('concluido_inconclusivo');
     await chamar('post', `/chamados/${busca}/concluir`, admin)
       .send({
         status: 'concluido_inconclusivo',
