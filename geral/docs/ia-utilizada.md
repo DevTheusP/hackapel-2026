@@ -139,3 +139,4 @@
 | celin | Codex | Conversão de 2-pitch-final.pptx para 16:9 e comparação das imagens, vídeo e notas com o original. |
 | celin | Codex | Extensão dos fundos laterais do PPTX e verificação da cobertura em 16:9. |
 | godinhojoao | Claude Code | Novo texto do slide 6 do pitch, PDF gerado de novo (Playwright + Chrome), imagem e nota do slide 6 trocadas no PPTX e link do vídeo deixado relativo. |
+| godinhojoao | Claude Code | Troca de "com os NUPDECs" por "incluindo os NUPDECs" nos slides 4 e 8 do pitch (PDF e PPTX gerados de novo). |
