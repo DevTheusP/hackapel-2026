@@ -15,6 +15,10 @@ const pontoSchema = z.object({
   lon: z.coerce.number().pipe(lonSchema),
 });
 
+const buscaSchema = z.object({
+  busca: z.string('Informe a busca uma única vez.').trim().default(''),
+});
+
 /** Zonas e números gerais: só totais, nunca dado de uma pessoa. */
 @Controller()
 export class TransparenciaController {
@@ -50,8 +54,10 @@ export class TransparenciaController {
   }
 
   @Get('locais')
-  locais(@Query('busca') busca = '') {
-    return busca.trim().length < 2
+  locais(
+    @Query({ schema: buscaSchema }) { busca }: z.infer<typeof buscaSchema>,
+  ) {
+    return busca.length < 2
       ? { ruas: [], bairros: [] }
       : this.geo.sugestoes(busca);
   }

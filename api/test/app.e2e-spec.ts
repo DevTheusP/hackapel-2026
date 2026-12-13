@@ -8,6 +8,7 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { configurarApp } from '../src/configurar-app.js';
+import { GeoService } from '../src/geo/geo.service.js';
 
 // Roda no SQLite em memória (vitest.config.e2e.ts): não precisa de Docker.
 const PONTO = { lat: -31.7665, lon: -52.233 };
@@ -112,6 +113,27 @@ describe('API (e2e)', () => {
     });
   });
 
+  it('GET /locais aceita uma busca opcional e rejeita parâmetros repetidos', async () => {
+    const resultado = { ruas: ['Rua Central'], bairros: ['Centro'] };
+    const sugerir = vi
+      .spyOn(app.get(GeoService), 'sugestoes')
+      .mockReturnValue(resultado);
+    for (const rota of ['/locais', '/locais?busca=', '/locais?busca=%20a%20'])
+      await chamar('get', rota, admin).expect(200, { ruas: [], bairros: [] });
+    const { body } = await chamar(
+      'get',
+      '/locais?busca=rua&busca=bairro',
+      admin,
+    ).expect(422);
+    expect(body.detail).toContain('Informe a busca uma única vez.');
+    expect(sugerir).not.toHaveBeenCalled();
+    await chamar('get', '/locais?busca=%20centro%20', admin).expect(
+      200,
+      resultado,
+    );
+    expect(sugerir).toHaveBeenCalledExactlyOnceWith('centro');
+  });
+
   it('fecha o painel para quem não tem login ou é voluntário', async () => {
     const { token } = await novoVoluntario('(53) 90000-0001');
     for (const rota of [
@@ -121,6 +143,7 @@ describe('API (e2e)', () => {
       '/integracoes',
       '/configuracoes',
       '/zonas',
+      '/locais',
     ]) {
       await chamar('get', rota).expect(401);
       await chamar('get', rota, token).expect(403);

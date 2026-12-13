@@ -128,7 +128,8 @@ Vídeo: 1 por relato, até **60 s** e **10 MB**, MP4. Repetir o mesmo `id` não 
 | `GET` e `POST /integracoes` · `PATCH /integracoes/{id}` | fontes; criar devolve o token · `{ativa}` |
 | `POST /integracoes/{id}/token` · `GET /integracoes/{id}/recebimentos` | gera outro token (o antigo para de valer) · últimos recebimentos, com erro |
 | `GET` e `PUT /configuracoes` | `{busca_ativa_raio_m, busca_ativa_automatica, categorias: [{nome, acao}]}` |
-| `GET /zonas` · `GET /locais?busca=` | polígonos e contagens · ruas e bairros |
+| `GET /zonas` | polígonos e contagens |
+| `GET /locais?busca=` | `{ruas, bairros}`. A API remove espaços das pontas. Se `busca` faltar ou tiver menos de 2 caracteres, devolve duas listas vazias. Se aparecer mais de uma vez, devolve 422. |
 | `GET /alertas` | avisos do INMET para Pelotas e nível do canal |
 | `POST /alertas/chamado` | `{codigo, zona_id}`: abre um chamado a partir do aviso. Decisão humana, nunca automática |
 | `POST /ia/resumir` | testa a IA com um texto |
