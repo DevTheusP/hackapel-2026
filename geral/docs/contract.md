@@ -123,9 +123,10 @@ Vídeo: 1 por relato, até **60 s** e **10 MB**, MP4. Repetir o mesmo `id` não 
 | `GET /alertas` | avisos do INMET para Pelotas e nível do canal |
 | `POST /alertas/chamado` | `{codigo, zona_id}`: abre um chamado a partir do aviso. Decisão humana, nunca automática |
 | `POST /ia/resumir` | testa a IA com um texto |
+| `POST /ia/analisar` | `{texto, correcoes?}` → `{resumo, origem, sugestao, origem_sugestao}`: testa o resumo e a sugestão de decisão |
 
 ## IA
-A IA **organiza** o relato. Não prioriza, não conclui, não decide. Nunca lança exceção.
+A IA **organiza** o relato e **sugere a decisão** do chamado. Não prioriza e não conclui: a Defesa Civil confirma ou troca. Nunca lança exceção.
 ```json
 {
   "situacao": "precisa_ajuda",
@@ -139,6 +140,7 @@ A IA **organiza** o relato. Não prioriza, não conclui, não decide. Nunca lan�
 - **Transcrição** (`TRANSCRICAO=whisper`): ffmpeg tira o áudio e o Whisper `small` transcreve, tudo local. Desligada ou com erro: `falhou`, e a Defesa Civil assiste ao vídeo.
 - **Resumo** (`AI_MODE=ollama`): Qwen3 (Apache-2.0) com saída validada por Zod, 20 s de limite. Se falhar, regras por palavra-chave (`fallback`).
 - **Qualidade medida:** `geral/docs/avaliacao-ia.md`. O acerto da transcrição ainda não foi medido.
+- **Sugestão de decisão** (`api/src/ia/decisao.ts`, 13/12): depois de cada vídeo processado, `{"decisao": "concluido_sucesso" | "concluido_inconclusivo" | "manter_em_andamento", "motivo": "..."}`. Segunda chamada ao Qwen com o relato + o resumo; as últimas 5 correções da Defesa Civil (`{texto, decisao, motivo?}`) entram como exemplo. Com urgência, nunca sugere concluir. Fallback por regra a partir do resumo: urgência ou necessidade → manter; `ok`/`removido` → sucesso; `nao_encontrado` ou `null` → inconclusivo (nova visita, a pessoa continua no mapa). Ainda não ligada ao relato. Detalhes: `geral/docs/pitch/ia-decisao-e-busca-ativa.md`.
 
 ## Alertas
 - INMET `https://apiprevmet3.inmet.gov.br/avisos/ativos`, filtrando o geocode `4314407` (Pelotas). Citar a fonte.

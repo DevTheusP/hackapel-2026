@@ -23,3 +23,4 @@
 | Celina | Codex | Reconstrução local do protótipo com OpenPencil, criação da tela Participar, ligações do menu e conferência dos quadros e da prévia sem navegador. |
 | Celina | Codex | Resolução dos conflitos nas tabelas de status e uso de IA durante o rebase do wireframe. |
 | edmar | Claude Code (Claude Opus 5.5) | Implementação de `features.md`: API (login, webhook, busca ativa, relatos em vídeo, storage, alertas, transparência, seed), painel da Defesa Civil, app do voluntário com fila offline, testes das três apps, contrato v3 e atualização dos guias. |
+| DevTheusP | Claude Code | Debate sobre IA que sugere a decisão do chamado e busca ativa por proximidade; código da sugestão de decisão (`api/src/ia/decisao.ts`) com testes. |

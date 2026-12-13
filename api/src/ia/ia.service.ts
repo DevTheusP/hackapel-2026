@@ -1,12 +1,20 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { z } from 'zod';
+import {
+  decidirPorRegra,
+  mensagensDecisao,
+  sugestaoSchema,
+  type Correcao,
+  type Sugestao,
+} from './decisao.js';
 import { mensagens } from './prompt.js';
 import { resumirPorRegra, resumoSchema, type Resumo } from './resumo.js';
 
 export type OrigemResumo = 'ia' | 'fallback';
 
 /**
- * A IA só organiza o relato; nunca decide nem prioriza.
+ * A IA organiza o relato e sugere a decisão do chamado; quem decide é a Defesa Civil.
+ * Nunca prioriza a fila.
  * AI_MODE=ollama tenta o modelo local (Qwen3 via Ollama) e cai no fallback;
  * AI_MODE=fallback (padrão) usa só as regras.
  */
@@ -72,7 +80,45 @@ export class IaService implements OnApplicationBootstrap {
     return { resumo: resumirPorRegra(texto), origem: 'fallback' };
   }
 
-  private async resumirComOllama(texto: string): Promise<Resumo> {
+  /**
+   * Sugere a decisão do chamado depois de um vídeo processado. As correções da Defesa Civil
+   * (as mais recentes) entram no prompt como exemplo. Nunca lança.
+   */
+  async sugerirDecisao(
+    texto: string,
+    resumo: Resumo,
+    correcoes: Correcao[] = [],
+  ): Promise<{ sugestao: Sugestao; origem: OrigemResumo }> {
+    if (this.modo() === 'ollama') {
+      try {
+        const sugestao = await this.chamarOllama(
+          mensagensDecisao(texto, resumo, correcoes),
+          sugestaoSchema,
+        );
+        // Rede de segurança: com urgência, o chamado nunca é sugerido como concluído.
+        if (
+          resumo.urgencia_mencionada &&
+          sugestao.decisao !== 'manter_em_andamento'
+        )
+          return { sugestao: decidirPorRegra(resumo), origem: 'ia' };
+        return { sugestao, origem: 'ia' };
+      } catch (erro) {
+        this.logger.warn(
+          `Ollama falhou na decisão, usando fallback: ${String(erro)}`,
+        );
+      }
+    }
+    return { sugestao: decidirPorRegra(resumo), origem: 'fallback' };
+  }
+
+  private resumirComOllama(texto: string): Promise<Resumo> {
+    return this.chamarOllama(mensagens(texto), resumoSchema);
+  }
+
+  private async chamarOllama<T>(
+    messages: { role: string; content: string }[],
+    schema: z.ZodType<T>,
+  ): Promise<T> {
     const url = process.env.OLLAMA_URL ?? 'http://localhost:11434';
     const resposta = await fetch(`${url}/api/chat`, {
       method: 'POST',
@@ -82,14 +128,14 @@ export class IaService implements OnApplicationBootstrap {
         model: process.env.OLLAMA_MODEL ?? 'qwen3:4b',
         stream: false,
         think: false,
-        format: z.toJSONSchema(resumoSchema),
+        format: z.toJSONSchema(schema),
         // num_predict limita a resposta: sem ele, uma geração sem fim prende a fila do Ollama
         options: { temperature: 0, num_predict: 300 },
-        messages: mensagens(texto),
+        messages,
       }),
     });
     if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
     const corpo = (await resposta.json()) as { message?: { content?: string } };
-    return resumoSchema.parse(JSON.parse(corpo.message?.content ?? ''));
+    return schema.parse(JSON.parse(corpo.message?.content ?? ''));
   }
 }

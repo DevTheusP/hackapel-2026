@@ -120,3 +120,71 @@ describe('IaService', () => {
     expect(resumo.urgencia_mencionada).toBe(true);
   });
 });
+
+describe('IaService.sugerirDecisao', () => {
+  const ia = new IaService();
+  const resumo = {
+    situacao: 'ok' as const,
+    pessoas_no_local: 1,
+    necessidades: [],
+    urgencia_mencionada: false,
+    resumo: 'Bem.',
+  };
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  function ollamaResponde(conteudo: object) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: () =>
+          Promise.resolve({ message: { content: JSON.stringify(conteudo) } }),
+      }),
+    );
+  }
+
+  it('usa a regra com AI_MODE=fallback', async () => {
+    vi.stubEnv('AI_MODE', 'fallback');
+    await expect(ia.sugerirDecisao('Ela está bem', resumo)).resolves.toEqual({
+      sugestao: {
+        decisao: 'concluido_sucesso',
+        motivo: 'A pessoa foi encontrada e não precisa de nada.',
+      },
+      origem: 'fallback',
+    });
+  });
+
+  it('usa a sugestão do Ollama quando é válida', async () => {
+    vi.stubEnv('AI_MODE', 'ollama');
+    const doModelo = {
+      decisao: 'concluido_inconclusivo',
+      motivo: 'Vizinho não soube dizer.',
+    };
+    ollamaResponde(doModelo);
+    await expect(ia.sugerirDecisao('...', resumo)).resolves.toEqual({
+      sugestao: doModelo,
+      origem: 'ia',
+    });
+  });
+
+  it('com urgência nunca sugere concluir, mesmo se o modelo disser', async () => {
+    vi.stubEnv('AI_MODE', 'ollama');
+    ollamaResponde({ decisao: 'concluido_sucesso', motivo: 'Tudo certo.' });
+    const { sugestao } = await ia.sugerirDecisao('Ela desmaiou', {
+      ...resumo,
+      urgencia_mencionada: true,
+    });
+    expect(sugestao.decisao).toBe('manter_em_andamento');
+  });
+
+  it('cai na regra quando o Ollama devolve algo fora do formato', async () => {
+    vi.stubEnv('AI_MODE', 'ollama');
+    ollamaResponde({ decisao: 'talvez' });
+    const { origem } = await ia.sugerirDecisao('...', resumo);
+    expect(origem).toBe('fallback');
+  });
+});
