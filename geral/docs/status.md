@@ -45,6 +45,8 @@
 | filipe | Codex | Pull a9eb181 | Concluído. 14 linhas locais preservadas. |
 | filipe | Codex | Pull 77c0b0d | Concluído. 16 linhas locais preservadas. |
 | filipe | Codex | Pull 7c70411 e revisão do app | 18 linhas preservadas. Push aguarda commit humano do protótipo. |
+| filipe | Codex | 1.4 · Disparo do webhook da demo com busca ativa | Em andamento |
+| filipe | Codex | 1.4 · [Simular queda de energia no Laranjal](../scripts/demo-webhook.sh) | Concluído. Com a API em SQLite em memória, o primeiro disparo criou 5 buscas em 300 m e o segundo reutilizou as 5. Conferidos detalhe e mapa pela API. Com a fonte desativada, a API retornou 401 e nenhum chamado foi criado. |
 
 ## Quadro
 - [x] Desafio registrado em `docs/challenge.md`
