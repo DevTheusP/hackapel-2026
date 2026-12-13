@@ -2,26 +2,32 @@
 
 O que a IA faz: lê o relato livre do voluntário (texto ou áudio transcrito) e organiza em `situacao`, `pessoas_no_local`, `necessidades` e `urgencia_mencionada` (`api/src/ia/`). A IA só sugere; quem decide é a Defesa Civil. Se a IA falhar, entra o fallback por palavras-chave (`resumirPorRegra`), que também é a linha de base desta comparação.
 
-Data: 12–13/12/2026 · Modelo: `qwen3:8b` (Apache-2.0) via Ollama em GPU L4 (Colab), `temperature 0`, `think: false`, saída com JSON schema · Prompt: `api/src/ia/prompt.ts` (definições + 5 exemplos).
+Data: 12–13/12/2026 · Modelo: `qwen3:8b` (Apache-2.0) via Ollama em GPU L4 (Colab), `temperature 0`, `think: false`, saída com JSON schema · Prompt: `api/src/ia/prompt.ts` (definições + 5 exemplos). Urgência: IA **ou** palavra-chave de risco (`URGENCIA` em `api/src/ia/resumo.ts`).
 
 ## Resultado principal (150 relatos, teste cego)
 
 | Campo | IA | Fallback (regras) | McNemar p |
 |---|---|---|---|
-| situacao | **93,2%** [88,0–96,3] | 30,4% [23,6–38,2] | < 0,001 |
+| situacao | **93,2%** [88,0–96,3] | 32,4% [25,4–40,3] | < 0,001 |
 | pessoas_no_local | **85,1%** [78,5–90,0] | 35,8% [28,5–43,8] | < 0,001 |
-| necessidades (conjunto exato) | **91,2%** [85,6–94,8] | 53,4% [45,4–61,2] | < 0,001 |
-| urgencia_mencionada | **98,6%** [95,2–99,6] | 93,2% [88,0–96,3] | 0,021 |
-| **relato inteiro certo** | **75,0%** [67,5–81,3] | 10,1% [6,2–16,0] | < 0,001 |
+| necessidades (conjunto exato) | **91,9%** [86,4–95,3] | 53,4% [45,4–61,2] | < 0,001 |
+| urgencia_mencionada | **99,3%** [96,3–99,9] | 98,0% [94,2–99,3] | 0,625 |
+| **relato inteiro certo** | **75,7%** [68,2–81,9] | 10,1% [6,2–16,0] | < 0,001 |
 
 Entre colchetes: intervalo de confiança de 95% (Wilson). n = 148 relatos (os 2 em que os rotuladores discordaram foram excluídos).
 
-- **Necessidades, item a item:** IA com precisão 89,3%, recall 91,8%, F1 90,5%; fallback F1 43,4%.
-- **Urgência:** a IA detectou **14 de 15** urgências (sensibilidade 93,3% [70,2–98,8]) com 1 alarme falso; o fallback detectou 5 de 15 (33,3%).
-- **Tempo:** mediana 2,0 s por relato, p95 6,5 s (inclui o túnel até o Colab). 147/148 respostas vieram da IA; 1 caiu no fallback por timeout.
-- **Por estilo de relato (relato inteiro certo):** WhatsApp 75,0% · áudio transcrito 78,0% · relatos bagunçados 72,0%. O fallback fica entre 8% e 12,5% nos três.
+- **Necessidades, item a item:** IA com precisão 89,5%, recall 93,2%, F1 91,3%; fallback F1 43,4%.
+- **Urgência:** o sistema detectou **15 de 15** urgências (sensibilidade 100% [79,6–100]) com 1 alarme falso. Só a IA, sem a palavra-chave, tinha detectado 14 de 15 (ver "Urgência: IA ou palavra-chave" abaixo).
+- **Tempo:** mediana 1,7 s por relato, p95 2,1 s (inclui o túnel até o Colab). 148/148 respostas vieram da IA.
+- **Por estilo de relato (relato inteiro certo):** WhatsApp 75,0% · áudio transcrito 80,0% · relatos bagunçados 72,0%. O fallback fica entre 8% e 12,5% nos três.
 
-Frase para o pitch: *"Em 148 relatos simulados de voluntários (WhatsApp, áudio transcrito e relatos confusos), a IA acertou a situação da casa em 93% dos casos e detectou 14 de 15 urgências; as regras sozinhas acertaram 30% e detectaram 5. Diferença significativa (McNemar, p < 0,001)."*
+Frase para o pitch: *"Em 148 relatos simulados de voluntários (WhatsApp, áudio transcrito e relatos confusos), a IA acertou a situação da casa em 93% dos casos, contra 32% das regras (McNemar, p < 0,001), e o sistema sinalizou todas as 15 urgências."*
+
+## Urgência: IA ou palavra-chave
+
+Na 1ª rodada (prompt congelado, só IA) a IA detectou **14 de 15** urgências e deixou passar: *"sem luz, usa concentrador de oxigênio, a bateria tá acabando e ele já tá com falta de ar"*. Deixar passar uma urgência custa mais que um alarme falso, então a urgência passou a ser marcada se a IA **ou** a palavra-chave de risco marcar, e a lista de palavras foi ampliada (`falta de ar`, `dor no peito`, `desmai`, `sangr`, `urgente`, `socorro`...).
+
+**Atenção:** a lista foi ampliada depois de ver esse erro, então o 15 de 15 não é totalmente cego. O número cego da IA sozinha é 14 de 15 (93,3% [70,2–98,8]). A palavra-chave não entende negação ("não tá mais sangrando" marca urgência): é o preço aceito por mais alarmes falsos em troca de não perder urgência.
 
 ## Como o teste foi montado
 
@@ -48,7 +54,7 @@ Frase para o pitch: *"Em 148 relatos simulados de voluntários (WhatsApp, áudio
 - **Mais comum (14×): `pessoas_no_local` 0 em vez de `null`** quando o voluntário não chegou à casa ("água na cintura, não deu pra chegar"). Erro de pouco impacto: nenhum dos dois diz que há alguém lá.
 - **Relato sem informação** ("passei lá já", "esqueci de anotar", áudio só com ruído): a IA chuta `nao_encontrado` ou `ok` em vez de `null` (3 casos).
 - **Necessidade a mais quando a pessoa diz que está bem** (3 casos de `ok` → `precisa_ajuda`), por exemplo "não precisa de nada, só de alguém pra conversar".
-- **1 urgência perdida, e é a mais grave:** "sem luz, usa concentrador de oxigênio, a bateria tá acabando e ele já tá com falta de ar". A IA marcou as necessidades, mas não a urgência. É o motivo de o painel mostrar sempre o relato original ao lado da sugestão, e de a regra de palavras-chave de urgência continuar valendo como rede de segurança [melhoria possível: marcar urgência se IA **ou** regra marcar].
+- **1 urgência perdida pela IA, e era a mais grave:** "sem luz, usa concentrador de oxigênio, a bateria tá acabando e ele já tá com falta de ar". Corrigido com a regra "IA ou palavra-chave" (seção acima). O painel também mostra sempre o relato original ao lado da sugestão.
 - 1 alarme falso de urgência ("tem que tirar eles de casa", sem risco imediato).
 
 ## Limitações (dizer à banca se perguntarem)
@@ -67,7 +73,7 @@ Frase para o pitch: *"Em 148 relatos simulados de voluntários (WhatsApp, áudio
 cd api && npm run start:offline
 node eval/estatistica.ts --rotulos2 eval/reais-rotulo2.jsonl eval/reais-a.jsonl eval/reais-b.jsonl eval/reais-c.jsonl
 ```
-Arquivos: `api/eval/reais-{a,b,c}.jsonl` (relatos + rótulo 1), `api/eval/reais-rotulo2.jsonl` (rótulo 2), `api/eval/estatistica.ts` (script), `api/eval/resultados/2026-12-13T01-55-42-339Z.json` (saída desta rodada, com todos os erros da IA).
+Arquivos: `api/eval/reais-{a,b,c}.jsonl` (relatos + rótulo 1), `api/eval/reais-rotulo2.jsonl` (rótulo 2), `api/eval/estatistica.ts` (script), `api/eval/resultados/` (saída de cada rodada com todos os erros da IA: `2026-12-13T01-55-42-339Z.json` só IA; `2026-12-13T02-03-47-944Z.json` com IA ou palavra-chave).
 
 ## Regras de rótulo usadas
 

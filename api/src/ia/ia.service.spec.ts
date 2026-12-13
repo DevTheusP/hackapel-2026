@@ -94,4 +94,29 @@ describe('IaService', () => {
     const corpo = JSON.parse(fetch.mock.calls[0][1].body as string);
     expect(corpo.options.num_predict).toBe(300);
   });
+  it('marca urgência quando a IA deixa passar e a palavra-chave pega', async () => {
+    vi.stubEnv('AI_MODE', 'ollama');
+    const doModelo = {
+      situacao: 'precisa_ajuda',
+      pessoas_no_local: 1,
+      necessidades: ['energia'],
+      urgencia_mencionada: false,
+      resumo: 'Sem luz para o concentrador de oxigênio.',
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: () =>
+          Promise.resolve({ message: { content: JSON.stringify(doModelo) } }),
+      }),
+    );
+
+    const { resumo, origem } = await ia.resumir(
+      'Sem luz, a bateria do oxigênio tá acabando e ele tá com falta de ar',
+    );
+
+    expect(origem).toBe('ia');
+    expect(resumo.urgencia_mencionada).toBe(true);
+  });
 });

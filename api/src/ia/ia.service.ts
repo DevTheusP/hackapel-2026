@@ -33,7 +33,15 @@ export class IaService implements OnApplicationBootstrap {
   ): Promise<{ resumo: Resumo; origem: OrigemResumo }> {
     if (this.modo() === 'ollama') {
       try {
-        return { resumo: await this.resumirComOllama(texto), origem: 'ia' };
+        const resumo = await this.resumirComOllama(texto);
+        // Rede de segurança: deixar passar uma urgência custa mais que um alarme falso,
+        // então a palavra-chave de risco também marca urgência (geral/docs/avaliacao-ia.md).
+        if (
+          !resumo.urgencia_mencionada &&
+          resumirPorRegra(texto).urgencia_mencionada
+        )
+          resumo.urgencia_mencionada = true;
+        return { resumo, origem: 'ia' };
       } catch (erro) {
         this.logger.warn(`Ollama falhou, usando fallback: ${String(erro)}`);
       }

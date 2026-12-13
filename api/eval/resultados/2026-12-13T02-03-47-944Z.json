@@ -1,0 +1,678 @@
+{
+ "modelo": "(definido no .env da API)",
+ "arquivos": [
+  "eval/reais-a.jsonl",
+  "eval/reais-b.jsonl",
+  "eval/reais-c.jsonl"
+ ],
+ "rotulos2": "eval/reais-rotulo2.jsonl",
+ "relatorio": [
+  "Lotes: reais-a.jsonl, reais-b.jsonl, reais-c.jsonl · 150 relatos",
+  "\nConcordância entre rotuladores (150 relatos rotulados duas vezes)",
+  "  situacao             concordância 100.0% · kappa 1.00",
+  "  pessoas_no_local     concordância  98.7% · kappa 0.98",
+  "  necessidades         concordância 100.0% · kappa 1.00",
+  "  urgencia_mencionada  concordância 100.0% · kappa 1.00",
+  "  Relatos em que os dois rotuladores concordam em tudo: 148/150 → usados na avaliação",
+  "\nAvaliados: 148 relatos · respostas vindas da IA: 148/148 · tempo mediano 1.7 s, p95 2.1 s",
+  "\nAcerto por campo (IC 95% de Wilson) e McNemar IA × fallback",
+  "  campo                IA                       fallback                 p (McNemar)",
+  "  situacao              93.2% [88.0%–96.3%]      32.4% [25.4%–40.3%]     < 0,001",
+  "  pessoas_no_local      85.1% [78.5%–90.0%]      35.8% [28.5%–43.8%]     < 0,001",
+  "  necessidades          91.9% [86.4%–95.3%]      53.4% [45.4%–61.2%]     < 0,001",
+  "  urgencia_mencionada   99.3% [96.3%–99.9%]      98.0% [94.2%–99.3%]     0.625",
+  "  RELATO INTEIRO        75.7% [68.2%–81.9%]      10.1% [6.2%–16.0%]      < 0,001",
+  "\nNecessidades (cada item; micro precisão / recall / F1)",
+  "  IA        precisão 89.5% · recall 93.2% · F1 91.3%",
+  "  fallback  precisão 38.7% · recall 49.3% · F1 43.4%",
+  "\nUrgência (o erro que mais importa é deixar passar uma urgência)",
+  "  IA        detectou 15/15 urgências (sensibilidade 100.0% [79.6%–100.0%]) · 1 alarmes falsos",
+  "  fallback  detectou 12/15 urgências (sensibilidade 80.0% [54.8%–93.0%]) · 0 alarmes falsos",
+  "\nPor lote (acerto do relato inteiro)",
+  "  reais-a        n=48   IA  75.0% [61.2%–85.1%] · fallback  12.5% [5.9%–24.7%]",
+  "  reais-b        n=50   IA  80.0% [67.0%–88.8%] · fallback  10.0% [4.3%–21.4%]",
+  "  reais-c        n=50   IA  72.0% [58.3%–82.5%] · fallback   8.0% [3.2%–18.8%]"
+ ],
+ "erros_da_ia": [
+  {
+   "lote": "reais-a",
+   "texto": "td certo na 12\ndona cida e o marido\nremedio tem comida tem",
+   "esperado": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-a",
+   "texto": "nada a declarar casa 7 seu jorge tranquilo",
+   "esperado": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-a",
+   "texto": "casa 51 a filha q respondeu, a mae tá deitada mas tá bem n falta nd",
+   "esperado": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-a",
+   "texto": "já passei lá ontem tb, hj tá td certo com seu ari remedia tem pra semana",
+   "esperado": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-a",
+   "texto": "casa 15 dona zilá nada a declarar ✅",
+   "esperado": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-a",
+   "texto": "casa 8: acamada tá bem cuidada filha e genro junto n falta nada",
+   "esperado": {
+    "situacao": "ok",
+    "pessoas_no_local": 3,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 2,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-a",
+   "texto": "47 cobertor e roupa seca pra 3 crianças e a mãe perderam td",
+   "esperado": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 4,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-a",
+   "texto": "tia rosa diabetica insulina acabou e a geladeira tá sem luz",
+   "esperado": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "energia"
+    ],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio"
+    ],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-a",
+   "texto": "n achei o numero 88, a rua acaba no 80",
+   "esperado": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-a",
+   "texto": "agua tá na cintura n deu pra chegar na 66 😕",
+   "esperado": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-a",
+   "texto": "casa 39 ninguem atende o telefone tb, tô preocupado",
+   "esperado": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-a",
+   "texto": "passei la já",
+   "esperado": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-b",
+   "texto": "a dona Cleusa tá bem graças a deus, a casa molhou um pouco no pátio, mas dentro não entrou. Ela e o marido e um neto pequeno, tão com tudo lá, comida água tudo",
+   "esperado": {
+    "situacao": "ok",
+    "pessoas_no_local": 3,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 3,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-b",
+   "texto": "a dona Leda, acamada, a filha tá cuidando dela, tão precisando de fralda geriátrica tamanho G e também tão sem gás pra cozinhar, o botijão acabou",
+   "esperado": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "outro",
+     "energia"
+    ],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-b",
+   "texto": "a dona Aurora e o filho dela que é PcD, a água já baixou um pouco, mas a casa tá toda molhada, não tem como ficar ali, tem que tirar eles de casa, sozinho eles não conseguem sair",
+   "esperado": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "remocao"
+    ],
+    "urgencia_mencionada": true
+   }
+  },
+  {
+   "lote": "reais-b",
+   "texto": "assim, a família do Edson, cinco pessoa. Eles... a casa alagou, perderam o fogão, perderam a comida toda, tão precisando de cesta básica e de um fogão, gás",
+   "esperado": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 5,
+    "necessidades": [
+     "alimento",
+     "outro"
+    ],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 5,
+    "necessidades": [
+     "alimento",
+     "energia",
+     "outro"
+    ],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-b",
+   "texto": "a família do Sandro saiu, foram pra casa da sogra. Ela falou por telefone que tão precisando de colchão e roupa pras criança, que perderam tudo",
+   "esperado": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [
+     "abrigo",
+     "outro"
+    ],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-b",
+   "texto": "o endereço não existe, o número cento e quarenta e dois, a rua vai só até o cento e trinta. Perguntei pro pessoal, ninguém conhece a senhora",
+   "esperado": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-b",
+   "texto": "não consegui chegar na casa, a rua tá alagada ainda, não dá pra passar, tentei pelo outro lado também. Volto amanhã de manhã",
+   "esperado": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-b",
+   "texto": "chamei várias vez, tinha um cachorro latindo lá dentro, ninguém veio, a luz tava apagada, não sei se ela tá lá dentro ou não. [ruído]",
+   "esperado": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-b",
+   "texto": "agente foi no endereço mas é um comércio, uma oficina mecânica, o rapaz falou que não conhece nenhuma senhora com esse nome ali na quadra",
+   "esperado": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-b",
+   "texto": "[ruído] ... é ... tá gravando? ... [inaudível] ... então ... é ... depois eu ... [inaudível] ... a bateria do celular tá ... [ruído]",
+   "esperado": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "A dona Neusa tá ótima, melhor que eu. Me deu café com bolo e ainda reclamou que eu demorei. Não precisa de nada, só de alguém pra conversar.",
+   "esperado": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "Idoso recebeu cesta básica semana passada, ainda tem bastante. Remédio da pressão tem pra uns 20 dias. Tudo certo.",
+   "esperado": {
+    "situacao": "ok",
+    "pessoas_no_local": 1,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "O aparelho de respirar do seu Toninho desligou porque caiu a luz, ele tá com falta de ar. Precisa de ajuda urgente!",
+   "esperado": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia",
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "Família de 5, sem comida desde ontem, as duas crianças pequenas precisam de leite.",
+   "esperado": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 5,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 5,
+    "necessidades": [
+     "alimento",
+     "outro"
+    ],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "Seu Pedro acamado, a fralda geriátrica acabou. A filha que cuida dele pediu também cobertor.",
+   "esperado": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 2,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "a vó do lado tá sem luz desde sábado, a geladeira estragou tudo, mó cheiro, ela precisa de comida",
+   "esperado": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "energia",
+     "alimento"
+    ],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "alimento"
+    ],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "Paciente diabética, glicemia 320, refere mal-estar e vômitos desde a manhã. Sem insulina há 2 dias. Necessita avaliação médica urgente.",
+   "esperado": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "remedio",
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "atendimento_saude"
+    ],
+    "urgencia_mencionada": true
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "Choveu a noite inteira, o arroio transbordou de novo, os vizinhos passaram a madrugada tirando móvel e eu ajudei a empurrar um carro. Só cheguei na casa da dona Ilda às dez. Ela tá bem de saúde, graças a Deus, mas perdeu o colchão e as roupas, tá dormindo no sofá molhado.",
+   "esperado": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "outro"
+    ],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "precisa_ajuda",
+    "pessoas_no_local": 1,
+    "necessidades": [
+     "abrigo"
+    ],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "Número 340 não existe, a rua acaba no 200.",
+   "esperado": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "Casa fechada. O vizinho disse que acha que ela foi pra casa da irmã, mas não tem certeza.",
+   "esperado": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "removido",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "Endereço errado no cadastro, ninguém conhece esse nome na quadra.",
+   "esperado": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "Água muito alta, não consegui chegar na casa. Não sei se tem alguém lá dentro.",
+   "esperado": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "Visita feita hoje à tarde, conforme combinado.",
+   "esperado": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "ok",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  },
+  {
+   "lote": "reais-c",
+   "texto": "Fui na casa mas esqueci de anotar, depois passo mais info.",
+   "esperado": {
+    "situacao": null,
+    "pessoas_no_local": null,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   },
+   "ia": {
+    "situacao": "nao_encontrado",
+    "pessoas_no_local": 0,
+    "necessidades": [],
+    "urgencia_mencionada": false
+   }
+  }
+ ]
+}

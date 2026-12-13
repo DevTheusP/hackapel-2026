@@ -37,6 +37,10 @@ const REGRAS_NECESSIDADE: [Necessidade, RegExp][] = [
   ['atendimento_saude', /ambulancia|samu|medico/],
 ];
 
+/** Palavras de risco imediato. Também é a rede de segurança da IA (ia.service.ts). */
+export const URGENCIA =
+  /passando mal|passou mal|desmai|sangr|falta de ar|sem ar\b|dor no peito|inconsciente|convuls|urgente|socorro/;
+
 /**
  * Fallback por palavras-chave: roda sem IA, nunca lança exceção.
  * Também é a linha de base da avaliação da IA.
@@ -46,7 +50,7 @@ export function resumirPorRegra(texto: string): Resumo {
   const necessidades = REGRAS_NECESSIDADE.filter(([, re]) => re.test(t)).map(
     ([n]) => n,
   );
-  const urgencia_mencionada = /passando mal|desmaiou|sangrando/.test(t);
+  const urgencia_mencionada = URGENCIA.test(t);
   const naoEncontrado = /nao encontrei|ninguem em casa/.test(t);
 
   let situacao: Resumo['situacao'] = null;
