@@ -48,6 +48,7 @@ import {
   calcularPrioridade,
   compararPrioridade,
   semRespostaAtual,
+  type PessoaDaPrioridade,
   type Prioridade,
 } from './prioridade.js';
 
@@ -935,7 +936,12 @@ export class ChamadosService {
   ) {
     const resultado = new Map<
       number,
-      { prioridade: Prioridade; sem_atendimento: boolean }
+      {
+        prioridade: Prioridade;
+        sem_atendimento: boolean;
+        /** Campos fixos do cadastro, para o painel mostrar sempre as mesmas etiquetas. */
+        pessoa: PessoaDaPrioridade | null;
+      }
     >();
     if (!lista.length) return resultado;
     const ids = lista.map((c) => c.id);
@@ -988,14 +994,24 @@ export class ChamadosService {
       const visitas = relatos.filter((r) => r.chamado_id === c.id);
       const ninguem_atendeu_em =
         semResposta.find((x) => x.chamado_id === c.id)?.criado_em ?? null;
+      const p = (c.vulneravel_id && pessoa.get(c.vulneravel_id)) || null;
       resultado.set(c.id, {
+        pessoa: p
+          ? {
+              idade: p.idade,
+              acamado: p.acamado,
+              mobilidade_reduzida: p.mobilidade_reduzida,
+              mora_sozinho: p.mora_sozinho,
+              deficiencia: p.deficiencia,
+            }
+          : null,
         sem_atendimento: !!semRespostaAtual(
           ninguem_atendeu_em,
           visitas[0]?.criado_em,
         ),
         prioridade: calcularPrioridade({
           categoria: c.categoria,
-          pessoa: (c.vulneravel_id && pessoa.get(c.vulneravel_id)) || null,
+          pessoa: p,
           relatos: visitas,
           // O último relato fala em urgência (a IA ou a palavra-chave de risco)
           urgenciaPendente: !!visitas[0]?.resumo?.urgencia_mencionada,

@@ -19,7 +19,7 @@ import {
   SemAtendimento,
   Comentario,
 } from '../chamados/chamado.entity.js';
-import { idSchema, latSchema, lonSchema } from '../comum/comum.js';
+import { cpfSchema, idSchema, latSchema, lonSchema } from '../comum/comum.js';
 import { Arquivo, Relato } from '../relatos/relato.entity.js';
 import { VoluntariosModule } from '../voluntarios/voluntarios.module.js';
 import { STATUS_VULNERAVEL, Vulneravel } from './vulneravel.entity.js';
@@ -29,6 +29,7 @@ const simNaoNaoSei = z.boolean().nullable().default(null);
 const criarSchema = z.object({
   nome: z.string().trim().min(1, 'Informe o nome').max(120),
   idade: z.number().int().min(0).max(130).nullable().default(null),
+  cpf: cpfSchema,
   endereco: z.string().trim().min(1, 'Informe o endereço').max(300),
   // Obrigatórios: sem localização, a busca ativa nunca acha a pessoa
   lat: latSchema,

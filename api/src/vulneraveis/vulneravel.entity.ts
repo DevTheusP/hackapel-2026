@@ -27,6 +27,9 @@ export class Vulneravel {
   /** Apoio: vizinho, familiar ou conhecido que a Defesa Civil pode procurar. Opcional. */
   @Column({ type: 'varchar', nullable: true }) apoio_nome: string | null;
   @Column({ type: 'varchar', nullable: true }) apoio_contato: string | null;
+
+  /** Só os 11 dígitos. Só a Defesa Civil vê: nunca vai para o app do voluntário nem para a página pública. */
+  @Column({ type: 'varchar', unique: true, nullable: true }) cpf: string | null;
   @Column({ type: 'varchar', unique: true }) protocolo: string;
   @Column({ type: 'varchar' }) termos_versao: string;
   @Column({ type: 'varchar' }) criado_em: string;

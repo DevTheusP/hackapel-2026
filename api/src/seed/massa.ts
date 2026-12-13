@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Repository } from 'typeorm';
 import type { Chamado, Resultado } from '../chamados/chamado.entity.js';
 import { webhookSchema } from '../chamados/chamados.schemas.js';
+import { cpfDeTeste } from '../comum/comum.js';
 import type { ChamadosService } from '../chamados/chamados.service.js';
 import type { IntegracoesService } from '../integracoes/integracoes.service.js';
 import type { RelatosService } from '../relatos/relatos.service.js';
@@ -10,7 +11,7 @@ import type { VulneraveisService } from '../vulneraveis/vulneraveis.service.js';
 
 /**
  * Massa de demonstração (SEED_MORADORES, padrão 140): moradores fora do digital em grupos
- * pelas 4 zonas, eventos dos últimos 10 dias e visitas com resultados variados, para a
+ * pelas 7 macrorregiões, eventos dos últimos 10 dias e visitas com resultados variados, para a
  * página pública e o boletim terem números de verdade. Tudo inventado e reproduzível
  * (sorteio com semente fixa). Os grupos ficam longe dos casos da demo e do Laranjal ao vivo.
  */
@@ -25,26 +26,27 @@ export type Dependencias = {
   senha: string;
 };
 
-// Centros dos grupos (bairros fictícios), a mais de 1 km dos casos do seed principal
+// Centros dos grupos (bairros fictícios), dentro das macrorregiões do GeoPelotas, perto de ruas
+// e a mais de 1 km dos casos do seed principal. Também caem certo nas 7 zonas sintéticas (sem DADOS_DIR).
 const GRUPOS: [lat: number, lon: number][] = [
-  [-31.735, -52.215],
-  [-31.745, -52.265],
-  [-31.78, -52.27],
-  [-31.728, -52.25],
-  [-31.77, -52.205],
-  [-31.735, -52.31],
-  [-31.78, -52.31],
-  [-31.75, -52.322],
-  [-31.728, -52.295],
-  [-31.75, -52.355],
-  [-31.785, -52.35],
-  [-31.752, -52.334],
-  [-31.785, -52.335],
-  [-31.735, -52.4],
-  [-31.775, -52.395],
-  [-31.765, -52.41],
-  [-31.73, -52.375],
+  [-31.73, -52.332], // Três Vendas
+  [-31.702, -52.31], // Três Vendas
+  [-31.652, -52.334], // Três Vendas
+  [-31.742, -52.392], // Fragata
+  [-31.772, -52.358], // Fragata
+  [-31.752, -52.366], // Fragata
+  [-31.748, -52.32], // Areal
+  [-31.726, -52.31], // Areal
+  [-31.742, -52.302], // Areal
+  [-31.748, -52.338], // Centro
+  [-31.7197, -52.4067], // Barragem (Vila Governaço)
+  [-31.7222, -52.4183], // Barragem (Vila Nova)
+  [-31.77, -52.322], // São Gonçalo
+  [-31.734, -52.214], // Laranjal
+  [-31.754, -52.232], // Laranjal
 ];
+/** Onde mora cada voluntário da massa (índice em GRUPOS): um por zona, Três Vendas com dois. */
+const CASA_DO_VOLUNTARIO = [0, 3, 6, 9, 10, 12, 13, 1];
 const EVENTOS: [categoria: string, titulo: string][] = [
   ['alagamento', 'Ruas alagadas depois da chuva forte'],
   ['vendaval', 'Vendaval com destelhamento'],
@@ -177,8 +179,9 @@ export async function semearMassa(d: Dependencias, total: number) {
     const { id } = await d.voluntarios.criar({
       nome,
       contato: `(53) 90000-${String(20 + i).padStart(4, '0')}`,
-      lat: -31.76,
-      lon: -52.3,
+      cpf: cpfDeTeste(3000 + i),
+      lat: GRUPOS[CASA_DO_VOLUNTARIO[i % CASA_DO_VOLUNTARIO.length]][0],
+      lon: GRUPOS[CASA_DO_VOLUNTARIO[i % CASA_DO_VOLUNTARIO.length]][1],
       senha: d.senha,
       aceite_termos: true,
     });
@@ -198,6 +201,7 @@ export async function semearMassa(d: Dependencias, total: number) {
         {
           nome: `${r.um(NOMES)} ${r.um(SOBRENOMES)}`,
           idade: Math.round(r.entre(62, 95)),
+          cpf: cpfDeTeste(4000 + criados),
           lat: lat + r.entre(-0.0028, 0.0028),
           lon: lon + r.entre(-0.0032, 0.0032),
           endereco: `${r.um(RUAS)}, ${Math.round(r.entre(10, 900))}`,

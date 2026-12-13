@@ -10,7 +10,7 @@ Vale junto com o `AGENTS.md` da raiz (git, licença MIT/Apache, sem segredo, sem
 - **IA:** `src/ia/` + `src/transparencia/insights.ts`. Só no boletim público feito com os dados das visitas registradas pelos voluntários no app (`GET /transparencia/insights`): o código calcula as estatísticas e o Qwen3 local (Ollama, `OLLAMA_MODELO_BOLETIM`) só reescreve os fatos; o texto só vale se todo número e toda zona citados estiverem nos fatos, senão vale o texto automático. `AI_MODE=fallback` usa só o texto automático. O relato **não** passa por IA: o texto do voluntário vai por regra de palavras-chave e a Defesa Civil assiste ao vídeo. Nunca lança exceção.
 - **Vídeos:** `src/arquivos/`, URL assinada. `ARQUIVOS_DRIVER=disco` (padrão) ou `s3` (SeaweedFS no `docker-compose.yml`).
 - **Login:** token opaco, só o hash no banco. **Toda rota nasce fechada para admin**; abrir com `@Publico()`, `@SoVoluntario()` ou `@ComLogin()`.
-- **Geo:** `src/geo/`, sem biblioteca. Com `DADOS_DIR`, usa zonas, bairros e ruas do GeoPelotas; sem, 4 zonas sintéticas.
+- **Geo:** `src/geo/`, sem biblioteca. Com `DADOS_DIR`, usa as 7 macrorregiões, bairros e ruas do GeoPelotas (`python3 geral/scripts/baixar_dados_publicos.py geopelotas`); sem, as mesmas 7 zonas em retângulos aproximados, com os mesmos ids.
 - **Lint:** oxlint (`npm run lint`). **Testes:** Vitest + Supertest.
 
 ## Comandos

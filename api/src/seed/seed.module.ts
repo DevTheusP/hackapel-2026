@@ -11,7 +11,7 @@ import { Chamado } from '../chamados/chamado.entity.js';
 import { ChamadosModule } from '../chamados/chamados.module.js';
 import { webhookSchema } from '../chamados/chamados.schemas.js';
 import { ChamadosService } from '../chamados/chamados.service.js';
-import { hashDeToken } from '../comum/comum.js';
+import { cpfDeTeste, hashDeToken } from '../comum/comum.js';
 import { GeoService } from '../geo/geo.service.js';
 import { FonteIntegracao } from '../integracoes/integracao.entity.js';
 import { IntegracoesModule } from '../integracoes/integracoes.module.js';
@@ -237,9 +237,10 @@ export class SeedService implements OnApplicationBootstrap {
     if ((await this.voluntarios.listar({})).length) return;
 
     const voluntario = new Map<string, number>();
-    for (const v of VOLUNTARIOS) {
+    for (const [i, v] of VOLUNTARIOS.entries()) {
       const { id } = await this.voluntarios.criar({
         ...v,
+        cpf: cpfDeTeste(1000 + i),
         senha: SENHA_DO_SEED,
         aceite_termos: true,
       });
@@ -250,6 +251,7 @@ export class SeedService implements OnApplicationBootstrap {
     await this.voluntarios.criar({
       nome: 'Luísa Farias',
       contato: '(53) 90000-0005',
+      cpf: cpfDeTeste(1999),
       lat: -31.7652,
       lon: -52.2324,
       senha: SENHA_DO_SEED,
@@ -275,6 +277,7 @@ export class SeedService implements OnApplicationBootstrap {
         {
           nome,
           idade,
+          cpf: cpfDeTeste(2000 + n),
           lat,
           lon,
           endereco,
@@ -296,6 +299,7 @@ export class SeedService implements OnApplicationBootstrap {
     await this.vulneraveis.criar({
       nome: 'Noemi Rocha',
       idade: 86,
+      cpf: cpfDeTeste(2999),
       lat: -31.7612,
       lon: -52.3405,
       endereco: 'Rua dos Cedros, 47',

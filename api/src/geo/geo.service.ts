@@ -51,12 +51,31 @@ const retangulo = (x0: number, y0: number, x1: number, y1: number): Area => ({
   ],
 });
 
-/** Zonas sintéticas usadas sem DADOS_DIR: retângulos aproximados, só para a demo. */
+/**
+ * Zonas sintéticas usadas sem DADOS_DIR: as 7 macrorregiões de Pelotas em retângulos aproximados,
+ * só para a demo. Ids em ordem alfabética, iguais aos do GeoPelotas. A ordem da lista decide
+ * quando dois retângulos se sobrepõem (o primeiro que contém o ponto vence).
+ */
 const ZONAS_SINTETICAS: Zona[] = [
-  { id: 1, nome: 'Laranjal', area: retangulo(-52.289, -31.787, -52.2, -31.72) },
-  { id: 2, nome: 'Areal', area: retangulo(-52.33, -31.787, -52.289, -31.72) },
-  { id: 3, nome: 'Centro', area: retangulo(-52.362, -31.79, -52.33, -31.745) },
-  { id: 4, nome: 'Fragata', area: retangulo(-52.42, -31.79, -52.362, -31.72) },
+  { id: 3, nome: 'Centro', area: retangulo(-52.355, -31.788, -52.33, -31.745) },
+  {
+    id: 6,
+    nome: 'São Gonçalo',
+    area: retangulo(-52.33, -31.785, -52.29, -31.755),
+  },
+  { id: 5, nome: 'Laranjal', area: retangulo(-52.29, -31.79, -52.2, -31.72) },
+  { id: 1, nome: 'Areal', area: retangulo(-52.328, -31.755, -52.29, -31.715) },
+  { id: 4, nome: 'Fragata', area: retangulo(-52.42, -31.8, -52.355, -31.735) },
+  {
+    id: 2,
+    nome: 'Barragem',
+    area: retangulo(-52.48, -31.735, -52.375, -31.68),
+  },
+  {
+    id: 7,
+    nome: 'Três Vendas',
+    area: retangulo(-52.375, -31.755, -52.28, -31.62),
+  },
 ];
 
 const TIPO_DE_RUA =
@@ -80,7 +99,7 @@ const titulo = (nome: string) =>
 
 /**
  * Zonas, bairros e ruas lidos do disco (GeoPelotas em DADOS_DIR). Nada de geocodificador externo.
- * Sem DADOS_DIR só funcionam ponto e zona, com zonas sintéticas.
+ * Sem DADOS_DIR só funcionam ponto e zona, com as 7 zonas sintéticas.
  */
 @Injectable()
 export class GeoService {
@@ -144,8 +163,9 @@ export class GeoService {
     );
   }
 
+  /** Em ordem de id (alfabética), seja qual for a ordem de busca das sintéticas. */
   zonas(): Zona[] {
-    return this.listaDeZonas;
+    return [...this.listaDeZonas].sort((a, b) => a.id - b.id);
   }
 
   nomeDaZona(id: number | null): string | null {
@@ -160,6 +180,31 @@ export class GeoService {
   }
 
   /** Sugestões para o formulário do painel. */
+  /**
+   * Rua mais perto (até 80 m) e bairro do ponto, para o app preencher o endereço
+   * a partir do GPS. Sem DADOS_DIR, os dois voltam nulos e a pessoa digita.
+   */
+  enderecoDe(
+    lat: number,
+    lon: number,
+  ): { rua: string | null; bairro: string | null } {
+    const p: [number, number] = [lon, lat];
+    let rua: Rua | undefined;
+    let menor = 80;
+    for (const r of this.ruas) {
+      const d = distanciaARua(p, r.linhas);
+      if (d < menor) [menor, rua] = [d, r];
+    }
+    const bairro = this.bairros.find((b) => dentroDaArea(p, b.area));
+    return { rua: rua?.nome ?? null, bairro: bairro?.nome ?? null };
+  }
+
+  /** Ponto da rua (o do CEP), para o mapa já abrir perto da casa. Nulo se a rua não for achada. */
+  pontoDaRua(rua: string): { lat: number; lon: number } | null {
+    const r = this.resolver({ rua }, 50);
+    return r?.tipo === 'rua' ? { lat: r.lat, lon: r.lon } : null;
+  }
+
   sugestoes(busca: string): { ruas: string[]; bairros: string[] } {
     const [r, b] = [chaveDeRua(busca), normalizar(busca)];
     return {

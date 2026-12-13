@@ -14,6 +14,7 @@ import { Voluntario } from '../voluntarios/voluntario.entity.js';
 import { Vulneravel } from '../vulneraveis/vulneravel.entity.js';
 import { boletimPorRegra, calcularInsights, type Boletim } from './insights.js';
 
+const ruaSchema = z.object({ nome: z.string().trim().min(3).max(120) });
 const pontoSchema = z.object({
   lat: z.coerce.number().pipe(latSchema),
   lon: z.coerce.number().pipe(lonSchema),
@@ -142,7 +143,24 @@ export class TransparenciaController {
   @Get('zonas/de')
   zonaDe(@Query({ schema: pontoSchema }) p: z.infer<typeof pontoSchema>) {
     const zona = this.geo.zonaDe(p.lat, p.lon);
-    return { zona: zona && { id: zona.id, nome: zona.nome } };
+    // rua e bairro mais perto, para o app preencher o endereço pelo GPS
+    return {
+      zona: zona && { id: zona.id, nome: zona.nome },
+      ...this.geo.enderecoDe(p.lat, p.lon),
+    };
+  }
+
+  /** Ponto da rua informada (a do CEP), para o mapa do cadastro abrir perto da casa. */
+  @Publico()
+  @Get('zonas/rua')
+  pontoDaRua(
+    @Query({ schema: ruaSchema }) { nome }: z.infer<typeof ruaSchema>,
+  ) {
+    const ponto = this.geo.pontoDaRua(nome);
+    return {
+      ponto,
+      zona: ponto && (this.geo.zonaDe(ponto.lat, ponto.lon)?.nome ?? null),
+    };
   }
 
   @Get('locais')

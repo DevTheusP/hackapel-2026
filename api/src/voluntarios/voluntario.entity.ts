@@ -25,6 +25,11 @@ export class Voluntario {
   @Column({ type: 'varchar', nullable: true, unique: true })
   contato_chave: string | null;
 
+  /** Só os 11 dígitos. Nulo quando a pessoa sai da plataforma (LGPD). */
+  @Column({ type: 'varchar', nullable: true, unique: true }) cpf: string | null;
+  /** Endereço digitado no cadastro (rua, número, bairro, CEP). Só o painel vê. */
+  @Column({ type: 'varchar', nullable: true }) endereco: string | null;
+
   @Column({ type: 'varchar', nullable: true }) senha_hash: string | null;
 
   @Column({ type: 'double precision', nullable: true }) lat: number | null;

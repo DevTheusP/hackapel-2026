@@ -35,13 +35,20 @@ export class VoluntariosService {
       'Este telefone já tem cadastro. Entre com a sua senha.',
     );
     if (await this.voluntarios.existsBy({ contato_chave })) throw repetido;
-    const { nome, contato, lat, lon } = dados;
+    const cpfRepetido = new ConflictException(
+      'Este CPF já tem cadastro. Entre com o telefone e a senha.',
+    );
+    if (await this.voluntarios.existsBy({ cpf: dados.cpf })) throw cpfRepetido;
+    const { nome, contato, cpf, lat, lon } = dados;
+    const endereco = dados.endereco || null;
     try {
       const salvo = await this.voluntarios.save(
         this.voluntarios.create({
           nome,
           contato,
           contato_chave,
+          cpf,
+          endereco,
           senha_hash: await gerarHash(dados.senha),
           lat,
           lon,
@@ -58,6 +65,7 @@ export class VoluntariosService {
     } catch (erro) {
       // Dois cadastros ao mesmo tempo: o índice único barra o segundo
       if (await this.voluntarios.existsBy({ contato_chave })) throw repetido;
+      if (await this.voluntarios.existsBy({ cpf })) throw cpfRepetido;
       throw erro;
     }
   }
@@ -102,6 +110,8 @@ export class VoluntariosService {
         nome: null,
         contato: null,
         contato_chave: null,
+        cpf: null,
+        endereco: null,
         senha_hash: null,
         lat: null,
         lon: null,

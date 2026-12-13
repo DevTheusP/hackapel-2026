@@ -50,6 +50,11 @@ export class VulneraveisService {
   /** Cadastro público entra `pendente`; o seed da demonstração já cria `ativo`. */
   async criar(entrada: CriarVulneravel, status: StatusVulneravel = 'pendente') {
     const { aceite_termos: _, ...dados } = entrada;
+    // Um cadastro por pessoa: dois vizinhos cadastrando a mesma pessoa geram visita em dobro
+    if (await this.vulneraveis.existsBy({ cpf: dados.cpf }))
+      throw new ConflictException(
+        'Esta pessoa já tem cadastro. Para corrigir os dados, fale com a Defesa Civil (199).',
+      );
     const zona = this.geo.zonaDe(dados.lat, dados.lon);
     const { id } = await this.vulneraveis.save(
       this.vulneraveis.create({

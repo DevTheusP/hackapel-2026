@@ -1,11 +1,13 @@
 import { z } from 'zod';
-import { idSchema, latSchema, lonSchema } from '../comum/comum.js';
+import { cpfSchema, idSchema, latSchema, lonSchema } from '../comum/comum.js';
 import { STATUS_VOLUNTARIO } from './voluntario.entity.js';
 
 export const criarVoluntarioSchema = z.object({
   nome: z.string().trim().min(1, 'Informe o nome').max(120),
-  contato: z.string().trim().min(8, 'Informe o telefone').max(40),
-  senha: z.string().min(8, 'A senha precisa de 8 caracteres').max(200),
+  contato: z.string().trim().min(8, 'Informe o telefone com DDD').max(40),
+  cpf: cpfSchema,
+  endereco: z.string().trim().max(300).nullish(),
+  senha: z.string().min(8, 'precisa ter no mínimo 8 caracteres').max(200),
   lat: latSchema.nullable().default(null),
   lon: lonSchema.nullable().default(null),
   aceite_termos: z.literal(true, 'É preciso aceitar os termos'),

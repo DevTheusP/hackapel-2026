@@ -8,6 +8,7 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { configurarApp } from '../src/configurar-app.js';
+import { cpfDeTeste } from '../src/comum/comum.js';
 import { GeoService } from '../src/geo/geo.service.js';
 
 // Roda no SQLite em memória (vitest.config.e2e.ts): não precisa de Docker.
@@ -26,11 +27,16 @@ describe('API (e2e)', () => {
     return token ? r.set('Authorization', `Bearer ${token}`) : r;
   };
 
+  // CPF de teste válido e diferente a cada cadastro
+  let cpfs = 0;
+  const cpf = () => cpfDeTeste(50_000 + ++cpfs);
+
   const novaPessoa = async (nome: string, metrosAoNorte = 0) => {
     const { body } = await chamar('post', '/vulneraveis')
       .send({
         nome,
         idade: 80,
+        cpf: cpf(),
         endereco: 'Rua Fictícia, 101',
         lat: PONTO.lat + metrosAoNorte / 111_320,
         lon: PONTO.lon,
@@ -48,6 +54,7 @@ describe('API (e2e)', () => {
       .send({
         nome: 'Carla',
         contato,
+        cpf: cpf(),
         senha: SENHA,
         ...PONTO,
         aceite_termos: true,
@@ -157,7 +164,12 @@ describe('API (e2e)', () => {
   });
 
   it('cadastro exige o aceite dos termos e não repete telefone', async () => {
-    const dados = { nome: 'Carla', contato: '(53) 90000-0001', senha: SENHA };
+    const dados = {
+      nome: 'Carla',
+      contato: '(53) 90000-0001',
+      cpf: cpf(),
+      senha: SENHA,
+    };
     const semAceite = await chamar('post', '/voluntarios')
       .send(dados)
       .expect(422);
@@ -173,11 +185,72 @@ describe('API (e2e)', () => {
       .expect(409);
   });
 
+  it('CPF é obrigatório, validado e único no voluntário e no morador; o app nunca vê o CPF do morador', async () => {
+    const voluntario = {
+      nome: 'Davi',
+      contato: '(53) 90000-0077',
+      senha: SENHA,
+      ...PONTO,
+      aceite_termos: true,
+    };
+    await chamar('post', '/voluntarios').send(voluntario).expect(422);
+    await chamar('post', '/voluntarios')
+      .send({ ...voluntario, cpf: '123.456.789-00' })
+      .expect(422);
+    const meu = cpf();
+    const { body: davi } = await chamar('post', '/voluntarios')
+      .send({
+        ...voluntario,
+        cpf: `${meu.slice(0, 3)}.${meu.slice(3, 6)}.${meu.slice(6, 9)}-${meu.slice(9)}`,
+      })
+      .expect(201);
+    expect(davi.cpf).toBe(meu);
+    await chamar('post', '/voluntarios')
+      .send({ ...voluntario, contato: '(53) 90000-0078', cpf: meu })
+      .expect(409);
+
+    const morador = {
+      nome: 'Olga',
+      endereco: 'Rua Fictícia, 104',
+      lat: PONTO.lat,
+      lon: PONTO.lon,
+      aceite_termos: true,
+    };
+    await chamar('post', '/vulneraveis').send(morador).expect(422);
+    const dela = cpf();
+    const { body: olga } = await chamar('post', '/vulneraveis')
+      .send({ ...morador, cpf: dela })
+      .expect(201);
+    await chamar('post', '/vulneraveis')
+      .send({ ...morador, cpf: dela })
+      .expect(409);
+    const { body: ficha } = await chamar(
+      'get',
+      `/vulneraveis/${olga.id}`,
+      admin,
+    ).expect(200);
+    expect(ficha.cpf).toBe(dela);
+
+    // O voluntário vê nome, idade e condições, nunca o CPF
+    await chamar('post', `/vulneraveis/${olga.id}/aprovar`, admin).expect(200);
+    const { token } = await novoVoluntario('(53) 90000-0079');
+    await chamar('post', '/chamados', admin)
+      .send({ titulo: 'Alagamento', categoria: 'alagamento', local: PONTO })
+      .expect(201);
+    const { body: lista } = await chamar(
+      'get',
+      '/chamados/voluntario',
+      token,
+    ).expect(200);
+    expect(JSON.stringify(lista)).not.toContain(dela);
+  });
+
   it('cadastro de pessoa entra pendente, fora da busca, até a Defesa Civil aprovar; recusar apaga', async () => {
     const cadastrar = (nome: string) =>
       chamar('post', '/vulneraveis')
         .send({
           nome,
+          cpf: cpf(),
           endereco: 'Rua Fictícia, 102',
           lat: PONTO.lat,
           lon: PONTO.lon,
@@ -903,6 +976,7 @@ describe('API (e2e)', () => {
       .send({
         nome: 'Bea',
         idade: 75,
+        cpf: cpf(),
         endereco: 'Rua Fictícia, 103',
         lat: PONTO.lat + 50 / 111_320,
         lon: PONTO.lon,

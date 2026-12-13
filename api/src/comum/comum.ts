@@ -39,3 +39,39 @@ export class Fila {
     return atual;
   }
 }
+
+/** CPF só com os 11 dígitos, se os dígitos verificadores batem; senão null. */
+export function cpfValido(texto: string): string | null {
+  const d = texto.replace(/\D/g, '');
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return null;
+  const digito = (n: number) => {
+    let soma = 0;
+    for (let i = 0; i < n; i++) soma += Number(d[i]) * (n + 1 - i);
+    const resto = (soma * 10) % 11;
+    return resto === 10 ? 0 : resto;
+  };
+  return digito(9) === Number(d[9]) && digito(10) === Number(d[10]) ? d : null;
+}
+
+/** Aceita com ou sem pontuação; guarda só os 11 dígitos. */
+export const cpfSchema = z
+  .string('Informe o CPF')
+  .trim()
+  .transform((t, ctx) => {
+    const cpf = cpfValido(t);
+    if (!cpf) {
+      ctx.addIssue({ code: 'custom', message: 'os números não batem. Confira os 11 dígitos.' });
+      return z.NEVER;
+    }
+    return cpf;
+  });
+
+/** CPF de mentira e válido, gerado a partir de um número (só para seed e testes). */
+export function cpfDeTeste(n: number): string {
+  const base = String(100000000 + (n % 900000000)).slice(0, 9);
+  for (let dv = 0; dv < 100; dv++) {
+    const cpf = base + String(dv).padStart(2, '0');
+    if (cpfValido(cpf)) return cpf;
+  }
+  throw new Error('inalcançável');
+}
