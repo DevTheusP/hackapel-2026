@@ -67,11 +67,12 @@ export default function Integracoes() {
                 >
                   {aberta === f.id ? 'Esconder recebidos' : `Ver recebidos (${f.recebidos})`}
                 </button>
-                <button className="liso" onClick={() => setTrocando(f)}>
+                <button className="liso" disabled={acao.enviando} onClick={() => setTrocando(f)}>
                   Trocar token
                 </button>
                 <button
                   className="liso"
+                  disabled={acao.enviando}
                   onClick={() =>
                     void acao.executar(async () => {
                       await api(`/integracoes/${f.id}`, 'PATCH', { ativa: !f.ativa })

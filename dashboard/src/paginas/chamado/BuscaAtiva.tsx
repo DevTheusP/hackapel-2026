@@ -247,7 +247,7 @@ export function BuscaAtiva({
                   <button
                     type="button"
                     className="bt peq"
-                    disabled={confirmando === v.chamado_id}
+                    disabled={acao.enviando}
                     onClick={() => confirmar(v.chamado_id, sugestao)}
                   >
                     {confirmando === v.chamado_id ? 'Salvando…' : 'Confirmar sugestão'}

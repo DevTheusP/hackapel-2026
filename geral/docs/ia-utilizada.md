@@ -61,3 +61,4 @@
 | DevTheusP | Antigravity | U7: redesenho de `dashboard/src/paginas/Voluntarios.tsx` (pendentes no topo, aprovação em 1 clique e recusa com motivo na linha, filtros por busca e selects) e menu em `dashboard/src/App.tsx` (contador visível de pendentes e links diretos para Pessoas e Mapa), mais `Voluntarios.test.tsx` e prints em Chromium com API local. |
 | DevTheusP | Claude Code (Opus 5.5) | U3: máscara do telefone, erro no campo, cadastros em blocos e hierarquia da tela inicial no app, com teste da máscara e ensaio no emulador |
 | DevTheusP | Claude Code (Opus 5.5) | U8: visita atual na lista de pessoas, contato com `tel:`, textos do detalhe do chamado e teste no painel, com prints via Playwright |
+| filipe | OpenAI Codex (GPT-6) | Correção de envios duplicados no painel, testes de regressão no Vitest e validação no Chrome com Playwright, dados sintéticos e falha simulada. |

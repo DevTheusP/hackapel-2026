@@ -5,8 +5,10 @@ import { useDados } from './useDados.ts'
 /** Procura uma pessoa cadastrada por nome ou protocolo. */
 export default function BuscaPessoa({
   aoEscolher,
+  desabilitada,
 }: {
   aoEscolher: (v: { id: number; nome: string; protocolo: string }) => void
+  desabilitada?: boolean
 }) {
   const [busca, setBusca] = useState('')
   const { dados } = useDados<Vulneravel[]>(
@@ -16,6 +18,7 @@ export default function BuscaPessoa({
     <div className="sugestoes">
       <input
         type="search"
+        disabled={desabilitada}
         aria-label="Buscar pessoa vulnerável"
         placeholder="Busque por nome ou protocolo"
         value={busca}
@@ -27,6 +30,7 @@ export default function BuscaPessoa({
             <li key={v.id}>
               <button
                 type="button"
+                disabled={desabilitada}
                 onClick={() => {
                   aoEscolher(v)
                   setBusca('')

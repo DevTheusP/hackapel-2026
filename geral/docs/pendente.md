@@ -110,6 +110,7 @@ Fora do código, em paralelo a qualquer etapa e até 15h30: deck, roteiro do pit
 ## Bugs
 | Passo do roteiro | O que acontece | Pasta provável | Quem corrige | Estado |
 |---|---|---|---|---|
+| — | Duplo clique nos botões do painel podia enviar a mesma ação duas vezes, inclusive ao ativar ou desativar uma integração | `dashboard/src/` | filipe (Codex) | corrigido · 32 testes e Chrome com resposta lenta, erro 503 e nova tentativa. Um PATCH por clique duplo. |
 | 3 e 8 | Chamado da integração ficava "Aguardando" com buscas dele em andamento; a página pública mostrava "Em andamento: 0" | `api/src/chamados/` | DevTheusP (Claude Code) | corrigido (e2e cobre) |
 | 6 | Conexão com o Colab caía às vezes (`fetch failed`: esta máquina não tem IPv6) e o relato ia para o fallback | `api/src/ia/` | DevTheusP (Claude Code) | corrigido: tenta de novo uma vez |
 | 6 e 7 | App apaga a fila inteira em qualquer 404 (túnel fora do ar) e trava para sempre no 409 | `mobile/src/offline/` | DevTheusP (Claude Code) | corrigido (jest cobre 404 de túnel, 409 de outra pessoa e limite de 3 reenvios) |
