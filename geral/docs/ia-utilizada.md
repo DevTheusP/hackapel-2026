@@ -46,3 +46,4 @@
 | Celina | Codex | Diagnóstico de processos duplicados do painel e da API e verificação das portas locais. |
 | Celina | Codex | Integração das mudanças do dashboard com as da equipe, correção do lint do Markdown e verificação da entrega. |
 | Celina | Codex | 4.3 · Agregação dos chamados públicos por categoria e zona, tratamento de indisponibilidade e testes com dados sintéticos no Vitest e no Edge. |
+| DevTheusP | Antigravity | Atualização da tarefa 4.4 em `geral/docs/projeto.md` e `entregas/` (objetivos, 15 RFs com situação real, uso de IA com números de `avaliacao-ia.md`, software livre, fontes de wireframe/UX/SWOT/fluxograma/mockup e regeneração dos PDFs/PNGs/HTML com Chromium). |
