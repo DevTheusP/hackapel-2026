@@ -3,6 +3,8 @@ import { Link, NavLink, useLocation, useNavigationType } from 'react-router'
 import type { Insights, Necessidade, Transparencia } from '../api/tipos.ts'
 import { Barra } from '../comum/Barra.tsx'
 import { Contador } from '../comum/Contador.tsx'
+import { Rosca } from '../comum/Rosca.tsx'
+import { CORES_ZONA } from '../comum/cores.ts'
 import { CenaFarol, MarcaFarolPel, PessoasConectadas } from '../comum/Farol.tsx'
 import { dataCurta, maiuscula, plural } from '../comum/textos.ts'
 import { useDados } from '../comum/useDados.ts'
@@ -88,7 +90,7 @@ export default function Publica() {
           </div>
         )}
         {pathname === '/participar' && <Participar />}
-        {transparencia && dados && <Balanco t={dados} />}
+        {transparencia && dados && <Balanco />}
       </main>
       <footer>
         <Link to="/termos">Termos e privacidade</Link>
@@ -113,6 +115,9 @@ function Indicadores({ t }: { t: Transparencia }) {
   )
 }
 
+/** Endereço do app na loja (VITE_LINK_APP no .env). Sem ele, o botão avisa que ainda vai sair. */
+const LINK_APP: string | undefined = import.meta.env.VITE_LINK_APP || undefined
+
 function Participar() {
   return (
     <>
@@ -121,7 +126,13 @@ function Participar() {
           <strong>Participar</strong>
           <h1>Seja voluntário em Pelotas.</h1>
           <p>Um Núcleo Comunitário de Proteção e Defesa Civil (NUPDEC) reúne moradores que ajudam a cuidar do bairro antes e depois das chuvas.</p>
-          <a className="botao" href="/#como">Entenda como funciona</a>
+          {LINK_APP ? (
+            <a className="botao" href={LINK_APP} rel="noreferrer" target="_blank">Baixar o app</a>
+          ) : (
+            <span className="botao desligado" aria-disabled="true">
+              Baixar o app <small>em breve nas lojas</small>
+            </span>
+          )}
         </div>
         <ol>
           <li><h2>Faça seu cadastro</h2>No aplicativo, informe seu nome, contato e localização. Leia e aceite os termos para enviar a inscrição.</li>
@@ -151,7 +162,6 @@ function agruparChamados(chamados: Transparencia['ultimos_chamados']) {
 
 function Distribuicao({ t }: { t: Transparencia }) {
   const grupos = agruparChamados(t.ultimos_chamados)
-  const total = t.voluntarios_aprovados
   return (
     <section className="regioes" aria-label="Dados por categoria e zona">
       <div>
@@ -180,49 +190,81 @@ function Distribuicao({ t }: { t: Transparencia }) {
       <div>
         <h2>Por zona</h2>
         {t.por_zona.length === 0 && <p>Nenhuma zona cadastrada.</p>}
-        {t.por_zona.map(z => (
-          <div key={z.id} className="zona">
-            <div className="lin entre">
-              <b>{z.nome}</b>
-              <span>
-                {total > 0
-                  ? `${z.voluntarios_aprovados} de ${plural(total, 'voluntário', 'voluntários')}`
-                  : 'Nenhum voluntário aprovado'}
-              </span>
-            </div>
-            {total > 0 && (
-              <Barra
-                rotulo={`Voluntários em ${z.nome}`}
-                texto={`${z.voluntarios_aprovados} de ${total}`}
-                valor={z.voluntarios_aprovados}
-                max={total}
-              />
-            )}
-            <small>{plural(z.vulneraveis, 'morador fora do digital', 'moradores fora do digital')}</small>
-          </div>
-        ))}
+        {t.por_zona.length > 0 && <PorZona t={t} />}
       </div>
     </section>
   )
 }
 
-function Balanco({ t }: { t: Transparencia }) {
+/**
+ * Moradores fora do digital e voluntários por zona, em duas roscas com as mesmas cores:
+ * dá para ver onde tem muita gente para pouco voluntário.
+ */
+function PorZona({ t }: { t: Transparencia }) {
+  const zonas = t.por_zona
+  const voluntarios = t.voluntarios_aprovados
+  const moradores = zonas.reduce((s, z) => s + z.vulneraveis, 0)
+  const cor = (i: number) => CORES_ZONA[i % CORES_ZONA.length]
+  // Onde mais falta voluntário: mais moradores por voluntário (zona sem voluntário vem primeiro)
+  const falta = [...zonas]
+    .filter((z) => z.vulneraveis > 0)
+    .sort(
+      (a, b) =>
+        b.vulneraveis / Math.max(b.voluntarios_aprovados, 0.5) - a.vulneraveis / Math.max(a.voluntarios_aprovados, 0.5),
+    )[0]
   return (
     <>
-      <details className="balanco">
-        <summary>Detalhes dos atendimentos</summary>
-        <p>
-          {plural(t.buscas_ativas_total, 'busca ativa gerada', 'buscas ativas geradas')} ·{' '}
-          {plural(t.pessoas_checadas, 'pessoa visitada', 'pessoas visitadas')}
+      <div className="roscas">
+        <figure>
+          <Rosca
+            rotulo="Moradores fora do digital por zona"
+            centro={moradores}
+            legenda="moradores"
+            partes={zonas.map((z, i) => ({ valor: z.vulneraveis, cor: cor(i) }))}
+          />
+          <figcaption>Moradores fora do digital</figcaption>
+        </figure>
+        <figure>
+          <Rosca
+            rotulo="Voluntários por zona"
+            centro={voluntarios}
+            legenda="voluntários"
+            partes={zonas.map((z, i) => ({ valor: z.voluntarios_aprovados, cor: cor(i) }))}
+          />
+          <figcaption>Voluntários</figcaption>
+        </figure>
+      </div>
+      <ul className="legenda-zonas">
+        {zonas.map((z, i) => (
+          <li key={z.id}>
+            <i style={{ background: cor(i) }} />
+            <b>{z.nome}</b>
+            <span>{plural(z.vulneraveis, 'morador', 'moradores')}</span>
+            <span>
+              {voluntarios > 0
+                ? `${z.voluntarios_aprovados} de ${plural(voluntarios, 'voluntário', 'voluntários')}`
+                : 'Nenhum voluntário aprovado'}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {falta && (
+        <p className="falta-voluntario">
+          Onde mais faltam voluntários: <b>{falta.nome}</b>, com{' '}
+          {plural(falta.vulneraveis, 'morador fora do digital', 'moradores fora do digital')} e{' '}
+          {falta.voluntarios_aprovados === 0
+            ? 'nenhum voluntário.'
+            : plural(falta.voluntarios_aprovados, 'voluntário.', 'voluntários.')}{' '}
+          <Link to="/participar">Quero ajudar</Link>
         </p>
-        <p>
-          {plural(t.chamados_total, 'chamado', 'chamados')} · {t.chamados_aguardando} aguardando ·{' '}
-          {t.chamados_em_andamento} em andamento ·{' '}
-          {plural(t.chamados_concluidos_sucesso, 'concluído com sucesso', 'concluídos com sucesso')} ·{' '}
-          {plural(t.chamados_concluidos_inconclusivo, 'inconclusivo', 'inconclusivos')} ·{' '}
-          {plural(t.chamados_encaminhados ?? 0, 'encaminhado', 'encaminhados')} à Defesa Civil
-        </p>
-      </details>
+      )}
+    </>
+  )
+}
+
+function Balanco() {
+  return (
+    <>
       <div className="chamada">
         Conheça o núcleo comunitário do seu bairro.
         <Link className="botao" to="/participar">Como participar</Link>
