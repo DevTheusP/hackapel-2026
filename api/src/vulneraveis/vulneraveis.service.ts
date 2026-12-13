@@ -45,7 +45,8 @@ export class VulneraveisService {
     private readonly geo: GeoService,
   ) {}
 
-  async criar({ aceite_termos: _, ...dados }: CriarVulneravel) {
+  async criar(entrada: CriarVulneravel) {
+    const { aceite_termos: _, ...dados } = entrada;
     const zona = this.geo.zonaDe(dados.lat, dados.lon);
     const { id } = await this.vulneraveis.save(
       this.vulneraveis.create({
@@ -160,11 +161,11 @@ export class VulneraveisService {
     const nomes = await this.voluntarios.nomes(
       lista.flatMap((v) => v.visitado_inativo_por ?? []),
     );
-    return lista.map((v) => ({
-      ...v,
-      zona_nome: this.geo.nomeDaZona(v.zona_id),
-      visitado_inativo_por: v.visitado_inativo_por
-        ? (nomes.get(v.visitado_inativo_por) ?? null)
+    return lista.map(({ visitado_inativo_por, ...pessoa }) => ({
+      ...pessoa,
+      zona_nome: this.geo.nomeDaZona(pessoa.zona_id),
+      visitado_inativo_por: visitado_inativo_por
+        ? (nomes.get(visitado_inativo_por) ?? null)
         : null,
     }));
   }

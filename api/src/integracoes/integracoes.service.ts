@@ -160,7 +160,7 @@ export class IntegracoesService {
     return fonte;
   }
 
-  private saida({ token_hash: _, ...fonte }: FonteIntegracao) {
-    return fonte;
+  private saida({ id, nome, ativa, criado_em }: FonteIntegracao) {
+    return { id, nome, ativa, criado_em };
   }
 }

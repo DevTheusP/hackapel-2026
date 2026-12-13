@@ -221,6 +221,12 @@ describe('API (e2e)', () => {
       admin,
     );
     expect(daMaria.chamados).toHaveLength(1);
+    expect(daMaria).toMatchObject({
+      nome: 'Maria',
+      zona_nome: maria.zona_nome,
+      visitado_inativo_por: null,
+    });
+    expect(daMaria).not.toHaveProperty('aceite_termos');
     const { body: detalhe } = await chamar(
       'get',
       `/chamados/${daMaria.chamados[0].id}`,
@@ -251,6 +257,17 @@ describe('API (e2e)', () => {
 
   it('webhook recusa token errado e registra corpo inválido', async () => {
     const fonte = await novaFonte();
+    expect(fonte).not.toHaveProperty('token_hash');
+    const { body: fontes } = await chamar('get', '/integracoes', admin).expect(
+      200,
+    );
+    expect(fontes[0]).toMatchObject({
+      id: fonte.id,
+      nome: 'Central 199',
+      ativa: true,
+    });
+    expect(fontes[0]).not.toHaveProperty('token');
+    expect(fontes[0]).not.toHaveProperty('token_hash');
     await webhook('errado').expect(401);
     await webhook(fonte.token, { titulo: '' }).expect(422);
     const { body: log } = await chamar(

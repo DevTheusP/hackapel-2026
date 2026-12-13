@@ -326,7 +326,8 @@ export class ChamadosService {
         { id },
         { raio_m, area_geojson: local.area as object },
       );
-      await this.buscaAtiva({ ...chamado, raio_m }, busca_ativa_automatica);
+      chamado.raio_m = raio_m;
+      await this.buscaAtiva(chamado, busca_ativa_automatica);
     });
     return this.detalhe(id);
   }
@@ -499,11 +500,13 @@ export class ChamadosService {
         ),
       comentarios: await this.comNomes(comentarios),
       relatos: await Promise.all(
-        relatos.map(async (r) => {
-          const video = arquivos.find((a) => a.relato_id === r.id);
+        relatos.map(async ({ id, ...relato }) => {
+          const video = arquivos.find((a) => a.relato_id === id);
           return {
-            ...r,
-            voluntario_nome: nomes.get(r.voluntario_id) ?? 'Voluntário inativo',
+            id,
+            ...relato,
+            voluntario_nome:
+              nomes.get(relato.voluntario_id) ?? 'Voluntário inativo',
             video_url: video
               ? await this.storage.urlDeLeitura(video.chave)
               : null,
@@ -582,9 +585,9 @@ export class ChamadosService {
     );
     if (!ids.length) return comentarios;
     const nomes = await this.nomes.nomes(ids);
-    return comentarios.map((c) => ({
-      ...c,
-      texto: c.texto.replace(
+    return comentarios.map(({ texto, ...comentario }) => ({
+      ...comentario,
+      texto: texto.replace(
         marca,
         (_, id: string) => nomes.get(Number(id)) ?? 'um voluntário',
       ),
