@@ -64,7 +64,7 @@ Só o visual das telas que já existem. Nada de tela nova (o cadastro direto pel
 | 4.1 | Visual do painel igual ao Figma "NUPDEC Pelotas" (cores, tipografia, espaçamento) | `dashboard/src/estilo.css`, `dashboard/src/comum/` | Print do painel ao lado do Figma, parecidos | não mexer no `ChamadoDetalhe.tsx` enquanto 2.1 estiver em andamento | Celina (Codex) | em andamento |
 | 4.2 | Visual do app igual ao Figma "NUPDEC Mobile" | `mobile/src/ui.tsx` | Print do emulador ao lado do Figma | combinar com quem pegou 1.2 e 1.5 | | |
 | 4.3 | Página pública: escolher no grupo 1 dos 3 conceitos do Figma e aplicar | `dashboard/src/paginas/Publica.tsx` | Página no conceito escolhido, só com dados agregados | | | |
-| 4.4 | Docs desatualizados: `geral/docs/projeto.md` e `entregas/obrigatorias/` (RFs, uso de IA) ainda falam em foto, áudio e ocorrências por zona. Trocar por vídeo, busca ativa e sugestão da IA, e marcar a situação de cada RF | `geral/docs/projeto.md`, `entregas/` | Nenhuma menção a foto ou áudio separado; RFs batem com o código | | | |
+| 4.4 | Docs desatualizados: `geral/docs/projeto.md` e `entregas/obrigatorias/` (RFs, uso de IA) ainda falam em foto, áudio e ocorrências por zona. Trocar por vídeo, busca ativa e sugestão da IA, e marcar a situação de cada RF | `geral/docs/projeto.md`, `entregas/` | Nenhuma menção a foto ou áudio separado; RFs batem com o código | | DevTheusP (Antigravity) | em andamento |
 
 ### Etapa 5: só se sobrar tempo antes das 11h
 | ID | Tarefa | Pastas | Pronto quando | Depende de | Quem | Estado |
