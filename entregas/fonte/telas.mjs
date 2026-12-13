@@ -18,6 +18,13 @@ export const ic = (n, t = 22) => `<svg class="ic" width="${t}" height="${t}" vie
 const ir = (d) => `data-ir="${d}"`;
 const fazer = (d) => `data-fazer="${d}"`;
 const campo = (rot, val, dica = '') => `<div class="campo"><span class="rot">${rot}</span><div class="cx">${val || `<i>${dica}</i>`}</div></div>`;
+const obr = (rot) => `${rot} <b class="obr">*</b>`;
+// Endereço igual ao app: GPS em cima preenche os campos; CEP conferido no ViaCEP
+const endereco = (rua, num, bairro, extra = '') => `<button class="bt sec2 largo">${ic('local', 18)} Usar minha localização atual</button>
+    <div class="duas">${campo(obr('CEP'), '96000-000')}${campo(obr('Número'), num)}</div>${campo(obr('Rua'), rua)}
+    <div class="duas">${campo('Compl.', extra)}${campo(obr('Bairro'), bairro)}</div>`;
+// As 4 condições fixas, com ✓ ou ✕ (as mesmas no app e no painel)
+const etiquetas = (marcadas) => `<div class="lin" style="flex-wrap:wrap;gap:5px">${['Acamada', 'Pouca mobilidade', 'Sozinha', 'Deficiência'].map((e) => `<span class="selo">${marcadas.includes(e) ? '✓' : '✕'} ${e}</span>`).join('')}</div>`;
 const opcoes = (rot, lista, marcadas) => `<div class="campo"><span class="rot">${rot}</span><div class="ops">${lista.map((o) => `<span class="op ${marcadas.includes(o) ? 'on' : ''}">${marcadas.includes(o) ? ic('ok', 15) : ''}${o}</span>`).join('')}</div></div>`;
 
 /* ---------- app do voluntário ---------- */
@@ -26,9 +33,9 @@ const fone = (s, titulo, corpo, { volta, rodape = '' } = {}) => `<div class="fon
   <div class="barra">${volta ? `<button class="volta" aria-label="Voltar" ${ir(volta)}>${ic('voltar')}</button>` : ''}<h3>${titulo}</h3></div>
   <div class="corpo">${corpo}</div>${rodape ? `<div class="rodape">${rodape}</div>` : ''}</div>`;
 
-const cartao = (nome, idade, motivo, end, n, meu, destino, prio = '') => `<div class="cartao" ${destino ? ir(destino) : ''}>
-  <div class="lin entre"><b class="nome">${nome}, ${idade} anos</b>${prio ? `<span class="selo ${prio === 'Prioridade máxima' ? 'laranja' : 'amarelo'}">${prio}</span>` : ''}</div>
-  <div>${motivo}</div><div class="sec">${end}</div>
+const cartao = (nome, idade, motivo, end, n, meu, destino, prio = '', marcadas = []) => `<div class="cartao" ${destino ? ir(destino) : ''}>
+  <div class="lin entre"><b class="nome">${nome} · ${idade} anos</b></div>
+  ${prio ? `<span class="selo ${prio === 'Prioridade máxima' ? 'laranja' : 'amarelo'}">${prio.toUpperCase()}</span>` : ''}<div>${motivo}</div>${etiquetas(marcadas)}<div class="sec">${end}</div>
   <div class="lin entre"><span class="conta ${n === 0 ? 'zero' : ''}">${ic('pessoas', 18)}${n === 0 ? 'Ninguém vai ainda' : n === 1 ? '1 pessoa vai' : `${n} pessoas vão`}</span>${meu ? `<span class="selo verde">${ic('ok', 15)}Você vai</span>` : ''}</div></div>`;
 
 export const app = {
@@ -42,11 +49,18 @@ export const app = {
     { rodape: '<p class="sec">Em emergência, ligue 199 (Defesa Civil), 193 ou 192.</p>' }),
   cadastro: (s) => fone(s, 'Quero ser voluntário', `
     <h4>Seus dados</h4>
-    ${campo('Seu nome', 'Carla')}${campo('Telefone (com máscara)', '(53) 99999-0005')}${campo('Senha (mín. 8 caracteres)', '••••••••')}
-    <h4>Onde você mora</h4>
-    <div class="campo"><div class="cx lin">${ic('local', 20)}Barro Duro · zona pelo GPS</div></div>
-    <p class="sec">Erro aparece abaixo do campo. Aceite LGPD obrigatório.</p>`,
-    { volta: 'app:inicio', rodape: `<button class="bt largo" ${fazer('cadastrar')}>Enviar cadastro</button>` }),
+    ${campo(obr('Nome'), 'Carla')}${campo(obr('CPF'), 'XXX.XXX.XXX-XX')}${campo(obr('Telefone com DDD'), '(53) 99999-0005')}${campo(obr('Senha (mín. 8)'), '••••••••')}
+    <p class="sec">Rolando: endereço e termos. * campo obrigatório.</p>`,
+    { volta: 'app:inicio', rodape: `<button class="bt sec2 largo" ${ir('app:endereco')}>Continuar ↓</button>` }),
+  endereco: (s) => fone(s, 'Onde você mora', `
+    ${endereco('Rua Gonçalves Chaves', '1200', 'Centro')}
+    <div class="campo"><div class="cx lin">☐ Li e aceito os termos · <u>Ler os termos</u></div></div>
+    <p class="sec">Erro com o nome do campo: “Corrija o campo CPF: os números não batem”.</p>`,
+    { volta: 'app:cadastro', rodape: `<button class="bt largo" ${fazer('cadastrar')}>Enviar cadastro</button>` }),
+  termos: (s) => fone(s, 'Termos de uso', `
+    <div class="quadro" style="flex:1;min-height:420px"></div>
+    <p class="sec">Texto completo dos termos e da LGPD, rolando.</p>`,
+    { volta: 'app:endereco', rodape: `<p class="sec">Chegou ao fim? Confirme para liberar o aceite.</p><button class="bt largo" ${ir('app:endereco')}>Li os termos</button>` }),
   situacao: (s) => fone(s, 'Minha conta', `
     <h4>Seus dados</h4>
     <div class="lista-dados">
@@ -60,15 +74,15 @@ export const app = {
     { volta: s.aprovado ? 'app:chamados' : 'app:inicio', rodape: s.aprovado ? `<button class="bt azul largo" ${ir('app:chamados')}>Ver os chamados</button>` : s.recusado ? `<button class="bt largo" ${ir('app:cadastro')}>Corrigir e enviar de novo</button>` : '' }),
   chamados: (s) => !s.chamadoNovo ? fone(s, 'Chamados', `
     <div class="estado">${ic('casa', 40)}<b>Nenhuma busca ativa agora</b><span>Quando chegar um chamado perto de pessoas cadastradas, as casas aparecem aqui.</span></div>`, { volta: 'app:inicio' }) : fone(s, 'Chamados', `
-    <div class="lin entre"><b>${s.neusa ? 6 : 5} salvos offline</b><span class="sec">Vida primeiro · SQLite</span></div>
+    <div class="lin entre"><b>${s.neusa ? 6 : 5} salvos offline</b><span class="sec">Sua zona e sem ninguém indo primeiro</span></div>
     <h4>${s.interesse ? 'Você vai' : 'Buscas ativas'}</h4>
-    ${cartao('Seu Pedro', 77, 'Acamado em falta de luz · Ninguém vai ainda', 'Rua das Garças, 54 · Laranjal', 0, false, 'app:detalhe', 'Prioridade alta')}
-    ${cartao('Dona Maria', 80, 'Mora sozinha · Dificuldade para andar', 'Rua dos Juncos, 128 · Laranjal', s.interesse ? 1 : 0, s.interesse, 'app:detalhe', s.interesse ? '' : 'Prioridade alta')}
-    ${s.neusa ? cartao('Dona Neusa', 84, 'Mora sozinha · Anda com dificuldade', 'Casa dos fundos · Laranjal', 0, false) : ''}`,
+    ${cartao('Seu Pedro', 77, 'Falta de luz', 'Rua das Garças, 54 · Laranjal', 0, false, 'app:detalhe', 'Prioridade máxima', ['Acamada'])}
+    ${cartao('Dona Maria', 80, 'Falta de luz', 'Rua dos Juncos, 128 · Laranjal', s.interesse ? 1 : 0, s.interesse, 'app:detalhe', s.interesse ? '' : 'Prioridade alta', ['Pouca mobilidade', 'Sozinha'])}
+    ${s.neusa ? cartao('Dona Neusa', 84, 'Falta de luz', 'Casa dos fundos · Laranjal', 0, false, '', '', ['Pouca mobilidade', 'Sozinha']) : ''}`,
     { volta: 'app:inicio', rodape: s.fila ? `<button class="bt largo" ${ir('app:fila')}>Sem sinal · 1 item guardado</button>` : `<button class="bt sec2 largo" ${ir('app:situacao')}>Minha conta</button>` }),
   detalhe: (s) => fone(s, 'Dona Maria, 80 anos', `
     <div class="lin"><span class="selo ${s.interesse ? 'verde' : 'laranja'}">${s.interesse ? 'Você vai' : 'Ninguém vai ainda'}</span><span class="selo azul">Não pediu ajuda</span></div>
-    <div class="cartao"><b>Antes de bater na porta</b><div>Anda de bengala; remédio de pressão todo dia.</div><div class="lin"><span class="selo">Mora sozinha</span><span class="selo">Anda com dificuldade</span></div></div>
+    <div class="cartao"><b>Antes de bater na porta</b><div>Anda de bengala; remédio de pressão todo dia.</div>${etiquetas(['Pouca mobilidade', 'Sozinha'])}</div>
     <div class="cartao"><b>Onde</b><div>Rua dos Juncos, 128 · Laranjal</div><div class="lin"><button class="bt sec2 peq" style="flex:1" ${fazer('nada')}>Abrir no mapa</button><button class="bt sec2 peq" style="flex:1" ${fazer('nada')}>Ligar para o apoio</button></div><div class="sec">Ligue para o apoio antes de ir. Se ninguém atender, vá até a casa.</div></div>
     <p class="sec">Por que esta visita: Queda de energia no Laranjal</p>`,
     { volta: 'app:chamados', rodape: s.interesse
@@ -96,28 +110,36 @@ export const app = {
     <div class="cartao"><div class="lin entre"><span class="selo verde">${ic('ok', 15)}Enviado</span><span class="sec">API 202</span></div>
       <b class="nome">Dona Maria · Busca ativa</b><div class="sec">Registro da visita: não resolvido, encaminhado à Defesa Civil.</div></div>`,
     { volta: 'app:chamados', rodape: s.fila ? `<button class="bt sec2 largo" ${fazer('sinal')}>Simular volta do sinal</button>` : `<button class="bt azul largo" ${ir('app:chamados')}>Voltar aos chamados</button>` }),
-  pessoa: (s) => fone(s, 'Quem precisa de ajuda', `
-    ${campo('Nome da pessoa', 'Neusa')}<div class="duas">${campo('Idade', '84')}${campo('Contato', '(53) 99999-0113')}</div>
-    ${opcoes('Condições', ['Mora sozinha', 'Anda com dificuldade', 'Acamada', 'Tem deficiência'], ['Mora sozinha', 'Anda com dificuldade'])}
-    ${opcoes('Quem cadastra', ['Família', 'Vizinho', 'Voluntário'], ['Vizinho'])}
-    <div class="campo"><span class="rot">Onde ela mora</span><div class="cx lin">${ic('local', 20)}GPS na casa · Laranjal</div></div>`,
-    { volta: 'app:inicio', rodape: `<button class="bt largo" ${fazer('neusa')}>Enviar cadastro</button>` }),
+  pessoa: (s) => fone(s, 'Cadastrar morador', `
+    ${campo(obr('Nome da pessoa'), 'Neusa')}<div class="duas">${campo('Idade', '84')}${campo(obr('CPF'), 'XXX.XXX.XXX-XX')}</div>
+    ${opcoes('Como ela está', ['Sozinha', 'Pouca mobilidade', 'Acamada', 'Deficiência'], ['Sozinha', 'Pouca mobilidade'])}
+    ${campo('Cuidados importantes', '', 'Ex.: anda de bengala')}
+    <p class="sec">Rolando: endereço, apoio e termos. Sem login.</p>`,
+    { volta: 'app:inicio', rodape: `<button class="bt sec2 largo" ${ir('app:pessoaEndereco')}>Continuar ↓</button>` }),
+  pessoaEndereco: (s) => fone(s, 'Onde ela mora', `
+    ${endereco('Rua dos Juncos', '140', 'Laranjal', 'fundos')}
+    <h4>Apoio (opcional)</h4><div class="duas">${campo('Nome', 'Rosane')}${campo('Telefone', '(53) 99999-0113')}</div>
+    <div class="campo"><div class="cx lin">☑ Li e aceito os termos</div></div>`,
+    { volta: 'app:pessoa', rodape: `<button class="bt largo" ${fazer('neusa')}>Enviar cadastro</button>` }),
   protocolo: (s) => fone(s, 'Cadastro feito', `
-    <div class="estado verde">${ic('ok', 40)}<b>Dona Neusa está na busca ativa</b><span>Quando houver um chamado perto da casa dela, um voluntário será acionado.</span></div>
+    <div class="estado verde">${ic('ok', 40)}<b>Cadastro da Dona Neusa enviado</b><span>A Defesa Civil confere e aprova. Depois, quando houver um chamado perto da casa dela, um voluntário vai até lá.</span></div>
     <div class="proto"><span>Protocolo</span><b>NP-0013</b></div>`,
     { volta: 'app:inicio', rodape: `<button class="bt azul largo" ${ir('app:inicio')}>Concluir</button>` }),
 };
+
+const topoPub = (ativo) => `<header><b class="logo">FarolPel · Pelotas</b><div class="links">${['Início', 'Transparência', 'Participar'].map((l) => `<span${l === ativo ? ' style="font-weight:700;text-decoration:underline"' : ''}>${l}</span>`).join('')}</div></header>`;
 
 /* ---------- painel da Defesa Civil (barra superior fiel ao Figma 4.1 + U4–U9) ---------- */
 const menu = [
   ['chamados', 'Chamados'],
   ['voluntarios', 'Voluntários'],
-  ['pessoas', 'Pessoas'],
-  ['alertas', 'Mapa e integrações'],
+  ['pessoas', 'Moradores'],
+  ['mapa', 'Mapa'],
+  ['alertas', 'Alertas'],
 ];
 const mesa = (s, ativo, titulo, corpo, acao = '') => `<div class="mesa"><nav><b class="logo">FarolPel</b>
   ${menu.map(([id, r]) => `<a class="${id === ativo ? 'on' : ''}" ${ir('painel:' + id)}>${r}${id === 'voluntarios' && s.enviouCadastro && !s.aprovado ? '<em>1</em>' : ''}${id === 'chamados' && s.recebido && !s.concluida ? '<em>1</em>' : ''}</a>`).join('')}
-  <a class="fim" ${ir('painel:publica')}>Página pública</a></nav>
+  <a class="fim">Integrações</a><a>Configurações</a><a ${ir('painel:publica')}>Página pública</a><a>Sair</a></nav>
   <main><div class="topo"><h3>${titulo}</h3>${acao}</div>${corpo}</main></div>`;
 const mapa = (s) => `<div class="mapa"><svg viewBox="0 0 560 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa esquemático das zonas e raio da busca ativa">
   <rect class="terra" width="560" height="400"/><path class="agua" d="M470 0C430 90 500 150 440 230S360 330 300 400H560V0z"/>
@@ -144,12 +166,11 @@ export const painel = {
     ${campo('Título', 'Queda de energia no Laranjal')}${campo('Raio (padrão por categoria)', '300 m neste chamado (falta de luz padrão: 1.000 m)')}${campo('Liberar visitas a partir de', '13/12/2026, 12h30')}</div>
     <section class="bloco"><b class="nome">O que vai acontecer</b><p><b>${s.neusa ? 6 : 5} buscas ativas</b>, uma por pessoa vulnerável ativa no raio (sem duplicar quem já tem busca aberta).</p><p><b>Prioridade automática (vida primeiro):</b> acamados em falta de luz e quem mora só sobem para o topo.</p><button class="bt largo" ${fazer('abrir')}>Criar chamado e buscas ativas</button></section></div>`),
   chamados: (s) => !s.chamadoNovo ? mesa(s, 'chamados', 'Chamados', `<section class="destaque vazio">Nenhum chamado aberto.<button class="bt peq" ${ir('painel:alertas')}>Ver integrações</button></section>`) : mesa(s, 'chamados', 'Fila de chamados e buscas ativas', `
-    <p class="sec" style="margin-top:-8px">Ordem por risco à vida (regra auditável). Quem decide a visita é o voluntário.</p>
+    <p class="sec" style="margin-top:-8px">Ordem por risco à vida (regra auditável). Atualização = hora em que o voluntário salvou a visita no celular.</p>
     <div class="abas"><span class="aba ${s.recebido && !s.concluida ? 'on' : ''}">Encaminhados à Defesa Civil (${s.recebido && !s.concluida ? 1 : 0})</span><span class="aba ${!s.recebido && !s.concluida ? 'on' : ''}">Em campo (${s.interesse && !s.concluida ? 1 : 0})</span><span class="aba">Sem voluntário (${s.neusa ? 4 : 3})</span><span class="aba ${s.concluida ? 'on' : ''}">Encerrados (${s.concluida ? 1 : 0})</span><span class="aba">Todos (${s.neusa ? 7 : 6})</span></div>
-    <table><tr><th>Pessoa / Chamado</th><th>Prioridade e motivo</th><th>Quem vai</th><th>O voluntário disse</th><th>Ação</th></tr>
-    <tr class="${s.recebido && !s.concluida ? 'novo' : ''}"><td><b>Maria, 80</b><br><span class="sec">Laranjal · 1 relato</span></td><td><span class="selo amarelo">Alta</span> Mora sozinha · 80 anos</td><td>${s.interesse ? 'Carla' : 'Ninguém'}</td><td>${s.concluida ? `<span class="selo verde">${ic('ok', 15)}Concluído</span>` : s.recebido ? `<span class="selo laranja">Não resolvido</span>` : '<span class="selo">Aguardando</span>'}</td><td>${s.recebido ? `<button class="bt peq" ${ir('painel:detalhe')}>${s.concluida ? 'Ver' : 'Abrir'}</button>` : ''}</td></tr>
-    <tr><td><b>Pedro, 77</b><br><span class="sec">Laranjal · Busca ativa</span></td><td><span class="selo laranja">Máxima</span> Acamado em falta de luz</td><td>Ninguém há 35 min</td><td><span class="selo">Sem relato</span></td><td></td></tr>
-    ${s.neusa ? '<tr><td><b>Neusa, 84</b><br><span class="sec">Laranjal · Busca ativa</span></td><td><span class="selo amarelo">Alta</span> Mora sozinha · 84 anos</td><td>Ninguém</td><td><span class="selo">Sem relato</span></td><td></td></tr>' : ''}</table>
+    <table><tr><th>Chamado · prioridade ↓</th><th>Zona ↕</th><th>Abertura ↕</th><th>Atualização ↕</th><th>Situação ↕</th></tr>
+    <tr class="${s.recebido && !s.concluida ? 'novo' : ''}" ${s.recebido ? ir('painel:detalhe') : ''}><td><b>Busca ativa: Maria</b> <span class="selo">80 anos</span><br><span class="sec">Falta de luz · Rua dos Juncos, 128</span><br><span class="selo amarelo">PRIORIDADE ALTA</span>${etiquetas(['Pouca mobilidade', 'Sozinha'])}</td><td>Laranjal</td><td>13 dez, 12h05</td><td>${s.recebido ? '13 dez, 12h41' : '—'}</td><td>${s.concluida ? `<span class="selo verde">${ic('ok', 15)}Concluído</span>` : s.recebido ? '<span class="selo laranja">Encaminhado</span>' : s.interesse ? '<span class="selo">1 a caminho</span>' : '<span class="selo">Aguardando</span>'}</td></tr>
+    <tr><td><b>Busca ativa: Pedro</b> <span class="selo">77 anos</span><br><span class="sec">Falta de luz · Rua das Garças, 54</span><br><span class="selo laranja">PRIORIDADE MÁXIMA</span>${etiquetas(['Acamada'])}</td><td>Laranjal</td><td>13 dez, 12h05</td><td>—</td><td><span class="selo">Ninguém vai</span></td></tr></table>
     <p class="sec">O chamado de fora não aparece aqui: ele só gera as buscas ativas.</p>`),
   detalhe: (s) => mesa(s, 'chamados', 'Maria, 80 anos · Busca ativa', `<div class="dois"><div>
     <div class="video-box">
@@ -159,20 +180,32 @@ export const painel = {
     </div>
     <section class="bloco"><span class="sec">Texto de Carla</span><p>“Dona Maria está bem, mas caiu uma árvore no pátio, a luz está cortada e ela está sem o remédio da pressão, precisa que alguém traga hoje”</p></section>
     <section class="bloco"><span class="sec">Histórico de comentários (abaixo dos relatos)</span><div class="comentarios"><p><b>Sistema:</b> Busca ativa criada pela Central 199 (raio 300 m).</p></div></section></div>
-    <div><section class="ia"><b>Carla marcou: não resolvido · 12h41</b><div class="nome">Encaminhado à Defesa Civil</div><p>Palavras-chave do texto (sem IA): remédio, energia.</p><div class="sec">Apoio: Rosa (vizinha) · (53) 90000-0101. Ligue antes de mandar alguém.</div></section>
+    <div><section class="ia"><b>Carla marcou: não resolvido · 12h41</b><div class="nome">Encaminhado à Defesa Civil</div><p>Última atualização: 13 dez, 12h41 (hora em que a Carla salvou a visita).</p><div class="sec">Apoio: Rosa (vizinha) · (53) 90000-0101. Ligue antes de mandar alguém.</div></section>
     ${s.concluida ? `<section class="bloco"><span class="selo verde">${ic('ok', 15)}Concluído pela Defesa Civil</span><div class="comentarios"><p><b>Defesa Civil:</b> UBS acionada para levar o remédio hoje.</p></div><button class="bt azul peq" ${ir('painel:chamados')}>Voltar aos encaminhados</button></section>` : `${campo('Comentário', '', 'O que a Defesa Civil fez ou pede para a próxima visita')}<div class="lin" style="flex-wrap:wrap"><button class="bt peq" ${fazer('concluir')}>Concluir</button><button class="bt sec2 peq" ${fazer('concluir')}>Devolver aos voluntários</button></div>`}</div></div>`,
     `<button class="bt sec2 peq" ${ir('painel:chamados')}>Voltar aos chamados</button>`),
-  pessoas: (s) => mesa(s, 'pessoas', 'Pessoas vulneráveis · LGPD e visita atual', `
-    <div class="filtros"><div class="cx" style="flex:1"><i>Buscar por nome ou protocolo (ex.: NP-0013)…</i></div><span class="selo azul">Ativas: ${s.neusa ? 13 : 12}</span><span class="selo">Inativadas: 0</span></div>
+  pessoas: (s) => mesa(s, 'pessoas', 'Moradores fora do digital', `
+    <div class="filtros"><div class="cx" style="flex:1"><i>Buscar por nome ou protocolo (ex.: NP-0013)…</i></div><div class="cx">Situação: Ativos e aguardando aprovação ▾</div></div>
+    <section class="destaque"><div><b class="nome">Iracema · Aguardando aprovação (topo da lista)</b><div>79 anos · Rua dos Juncos, 140 · Laranjal · cadastrada pela vizinha</div></div>
+    <button class="bt peq" ${fazer('nada')}>Aprovar cadastro</button></section>
+    <p class="sec">“Aprovar cadastro” abre a revisão com todos os dados, o CPF e o ponto no mapa.</p>
     <table><tr><th>Pessoa</th><th>Protocolo</th><th>Visita atual</th><th>Contato</th><th>Ações (LGPD)</th></tr>
     <tr><td><b>Maria, 80</b><br><span class="sec">Rua dos Juncos, 128 · Laranjal</span></td><td>NP-0001</td><td><span class="selo ${s.concluida ? 'verde' : 'azul'}">${s.concluida ? 'Concluído' : 'Encaminhado'}</span><br><span class="sec">Abrir chamado</span></td><td><span style="color:var(--azul)">(53) 99999-0101</span></td><td><div class="lin"><button class="bt sec2 peq" ${fazer('nada')}>Inativar</button><button class="bt liso peq" ${fazer('nada')}>Excluir</button></div></td></tr>
     ${s.neusa ? '<tr><td><b>Neusa, 84</b><br><span class="sec">Casa dos fundos · Laranjal</span></td><td>NP-0013</td><td><span class="selo amarelo">Sem voluntário</span></td><td><span style="color:var(--azul)">(53) 99999-0113</span></td><td><div class="lin"><button class="bt sec2 peq">Inativar</button><button class="bt liso peq">Excluir</button></div></td></tr>' : ''}
     <tr><td><b>Pedro, 77</b><br><span class="sec">Rua das Garças, 54 · Laranjal</span></td><td>NP-0002</td><td><span class="selo laranja">Prioridade máxima</span></td><td><span style="color:var(--azul)">(53) 99999-0102</span></td><td><div class="lin"><button class="bt sec2 peq" ${fazer('nada')}>Inativar</button><button class="bt liso peq" ${fazer('nada')}>Excluir</button></div></td></tr></table>
     <p class="sec">“Ninguém atendeu” mantém a pessoa ativa. Só a Defesa Civil inativa (após confirmação) ou exclui definitivamente em cascata (LGPD).</p>`),
-  publica: (s) => `<div class="mesa pub"><header><b class="logo">FarolPel</b><div class="links"><span>Como funciona</span><span>Transparência</span><span>Participar</span></div><a class="bt peq" ${ir('painel:voluntarios')}>Defesa Civil</a></header>
-    <div class="capa"><div><span class="selo azul">Proteção e Defesa Civil comunitária</span><h2>Quem cuida do seu bairro é você.</h2><p>Nos núcleos comunitários de Pelotas, voluntários ajudam a Defesa Civil a avisar e visitar moradores que não recebem alertas pelo celular.</p><button class="bt" ${fazer('participar')}>Quero ser voluntário</button></div>
-    <section class="bloco"><b class="nome">Últimos chamados (sem dado pessoal)</b><p><b>Falta de luz</b> · Laranjal · em andamento</p><p><b>Vendaval</b> · Barro Duro · concluído</p><span class="sec">Apenas categoria, zona e situação.</span></section></div>
-    <div class="nums"><div><b>${s.aprovado ? 5 : 4}</b>voluntários aprovados</div><div><b>${s.neusa ? 13 : 12}</b>pessoas cadastradas</div><div><b>${s.chamadoNovo ? 1 : 0}</b>${s.chamadoNovo ? 'chamado aberto' : 'chamados abertos'}</div><div><b>${s.concluida ? 1 : 0}</b>${s.concluida ? 'busca ativa concluída' : 'buscas ativas concluídas'}</div></div>
-    <div class="dois"><table><tr><th>Zona</th><th>Voluntários</th><th>Pessoas</th></tr><tr><td>Barro Duro</td><td>${s.aprovado ? 4 : 3}</td><td>${s.neusa ? 7 : 6}</td></tr><tr><td>Laranjal</td><td>1</td><td>6</td></tr></table>
-    <section><b class="nome">Como participar</b><p>Cadastre-se no app, aguarde a aprovação da Defesa Civil e atue no seu bairro com segurança.</p><p class="sec">Esta página exibe somente totais agregados. Nomes, endereços e vídeos nunca aparecem aqui.</p></section></div></div>`,
+  inicio: () => `<div class="mesa pub">${topoPub('Início')}
+    <div class="capa"><div><span class="selo">Defesa Civil de Pelotas</span><h2>Quando o alerta não chega pelo celular, o FarolPel chega na porta.</h2><p>Tem quem não usa celular: idosos, acamados, quem mora sozinho. Um voluntário do bairro vai até a casa, e a Defesa Civil fica sabendo como a pessoa está.</p><div class="lin"><button class="bt" ${ir('painel:participar')}>Quero ser voluntário</button><u>Como funciona</u></div></div>
+    <div class="quadro" style="min-height:190px"></div></div>
+    <section class="bloco"><b class="nome">Nem todo mundo recebe o alerta.</b> <span class="sec">Conectados × fora do digital (ilustração com figuras de pessoas) · dado com fonte do IBGE</span></section>
+    <div class="nums"><div><b>Prevenir</b>vizinhos cadastram</div><div><b>Alertar</b>voluntário vai à porta</div><div><b>Responder</b>caso vai à Defesa Civil</div><div><b>Recuperar</b>todos veem o resultado</div></div>
+    <section class="bloco"><b class="nome">Do chamado até a porta (6 passos)</b><p class="sec">1 Chega um alerta → 2 Achamos quem precisa → 3 Uma ligação antes → 4 A visita → 5 Como ficou → 6 A Defesa Civil age</p></section></div>`,
+  participar: () => `<div class="mesa pub">${topoPub('Participar')}
+    <div class="dois"><section class="bloco"><b class="nome">Seja voluntário em Pelotas.</b><p>1. Faça seu cadastro no app</p><p>2. Aguarde a aprovação da Defesa Civil</p><p>3. Escolha onde ajudar</p><button class="bt inativo">Baixar o app</button><span class="sec">Indisponível nesta versão</span></section>
+    <section class="bloco"><b class="nome">Conhece alguém que não usa celular?</b><p>Familiar, vizinho ou apoio cadastra pelo app, sem conta. A Defesa Civil aprova o cadastro.</p><p class="sec">Termos e privacidade</p></section></div></div>`,
+  publica: (s) => `<div class="mesa pub">${topoPub('Transparência')}
+    <div class="nums"><div><b>12</b>voluntários aprovados</div><div><b>152</b>moradores fora do digital</div><div><b>30</b>visitas esperando</div><div><b>115</b>visitas feitas</div></div>
+    <div class="dois"><section class="ia"><span class="sec">Resumo das visitas · escrito pela IA local, números conferidos pelo sistema</span><p>Das 115 visitas, 58 foram resolvidas na hora, 50 foram encaminhadas à Defesa Civil e em 7 o morador não foi encontrado.</p></section>
+    <div class="quadro" style="min-height:150px;width:100%"></div></div>
+    <div class="dois"><table><tr><th>Visitas por zona</th><th>Visitas</th></tr><tr><td>Laranjal</td><td>36</td></tr><tr><td>Centro</td><td>31</td></tr><tr><td>Areal</td><td>30</td></tr></table>
+    <section class="bloco"><b class="nome">O que mais faltou nas casas</b><p class="sec">Barras: energia, abrigo, atendimento de saúde, outras. Sem nome, endereço ou vídeo.</p></section></div></div>`,
 };

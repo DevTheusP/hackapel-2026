@@ -124,3 +124,5 @@
 | garyt | OpenAI Codex (GPT-6) | Revisao, commit e sincronizacao Git dos arquivos de entrega do FarolPel. |
 | garyt | OpenAI Codex (GPT-6) | Atualização dos protótipos Figma do FarolPel a partir do dashboard e das telas do app com React Native Web, dados sintéticos, captura local, montagem e verificação no OpenPencil. |
 | garyt | OpenAI Codex (GPT-6) | Conferencia dos arquivos de design e sincronizacao Git da entrega dos prototipos. |
+| DevTheusP | Claude Code (Claude Opus 5.5) | Roteiro final do pitch, dados do IBGE (SIDRA) e slides em HTML/PDF no visual FarolPel; transcrição local do áudio da orientação do pitch com faster-whisper (MIT) (`geral/docs/pitch/roteiro-pitch.md`, `entregas/obrigatorias/2-pitch-final.pdf`). |
+| DevTheusP | Claude Code (Claude Opus 5.5) | Atualização do wireframe de baixa fidelidade com as telas atuais do app, do painel e da página pública (`entregas/fonte/telas.mjs`, `gerar.mjs`, `wire.css`). |
