@@ -1,15 +1,15 @@
 OBJETIVO GERAL
 
-Prototipar uma plataforma de software livre que ajude a Defesa Civil de Pelotas a mobilizar e coordenar os voluntários dos NUPDECs (Núcleos Comunitários de Proteção e Defesa Civil) antes e depois de eventos climáticos, para que as pessoas vulneráveis que não usam celular sejam retiradas a tempo nas enchentes e checadas depois das tempestades.
+Prototipar uma plataforma de software livre que ajude a Defesa Civil de Pelotas a automatizar a busca ativa de pessoas vulneráveis e coordenar os voluntários dos NUPDECs (Núcleos Comunitários de Proteção e Defesa Civil) antes e depois de eventos climáticos, para que quem não usa celular ou não consegue pedir ajuda seja retirado a tempo nas enchentes e checado depois das tempestades.
 
 OBJETIVOS ESPECÍFICOS
 
-1. Implementar o cadastro de voluntários, com aprovação da Defesa Civil, e o cadastro de pessoas vulneráveis por familiares, vizinhos ou voluntários, organizados por zona da cidade.
+1. Implementar o cadastro de voluntários, com aprovação e gestão pela Defesa Civil, e o cadastro de pessoas vulneráveis por familiares, vizinhos ou voluntários (sem login), organizados por zona e coordenadas geográficas, com aceite de termos e exclusão conforme a LGPD.
 
-2. Integrar ao painel da Defesa Civil os avisos públicos do INMET para Pelotas e o nível do canal, para apoiar a abertura de chamados de retirada antecipada (enchente) ou de checagem pós-evento (tempestade).
+2. Integrar o recebimento de chamados externos via webhook (com token por fonte) e a consulta aos avisos públicos do INMET para Pelotas e ao nível do canal, disparando automaticamente chamados individuais de busca ativa para cada pessoa vulnerável cadastrada no raio (padrão 300 m) ou polígono atingido, além da abertura manual pela Defesa Civil.
 
-3. Prototipar o aplicativo do voluntário com funcionamento sem internet: ele guarda as ocorrências no celular, mostra quantas pessoas já vão a cada casa e registra foto e áudio para enviar quando o sinal voltar.
+3. Prototipar o aplicativo do voluntário com funcionamento sem internet (SQLite local): ele baixa os chamados abertos, destaca as buscas ativas, mostra quantas pessoas já vão a cada casa e registra o relato em vídeo de até 1 minuto (ou "Ninguém atendeu") em fila local para envio automático quando o sinal voltar.
 
-4. Validar a inteligência artificial que organiza o relato do voluntário em situação, necessidades, urgência e resumo, comparando o acerto dela com o de uma regra de palavras-chave em 148 relatos simulados. A IA sugere; a Defesa Civil decide.
+4. Implementar e validar a inteligência artificial que extrai a fala do vídeo e transcreve localmente (Whisper), organiza o relato em situação, pessoas no local, necessidades, urgência e resumo (Qwen3 com fallback por regras) e sugere a decisão do chamado com base no histórico e nas últimas correções da Defesa Civil, comparando o acerto com a regra de palavras-chave em 148 relatos simulados. A IA sugere; a Defesa Civil sempre decide.
 
-5. Prototipar a página pública de transparência do NUPDEC, com o que é, como participar e os totais de voluntários, pessoas cadastradas, chamados e ocorrências atendidas, sem expor dados pessoais.
+5. Prototipar a página pública de transparência do NUPDEC, com o que é, como participar e os totais agregados de voluntários aprovados, pessoas cadastradas, chamados e buscas ativas atendidas por zona e categoria, sem expor dados pessoais.

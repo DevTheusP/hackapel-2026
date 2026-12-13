@@ -4,20 +4,20 @@ const passos = [
   ['Carla se cadastra como voluntária no celular', () => s.enviouCadastro],
   ['A Defesa Civil aprova o cadastro no painel', () => s.aprovado],
   ['A vizinha cadastra a Dona Neusa no celular', () => s.neusa],
-  ['A Defesa Civil abre o chamado a partir do aviso', () => s.chamadoNovo],
-  ['Carla marca que vai à casa da Dona Maria', () => s.interesse],
-  ['Sem sinal, ela registra foto e áudio (toque na faixa do topo do celular)', () => s.fila > 0 || s.recebido],
-  ['O sinal volta e o relato chega ao painel', () => s.recebido],
-  ['A Defesa Civil lê, decide e conclui', () => s.concluida],
+  ['Chega um chamado e o sistema gera a busca ativa (raio 300 m)', () => s.chamadoNovo],
+  ['Carla marca “Eu vou” na busca ativa da Dona Maria', () => s.interesse],
+  ['Sem sinal, ela grava o vídeo de até 1 min (toque na faixa do topo)', () => s.fila > 0 || s.recebido],
+  ['O sinal volta: o vídeo sobe e a IA transcreve, resume e sugere', () => s.recebido],
+  ['A Defesa Civil revisa a sugestão da IA e decide', () => s.concluida],
 ];
 const enviar = () => { s.fila = 0; s.recebido = true; s.app = 'fila'; };
 const acoes = {
   nada() {}, cadastrar() { s.recusado = false; s.enviouCadastro = true; s.app = 'situacao'; s.painel = 'voluntarios'; },
   aprovar() { s.aprovado = true; s.app = 'situacao'; },
   recusar() { s.recusado = true; s.enviouCadastro = false; s.app = 'situacao'; }, interesse() { s.interesse = true; }, desistir() { s.interesse = false; },
-  foto() { s.foto = true; }, audio() { s.audio = true; },
+  video() { s.video = true; },
   sinal() { s.sinal = !s.sinal; if (s.sinal && s.fila) enviar(); },
-  salvar() { if (!s.foto && !s.audio) return; if (s.sinal) enviar(); else { s.fila = 1; s.app = 'fila'; } },
+  salvar() { if (!s.video) return; if (s.sinal) enviar(); else { s.fila = 1; s.app = 'fila'; } },
   neusa() { s.neusa = true; s.app = 'protocolo'; }, abrir() { s.chamadoNovo = true; s.painel = 'chamados'; },
   concluir() { s.concluida = true; }, participar() { s.app = 'cadastro'; },
 };

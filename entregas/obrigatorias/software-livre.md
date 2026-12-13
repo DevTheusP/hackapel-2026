@@ -4,21 +4,27 @@ O código da solução usa a licença **MIT** (arquivo `LICENSE`): qualquer pess
 
 | Parte | Tecnologias | Licença |
 |---|---|---|
-| API | NestJS, TypeORM, Zod | MIT |
-| Banco | PostgreSQL ou SQLite | PostgreSQL License / domínio público |
-| Painel | React, Vite | MIT |
-| Aplicativo | React Native, Expo | MIT |
-| IA | Ollama / Qwen3 | MIT / Apache-2.0 |
-| Previstos | Leaflet / OpenStreetMap / Whisper | BSD-2 / ODbL / MIT |
+| API | NestJS 12, TypeORM, Zod, `@aws-sdk/client-s3` | MIT / Apache-2.0 |
+| Banco | PostgreSQL 17 ou SQLite (`better-sqlite3`) | PostgreSQL License / domínio público / MIT |
+| Armazenamento de vídeos | Disco local ou SeaweedFS (S3) | Apache-2.0 |
+| Painel | React 19, Vite 8, React Router, Leaflet + OpenStreetMap | MIT / BSD-2 / ODbL |
+| Aplicativo | React Native, Expo, `expo-sqlite`, `expo-camera`, `expo-video`, `react-native-webview`, `react-native-compressor`, `react-native-nitro-modules` | MIT |
+| IA (resumo e sugestão) | Ollama + Qwen3 (`qwen3:4b` local ou `qwen3:8b` em GPU) | MIT / Apache-2.0 |
+| Transcrição de vídeo | `@huggingface/transformers` + Whisper `small` + `ffmpeg` | Apache-2.0 / MIT / LGPL |
 
-**Conferência de 12/12:** lemos a licença declarada de todas as dependências nos três `package-lock.json`. Todas são livres: MIT, ISC, BSD, Apache-2.0, MPL-2.0, BlueOak-1.0.0 e equivalentes. O pacote `caniuse-lite` contém dados em CC-BY-4.0. Refazer a conferência se entrar dependência nova.
+**Conferência de licenças:** verificamos a licença declarada das dependências nos três `package-lock.json` (MIT, ISC, BSD, Apache-2.0, MPL-2.0, BlueOak-1.0.0 e equivalentes; `caniuse-lite` usa CC-BY-4.0 para dados; `react-native-compressor` e `react-native-nitro-modules` conferidos como MIT). Refazer a conferência se entrar dependência nova antes do zip final.
 
 ## Como rodar
-Precisa de Node 24.
+Precisa de Node 24 LTS (e `ffmpeg` instalado para transcrever vídeos localmente).
 
 ```bash
-cd api && npm install && npm run start:offline     # API em http://localhost:8000, com SQLite
-cd dashboard && npm install && npm run dev         # painel em http://localhost:5173
-cd mobile && npm install && npx expo start         # aplicativo no Expo Go ou simulador
+cd api && npm install && npm run start:offline     # API em http://localhost:8000 (SQLite + vídeo em disco + seed da demo)
+cd dashboard && npm install && npm run dev         # painel em http://localhost:5173 (/ pública e /admin Defesa Civil)
+cd mobile && npm install && npx expo start         # aplicativo no emulador Android ou celular
 ```
-Sem configurar nada, a API usa a regra de palavras-chave. Para ligar a IA: `ollama pull qwen3:4b` e `AI_MODE=ollama`.
+
+- **Sem configurar nada:** a API usa SQLite, grava vídeos em disco e aplica o fallback por palavras-chave.
+- **Com IA local (Qwen3):** `ollama pull qwen3:4b` e `AI_MODE=ollama` no `api/.env` (ou `OLLAMA_URL` apontando para GPU).
+- **Com transcrição local (Whisper):** `TRANSCRICAO=whisper` no `api/.env` (baixa o modelo `whisper-small` para `models/whisper` no primeiro uso).
+- **Com Postgres e SeaweedFS (opcional, Docker):** `cd api && npm run db:up && npm run start:dev`.
+- **Compressão nativa no app:** `react-native-compressor` requer build local (`npx expo run:android|ios`); no Expo Go o app grava direto em 480p pela câmera.

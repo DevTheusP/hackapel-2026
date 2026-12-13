@@ -33,8 +33,8 @@ Citar no pitch. Os três também vão dentro do zip, em `entrega/`.
 
 ## Antes de enviar
 - [ ] Nome escolhido em `fonte/config.mjs` e arquivos gerados de novo
-- [ ] Coluna "Situação" de `requisitos-funcionais.md` atualizada com o que ficou pronto
-- [ ] Objetivos conferidos com o que a demo mostra
+- [x] Coluna "Situação" de `requisitos-funcionais.md` atualizada com o que ficou pronto (revisar novamente após o code freeze)
+- [x] Objetivos conferidos com o que a demo mostra (vídeo, busca ativa e sugestão da IA)
 - [ ] Zip gerado depois do último commit
 - [ ] Acesso da banca ao repositório resolvido
 

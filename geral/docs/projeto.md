@@ -2,65 +2,71 @@
 
 Proposta de título: **[nome]: os voluntários do NUPDEC chegam antes em quem não pode sair sozinho** [equipe decidir o nome]
 
-Foco: fortalecer os **NUPDECs** (Núcleos Comunitários de Proteção e Defesa Civil) de Pelotas, em parceria com a Defesa Civil. Os idosos e as pessoas com deficiência que não usam celular são o caso que mostra o valor dos voluntários, não o foco do produto. Contrato técnico: `geral/docs/contract.md`.
+Foco: **automatizar o chamado de quem não faz chamado**, fortalecendo os **NUPDECs** (Núcleos Comunitários de Proteção e Defesa Civil) de Pelotas em parceria com a Defesa Civil. Quando um chamado chega por integração (webhook de centrais como o 199) ou é aberto pela Defesa Civil, o sistema encontra automaticamente as pessoas vulneráveis cadastradas no raio ou na região atingida e dispara chamados individuais de **busca ativa** para os voluntários irem até cada casa. Contrato técnico: `geral/docs/contract.md` (v3) e funcionalidades detalhadas: `geral/docs/features.md`.
 
 ## Problema em 1 frase (com número e fonte)
-A Defesa Civil depende da comunidade para chegar em cada casa, mas não tem como chamar, organizar e acompanhar os voluntários dos NUPDECs num evento: não sabe quem está disponível, nem onde, nem quem já foi checado. Enquanto isso, quem mais precisa (idoso sozinho, acamado, sem celular) não recebe alerta digital e não pede ajuda. Os endereços do Censo "não trazem idade, renda ou mobilidade dos moradores" (slide 22 da abertura), e a busca de porta em porta do granizo de agosto/2026 levou 15 dias para ~700 casas (A Hora do Sul 30/08, Radiocom 09/09). [confirmar com a Defesa Civil quantos voluntários de NUPDEC Pelotas tem hoje]
+A Defesa Civil depende da comunidade para chegar em cada casa, mas não tem como chamar, organizar e acompanhar os voluntários dos NUPDECs num evento: não sabe quem está disponível, nem onde, nem quem já foi checado. Enquanto isso, quem mais precisa (idoso sozinho, acamado, sem celular) não recebe alerta digital e não liga para pedir ajuda. Os endereços do Censo "não trazem idade, renda ou mobilidade dos moradores" (slide 22 da abertura), e a busca de porta em porta do granizo de agosto/2026 levou 15 dias para ~700 casas (A Hora do Sul 30/08, Radiocom 09/09). [confirmar com a Defesa Civil quantos voluntários de NUPDEC Pelotas tem hoje]
 
 ## O que é o NUPDEC (para a página de transparência e o pitch)
 Grupo de voluntários da própria comunidade, formado e capacitado pela Defesa Civil municipal, que ajuda na prevenção, na preparação e na resposta a desastres. Depois da capacitação, os membros são certificados pela Defesa Civil (fonte: boas práticas de NUPDECs do Ministério da Integração, gov.br/mdr). [confirmar com a Defesa Civil de Pelotas como funcionam os núcleos locais e quantos existem]
 
 ## Personas
-- **Defesa Civil (administrador):** aprova voluntários, acompanha os alertas, abre chamados e decide o encaminhamento de cada relato.
-- **Voluntário do NUPDEC:** marca interesse nas ocorrências, vai até a casa e manda foto e áudio, mesmo sem internet.
-- **Família ou vizinho:** cadastra a idosa que não usa celular para ela não ser esquecida.
-- **População:** vê na página pública o que o NUPDEC faz e como participar.
+- **Defesa Civil (administrador):** aprova voluntários, acompanha integrações, alertas e busca ativa no mapa, revisa o vídeo, a transcrição, o resumo e a sugestão da IA e decide concluir ou manter o chamado ativo.
+- **Voluntário do NUPDEC:** recebe os chamados (com destaque para a busca ativa), marca interesse ("Eu vou"), vai até a casa e grava um **vídeo de até 1 minuto** (ou registra "Ninguém atendeu"), mesmo sem internet.
+- **Família ou vizinho:** cadastra a pessoa vulnerável que não usa celular (sem precisar criar conta) para que ela entre automaticamente na busca ativa.
+- **População:** vê na página pública o que é o NUPDEC, como participar e os resultados agregados por zona, sem dado pessoal.
 
 ## Objetivo geral
-Prototipar uma plataforma de software livre que ajude a Defesa Civil de Pelotas a mobilizar e coordenar os voluntários dos NUPDECs antes e depois de eventos climáticos, para que as pessoas vulneráveis que não usam celular sejam retiradas a tempo nas enchentes e checadas depois das tempestades.
+Prototipar uma plataforma de software livre que ajude a Defesa Civil de Pelotas a automatizar a busca ativa de pessoas vulneráveis e coordenar os voluntários dos NUPDECs antes e depois de eventos climáticos, para que quem não usa celular ou não consegue pedir ajuda seja retirado a tempo nas enchentes e checado depois das tempestades.
 
 ## Objetivos específicos
-- **Implementar** o cadastro de voluntários com aprovação pela Defesa Civil e o cadastro de pessoas vulneráveis por família, vizinhos ou voluntários, organizados por zona.
-- **Integrar** os avisos públicos do INMET para Pelotas e o nível do canal da Defesa Civil RS ao painel, para a Defesa Civil abrir chamados de retirada antecipada (enchente) ou de checagem pós-evento (tempestade).
-- **Prototipar** o app do voluntário que funciona offline: baixa todas as ocorrências abertas, marca interesse vendo quantos já vão a cada casa e registra foto e áudio para enviar quando voltar o sinal.
-- **Implementar** a IA que transcreve o áudio do voluntário (Whisper, MIT) e organiza o relato em situação, necessidades e resumo (Qwen3, Apache-2.0), medindo a taxa de acerto em 40 relatos sintéticos contra uma regra de palavras-chave. A IA sugere; a Defesa Civil decide.
-- **Prototipar** a página pública de transparência do NUPDEC, com o que é, como participar e os resultados (voluntários, pessoas cadastradas, chamados e ocorrências atendidas).
+- **Implementar** o cadastro de voluntários com aprovação e gestão pela Defesa Civil e o cadastro de pessoas vulneráveis por familiares, vizinhos ou voluntários, organizados por zona e coordenadas geográficas, com aceite de termos e exclusão conforme a LGPD.
+- **Integrar** o recebimento de chamados externos via webhook (com token por fonte) e a consulta aos avisos públicos do INMET para Pelotas e ao nível do canal, disparando automaticamente chamados individuais de **busca ativa** para cada pessoa vulnerável no raio ou polígono atingido (com opção de aprovação prévia e abertura manual).
+- **Prototipar** o aplicativo do voluntário (React Native + Expo + SQLite) com funcionamento offline: baixa os chamados abertos, marca interesse vendo quantos já vão a cada casa e registra **relato em vídeo de até 1 minuto** (ou "Ninguém atendeu") em fila local para envio automático quando voltar o sinal.
+- **Implementar e validar** a IA agregada na API que extrai a fala do vídeo e transcreve localmente (Whisper `small`, MIT), organiza o relato em situação, pessoas no local, necessidades, urgência e resumo (Qwen3, Apache-2.0, com fallback por palavras-chave) e **sugere a decisão do chamado** (concluir com sucesso, inconclusivo ou manter em andamento) com base na memória do chamado e nas últimas correções da Defesa Civil — medindo o acerto em 148 relatos sintéticos contra a regra de palavras-chave. A IA sugere; a Defesa Civil decide.
+- **Prototipar** a página pública de transparência do NUPDEC, com o que é, como participar e os totais agregados (voluntários aprovados, pessoas cadastradas, chamados, buscas ativas e atendimentos por zona), sem expor dados pessoais.
 
 ## Requisitos funcionais
-| ID | Requisito | Usa IA? | Como |
-|---|---|---|---|
-| RF1 | Voluntário se cadastra pelo app (nome, contato, localização) | Não | PWA; zona calculada pela localização |
-| RF2 | Defesa Civil aceita ou rejeita o voluntário | Não | Painel `/admin`; só aprovado recebe ocorrências |
-| RF3 | Família, vizinho ou voluntário cadastra pessoa vulnerável (idade, mora sozinha, acamada, mobilidade, deficiência) | Não | Formulário no app, localização pelo GPS; gera protocolo |
-| RF4 | Organizar voluntários e vulneráveis por zona | Não | Microrregiões do kit como zonas do NUPDEC |
-| RF5 | Mostrar os avisos do INMET para Pelotas e o nível do canal | Não | APIs públicas (INMET `avisos/ativos`, Defesa Civil RS), com mock se caírem |
-| RF6 | Defesa Civil abre chamado de retirada antecipada (enchente) ou checagem pós-evento (tempestade), escolhendo zonas e o horário de liberação | Não | Formulário pré-preenchido pelo aviso; a decisão é humana |
-| RF7 | O chamado gera uma ocorrência por pessoa vulnerável das zonas | Não | Cruzamento por zona |
-| RF8 | Voluntário baixa todas as ocorrências abertas para o celular | Não | IndexedDB; funciona em modo avião |
-| RF9 | Voluntário marca interesse e vê quantos já marcaram em cada ocorrência | Não | Contador por ocorrência, sem atribuição automática |
-| RF10 | Voluntário registra foto e áudio da ocorrência offline e envia quando voltar o sinal | Não | Fila store-and-forward |
-| RF11 | Transcrever o áudio do relato | **Sim** | Whisper `small` local. Fallback: a Defesa Civil ouve o áudio |
-| RF12 | Organizar o relato em situação, pessoas no local, necessidades e resumo | **Sim** | Qwen3 4B local com JSON schema. Fallback: palavras-chave. O painel mostra "a IA sugere" |
-| RF13 | Defesa Civil vê foto, áudio, transcrição e resumo e conclui a ocorrência com o encaminhamento | Não | Painel |
-| RF14 | Página pública de transparência: o que é o NUPDEC, como participar e os números | Não | Só agregados, sem dado pessoal |
+Tabela sincronizada com `entregas/obrigatorias/requisitos-funcionais.md` e com o código atual (`api/`, `dashboard/`, `mobile/`).
+
+| ID | Requisito | Usa IA? | Como | Situação |
+|---|---|---|---|---|
+| RF1 | Voluntário se cadastra pelo app (nome, telefone, senha, localização e aceite dos termos) | Não | App React Native/Expo (`POST /api/voluntarios`); zona calculada pela localização | **Implementado** (API + app) |
+| RF2 | Defesa Civil aprova, recusa com motivo ou desativa o voluntário (LGPD) | Não | Painel `/admin/voluntarios` com login; só aprovado recebe chamados; desativação apaga dados pessoais e preserva relatos como "Voluntário inativo" | **Implementado** (API + painel + app) |
+| RF3 | Família, vizinho ou voluntário cadastra pessoa vulnerável (sem login), com protocolo, inativação pela Defesa Civil e exclusão definitiva (LGPD) | Não | Formulário no app (`POST /api/vulneraveis`) com GPS/mapa e aceite dos termos; painel `/admin/pessoas` (reativar, inativar e hard delete em cascata) | **Implementado** (API + app + painel) |
+| RF4 | Organizar voluntários e vulneráveis por zona e localizar ruas/bairros sem geocodificador externo | Não | Microrregiões, logradouros e bairros do GeoPelotas em `DADOS_DIR` (com seed sintético sem `DADOS_DIR`) e mapa Leaflet + OpenStreetMap | **Implementado** (API + painel + app) |
+| RF5 | Mostrar avisos públicos do INMET para Pelotas e nível do canal | Não | APIs públicas (INMET `avisos/ativos` geocode `4314407` e nível do canal); exibe "indisponível" se fora do ar, sem inventar aviso | **Implementado** (API + painel `/admin/alertas`) |
+| RF6 | Receber chamados por integração (webhook idempotente com token por fonte) e permitir abertura manual ou a partir de aviso | Não | `POST /api/integracoes/chamados` com token em hash e log de recebimentos; abertura manual e a partir de alerta pela Defesa Civil | **Implementado** (API + painel) |
+| RF7 | Gerar automaticamente busca ativa por proximidade (raio configurável, padrão 300 m) ou polígono (bairro/zona) | Não | Um chamado `busca_ativa` por pessoa vulnerável ativa na área, sem duplicar quem já tem busca aberta; envio automático ou com aprovação | **Implementado** (API + painel) |
+| RF8 | Voluntário baixa todos os chamados abertos para consulta offline no celular | Não | SQLite local (`expo-sqlite`), ordenado por zona, busca ativa e menos interessados | **Implementado** (API + app; ensaio em emulador em andamento) |
+| RF9 | Voluntário marca interesse ("Eu vou") e vê quantos já vão em cada chamado | Não | Contador por chamado, sem atribuição rígida; fila offline quando sem sinal | **Implementado** (API + app) |
+| RF10 | Voluntário registra visita em **vídeo de até 1 min** (máx. 10 MB) ou "Ninguém atendeu" offline e envia quando volta o sinal | Não | Compressão em 480p no app, fila SQLite e upload em 3 passos por URL assinada (disco local ou SeaweedFS S3). "Ninguém atendeu" mantém a pessoa ativa e registra sugestão de nova visita | **Implementado** (API + app; ensaio em emulador em andamento) |
+| RF11 | Transcrever localmente a fala do vídeo do relato | **Sim** | `ffmpeg` extrai a faixa de áudio do vídeo e Whisper `small` (`@huggingface/transformers`, MIT) transcreve localmente na API. Fallback: a Defesa Civil assiste ao vídeo | **Implementado e testado** na API (~8 s em CPU para vídeo de 21 s) |
+| RF12 | Organizar o relato em situação, pessoas no local, necessidades, urgência e resumo | **Sim** | Qwen3 (Apache-2.0) via Ollama com saída validada por Zod + trava de urgência (IA ou palavra-chave de risco) + fallback por palavras-chave | **Implementado e medido** na API (148 relatos cegos) |
+| RF13 | Sugerir a decisão do chamado após cada vídeo, com memória do chamado, retroalimentação das correções e taxa de concordância | **Sim** | Segunda chamada ao Qwen3 (fallback por regra) com histórico do chamado e últimas 5 correções da Defesa Civil sugere `concluido_sucesso`, `concluido_inconclusivo` ou `manter_em_andamento` com motivo; concordância em `GET /api/ia/concordancia` e cartão no painel | **Implementado e testado** (API + painel) |
+| RF14 | Defesa Civil revisa vídeo, transcrição, resumo e sugestão da IA e decide concluir ou manter o chamado ativo | Não | Painel `/admin/chamados/:id` com player de vídeo, bloco "A IA sugere", botões "Concluir" e "Manter ativo" com motivo pré-preenchido editável e histórico de comentários; relato urgente tardio reabre o chamado | **Implementado** (API + painel) |
+| RF15 | Página pública de transparência do NUPDEC | Não | Rota `/` sem login: o que é, como participar, totais gerais, por zona e últimos chamados (apenas categoria e zona), sem dado pessoal | **Implementado** (API + painel) |
 
 ## Métricas
 | Indicador | Hoje | Com a solução | Como medimos |
 |---|---|---|---|
-| Acerto da IA ao organizar o relato | não existe | [a medir] | 40 relatos sintéticos, % de campos corretos, comparado com a regra de palavras-chave |
-| Acerto da transcrição | não existe | [a medir] | 5 áudios gravados pela equipe com texto de referência |
-| Tempo para chamar e distribuir voluntários numa zona | [confirmar com a Defesa Civil] | minutos | Demo |
-| Casas checadas depois de um evento | agosto/2026: 15 dias para ~700 casas | [estimativa] | Ocorrências concluídas no painel |
+| Acerto da IA ao organizar o relato | não existe | **93,2%** na situação [88,0–96,3]; **91,9%** necessidades; **75,7%** relato inteiro; **15/15** urgências (IA isolada cega: 14/15) | 148 relatos sintéticos cegos (`geral/docs/avaliacao-ia.md`), `qwen3:8b` (mediana 1,7 s) × fallback por regras (32,4% situação; 10,1% inteiro; McNemar p < 0,001) |
+| Transcrição local do vídeo (Whisper `small`) | não existe | ~8 s em CPU para vídeo de 21 s (`origem_transcricao: whisper`) | Teste ponta a ponta na API; acurácia formal em amostra rotulada a medir após o evento |
+| Sugestão de decisão da IA | não existe | ~4 s por relato (`qwen3:8b`, `origem: ia`); concordância medida em `GET /api/ia/concordancia` | Cenários da demo (urgência → manter, remoção/hospital → sucesso, melhora após histórico → sucesso) + registro contínuo sugestão × decisão humana |
+| Tempo para disparar a busca ativa e mobilizar voluntários | [confirmar com a Defesa Civil] | segundos (webhook → busca ativa automática) / minutos até o voluntário | Demo |
+| Casas checadas depois de um evento | agosto/2026: 15 dias para ~700 casas | [estimativa] | Buscas ativas concluídas no painel |
 
 ## Próximos passos (fora do MVP, só no pitch)
 - Recompensas para os voluntários: cartão da ação para compartilhar (estilo Strava), pontos ou benefício no Nota Fiscal Gaúcha [confirmar viabilidade].
-- Login, notificação push e SMS para o voluntário.
+- Notificação push e SMS para voluntários.
+- Ajuste fino (fine-tuning) do modelo com os pares sugestão × decisão corrigidos pela Defesa Civil e modelo preditivo de prioridade de busca ativa.
+- Validação dos modelos com relatos reais anonimizados dos NUPDECs e medição do `qwen3:4b` sem GPU.
 
 ## Wireframe de baixa fidelidade
-Imagens em `entregas/wireframe/` (Excalidraw ou Penpot, ambos livres).
+Arquivo em `entregas/obrigatorias/5-wireframe.pdf` e protótipo editável no Figma em `entregas/wireframe/NUPDEC-Pelotas.fig`.
 
 ## UX/Design dos protótipos
-Prints das telas em `entregas/wireframe/`.
+Arquivo em `entregas/obrigatorias/6-ux-design.pdf` (com personas e guia visual).
 
-## Opcionais (se houver tempo)
-SWOT · Personas · Mockup · Fluxograma
+## Opcionais
+SWOT (`entregas/opcionais/matriz-swot.pdf` e `.png`) · Personas (`entregas/opcionais/personas.pdf`) · Mockup navegável (`entregas/opcionais/mockup.html`) · Fluxograma (`entregas/opcionais/fluxograma.pdf` e `.png`).
