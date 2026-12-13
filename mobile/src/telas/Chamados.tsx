@@ -3,6 +3,7 @@ import type { Chamado, Pessoa } from '../api/tipos';
 import { useApp } from '../Contexto';
 import { Icone } from '../icones';
 import { MapaOffline } from '../mapa/MapaOffline';
+import { ordenarParaVoluntario } from './ordem';
 import { useNavegacao } from '../navegacao';
 import { Aviso, Botao, Cartao, cor, Erro, Secao, Selo, Tela, Texto, useAcao } from '../ui';
 import { mascaraTelefone } from './telefone';
@@ -155,8 +156,14 @@ export function ListaChamados() {
   const { chamados, baixado_em, sincronizar, sincronizando, eu } = useApp();
   const meus = chamados.filter((c) => c.eu_tenho_interesse);
   const outros = chamados.filter((c) => !c.eu_tenho_interesse);
-  const buscas = outros.filter((c) => c.origem === 'busca_ativa');
-  const pedidos = outros.filter((c) => c.origem !== 'busca_ativa');
+  const buscas = ordenarParaVoluntario(
+    outros.filter((c) => c.origem === 'busca_ativa'),
+    eu?.zona_nome,
+  );
+  const pedidos = ordenarParaVoluntario(
+    outros.filter((c) => c.origem !== 'busca_ativa'),
+    eu?.zona_nome,
+  );
   const primeiroNome = eu?.nome.split(' ')[0];
   return (
     <Tela titulo="Chamados" aoAtualizar={sincronizar} acao={<BotaoConta />}>
@@ -181,7 +188,7 @@ export function ListaChamados() {
       />
       <Grupo
         titulo="Buscas ativas"
-        ajuda="Moradores fora do digital: não pediram ajuda, mas podem precisar. Quem corre mais risco vem primeiro."
+        ajuda="Moradores fora do digital: não pediram ajuda, mas podem precisar. Primeiro os da sua zona e sem ninguém indo; depois, quem corre mais risco."
         lista={buscas}
       />
       <Grupo titulo="Pedidos de ajuda" lista={pedidos} />

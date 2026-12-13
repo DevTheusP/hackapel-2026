@@ -346,11 +346,15 @@ export function Botao({
 export function Campo({
   rotulo,
   ajuda,
+  obrigatorio,
   ...resto
-}: TextInputProps & { rotulo: string; ajuda?: string }) {
+}: TextInputProps & { rotulo: string; ajuda?: string; obrigatorio?: boolean }) {
   return (
     <View style={{ gap: 5 }}>
-      <Texto tipo="forte">{rotulo}</Texto>
+      <Texto tipo="forte">
+        {rotulo}
+        {obrigatorio && <Asterisco />}
+      </Texto>
       {ajuda && <Texto tipo="sec">{ajuda}</Texto>}
       <TextInput
         accessibilityLabel={rotulo}
@@ -483,6 +487,13 @@ function mensagemDe(e: unknown): string {
   console.warn('Erro do celular:', String(e));
   return 'Não deu certo agora. Tente de novo.';
 }
+
+/** Marca de campo obrigatório. O leitor de tela ouve "obrigatório". */
+export const Asterisco = () => (
+  <TextoRN style={{ color: '#a3201a', fontWeight: '700' }} accessibilityLabel="obrigatório">
+    {' *'}
+  </TextoRN>
+);
 
 /** Executa uma ação guardando "enviando" e a mensagem de erro. */
 export function useAcao() {

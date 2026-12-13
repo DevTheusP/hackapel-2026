@@ -1,6 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import App from './App';
 import type { Chamado } from './src/api/tipos';
+import { esquecerTermosLidos } from './src/termosLidos';
+import { cpfDeTeste, mascaraCpf } from './src/telas/cpf';
+
+// CPF gerado na hora: nenhum número fica escrito no repo
+const CPF = cpfDeTeste('100200300');
+const CPF_ERRADO = CPF.slice(0, 10) + ((Number(CPF[10]) + 1) % 10);
 
 let mockRede = { isConnected: true };
 let mockToken: string | null = null;
@@ -30,6 +36,7 @@ jest.mock('expo-location', () => ({
   Accuracy: { High: 4 },
   requestForegroundPermissionsAsync: async () => ({ granted: true }),
   getCurrentPositionAsync: async () => ({ coords: mockPonto }),
+  hasServicesEnabledAsync: async () => true,
   getLastKnownPositionAsync: async () => null,
   watchPositionAsync: async (_: unknown, receber: (p: unknown) => void) => {
     receber({ coords: mockPonto });
@@ -91,6 +98,7 @@ describe('App', () => {
   let respostas: Record<string, unknown>;
 
   beforeEach(() => {
+    esquecerTermosLidos();
     mockRede = { isConnected: true };
     mockToken = null;
     mockBanco = undefined;
@@ -101,7 +109,7 @@ describe('App', () => {
       'GET /chamados/voluntario': [BUSCA],
       'POST /auth/voluntario': { token: 't', voluntario_id: 1 },
       'POST /vulneraveis': { id: 1, protocolo: 'ABC123', zona_id: 1, zona_nome: 'Laranjal' },
-      'GET /zonas/de': { zona: { id: 1, nome: 'Laranjal' } },
+      'GET /zonas/de': { zona: { id: 1, nome: 'Laranjal' }, rua: 'Rua X', bairro: 'Laranjal' },
     };
     globalThis.fetch = jest.fn(async (url: string, init: RequestInit) => {
       if (!mockRede.isConnected) throw new TypeError('Network request failed');
@@ -124,21 +132,49 @@ describe('App', () => {
     await render(<App />);
     await tocar('Cadastrar morador fora do digital');
     await tocar('Enviar cadastro');
+    // Confere tudo de uma vez: cada campo com o seu erro, e o rodapé diz quais são
     expect(screen.getByText('Escreva o nome do morador.')).toBeOnTheScreen();
-    expect(screen.getByText('Confira o campo marcado acima.')).toBeOnTheScreen();
+    expect(screen.getByText('Escreva o CPF do morador.')).toBeOnTheScreen();
+    expect(screen.getByText(/^Corrija 8 campos:/)).toBeOnTheScreen();
+    expect(screen.getByText(/• CEP: escreva os 8 números do CEP\./)).toBeOnTheScreen();
+    expect(screen.getByText(/• CPF: escreva o CPF do morador\./)).toBeOnTheScreen();
 
     await escrever('Nome do morador', 'Maria');
     expect(screen.queryByText('Escreva o nome do morador.')).toBeNull();
     await escrever('Idade', '82');
-    await escrever('Endereço ou referência', 'Rua X, 123');
-    await tocar('Usar minha localização');
+    await escrever('CPF', CPF_ERRADO);
+    await tocar('Enviar cadastro');
+    expect(screen.getByText('Os números não batem. Confira os 11 dígitos.')).toBeOnTheScreen();
+    expect(screen.getByText(/• CPF: os números não batem/)).toBeOnTheScreen();
+    await escrever('CPF', CPF);
+    expect(screen.getByLabelText('CPF').props.value).toBe(mascaraCpf(CPF));
+    // GPS primeiro: marca o ponto e preenche rua e bairro (sem internet para o CEP, ele é digitado)
+    await tocar('Usar minha localização atual');
     expect(await screen.findByText(/Zona: Laranjal/)).toBeOnTheScreen();
+    expect(screen.getByLabelText('Rua')).toHaveDisplayValue('Rua X');
+    expect(screen.getByLabelText('Bairro')).toHaveDisplayValue('Laranjal');
+    await escrever('CEP', '12345678');
+    await escrever('Número', '123');
+    await tocar('Enviar cadastro');
+    expect(screen.getByText('Este CEP não é de Pelotas.')).toBeOnTheScreen();
+    await escrever('CEP', '96010000');
+    expect(screen.getByLabelText('CEP').props.value).toBe('96010-000');
     await escrever('Nome do apoio', 'Rosa');
     await escrever('Telefone do apoio', '53900000104');
     for (const opcao of ['Mora sozinha? Sim', 'Fica acamada? Não sei'])
       await act(async () => {
         fireEvent.press(screen.getByRole('radio', { name: opcao }));
       });
+    // Sem ler os termos até o fim, o aceite não marca
+    await act(async () => {
+      fireEvent.press(screen.getByRole('checkbox'));
+    });
+    expect(screen.getByText('Abra os termos, leia até o fim e toque em "Li os termos".')).toBeOnTheScreen();
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
+    // Abre os termos e confirma no fim do texto: o cadastro continua preenchido
+    await tocar('Ler os termos (obrigatório)');
+    await tocar('Li os termos');
+    expect(screen.getByLabelText('Nome do morador')).toHaveDisplayValue('Maria');
     await act(async () => {
       fireEvent.press(screen.getByRole('checkbox'));
     });
@@ -147,7 +183,9 @@ describe('App', () => {
     expect(await screen.findByText('ABC123')).toBeOnTheScreen();
     expect(pedidos.find((p) => p.rota === 'POST /vulneraveis')?.corpo).toMatchObject({
       nome: 'Maria',
+      cpf: mascaraCpf(CPF),
       idade: 82,
+      endereco: 'Rua X, 123 - Laranjal - CEP 96010-000',
       lat: -31.77,
       lon: -52.34,
       mora_sozinho: true,
@@ -243,7 +281,7 @@ describe('App', () => {
     await render(<App />);
     await tocar('Cadastrar morador fora do digital');
     await escrever('Nome do morador', 'Maria');
-    await tocar('Ler os termos');
+    await tocar('Ler os termos (obrigatório)');
     expect(screen.getByText('Termos de uso')).toBeOnTheScreen();
     await tocar('Voltar');
     expect(screen.getByLabelText('Nome do morador')).toHaveDisplayValue('Maria');

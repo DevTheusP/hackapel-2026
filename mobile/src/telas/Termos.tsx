@@ -1,17 +1,33 @@
 import { View } from 'react-native';
 import { useNavegacao } from '../navegacao';
 import { TERMOS } from '../termos';
-import { Tela, Texto } from '../ui';
+import { marcarTermosLidos, useTermosLidos } from '../termosLidos';
+import { Botao, Tela, Texto } from '../ui';
 
-/** Texto embutido no app: dá para ler sem sinal. */
+/** Texto embutido no app: dá para ler sem sinal. O botão no fim do texto libera o aceite nos cadastros. */
 export function Termos() {
   const { voltar } = useNavegacao();
+  const lidos = useTermosLidos();
   return (
     <Tela titulo="Termos de uso" aoVoltar={voltar}>
       <View style={{ gap: 10 }}>
         {TERMOS.split('\n').map((linha, i) => (
           <Linha key={i} texto={linha} />
         ))}
+      </View>
+      <View style={{ gap: 10, marginTop: 16 }}>
+        {/* O botão fica no fim do texto: para tocar nele, a pessoa rolou tudo. Isso libera o aceite. */}
+        <Texto tipo="forte">
+          {lidos ? 'Você já leu os termos.' : 'Chegou ao fim? Confirme para liberar o aceite.'}
+        </Texto>
+        <Botao
+          onPress={() => {
+            marcarTermosLidos();
+            voltar();
+          }}
+        >
+          Li os termos
+        </Botao>
       </View>
     </Tela>
   );

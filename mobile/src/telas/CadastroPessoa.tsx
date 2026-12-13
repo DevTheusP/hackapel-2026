@@ -1,6 +1,14 @@
+import { useTermosLidos } from '../termosLidos';
+import { cpfValido, mascaraCpf } from './cpf';
 import { useState } from 'react';
 import { api } from '../api/cliente';
-import { CampoLocal } from '../mapa/CampoLocal';
+import {
+  CampoEndereco,
+  ENDERECO_VAZIO,
+  problemasDoEndereco,
+  textoDoEndereco,
+  type Endereco,
+} from '../mapa/CampoEndereco';
 import type { Ponto } from '../mapa/pagina';
 import { useNavegacao } from '../navegacao';
 import { Aviso, Botao, Campo, Erro, Marcar, Opcoes, Secao, Tela, Texto, useAcao } from '../ui';
@@ -33,16 +41,28 @@ const SIM_NAO: [boolean | null, string][] = [
 export function CadastroPessoa() {
   const { ir, voltar } = useNavegacao();
   const { ocupado, erro, executar } = useAcao();
-  const f = useFalha<'nome' | 'idade' | 'endereco' | 'ponto' | 'aceite'>();
+  const f = useFalha({
+    nome: 'Nome do morador',
+    cpf: 'CPF',
+    idade: 'Idade',
+    cep: 'CEP',
+    rua: 'Rua',
+    numero: 'Número',
+    bairro: 'Bairro',
+    ponto: 'Ponto da casa no mapa',
+    aceite: 'Termos de uso',
+  });
   const [nome, setNome] = useState('');
+  const [cpf, setCpf] = useState('');
   const [idade, setIdade] = useState('');
-  const [endereco, setEndereco] = useState('');
+  const [endereco, setEndereco] = useState<Endereco>(ENDERECO_VAZIO);
   const [ponto, setPonto] = useState<Ponto | null>(null);
   const [condicoes, setCondicoes] = useState<Partial<Record<Condicao, boolean | null>>>({});
   const [observacao, setObservacao] = useState('');
   const [apoioNome, setApoioNome] = useState('');
   const [apoioContato, setApoioContato] = useState('');
   const [aceite, setAceite] = useState(false);
+  const termosLidos = useTermosLidos();
   const [criado, setCriado] = useState<Criado | null>(null);
 
   if (criado)
@@ -68,17 +88,32 @@ export function CadastroPessoa() {
 
   const enviar = () => {
     const anos = idade.trim() ? Number(idade) : null;
-    const parou = !nome.trim()
-      ? f.marcar('nome', 'Escreva o nome do morador.')
-      : anos !== null && !(Number.isInteger(anos) && anos >= 0 && anos <= 130)
-        ? f.marcar('idade', 'Confira a idade.')
-        : !endereco.trim()
-          ? f.marcar('endereco', 'Escreva o endereço ou uma referência.')
-          : !ponto
-            ? f.marcar('ponto', 'Marque a localização da casa. Sem ela, o morador não é achado.')
-            : !aceite
-              ? f.marcar('aceite', 'Para continuar, é preciso aceitar os termos.')
-              : false;
+    const parou = f.conferir([
+      ['nome', !nome.trim() && 'escreva o nome do morador.'],
+      [
+        'cpf',
+        !cpf.trim()
+          ? 'escreva o CPF do morador.'
+          : !cpfValido(cpf) && 'os números não batem. Confira os 11 dígitos.',
+      ],
+      [
+        'idade',
+        anos !== null &&
+          !(Number.isInteger(anos) && anos >= 0 && anos <= 130) &&
+          'escreva só números, de 0 a 130.',
+      ],
+      ...(Object.entries(problemasDoEndereco(endereco)) as [
+        'cep' | 'rua' | 'numero' | 'bairro',
+        string | false,
+      ][]),
+      ['ponto', !ponto && 'marque a localização da casa. Sem ela, o morador não é achado.'],
+      [
+        'aceite',
+        !termosLidos
+          ? 'abra os termos, leia até o fim e toque em "Li os termos".'
+          : !aceite && 'marque que você aceita os termos.',
+      ],
+    ]);
     if (parou) return;
     f.limpar();
     void executar(async () =>
@@ -87,8 +122,9 @@ export function CadastroPessoa() {
           metodo: 'POST',
           corpo: {
             nome,
+            cpf,
             idade: anos,
-            endereco,
+            endereco: textoDoEndereco(endereco),
             ...ponto,
             ...condicoes,
             observacao,
@@ -117,6 +153,7 @@ export function CadastroPessoa() {
       <Secao titulo="Quem é o morador" />
       <Campo
         rotulo="Nome do morador"
+        obrigatorio
         placeholder="Ex.: Maria"
         maxLength={120}
         value={nome}
@@ -138,28 +175,30 @@ export function CadastroPessoa() {
         }}
       />
       {f.erroDe('idade')}
-      <Secao titulo="Onde ela mora" ajuda="É por aqui que o voluntário chega até a casa." />
       <Campo
-        rotulo="Endereço ou referência"
-        placeholder="Ex.: Rua X, 123, casa dos fundos, portão azul"
-        maxLength={300}
-        value={endereco}
+        rotulo="CPF"
+        obrigatorio
+        ajuda="Do morador. Só a Defesa Civil vê; evita cadastro em dobro."
+        placeholder="000.000.000-00"
+        keyboardType="number-pad"
+        maxLength={14}
+        value={cpf}
         onChangeText={(t) => {
-          setEndereco(t);
-          f.mexeu('endereco');
+          setCpf(mascaraCpf(t));
+          f.mexeu('cpf');
         }}
       />
-      {f.erroDe('endereco')}
-      <CampoLocal
-        rotulo="Localização da casa"
-        ajuda="Use o GPS estando na casa da pessoa, ou arraste o ponto no mapa."
-        valor={ponto}
-        aoMudar={(p) => {
-          setPonto(p);
-          f.mexeu('ponto');
-        }}
+      {f.erroDe('cpf')}
+      <Secao titulo="Onde ela mora" ajuda="É por aqui que o voluntário chega até a casa." />
+      <CampoEndereco
+        valor={endereco}
+        aoMudar={setEndereco}
+        ponto={ponto}
+        aoMudarPonto={setPonto}
+        erroDe={f.erroDe}
+        mexeu={f.mexeu}
+        ajudaGps="Estando na casa da pessoa, o GPS marca o ponto e preenche o endereço. Confira antes de enviar."
       />
-      {f.erroDe('ponto')}
       <Secao titulo="Como ela está" ajuda="Ajuda a Defesa Civil a saber quem visitar primeiro." />
       {CONDICOES.map(([campo, rotulo, ajuda]) => (
         <Opcoes
@@ -199,9 +238,17 @@ export function CadastroPessoa() {
         value={apoioContato}
         onChangeText={(t) => setApoioContato(mascaraTelefone(t))}
       />
+      <Botao tipo={termosLidos ? 'liso' : undefined} onPress={() => ir({ tela: 'termos' })}>
+        {termosLidos ? 'Ler os termos de novo' : 'Ler os termos (obrigatório)'}
+      </Botao>
       <Marcar
         marcado={aceite}
         aoMudar={(v) => {
+          // Só dá para aceitar depois de ler os termos até o fim
+          if (v && !termosLidos) {
+            f.marcar('aceite', 'abra os termos, leia até o fim e toque em "Li os termos".');
+            return;
+          }
           setAceite(v);
           f.mexeu('aceite');
         }}
@@ -210,9 +257,6 @@ export function CadastroPessoa() {
         é necessário para proteger a vida dela.
       </Marcar>
       {f.erroDe('aceite')}
-      <Botao tipo="liso" onPress={() => ir({ tela: 'termos' })}>
-        Ler os termos
-      </Botao>
     </Tela>
   );
 }
