@@ -4,7 +4,7 @@ Revisado em 13/12 com o código atual. A plataforma tem 10 campos: 6 obrigatóri
 
 - [x] **Nome da solução**: FarolPel
 - [x] **1. Objetivo geral e específicos** (texto): colar [`obrigatorias/1-objetivos.txt`](obrigatorias/1-objetivos.txt)
-- [ ] **2. Apresentação do pitch** (arquivo): [`obrigatorias/2-pitch-final.pdf`](obrigatorias/2-pitch-final.pdf) (ou o [`2-pitch-final.pptx`](obrigatorias/2-pitch-final.pptx), com o vídeo embutido), que segue o [`roteiro-pitch.md`](../geral/docs/pitch/roteiro-pitch.md). Antes de enviar: nomes e funções no slide 10 e o valor anual por cidade.
+- [ ] **2. Apresentação do pitch** (arquivo): [`obrigatorias/2-pitch-final.pdf`](obrigatorias/2-pitch-final.pdf) (ou o [`2-pitch-final.pptx`](obrigatorias/2-pitch-final.pptx), com o vídeo embutido), que segue o [`roteiro-pitch.md`](../geral/docs/pitch/roteiro-pitch.md). Antes de enviar: confirmar se querem citar valor anual por cidade.
 - [x] **3. Links dos repositórios** (texto): colar [`obrigatorias/3-links-repositorios.txt`](obrigatorias/3-links-repositorios.txt)
 - [ ] **4. Código-fonte** (.zip): `obrigatorias/4-codigo-fonte.zip`, gerado com `bash entregas/fonte/gerar-zip.sh` (fica fora do git). Gerar de novo se entrar commit de código.
 - [x] **5. Wireframe** (arquivo): [`obrigatorias/5-wireframe.pdf`](obrigatorias/5-wireframe.pdf)
@@ -24,4 +24,4 @@ Revisado em 13/12 com o código atual. A plataforma tem 10 campos: 6 obrigatóri
 ## Fora da plataforma
 - [ ] Termo de Cessão assinado pelos 5 (sem ele, desclassifica)
 - [ ] Mulher da equipe presente no pitch (vale 1 ponto)
-- [x] Vídeo da demo gravado (1min18s): `obrigatorias/farolpel-demo.mp4`, fora do Git, aberto pelo slide 5
+- [x] Vídeo da demo gravado (1min18s): [`obrigatorias/farolpel-demo.mp4`](obrigatorias/farolpel-demo.mp4), aberto pelo slide 5

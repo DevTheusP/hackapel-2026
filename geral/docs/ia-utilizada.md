@@ -135,3 +135,4 @@
 | garyt | OpenAI Codex (GPT-6) | Conferencia dos PDFs e sincronizacao Git das entregas de wireframe e personas. |
 | garyt | OpenAI Codex (GPT-6) | Identifica??o e remo??o de vers?es antigas das entregas, atualiza??o de refer?ncias e verifica??o dos arquivos atuais e do gerador. |
 | garyt | OpenAI Codex (GPT-6) | Conferencia das referencias e sincronizacao Git da limpeza das entregas. |
+| DevTheusP | Antigravity | Revisão de design, estrutura e auditoria de fontes/tipografia dos slides finais do pitch (`entregas/fonte/pitch-html/pitch.html`, `geral/docs/pitch/roteiro-pitch.md`), regeneração do PDF (11 slides, 100% Inter, link relativo para `farolpel-demo.mp4`) e sincronização do PPTX com notas do apresentador. |

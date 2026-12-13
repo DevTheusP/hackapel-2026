@@ -12,7 +12,7 @@ Ritmo calmo: cerca de 2,4 palavras por segundo. Os tempos abaixo já contam isso
 | 0:45 a 0:55 | 4 | A solução |
 | 0:55 a 2:15 | 5 | Demo em vídeo |
 | 2:15 a 2:45 | 6 | O que é novo e o benefício |
-| 2:45 a 2:55 | 7 | A IA |
+| 2:45 a 2:55 | 7 | Transparência com IA |
 | 2:55 a 3:15 | 8 | Depois do hackathon |
 | 3:15 a 3:45 | 9 | Custo e crescimento |
 | 3:45 a 4:00 | 10 | Equipe |
@@ -21,15 +21,15 @@ Ritmo calmo: cerca de 2,4 palavras por segundo. Os tempos abaixo já contam isso
 ---
 
 ## 0:00 a 0:35 · O problema (slides 1 e 2)
-**Tela:** slide 1, a casa da dona Maria no escuro. Passar para o slide 2 em "Pelotas tem…".
-
-> "Esta é a dona Maria. Tem 80 anos, mora sozinha no Laranjal e não usa celular. Quando vem um temporal, a Defesa Civil manda alerta no celular. Como a dona Maria pede ajuda?"
+**Tela:** slide 1, os números de Pelotas. Passar para o slide 2 (a casa da dona Maria no escuro) em "Esses números têm nome…".
 
 > "Pelotas tem mais de 67 mil idosos: um em cada cinco moradores. E três em cada dez idosos não usam internet."
-[fonte 2022](https://sidra.ibge.gov.br/tabela/9514) [fonte 2010](https://sidra.ibge.gov.br/tabela/1378) [fonte](https://agenciadenoticias.ibge.gov.br/pt/agencia-noticias/44033-pela-primeira-vez-mais-da-metade-da-populacao-acessa-a-internet-pela-tv.html) [fonte](https://agenciagov.ebc.com.br/noticias/202507/cresce-o-numero-de-pessoas-idosas-com-acesso-a-internet-segundo-ibge)
+[fonte 2022](https://sidra.ibge.gov.br/tabela/9514) [fonte](https://agenciadenoticias.ibge.gov.br/pt/agencia-noticias/44033-pela-primeira-vez-mais-da-metade-da-populacao-acessa-a-internet-pela-tv.html) [fonte](https://agenciagov.ebc.com.br/noticias/202507/cresce-o-numero-de-pessoas-idosas-com-acesso-a-internet-segundo-ibge)
 
-> "No ciclone de agosto, quase 4 mil edificações tiveram danos. Alerta no celular não chega em quem não tem celular. A dona Maria fica invisível."
+> "No ciclone de agosto, quase 4 mil edificações tiveram danos. Alerta no celular não chega em quem não tem celular."
 [fonte](https://www.jornaldocomercio.com/jornal-cidades/2026/08/1259354-pelotas-contabiliza-quase-4-mil-edificacoes-com-danos-apos-ciclone.html)
+
+> "Esses números têm nome. Esta é a dona Maria: tem 80 anos, mora sozinha no Laranjal e não usa celular. Quando vem um temporal, a Defesa Civil manda alerta no celular. Como a dona Maria pede ajuda? Ela fica invisível."
 
 ## 0:35 a 0:45 · O FarolPel (slide 3)
 > "Por isso criamos o FarolPel: ele leva a Defesa Civil até a porta de quem está fora do digital. É o chamado de quem não faz chamado."
@@ -44,30 +44,30 @@ Ritmo calmo: cerca de 2,4 palavras por segundo. Os tempos abaixo já contam isso
 
 O vídeo mostra, nesta ordem: o painel recebendo as buscas do Laranjal; a voluntária abrindo a dona Maria e tocando em "Eu vou"; a visita registrada como "Não resolvido"; o encaminhamento no painel, com a hora da visita; a página pública com o boletim escrito pela IA.
 
-**Se o vídeo não abrir:** abrir o `farolpel-demo.mp4` direto. Sem vídeo, usar o slide de reserva (o último) e falar o mesmo texto.
+**Se o leitor de PDF não abrir o vídeo pelo clique:** abrir o `farolpel-demo.mp4` direto no player (já deixar aberto em outra aba ou no `mpv` antes de subir).
 
 ## 2:15 a 2:45 · O que é novo e o benefício (slide 6)
 > "O que é novo: as soluções de alerta cuidam de quem está conectado. O FarolPel enxerga quem ninguém vê: quem nunca pediria ajuda passa a ter visita e registro. E dá para usar já: ele recebe os chamados do sistema que a Defesa Civil já tem com a COINPEL."
 
 > "O benefício: a Defesa Civil sabe, em tempo real, quem já foi visto e quem ainda falta."
 
-## 2:45 a 2:55 · A IA (slide 7)
-> "A IA não decide nada. Um modelo aberto, no servidor da prefeitura, escreve o boletim público das visitas, e o sistema confere cada número."
+## 2:45 a 2:55 · Transparência com IA (slide 7)
+> "A IA entra na transparência, sem decidir sobre nenhuma pessoa. Depois das visitas, um modelo aberto e local escreve o boletim público da cidade, e o código confere cada número e cada bairro antes de publicar."
 
 ## 2:55 a 3:15 · Depois do hackathon (slide 8)
 > "Para sair do papel: campanha para vizinhos e familiares cadastrarem quem está fora do digital, voluntários de qualquer bairro e os NUPDECs como parceiros. A Defesa Civil decide e a COINPEL hospeda. O primeiro passo é um piloto no Laranjal."
 
 ## 3:15 a 3:45 · Custo e crescimento (slide 9)
-> "Pelotas inteira roda em um servidor de 4 processadores e 16 GB, com a IA junto: cerca de R$ 6 mil por ano na nuvem, ou custo extra zero na COINPEL. O código é livre, sem licença. Cobramos a implantação e o suporte mensal, por contrato de CPSI. Para outra cidade, muda só o mapa: o RS tem 497 municípios."
+> "Pelotas inteira roda num servidor comum, sem GPU e já com a IA local — na própria estrutura da COINPEL ou por cerca de R$ 6 mil por ano na nuvem. O código é livre, sem licença paga: sustentamos com implantação e suporte via CPSI. Para outra cidade, muda só o mapa: são 497 municípios no RS."
 [fonte](https://www.huge-networks.com/pt/cloud-compute) [estimativa]
 
 ## 3:45 a 4:00 · Equipe (slide 10)
 Uma frase curta cada, sem pausa:
-- DevTheusP: [o que fez]
-- filipe: [o que fez]
-- Celina: [o que fez]
-- godinhojoao: [o que fez]
-- edmar: [o que fez]
+- Matheus: API, mapa offline e UX do app e painel
+- João: arquitetura, IA do boletim, marca e demo
+- Filipe: protótipos Figma, QA e entregas
+- Celina: design do painel, página pública e SWOT
+- Edmar: base das 3 apps, rota offline e dados
 
 ## 4:00 a 4:15 · Fechamento (slide 11)
 > "Com o FarolPel, alguém bate na porta da dona Maria. Chamado para quem não faz chamado, voz para quem não tem voz, luz para quem está no escuro. Venham levar esse farol para Pelotas com a gente."
@@ -75,7 +75,6 @@ Uma frase curta cada, sem pausa:
 ---
 
 ## Falta preencher
-- Nomes e o que cada um fez (slide 10).
 - O valor anual por cidade, se a banca perguntar.
 
 ## Como falar

@@ -46,5 +46,6 @@ MDT - Modelo Digital de Terreno/
 # Fotos e áudios recebidos pela API
 api/uploads/
 
-# Vídeo da demo: fica ao lado do PDF do pitch, fora do Git
+# Vídeos locais ficam fora do Git, exceto o vídeo oficial da demo ao lado do PDF do pitch
 *.mp4
+!entregas/obrigatorias/farolpel-demo.mp4
