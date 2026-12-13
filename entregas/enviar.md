@@ -27,4 +27,4 @@ Revisado em 13/12 com o código atual. A plataforma tem 10 campos: 6 obrigatóri
 ## Fora da plataforma
 - [ ] Termo de Cessão assinado pelos 5 (sem ele, desclassifica)
 - [ ] Mulher da equipe presente no pitch (vale 1 ponto)
-- [ ] Vídeo da demo gravado (até 1min20s, 5 passos)
+- [x] Vídeo da demo gravado (1min18s): `obrigatorias/farolpel-demo.mp4`, fora do Git, aberto pelo slide 5

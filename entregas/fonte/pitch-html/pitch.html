@@ -68,7 +68,13 @@ h2 { font-size: 54px; line-height: 1.08; margin: 8px 0 0; font-weight: 700; lett
 .passo b { display: block; font-size: 32px; line-height: 1.15; }
 .passo span { display: block; font-size: 24px; color: var(--cinza); margin-top: 4px; }
 
-/* 5 · demo */
+/* 5 · demo: vídeo (clicar abre o farolpel-demo.mp4, na mesma pasta do PDF) */
+.video { display: block; position: relative; width: 880px; margin: 20px auto 0; border-radius: 18px; overflow: hidden; border: 3px solid var(--tinta); text-decoration: none; }
+.video img { display: block; width: 100%; filter: brightness(.72); }
+.video .play { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: var(--laranja); display: grid; place-items: center; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+.video .play svg { width: 46px; margin-left: 8px; }
+.video .tempo { position: absolute; right: 18px; bottom: 14px; background: rgba(11,31,58,.85); color: #fff; font-size: 22px; font-weight: 700; padding: 6px 14px; border-radius: 10px; }
+/* reserva: prints da demo */
 .telas { display: flex; gap: 26px; margin-top: 30px; align-items: flex-start; }
 .celular { width: 178px; padding: 7px; background: var(--tinta); border-radius: 24px; }
 .celular img { width: 100%; display: block; border-radius: 18px; }
@@ -168,7 +174,7 @@ h2 { font-size: 54px; line-height: 1.08; margin: 8px 0 0; font-weight: 700; lett
   </svg>
 </section>
 
-<!-- 2 · 0:15 a 0:45 · O problema em números -->
+<!-- 2 · 0:15 a 0:35 · O problema em números -->
 <section class="slide s2">
   <div class="sub">O problema</div>
   <h2>Fora do digital, fora do alerta</h2>
@@ -183,7 +189,7 @@ h2 { font-size: 54px; line-height: 1.08; margin: 8px 0 0; font-weight: 700; lett
   <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">2</span></div>
 </section>
 
-<!-- 3 · 0:45 a 1:00 · O quê: FarolPel -->
+<!-- 3 · 0:35 a 0:45 · O quê: FarolPel -->
 <section class="slide escuro s3">
   <div class="texto">
     <span class="marca">Farol<svg viewBox="17 9 67 127"><use href="#farolp-branco"/></svg>el</span>
@@ -219,7 +225,7 @@ h2 { font-size: 54px; line-height: 1.08; margin: 8px 0 0; font-weight: 700; lett
   <div class="equipe">Equipe Quindim · Hackapel 2026</div>
 </section>
 
-<!-- 4 · 1:00 a 1:15 · Como: a solução -->
+<!-- 4 · 0:45 a 0:55 · Como: a solução -->
 <section class="slide s4">
   <div class="sub">Nossa solução</div>
   <h2>Um chamado para cada pessoa</h2>
@@ -260,26 +266,20 @@ h2 { font-size: 54px; line-height: 1.08; margin: 8px 0 0; font-weight: 700; lett
   <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">4</span></div>
 </section>
 
-<!-- 5 · 1:15 a 2:35 · Demo em vídeo (este slide fica atrás do vídeo e é a reserva) -->
+<!-- 5 · 0:55 a 2:15 · Demo em vídeo: clicar abre o farolpel-demo.mp4 (mesma pasta do PDF). Reserva no último slide -->
 <section class="slide s5">
   <div class="sub">Demo</div>
-  <h2>A visita à dona Maria, sem sinal</h2>
-  <div class="telas">
-    <div class="celular"><img src="../pitch-latex/img/app-lista.png" alt=""></div>
-    <div class="celular"><img src="../pitch-latex/img/app-rota.png" alt=""></div>
-    <div class="celular"><img src="../pitch-latex/img/app-registro.png" alt=""></div>
-    <div class="paineis">
-      <div class="janela"><img src="../pitch-latex/img/painel-encaminhado.png" width="440" alt=""></div>
-      <div class="janela"><img src="../pitch-latex/img/painel-relato.png" width="400" alt=""></div>
-    </div>
-  </div>
-  <div class="legendas">
-    <div><b>1</b>“Eu vou”</div><div><b>2</b>Sem internet</div><div><b>3</b>Visita guardada</div><div><b>4</b>O sinal volta e sincroniza sozinho</div>
-  </div>
+  <h2>A visita à dona Maria</h2>
+  <a class="video" href="farolpel-demo.mp4">
+    <img src="../pitch-latex/img/demo-video.png" alt="Vídeo da demo: painel da Defesa Civil e app da voluntária">
+    <span class="play"><svg viewBox="0 0 20 24"><path d="M0 0 L20 12 L0 24 Z" fill="#fff"/></svg></span>
+    <span class="tempo">1min18s</span>
+  </a>
+  <div class="fonte">Clique no vídeo para tocar. Moradores fictícios. Mapas: © OpenStreetMap.</div>
   <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">5</span></div>
 </section>
 
-<!-- 6 · 2:35 a 3:05 · O que é novo, o benefício e por que é viável -->
+<!-- 6 · 2:15 a 2:45 · O que é novo, o benefício e por que é viável -->
 <section class="slide s6">
   <div class="sub">O que é novo</div>
   <h2>O FarolPel enxerga quem ninguém vê</h2>
@@ -293,7 +293,7 @@ h2 { font-size: 54px; line-height: 1.08; margin: 8px 0 0; font-weight: 700; lett
   <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">6</span></div>
 </section>
 
-<!-- 7 · 3:05 a 3:15 · Onde entra a IA -->
+<!-- 7 · 2:45 a 2:55 · Onde entra a IA -->
 <section class="slide s7">
   <div class="sub">Onde entra a IA</div>
   <h2>O voluntário decide. A IA só escreve.</h2>
@@ -308,7 +308,7 @@ h2 { font-size: 54px; line-height: 1.08; margin: 8px 0 0; font-weight: 700; lett
   <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">7</span></div>
 </section>
 
-<!-- 8 · 3:15 a 3:40 · Depois do hackathon -->
+<!-- 8 · 2:55 a 3:15 · Depois do hackathon -->
 <section class="slide s8">
   <div class="sub">Depois do hackathon</div>
   <h2>Do hackathon para as ruas</h2>
@@ -321,7 +321,7 @@ h2 { font-size: 54px; line-height: 1.08; margin: 8px 0 0; font-weight: 700; lett
   <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">8</span></div>
 </section>
 
-<!-- 9 · 3:40 a 4:15 · Quanto custa e como cresce -->
+<!-- 9 · 3:15 a 3:45 · Quanto custa e como cresce -->
 <section class="slide s9">
   <div class="sub">Quanto custa e como cresce</div>
   <h2>Um servidor para a cidade inteira</h2>
@@ -346,7 +346,7 @@ h2 { font-size: 54px; line-height: 1.08; margin: 8px 0 0; font-weight: 700; lett
   <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">9</span></div>
 </section>
 
-<!-- 10 · 4:15 a 4:30 · Equipe (preencher nome e o que cada um fez) -->
+<!-- 10 · 3:45 a 4:00 · Equipe (preencher nome e o que cada um fez) -->
 <section class="slide s10">
   <div class="sub">Quem construiu</div>
   <h2>Equipe Quindim</h2>
@@ -360,7 +360,7 @@ h2 { font-size: 54px; line-height: 1.08; margin: 8px 0 0; font-weight: 700; lett
   <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">10</span></div>
 </section>
 
-<!-- 11 · 4:30 a 4:40 · Fechamento -->
+<!-- 11 · 4:00 a 4:15 · Fechamento -->
 <section class="slide escuro s11">
   <div class="facho"></div>
   <div class="texto">
@@ -369,6 +369,25 @@ h2 { font-size: 54px; line-height: 1.08; margin: 8px 0 0; font-weight: 700; lett
   </div>
   <span class="marca">Farol<svg viewBox="17 9 67 127"><use href="#farolp-branco"/></svg>el</span>
   <div class="equipe">Equipe Quindim · Hackapel 2026</div>
+</section>
+
+<!-- Reserva · só se o vídeo não abrir: contar a demo por estes prints -->
+<section class="slide s5">
+  <div class="sub">Reserva · demo</div>
+  <h2>A visita à dona Maria, sem sinal</h2>
+  <div class="telas">
+    <div class="celular"><img src="../pitch-latex/img/app-lista.png" alt=""></div>
+    <div class="celular"><img src="../pitch-latex/img/app-rota.png" alt=""></div>
+    <div class="celular"><img src="../pitch-latex/img/app-registro.png" alt=""></div>
+    <div class="paineis">
+      <div class="janela"><img src="../pitch-latex/img/painel-encaminhado.png" width="440" alt=""></div>
+      <div class="janela"><img src="../pitch-latex/img/painel-relato.png" width="400" alt=""></div>
+    </div>
+  </div>
+  <div class="legendas">
+    <div><b>1</b>“Eu vou”</div><div><b>2</b>Sem internet</div><div><b>3</b>Visita guardada</div><div><b>4</b>O sinal volta e sincroniza sozinho</div>
+  </div>
+  <div class="rodape"><span class="marca" style="font-size:24px">Farol<svg viewBox="17 9 67 127"><use href="#farolp-tinta"/></svg>el</span><span class="n">R</span></div>
 </section>
 
 </body>

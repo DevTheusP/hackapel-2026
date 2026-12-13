@@ -126,3 +126,4 @@
 | garyt | OpenAI Codex (GPT-6) | Conferencia dos arquivos de design e sincronizacao Git da entrega dos prototipos. |
 | DevTheusP | Claude Code (Claude Opus 5.5) | Roteiro final do pitch, dados do IBGE (SIDRA) e slides em HTML/PDF no visual FarolPel; transcrição local do áudio da orientação do pitch com faster-whisper (MIT) (`geral/docs/pitch/roteiro-pitch.md`, `entregas/obrigatorias/2-pitch-final.pdf`). |
 | DevTheusP | Claude Code (Claude Opus 5.5) | Atualização do wireframe de baixa fidelidade com as telas atuais do app, do painel e da página pública (`entregas/fonte/telas.mjs`, `gerar.mjs`, `wire.css`). |
+| godinhojoao | Claude Code (Opus 5.5) | Gravação do vídeo da demo (1min18s): app no simulador iOS dirigido por XCUITest e painel por Playwright, sincronizados; boletim da página pública gerado pelo qwen3:4b local. Ferramentas de gravação fora do repo. |
