@@ -58,7 +58,7 @@ Content-Type: application/json
 Resposta **202**: `{"chamado_id": 12, "busca_ativa_criados": 5, "busca_ativa_existentes": 0, "avisos": []}`
 
 - Obrigatórios: `id_externo`, `categoria`, `titulo`. Opcionais: `descricao`, `local`, `raio_m`, `acao`, `liberado_em`, `vulneravel_protocolo`.
-- `local` aceita `lat`+`lon`, `rua` (e `numero`), `bairro` ou `zona_id`. Ponto e rua usam o raio; bairro e zona usam o polígono. Ruas e bairros vêm do GeoPelotas em `DADOS_DIR`, sem geocodificador externo.
+- `local` aceita `lat`+`lon`, `rua` (e `numero`), `bairro` ou `zona_id`. Ponto e rua usam o raio; bairro e zona usam o polígono. Sem `raio_m`, o raio vem da categoria [estimativa]: queda de árvore 100 m, alagamento 300 m, vendaval 500 m, falta de luz 1.000 m; as outras usam `busca_ativa_raio_m` (13/12, U9). Ruas e bairros vêm do GeoPelotas em `DADOS_DIR`, sem geocodificador externo.
 - **Repetir o mesmo `id_externo` não duplica** nada.
 - Local não achado, categoria desconhecida (vira `outro`) ou protocolo inexistente: o chamado entra do mesmo jeito e o problema vai em `avisos`.
 - O token aparece **uma vez**, ao criar a fonte ou gerar outro. No banco fica só o hash.
@@ -69,6 +69,13 @@ Resposta **202**: `{"chamado_id": 12, "busca_ativa_criados": 5, "busca_ativa_exi
 - `busca_ativa_automatica: true` envia na hora. Com `false`, espera `POST /chamados/{id}/aprovar`.
 - A ação vem da categoria (Configurações), se o chamado não disser qual é.
 - Quem foi cadastrado depois do chamado não entra sozinho: use "Buscar de novo" (`POST /chamados/{id}/busca-ativa`).
+
+## Prioridade (vida primeiro, 13/12, U9)
+Todo chamado da lista do voluntário, da lista do painel e de `vulneraveis` no detalhe traz `prioridade: {pontos, nivel, motivos}`. Pesos em `api/src/chamados/prioridade.ts`, todos [estimativa].
+- `nivel`: `vida` (urgência no último relato, "Ninguém atendeu" sem relato depois, ou relatos que divergem) · `alta` (40 pontos ou mais) · `normal` · `baixa` (último relato diz que está bem ou já saiu de casa, sem necessidade: vai para o fim, nunca some).
+- Pontos: urgência +100; "Ninguém atendeu" +60 e +10 por hora (até 6 h); relatos divergem +40; precisa de ajuda +30; acamada +30 (+20 em falta de luz ou enchente); dificuldade para andar +20 (+10 em alagamento, enchente ou deslizamento); mora sozinha +15; deficiência +10; 80+ anos +10, 70+ +5; outros chamados a até 1 km nas últimas 6 h +10 cada (até 3, só com pessoa); ninguém indo +10, e mais +10 depois de 30 min.
+- `motivos`: frases curtas, da mais grave para a menos ("Ninguém atendeu há 2 horas", "Acamada em falta de luz", "Ninguém vai há 45 min").
+- Ordem: lista do painel = abertos por nível e pontos, depois encerrados do mais novo. Lista do voluntário = `vida` primeiro, depois minha zona, busca ativa, nível e pontos, menos interessados. `vulneraveis` do detalhe = abertas por prioridade, encerradas no fim.
 
 ## Rotas
 
@@ -94,7 +101,7 @@ Resposta **202**: `{"chamado_id": 12, "busca_ativa_criados": 5, "busca_ativa_exi
 |---|---|
 | `GET /voluntarios/eu` | meus dados e status |
 | `DELETE /voluntarios/eu` | sair da plataforma: apaga os dados pessoais, conta `inativo`, relatos ficam. 204 |
-| `GET /chamados/voluntario` | chamados abertos, já ordenados: minha zona, busca ativa, menos interessados. 403 se não aprovado |
+| `GET /chamados/voluntario` | chamados abertos, já ordenados (ver Prioridade): risco à vida, minha zona, busca ativa, prioridade, menos interessados. Cada um com `prioridade`. 403 se não aprovado |
 | `PUT /chamados/{id}/interesse` | `{interesse: true\|false}` → total atualizado |
 | `POST /chamados/{id}/ninguem-atendeu` | `{id: uuid, criado_em}`. A pessoa **continua ativa**: entra o comentário "Ninguém atendeu... Fazer nova visita" e `sugestao_ia` de inconclusivo |
 | `POST /relatos/{id}/upload` | passo 1: `{chamado_id, content_type: "video/mp4", bytes, segundos}` → `{url, chave}` |

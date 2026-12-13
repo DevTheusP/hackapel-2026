@@ -6,12 +6,20 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, Not, Repository, type FindOptionsWhere } from 'typeorm';
+import {
+  In,
+  IsNull,
+  MoreThan,
+  Not,
+  Repository,
+  type FindOptionsWhere,
+} from 'typeorm';
 import { STORAGE, type Storage } from '../arquivos/storage.js';
 import { agora, Fila, normalizar } from '../comum/comum.js';
 import type { Acao, Categoria } from '../config/configuracao.entity.js';
 import { ConfiguracaoService } from '../config/configuracao.service.js';
 import { GeoService, type LocalInformado } from '../geo/geo.service.js';
+import { distancia } from '../geo/geometria.js';
 import {
   MAX_CORRECOES,
   type Correcao,
@@ -40,6 +48,13 @@ import type {
   FiltroChamados,
   NinguemAtendeu,
 } from './chamados.schemas.js';
+import {
+  calcularPrioridade,
+  chaveDaCategoria,
+  compararPrioridade,
+  RAIO_DA_CATEGORIA,
+  type Prioridade,
+} from './prioridade.js';
 
 type Fonte = { id: number; nome: string };
 type Pedido = Omit<CriarChamado, 'vulneravel_id'> & {
@@ -156,7 +171,10 @@ export class ChamadosService {
 
       const config = await this.configuracao.ler();
       const categoria = acharCategoria(config.categorias, p.categoria);
-      const raio = p.raio_m ?? config.busca_ativa_raio_m;
+      const raio =
+        p.raio_m ??
+        RAIO_DA_CATEGORIA[chaveDaCategoria(categoria.nome)] ??
+        config.busca_ativa_raio_m;
       const resolvido = p.local && this.geo.resolver(p.local, raio);
       const usaRaio = resolvido?.tipo === 'ponto' || resolvido?.tipo === 'rua';
       const chamado = await this.chamados.save(
@@ -339,11 +357,28 @@ export class ChamadosService {
       order: { id: 'DESC' },
       take: 500,
     });
-    const progresso = await this.progresso(lista.map((c) => c.id));
-    return lista.map((c) => ({
-      ...this.saida(c),
-      ...(progresso.get(c.id) ?? SEM_BUSCA),
-    }));
+    const [progresso, prioridade] = await Promise.all([
+      this.progresso(lista.map((c) => c.id)),
+      this.prioridades(lista),
+    ]);
+    const aberto = (c: { status: string }) =>
+      (ABERTOS as string[]).includes(c.status);
+    // Abertos pela prioridade (vida primeiro); encerrados depois, do mais novo
+    return lista
+      .map((c) => ({
+        ...this.saida(c),
+        ...(progresso.get(c.id) ?? SEM_BUSCA),
+        prioridade: prioridade.get(c.id)!,
+      }))
+      .sort((a, b) => {
+        const fa = aberto(a) ? 0 : 1;
+        const fb = aberto(b) ? 0 : 1;
+        return (
+          fa - fb ||
+          (fa === 0 ? compararPrioridade(a.prioridade, b.prioridade) : 0) ||
+          b.id - a.id
+        );
+      });
   }
 
   /** Chamados abertos com local e área, para o mapa. */
@@ -413,11 +448,15 @@ export class ChamadosService {
     const arquivos = relatos.length
       ? await this.arquivos.findBy({ relato_id: In(relatos.map((r) => r.id)) })
       : [];
-    const progresso = await this.progresso([id]);
+    const [progresso, prioridade] = await Promise.all([
+      this.progresso([id]),
+      this.prioridades([chamado, ...buscas]),
+    ]);
 
     return {
       ...this.saida(chamado),
       ...(progresso.get(id) ?? SEM_BUSCA),
+      prioridade: prioridade.get(id)!,
       area_geojson: chamado.area_geojson,
       vulneravel: pessoa,
       chamado_origem:
@@ -427,26 +466,36 @@ export class ChamadosService {
         id: i.voluntario_id,
         nome: nomes.get(i.voluntario_id) ?? 'Voluntário inativo',
       })),
-      vulneraveis: buscas.flatMap((b) => {
-        const v = achadas.find((x) => x.id === b.vulneravel_id);
-        return v
-          ? [
-              {
-                id: v.id,
-                nome: v.nome,
-                idade: v.idade,
-                endereco: v.endereco,
-                lat: v.lat,
-                lon: v.lon,
-                protocolo: v.protocolo,
-                chamado_id: b.id,
-                chamado_status: b.status,
-                enviado: b.enviado,
-                sem_atendimento: b.sem_atendimento,
-              },
-            ]
-          : [];
-      }),
+      vulneraveis: buscas
+        .flatMap((b) => {
+          const v = achadas.find((x) => x.id === b.vulneravel_id);
+          return v
+            ? [
+                {
+                  id: v.id,
+                  nome: v.nome,
+                  idade: v.idade,
+                  endereco: v.endereco,
+                  lat: v.lat,
+                  lon: v.lon,
+                  protocolo: v.protocolo,
+                  chamado_id: b.id,
+                  chamado_status: b.status,
+                  enviado: b.enviado,
+                  sem_atendimento: b.sem_atendimento,
+                  prioridade: prioridade.get(b.id)!,
+                },
+              ]
+            : [];
+        })
+        // Vida primeiro; encerradas no fim
+        .sort(
+          (a, b) =>
+            Number(!(ABERTOS as readonly string[]).includes(a.chamado_status)) -
+              Number(
+                !(ABERTOS as readonly string[]).includes(b.chamado_status),
+              ) || compararPrioridade(a.prioridade, b.prioridade),
+        ),
       comentarios: await this.comNomes(comentarios),
       relatos: await Promise.all(
         relatos.map(async (r) => {
@@ -719,6 +768,7 @@ export class ChamadosService {
     ]);
     const pessoa = new Map(pessoas.map((p) => [p.id, p]));
     const titulo = new Map(titulos.map((t) => [t.id, t.titulo]));
+    const prioridade = await this.prioridades(abertos);
     const contagem = new Map<number, number>();
     const meus = new Set<number>();
     for (const i of interesses) {
@@ -764,15 +814,20 @@ export class ChamadosService {
             : null,
           interessados: contagem.get(c.id) ?? 0,
           eu_tenho_interesse: meus.has(c.id),
+          prioridade: prioridade.get(c.id)!,
         };
       })
       .sort((a, b) => {
+        // Risco à vida passa na frente até da zona; depois zona, prioridade e quem tem menos gente indo
+        const vida = (x: typeof a) => (x.prioridade.nivel === 'vida' ? 0 : 1);
+        const geral = (o: string) => (o === 'busca_ativa' ? 0 : 1);
         const longe = (z: number | null) =>
           z !== null && z === voluntario.zona_id ? 0 : 1;
-        const geral = (o: string) => (o === 'busca_ativa' ? 0 : 1);
         return (
+          vida(a) - vida(b) ||
           longe(a.zona_id) - longe(b.zona_id) ||
           geral(a.origem) - geral(b.origem) ||
+          compararPrioridade(a.prioridade, b.prioridade) ||
           a.interessados - b.interessados ||
           a.id - b.id
         );
@@ -891,6 +946,91 @@ export class ChamadosService {
   private saida(c: Chamado) {
     const { area_geojson: _, ...dados } = c;
     return { ...dados, zona_nome: this.geo.nomeDaZona(c.zona_id) };
+  }
+
+  /**
+   * Prioridade de cada chamado (vida primeiro), com os motivos visíveis.
+   * Pesos em prioridade.ts, todos [estimativa].
+   */
+  private async prioridades(
+    lista: Pick<
+      Chamado,
+      | 'id'
+      | 'categoria'
+      | 'vulneravel_id'
+      | 'lat'
+      | 'lon'
+      | 'status'
+      | 'liberado_em'
+      | 'criado_em'
+    >[],
+  ): Promise<Map<number, Prioridade>> {
+    const resultado = new Map<number, Prioridade>();
+    if (!lista.length) return resultado;
+    const ids = lista.map((c) => c.id);
+    const seisHoras = new Date(Date.now() - 6 * 3_600_000).toISOString();
+    const [relatos, semResposta, interesses, pessoas, recentes, origens] =
+      await Promise.all([
+        this.relatos.find({
+          select: { chamado_id: true, resumo: true, criado_em: true },
+          where: { chamado_id: In(ids), status: 'processado' },
+          order: { criado_em: 'DESC' },
+        }),
+        this.semAtendimento.find({
+          select: { chamado_id: true, criado_em: true },
+          where: { chamado_id: In(ids) },
+          order: { criado_em: 'DESC' },
+        }),
+        this.interesses.find({
+          select: { chamado_id: true },
+          where: { chamado_id: In(ids) },
+        }),
+        this.vulneraveis.findBy({
+          id: In([...new Set(lista.flatMap((c) => c.vulneravel_id ?? []))]),
+        }),
+        this.chamados.find({
+          select: { id: true, lat: true, lon: true },
+          where: {
+            origem: Not('busca_ativa'),
+            lat: Not(IsNull()),
+            criado_em: MoreThan(seisHoras),
+          },
+        }),
+        this.origens.findBy({ busca_id: In(ids) }),
+      ]);
+    const pessoa = new Map(pessoas.map((p) => [p.id, p]));
+    const agoraMesmo = new Date();
+    for (const c of lista) {
+      const daOrigem = new Set(
+        origens.filter((o) => o.busca_id === c.id).map((o) => o.origem_id),
+      );
+      // "Chamados perto" mede o risco de uma pessoa: pedido sem pessoa não soma
+      const perto =
+        !c.vulneravel_id || c.lat === null || c.lon === null
+          ? 0
+          : recentes.filter(
+              (r) =>
+                r.id !== c.id &&
+                !daOrigem.has(r.id) &&
+                distancia([c.lon!, c.lat!], [r.lon!, r.lat!]) <= 1000,
+            ).length;
+      resultado.set(
+        c.id,
+        calcularPrioridade({
+          categoria: c.categoria,
+          pessoa: (c.vulneravel_id && pessoa.get(c.vulneravel_id)) || null,
+          relatos: relatos.filter((r) => r.chamado_id === c.id),
+          ninguem_atendeu_em:
+            semResposta.find((x) => x.chamado_id === c.id)?.criado_em ?? null,
+          interessados: interesses.filter((i) => i.chamado_id === c.id).length,
+          aberto_desde: c.liberado_em ?? c.criado_em,
+          chamados_perto: perto,
+          aberto: (ABERTOS as readonly string[]).includes(c.status),
+          agora: agoraMesmo,
+        }),
+      );
+    }
+    return resultado;
   }
 
   private async progresso(ids: number[]) {

@@ -751,4 +751,52 @@ describe('API (e2e)', () => {
       resumo: { situacao: 'precisa_ajuda', necessidades: ['remedio'] },
     });
   });
+
+  it('prioridade: acamada em falta de luz na frente; "Ninguém atendeu" passa à frente de todos', async () => {
+    await novaPessoa('Ana');
+    await chamar('post', '/vulneraveis')
+      .send({
+        nome: 'Bea',
+        idade: 75,
+        endereco: 'Rua Fictícia, 103',
+        lat: PONTO.lat + 50 / 111_320,
+        lon: PONTO.lon,
+        acamado: true,
+        cadastrado_por: 'vizinho',
+        aceite_termos: true,
+      })
+      .expect(201);
+    await chamar('post', '/chamados', admin)
+      .send({
+        categoria: 'falta de luz',
+        titulo: 'Sem luz',
+        local: PONTO,
+        raio_m: 300,
+      })
+      .expect(201);
+    const { token } = await novoVoluntario('(53) 90000-0009');
+    const nomes = async () =>
+      (await doVoluntario(token)).map(
+        (c: { vulneravel: { nome: string } | null }) => c.vulneravel?.nome,
+      );
+    expect((await nomes()).slice(0, 2)).toEqual(['Bea', 'Ana']);
+    const [bea, ana] = await doVoluntario(token);
+    expect(bea.prioridade.motivos).toContain('Acamada em falta de luz');
+
+    await chamar('post', `/chamados/${ana.id}/ninguem-atendeu`, token)
+      .send({ id: randomUUID(), criado_em: quando })
+      .expect(200);
+    const [primeiro] = await doVoluntario(token);
+    expect(primeiro.vulneravel.nome).toBe('Ana');
+    expect(primeiro.prioridade.nivel).toBe('vida');
+    expect(primeiro.prioridade.motivos[0]).toMatch(/^Ninguém atendeu há/);
+
+    // O painel usa a mesma ordem
+    const { body: lista } = await chamar(
+      'get',
+      '/chamados?origem=busca_ativa',
+      admin,
+    ).expect(200);
+    expect(lista[0].id).toBe(ana.id);
+  });
 });
