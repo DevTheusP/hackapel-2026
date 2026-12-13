@@ -1,5 +1,13 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { z } from 'zod';
+import {
+  boletimPorRegra,
+  boletimSchema,
+  mensagensBoletim,
+  numerosConferem,
+  type Boletim,
+  type Insights,
+} from '../transparencia/insights.js';
 import { mensagens } from './prompt.js';
 import {
   indicaAusencia,
@@ -86,6 +94,33 @@ export class IaService implements OnApplicationBootstrap {
     return { resumo: resumirPorRegra(texto), origem: 'fallback' };
   }
 
+  /**
+   * Boletim público a partir das estatísticas. O modelo local só escreve; se citar
+   * um número que não está nas estatísticas, o texto é descartado e vale a regra.
+   * Modelo: OLLAMA_MODELO_BOLETIM (um Qwen3 pequeno basta) ou o mesmo do resumo. Nunca lança.
+   */
+  async escreverBoletim(i: Insights): Promise<Boletim> {
+    const modelo =
+      process.env.OLLAMA_MODELO_BOLETIM ??
+      process.env.OLLAMA_MODEL ??
+      'qwen3:4b';
+    if (this.modo() === 'ollama' && i.visitas) {
+      try {
+        const { texto } = await this.chamarOllama(
+          mensagensBoletim(i),
+          boletimSchema,
+          modelo,
+        );
+        if (numerosConferem(texto, i))
+          return { texto: texto.trim(), origem: 'ia', modelo };
+        this.logger.warn('Boletim da IA citou número que não existe: regra');
+      } catch (erro) {
+        this.logger.warn(`Boletim pela IA falhou: ${String(erro)}`);
+      }
+    }
+    return { texto: boletimPorRegra(i), origem: 'regra', modelo: null };
+  }
+
   private resumirComOllama(texto: string): Promise<Resumo> {
     return this.chamarOllama(mensagens(texto), resumoSchema);
   }
@@ -93,6 +128,7 @@ export class IaService implements OnApplicationBootstrap {
   private async chamarOllama<T>(
     messages: { role: string; content: string }[],
     schema: z.ZodType<T>,
+    modelo = process.env.OLLAMA_MODEL ?? 'qwen3:4b',
   ): Promise<T> {
     const url = process.env.OLLAMA_URL ?? 'http://localhost:11434';
     const pedir = () =>
@@ -104,7 +140,7 @@ export class IaService implements OnApplicationBootstrap {
           Number(process.env.OLLAMA_TIMEOUT_MS) || 45_000,
         ),
         body: JSON.stringify({
-          model: process.env.OLLAMA_MODEL ?? 'qwen3:4b',
+          model: modelo,
           stream: false,
           think: false,
           format: z.toJSONSchema(schema),

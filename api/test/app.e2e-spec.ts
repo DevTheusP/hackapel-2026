@@ -711,6 +711,43 @@ describe('API (e2e)', () => {
     expect((await novoChamado('Vendaval 3')).body.busca_ativa_total).toBe(1);
   });
 
+  it('insights públicos: o código conta, o boletim só cita números que existem', async () => {
+    await novaPessoa('Maria');
+    await novaPessoa('João', 50);
+    await chamar('post', '/chamados', admin)
+      .send({ categoria: 'vendaval', titulo: 'Vendaval', local: PONTO })
+      .expect(201);
+    const { token } = await novoVoluntario('(53) 90000-0004');
+    const [a, b] = await doVoluntario(token);
+    await chamar('post', '/relatos', token)
+      .send({
+        id: randomUUID(),
+        chamado_id: a.id,
+        criado_em: quando,
+        texto: 'Está sem o remédio da pressão.',
+        resultado: 'nao_resolvido',
+      })
+      .expect(202);
+    await chamar('post', `/chamados/${b.id}/ninguem-atendeu`, token)
+      .send({ id: randomUUID(), criado_em: quando })
+      .expect(200);
+    await vi.waitFor(async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/api/transparencia/insights')
+        .expect(200);
+      expect(body).toMatchObject({
+        visitas: 2,
+        encaminhados: 1,
+        inconclusivos: 1,
+        em_aberto: 0,
+        necessidades: [{ necessidade: 'remedio', pessoas: 1 }],
+        boletim: { origem: 'regra' },
+      });
+      expect(body.boletim.texto).toContain('2 pessoas');
+      expect(JSON.stringify(body)).not.toMatch(/Maria|João|Fictícia/);
+    });
+  });
+
   it('raio por categoria vem das Configurações', async () => {
     await novaPessoa('Longe', 400);
     const { body: config } = await chamar('get', '/configuracoes', admin);

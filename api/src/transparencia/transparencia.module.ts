@@ -1,14 +1,18 @@
 import { Controller, Get, Module, Query } from '@nestjs/common';
 import { InjectRepository, TypeOrmModule } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { createHash } from 'node:crypto';
+import { In, IsNull, Not, Repository } from 'typeorm';
 import { z } from 'zod';
 import { Publico } from '../auth/auth.guard.js';
 import { Chamado, dePessoa } from '../chamados/chamado.entity.js';
 import { agora, latSchema, lonSchema } from '../comum/comum.js';
 import { GeoService } from '../geo/geo.service.js';
+import { IaModule } from '../ia/ia.module.js';
+import { IaService } from '../ia/ia.service.js';
 import { Relato } from '../relatos/relato.entity.js';
 import { Voluntario } from '../voluntarios/voluntario.entity.js';
 import { Vulneravel } from '../vulneraveis/vulneravel.entity.js';
+import { boletimPorRegra, calcularInsights, type Boletim } from './insights.js';
 
 const pontoSchema = z.object({
   lat: z.coerce.number().pipe(latSchema),
@@ -30,7 +34,87 @@ export class TransparenciaController {
     @InjectRepository(Chamado) private readonly chamados: Repository<Chamado>,
     @InjectRepository(Relato) private readonly relatos: Repository<Relato>,
     private readonly geo: GeoService,
+    private readonly ia: IaService,
   ) {}
+
+  /** Último boletim da IA, guardado pela "assinatura" das estatísticas. */
+  private boletim: { chave: string; valor: Boletim } | null = null;
+  private escrevendo: string | null = null;
+
+  /**
+   * Insights para a população: o código calcula, a IA escreve o boletim.
+   * Nunca espera a IA: devolve o boletim já pronto para estes números ou o texto
+   * da regra, e pede um novo à IA em segundo plano (a página SSR não trava).
+   */
+  @Publico()
+  @Get('transparencia/insights')
+  async insights() {
+    const chamados = await this.chamados.find({
+      select: {
+        id: true,
+        status: true,
+        resultado: true,
+        zona_id: true,
+        categoria: true,
+        criado_em: true,
+        concluido_em: true,
+        atendido_em: true,
+      },
+      where: dePessoa({ enviado: true }),
+    });
+    const relatos = chamados.length
+      ? await this.relatos.find({
+          select: { chamado_id: true, resumo: true },
+          where: {
+            chamado_id: In(chamados.map((c) => c.id)),
+            status: 'processado',
+            resumo: Not(IsNull()),
+          },
+        })
+      : [];
+    const estatisticas = calcularInsights(
+      chamados.map((c) => ({
+        id: c.id,
+        status: c.status,
+        resultado: c.resultado,
+        categoria: c.categoria,
+        criado_em: c.criado_em,
+        concluido_em: c.concluido_em,
+        atendido_em: c.atendido_em,
+        zona: this.geo.nomeDaZona(c.zona_id),
+      })),
+      relatos.map((r) => ({
+        chamado_id: r.chamado_id,
+        necessidades: r.resumo?.necessidades ?? [],
+        urgente: !!r.resumo?.urgencia_mencionada,
+      })),
+    );
+    const chave = createHash('sha1')
+      .update(JSON.stringify(estatisticas))
+      .digest('hex');
+    const pronto = this.boletim?.chave === chave ? this.boletim.valor : null;
+    if (!pronto && this.escrevendo !== chave) {
+      this.escrevendo = chave;
+      void this.ia
+        .escreverBoletim(estatisticas)
+        .then((valor) => {
+          this.boletim = { chave, valor };
+        })
+        .finally(() => {
+          if (this.escrevendo === chave) this.escrevendo = null;
+        });
+    }
+    return {
+      ...estatisticas,
+      boletim: pronto ?? {
+        texto: boletimPorRegra(estatisticas),
+        origem: 'regra' as const,
+        modelo: null,
+      },
+      boletim_atualizando: !pronto,
+      atualizado_em: agora(),
+    };
+  }
 
   @Get('zonas')
   async zonas() {
@@ -158,6 +242,7 @@ export class TransparenciaController {
 @Module({
   imports: [
     TypeOrmModule.forFeature([Voluntario, Vulneravel, Chamado, Relato]),
+    IaModule,
   ],
   controllers: [TransparenciaController],
 })
