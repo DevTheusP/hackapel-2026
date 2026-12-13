@@ -35,7 +35,6 @@ Tudo em Node 24 LTS. Documentação, entregas e scripts ficam em `geral/`.
 | `geral/docs/pitch/criterios.md` | Como pontuar em cada critério e roteiro de 5 min |
 | `geral/cronograma.md` | Prazos das entregas |
 | `geral/docs/abertura/` | Material da abertura: PDF do desafio, transcrição do áudio, anotações das conversas |
-| `geral/docs/historico/` | Ideias anteriores (só consulta) |
 | `geral/docs/divisao.md` | **Comece aqui para codar:** 5 trilhas, marcos, padrão de qualidade e o prompt de cada IA |
 | `geral/scripts/` | Análise dos dados e seed |
 
