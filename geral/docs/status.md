@@ -58,6 +58,13 @@
 | filipe | Codex | 4.3 · Conceito da página pública | Aguardando escolha do grupo entre os três conceitos no Figma. Nenhuma escolha registrada em decisions.md. Página atual preservada. |
 | filipe | Codex | Ensaio complementar da 1.2 | Login e webhook, 5 buscas, mapa, vídeo, sugestão por regra, comentário e transparência verificados com a API em memória e o painel em Chrome. Passos do celular simulados via HTTP. Transcrição desligada e mapa sem fundo externo. |
 | DevTheusP | Antigravity | Tarefa 2.1: sugestão da IA (`chamado.sugestao_ia`), botões "Concluir" e "Manter ativo" com motivo pré-preenchido, lista de `comentarios`, transcrição e resumo de cada relato em `dashboard/src/paginas/ChamadoDetalhe.tsx` (+ tipos e testes) | Concluído. `npm run lint`, `npm run typecheck`, `npm run build` e 8/8 testes Vitest OK; verificado chamado 2 via proxy `:5173` → API `:8000` (HTTP 200). Pendente: tarefa 2.3 (cartão de concordância e botão Inativar) e teste com Qwen (`origem: ia`) na 2.2. |
+| Celina | Codex | Orientação sobre API, dashboard, mobile e Figma | Rotas e componentes comparados com contrato e registros do protótipo. Pendente conferir o visual no Figma. |
+| Celina | Codex | 4.1 · Visual do painel conforme o Figma NUPDEC Pelotas | Em andamento |
+| Celina | Codex | 4.1 · Painel com Inter local e estilos do Figma, mantendo rotas e filtros | Concluído. Comparação de Chamados com o quadro de 1240 px, capturas de Chamados, Voluntários e Alertas com API simulada em 5 larguras. 6 testes, tipos e build OK. Lint com aviso anterior no Markdown.tsx. |
+| Celina | Codex | Revisão da 4.1 pelo arquivo entregue, incluindo a navegação pública e as tabelas do painel | Em andamento |
+| Celina | Codex | Revisão pelo NUPDEC-Pelotas.fig, incluindo as quatro páginas públicas, tabelas, modais e navegação do painel | 8 testes, tipos e build OK. Comparação visual com API local, login, menu e ficha verificados. Cadastro segue pelo app, alertas seguem pelo INMET (indisponível no teste), sem envio manual. 4.3 tem implementação local para revisão do grupo. |
+| Celina | Codex | Encerramento dos servidores locais de teste da 4.1 | API e painel respondiam 200. Vite reiniciado sem conflito e encerrado. Verificadas portas 5173 e 8000. |
+| Celina | Codex | Integração do painel com a main até c99fee5 e correção do aviso de lint dos termos | Indicador de concordância preservado. Lint, tipos, build e 10 testes do dashboard passaram. 4.1 continua parcial para validação da equipe. |
 
 ## Quadro
 - [x] Desafio registrado em `docs/challenge.md`
