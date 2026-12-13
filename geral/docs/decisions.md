@@ -37,3 +37,4 @@
 | 13/12 ~03:35 | O painel guarda a sessão na aba para permitir F5 nas telas internas. Entrar por Defesa Civil, `/admin` ou `/login` encerra a sessão anterior e pede as credenciais. | Celina |
 | 13/12 ~03:35 | Para falas sem informação sobre a visita, a sugestão de inconclusivo usa o motivo neutro da regra. O teste com Qwen ligado ficou para o ensaio 6.2. | Celina |
 | 13/12 ~04:40 | Prioridade da busca ativa vira código: risco à vida primeiro (urgência, "Ninguém atendeu", relatos divergentes), depois vulnerabilidade × evento, depois contexto; pesos [estimativa] na U9 do `pendente.md`; raio por categoria também entra. Mesma ordem no app e no painel | DevTheusP |
+| 13/12 ~05:40 | Número da IA para o pitch e as entregas passa a ser a avaliação de visitas (resumo + decisão sugerida, 150 falas, `geral/docs/avaliacao-ia.md`): decisão 88,0% × 57,3% das regras, 19/19 urgências. Os números antigos (93%, 15/15, relatos de WhatsApp) saem do pitch | DevTheusP |

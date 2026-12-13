@@ -64,3 +64,4 @@
 | filipe | OpenAI Codex (GPT-6) | Correção de envios duplicados no painel, testes de regressão no Vitest e validação no Chrome com Playwright, dados sintéticos e falha simulada. |
 
 | DevTheusP | Antigravity | U2: redesenho de `mobile/src/telas/Fila.tsx` (selos de estado, explicação clara de erro, botões compactos lado a lado, vazio "Tudo enviado" com ícone) e `mobile/src/telas/Conta.tsx` (dados em lista, situação em selo, "Sair da plataforma" separado e correção da pilha ao sair), mais `FilaConta.test.tsx` e prints no emulador Android. |
+| DevTheusP | Claude Code (Opus 5.5) | Caça a problemas (roteiro por script) e avaliação nova da IA: 1 subagente gerou 150 falas de visita sem ver o prompt, 2 subagentes rotularam às cegas; script `api/eval/visitas.ts` com Wilson, McNemar e kappa; correção do fallback e atualização dos números no pitch e nas entregas |
