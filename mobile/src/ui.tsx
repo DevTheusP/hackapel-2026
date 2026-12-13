@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -15,6 +15,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from './Contexto';
+import { Icone, type NomeIcone } from './icones';
+import { useNavegacao } from './navegacao';
 
 export const cor = {
   azul: '#263db6',
@@ -31,9 +33,16 @@ export const cor = {
   amareloFundo: '#fff0da',
   laranjaFundo: '#ffe8de',
   azulFundo: '#ebefff',
+  erro: '#a8321a',
 };
 
-const TAMANHO = { normal: 17, sec: 15, forte: 16, titulo: 24, grande: 21 } as const;
+const TAMANHO = {
+  normal: 17,
+  sec: 15,
+  forte: 16,
+  titulo: 24,
+  grande: 21,
+} as const;
 
 export function Texto({
   tipo = 'normal',
@@ -64,8 +73,14 @@ export function Tela({
   children,
   rodape,
   aoAtualizar,
+  acao,
+  faixa = true,
 }: {
   titulo: string;
+  /** Botão à direita da barra (ex.: conta). */
+  acao?: ReactNode;
+  /** Faixa da fila de envio no topo. */
+  faixa?: boolean;
   secao?: string;
   aoVoltar?: () => void;
   children: ReactNode;
@@ -73,7 +88,7 @@ export function Tela({
   aoAtualizar?: () => Promise<void>;
 }) {
   const borda = useSafeAreaInsets();
-  const { avisos, limparAvisos, online } = useApp();
+  const { online } = useApp();
   const [puxando, setPuxando] = useState(false);
   return (
     <KeyboardAvoidingView
@@ -89,7 +104,7 @@ export function Tela({
             hitSlop={12}
             style={s.voltar}
           >
-            <View style={s.seta} />
+            <Icone nome="voltar" cor={cor.tinta} tamanho={26} />
           </Pressable>
         )}
         {aoVoltar ? (
@@ -112,6 +127,11 @@ export function Tela({
           </View>
         )}
         <View style={[s.sinal, { backgroundColor: online ? cor.verdeFundo : cor.amareloFundo }]}>
+          {online ? (
+            <View style={s.ponto} />
+          ) : (
+            <Icone nome="semSinal" cor={cor.amarelo} tamanho={15} traco={2.4} />
+          )}
           <TextoRN
             accessibilityLiveRegion="polite"
             style={[s.conexao, { color: online ? cor.verde : cor.amarelo }]}
@@ -119,8 +139,10 @@ export function Tela({
             {online ? 'Online' : 'Sem sinal'}
           </TextoRN>
         </View>
+        {acao}
       </View>
-      <Rede />
+      {faixa && <Rede />}
+      <Avisos />
       <ScrollView
         contentContainerStyle={[s.corpo, { paddingBottom: rodape ? 20 : borda.bottom + 24 }]}
         keyboardShouldPersistTaps="handled"
@@ -141,16 +163,6 @@ export function Tela({
             {titulo}
           </Texto>
         )}
-        {avisos.length > 0 && (
-          <Aviso tipo="verde">
-            {avisos.map((a) => (
-              <Texto key={a}>{a}</Texto>
-            ))}
-            <Botao tipo="liso" onPress={limparAvisos}>
-              Entendi
-            </Botao>
-          </Aviso>
-        )}
         {children}
       </ScrollView>
       {rodape && <View style={[s.rodape, { paddingBottom: borda.bottom + 12 }]}>{rodape}</View>}
@@ -160,24 +172,119 @@ export function Tela({
 
 export const emMB = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
 
-/** A conexão aparece na barra. A faixa informa o que falta enviar. */
+const plural = (n: number, um: string, varios: string) => (n === 1 ? `1 ${um}` : `${n} ${varios}`);
+
+/** A conexão aparece na barra. A faixa diz o que falta enviar e leva à fila. */
 function Rede() {
-  const { online, fila } = useApp();
+  const { online, fila, sincronizando } = useApp();
+  const { ir } = useNavegacao();
   if (!fila.length) return null;
-  const bytes = fila.reduce((t, i) => t + (i.tipo === 'relato' ? i.dados.bytes : 0), 0);
-  const partes = [
-    online ? null : 'Offline',
-    `${fila.length} na fila`,
-    bytes ? emMB(bytes) : null,
-  ];
+  const recusados = fila.filter((i) => i.erro).length;
+  const esperando = fila.length - recusados;
+  const bytes = fila.reduce((t, i) => t + (i.tipo === 'relato' && !i.erro ? i.dados.bytes : 0), 0);
+  const [icone, texto, fundo, tinta]: [NomeIcone, string, string, string] = recusados
+    ? [
+        'alerta',
+        `${plural(recusados, 'envio precisa', 'envios precisam')} de você`,
+        cor.laranjaFundo,
+        cor.erro,
+      ]
+    : !online
+      ? [
+          'semSinal',
+          `Sem sinal · ${plural(esperando, 'item guardado', 'itens guardados')}${bytes ? ` · ${emMB(bytes)}` : ''}`,
+          cor.amareloFundo,
+          cor.amarelo,
+        ]
+      : [
+          'enviando',
+          sincronizando
+            ? `Enviando ${plural(esperando, 'item', 'itens')}…`
+            : `${plural(esperando, 'item', 'itens')} para enviar`,
+          cor.azulFundo,
+          cor.azul,
+        ];
   return (
-    <View style={s.rede}>
-      <Texto tipo="sec" style={s.fila}>
-        {partes.filter(Boolean).join(' · ')}
-      </Texto>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${texto}. Ver a fila de envio`}
+      onPress={() => ir({ tela: 'fila' })}
+      style={({ pressed }) => [s.rede, { backgroundColor: fundo }, pressed && { opacity: 0.7 }]}
+    >
+      <Icone nome={icone} cor={tinta} tamanho={18} />
+      <TextoRN style={[s.fila, { color: tinta }]}>{texto}</TextoRN>
+      <Icone nome="avancar" cor={tinta} tamanho={18} />
+    </Pressable>
+  );
+}
+
+/** Confirmações rápidas ("Enviado", "Salvo na fila"): somem sozinhas. */
+function Avisos() {
+  const { avisos, limparAvisos } = useApp();
+  useEffect(() => {
+    if (!avisos.length) return;
+    const t = setTimeout(limparAvisos, 6000);
+    return () => clearTimeout(t);
+  }, [avisos, limparAvisos]);
+  if (!avisos.length) return null;
+  return (
+    <View accessibilityLiveRegion="polite" style={s.toast}>
+      <Icone nome="certo" cor={cor.verde} tamanho={20} traco={2.6} />
+      <View style={{ flex: 1, gap: 2 }}>
+        {avisos.map((a) => (
+          <TextoRN key={a} style={s.toastTexto}>
+            {a}
+          </TextoRN>
+        ))}
+      </View>
+      <Pressable
+        onPress={limparAvisos}
+        accessibilityRole="button"
+        accessibilityLabel="Fechar aviso"
+        hitSlop={12}
+      >
+        <Icone nome="fechar" cor={cor.verde} tamanho={18} />
+      </Pressable>
     </View>
   );
 }
+
+const SELO = {
+  verde: [cor.verdeFundo, cor.verde],
+  amarelo: [cor.amareloFundo, cor.amarelo],
+  laranja: [cor.laranjaFundo, cor.erro],
+  azul: [cor.azulFundo, cor.azul],
+  cinza: ['#eceef4', cor.sec],
+} as const;
+
+/** Etiqueta curta de estado (quem vai, horário liberado...). */
+export function Selo({
+  tipo,
+  icone,
+  children,
+}: {
+  tipo: keyof typeof SELO;
+  icone?: NomeIcone;
+  children: string;
+}) {
+  const [fundo, tinta] = SELO[tipo];
+  return (
+    <View style={[s.selo, { backgroundColor: fundo }]}>
+      {icone && <Icone nome={icone} cor={tinta} tamanho={15} traco={2.4} />}
+      <TextoRN style={[s.seloTexto, { color: tinta }]}>{children}</TextoRN>
+    </View>
+  );
+}
+
+/** Título de um grupo dentro da tela. */
+export const Secao = ({ titulo, ajuda }: { titulo: string; ajuda?: string }) => (
+  <View style={{ gap: 2, marginTop: 8 }}>
+    <Texto accessibilityRole="header" style={s.secao}>
+      {titulo}
+    </Texto>
+    {ajuda && <Texto tipo="sec">{ajuda}</Texto>}
+  </View>
+);
 
 export function Botao({
   children,
@@ -185,14 +292,20 @@ export function Botao({
   tipo = 'principal',
   ocupado,
   desligado,
+  icone,
+  compacto,
 }: {
   children: string;
   onPress: () => void;
   tipo?: 'principal' | 'secundario' | 'liso';
   ocupado?: boolean;
   desligado?: boolean;
+  icone?: NomeIcone;
+  /** Botão menor, para ações lado a lado. */
+  compacto?: boolean;
 }) {
   const parado = ocupado || desligado;
+  const tinta = tipo === 'principal' ? '#fff' : cor.azul;
   return (
     <Pressable
       accessibilityRole="button"
@@ -204,17 +317,23 @@ export function Botao({
         tipo === 'principal' && { backgroundColor: cor.acao },
         tipo === 'secundario' && s.secundario,
         tipo === 'liso' && { minHeight: 44 },
-        (pressed || parado) && { opacity: 0.6 },
+        compacto && s.compacto,
+        pressed && { opacity: 0.75, transform: [{ scale: 0.98 }] },
+        parado && { opacity: 0.45 },
       ]}
     >
-      {ocupado && <ActivityIndicator color={tipo === 'principal' ? '#fff' : cor.azul} />}
+      {ocupado ? (
+        <ActivityIndicator color={tinta} />
+      ) : (
+        icone && <Icone nome={icone} cor={tinta} tamanho={compacto ? 19 : 22} />
+      )}
       <TextoRN
         style={{
-          fontSize: 16,
+          fontSize: compacto ? 15 : 17,
           fontWeight: '700',
           flexShrink: 1,
           textAlign: 'center',
-          color: tipo === 'principal' ? '#fff' : cor.azul,
+          color: tinta,
         }}
       >
         {children}
@@ -239,7 +358,11 @@ export function Campo({
         {...resto}
         style={[
           s.entrada,
-          resto.multiline && { minHeight: 96, textAlignVertical: 'top', paddingTop: 12 },
+          resto.multiline && {
+            minHeight: 96,
+            textAlignVertical: 'top',
+            paddingTop: 12,
+          },
         ]}
       />
     </View>
@@ -271,7 +394,13 @@ export function Opcoes<T>({
             accessibilityState={{ checked: v === valor }}
             accessibilityLabel={`${rotulo} ${texto}`}
             onPress={() => aoMudar(v)}
-            style={[s.opcao, v === valor && { backgroundColor: cor.azul, borderColor: cor.azul }]}
+            style={[
+              s.opcao,
+              v === valor && {
+                backgroundColor: cor.azul,
+                borderColor: cor.azul,
+              },
+            ]}
           >
             <Texto style={v === valor && { color: '#fff', fontWeight: '600' }}>{texto}</Texto>
           </Pressable>
@@ -315,7 +444,7 @@ export function Cartao({ children, onPress }: { children: ReactNode; onPress?: (
       style={({ pressed }) => [s.cartao, s.clicavel, pressed && { backgroundColor: cor.azulFundo }]}
     >
       <View style={s.conteudoCartao}>{children}</View>
-      <View style={s.avancar} />
+      <Icone nome="avancar" cor={cor.sec} tamanho={22} />
     </Pressable>
   );
 }
@@ -416,21 +545,67 @@ const s = StyleSheet.create({
   },
   nome: { flexShrink: 1, fontSize: 19, fontWeight: '700', color: cor.tinta },
   pelotas: { color: cor.azul, fontWeight: '400' },
-  sinal: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 5 },
+  sinal: {
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  ponto: { width: 8, height: 8, borderRadius: 4, backgroundColor: cor.verde },
   conexao: { fontSize: 13, fontWeight: '600' },
   tituloBarra: { flex: 1, fontSize: 17 },
   tituloPagina: { fontSize: 32, lineHeight: 39, letterSpacing: -0.6 },
-  voltar: { width: 40, height: 46, marginLeft: -8, justifyContent: 'center', paddingLeft: 10 },
-  seta: {
-    width: 13,
-    height: 13,
-    borderLeftWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: cor.tinta,
-    transform: [{ rotate: '45deg' }],
+  voltar: { width: 40, height: 46, marginLeft: -10, justifyContent: 'center' },
+  rede: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 11,
   },
-  rede: { backgroundColor: cor.amareloFundo, alignItems: 'center', padding: 8 },
-  fila: { color: cor.amarelo, fontWeight: '600', textAlign: 'center' },
+  fila: { flex: 1, fontSize: 15, fontWeight: '600' },
+  toast: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginHorizontal: 16,
+    marginTop: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 14,
+    backgroundColor: cor.verdeFundo,
+  },
+  toastTexto: {
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '600',
+    color: cor.verde,
+  },
+  selo: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  seloTexto: { fontSize: 14, lineHeight: 19, fontWeight: '700' },
+  secao: {
+    fontSize: 19,
+    lineHeight: 25,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+  },
+  compacto: {
+    flex: 1,
+    minHeight: 48,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    gap: 7,
+  },
   corpo: { padding: 20, paddingTop: 24, gap: 16 },
   rodape: {
     paddingHorizontal: 20,
@@ -448,7 +623,11 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  secundario: { backgroundColor: cor.papel, borderWidth: 1.5, borderColor: cor.azul },
+  secundario: {
+    backgroundColor: cor.papel,
+    borderWidth: 1.5,
+    borderColor: cor.azul,
+  },
   entrada: {
     minHeight: 50,
     paddingHorizontal: 12,
@@ -469,7 +648,12 @@ const s = StyleSheet.create({
     borderRadius: 99,
     backgroundColor: cor.papel,
   },
-  marcar: { flexDirection: 'row', gap: 12, alignItems: 'center', minHeight: 48 },
+  marcar: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'center',
+    minHeight: 48,
+  },
   caixa: {
     width: 28,
     height: 28,
@@ -496,15 +680,12 @@ const s = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: cor.papel,
   },
-  clicavel: { flexDirection: 'row', alignItems: 'center', paddingRight: 20 },
-  conteudoCartao: { flex: 1, gap: 8 },
-  avancar: {
-    width: 10,
-    height: 10,
-    borderRightWidth: 2,
-    borderTopWidth: 2,
-    borderColor: cor.azul,
-    transform: [{ rotate: '45deg' }],
+  clicavel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingRight: 10,
   },
+  conteudoCartao: { flex: 1, gap: 8 },
   aviso: { gap: 8, padding: 16, borderRadius: 14 },
 });

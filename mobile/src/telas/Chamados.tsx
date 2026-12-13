@@ -1,13 +1,20 @@
-import { Alert, Linking, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import type { Chamado, Pessoa } from '../api/tipos';
 import { useApp } from '../Contexto';
+import { Icone } from '../icones';
 import { useNavegacao } from '../navegacao';
-import { Aviso, Botao, Cartao, cor, Tela, Texto } from '../ui';
+import { Aviso, Botao, Cartao, cor, Secao, Selo, Tela, Texto } from '../ui';
 
 const quando = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', {
     day: '2-digit',
     month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+const hora = (iso: string) =>
+  new Date(iso).toLocaleTimeString('pt-BR', {
     hour: '2-digit',
     minute: '2-digit',
   });
@@ -19,106 +26,123 @@ const ACAO = {
 
 const comIdade = (p: Pessoa) => (p.idade === null ? p.nome : `${p.nome}, ${p.idade} anos`);
 
-function condicoes(p: Pessoa): string {
-  const lista = [
-    p.mora_sozinho && 'mora sozinha',
-    p.acamado && 'acamada',
-    p.mobilidade_reduzida && 'tem dificuldade para andar',
-    p.deficiencia && 'tem deficiência',
-  ].filter(Boolean);
-  const texto = lista.join(', ');
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
+function condicoes(p: Pessoa): string[] {
+  return [
+    p.mora_sozinho && 'Mora sozinha',
+    p.acamado && 'Acamada',
+    p.mobilidade_reduzida && 'Dificuldade para andar',
+    p.deficiencia && 'Tem deficiência',
+  ].filter((x): x is string => Boolean(x));
 }
 
-function Interessados({ c }: { c: Chamado }) {
+/** "Rua X, 12 · Laranjal" já traz o bairro: não repete a zona. */
+function endereco(c: Chamado): string {
+  const rua = c.vulneravel?.endereco ?? c.endereco;
+  if (!rua) return c.zona_nome ?? 'Sem endereço';
+  if (!c.zona_nome || rua.includes(c.zona_nome)) return rua;
+  return `${rua} · ${c.zona_nome}`;
+}
+
+function SeloInteresse({ c }: { c: Chamado }) {
   const n = c.interessados;
-  const texto = c.eu_tenho_interesse
-    ? n > 1
-      ? `Você e mais ${n - 1} vão`
-      : 'Você vai'
-    : n === 0
-      ? 'Ninguém vai ainda'
-      : n === 1
-        ? '1 pessoa vai'
-        : `${n} pessoas vão`;
-  return (
-    <Texto
-      tipo="forte"
-      style={{ color: c.eu_tenho_interesse ? cor.verde : n === 0 ? cor.acao : cor.tinta }}
-    >
-      {texto}
-    </Texto>
-  );
+  if (c.eu_tenho_interesse)
+    return (
+      <Selo tipo="verde" icone="certo">
+        {n > 1 ? `Você e mais ${n - 1} vão` : 'Você vai'}
+      </Selo>
+    );
+  if (n === 0) return <Selo tipo="laranja">Ninguém vai ainda</Selo>;
+  return <Selo tipo="cinza">{n === 1 ? '1 pessoa vai' : `${n} pessoas vão`}</Selo>;
 }
-
-const SeloBusca = () => (
-  <View
-    style={{
-      alignSelf: 'flex-start',
-      backgroundColor: cor.azulFundo,
-      borderRadius: 8,
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-    }}
-  >
-    <Texto tipo="sec" style={{ color: cor.azul, fontWeight: '600', fontSize: 14 }}>
-      Busca ativa: esta pessoa não pediu ajuda
-    </Texto>
-  </View>
-);
 
 const bloqueado = (c: Chamado) => c.liberado_em !== null && new Date(c.liberado_em) > new Date();
 
-export function ListaChamados() {
-  const { chamados, baixado_em, fila, sincronizar, sincronizando } = useApp();
+function CartaoChamado({ c }: { c: Chamado }) {
+  const { ir } = useNavegacao();
+  const p = c.vulneravel;
+  const busca = c.origem === 'busca_ativa' && p;
+  const detalhe = p ? condicoes(p).join(' · ') || ACAO[c.acao] : c.descricao;
+  return (
+    <Cartao onPress={() => ir({ tela: 'chamado', chamado: c })}>
+      <Texto tipo="grande" style={{ fontWeight: '700' }}>
+        {busca ? comIdade(p) : c.titulo}
+      </Texto>
+      {detalhe !== '' && <Texto numberOfLines={2}>{detalhe}</Texto>}
+      <View style={s.linhaIcone}>
+        <Icone nome="local" cor={cor.sec} tamanho={17} />
+        <Texto tipo="sec" style={{ flex: 1 }} numberOfLines={1}>
+          {endereco(c)}
+        </Texto>
+      </View>
+      <View style={s.selos}>
+        {(!c.eu_tenho_interesse || c.interessados > 1) && <SeloInteresse c={c} />}
+        {bloqueado(c) && (
+          <Selo tipo="amarelo" icone="relogio">
+            {`Só depois das ${hora(c.liberado_em!)}`}
+          </Selo>
+        )}
+      </View>
+    </Cartao>
+  );
+}
+
+function Grupo({ titulo, ajuda, lista }: { titulo: string; ajuda?: string; lista: Chamado[] }) {
+  if (!lista.length) return null;
+  return (
+    <>
+      <Secao titulo={titulo} ajuda={ajuda} />
+      {lista.map((c) => (
+        <CartaoChamado key={c.id} c={c} />
+      ))}
+    </>
+  );
+}
+
+function BotaoConta() {
   const { ir } = useNavegacao();
   return (
-    <Tela
-      titulo="Chamados"
-      aoAtualizar={sincronizar}
-      rodape={
-        <>
-          {fila.length > 0 && (
-            <Botao onPress={() => ir({ tela: 'fila' })}>
-              {fila.length === 1 ? 'Ver 1 item na fila' : `Ver ${fila.length} itens na fila`}
-            </Botao>
-          )}
-          <Botao tipo="liso" onPress={() => ir({ tela: 'conta' })}>
-            Minha conta
-          </Botao>
-        </>
-      }
+    <Pressable
+      onPress={() => ir({ tela: 'conta' })}
+      accessibilityRole="button"
+      accessibilityLabel="Minha conta"
+      hitSlop={8}
+      style={({ pressed }) => [s.conta, pressed && { backgroundColor: cor.azulFundo }]}
     >
-      <Texto tipo="sec">
-        {baixado_em ? `Salvos no celular em ${quando(baixado_em)}` : 'Nada baixado ainda'}
-        {sincronizando ? ' · atualizando…' : ''}
+      <Icone nome="pessoa" cor={cor.azul} tamanho={22} />
+    </Pressable>
+  );
+}
+
+export function ListaChamados() {
+  const { chamados, baixado_em, sincronizar, sincronizando, eu } = useApp();
+  const meus = chamados.filter((c) => c.eu_tenho_interesse);
+  const outros = chamados.filter((c) => !c.eu_tenho_interesse);
+  const buscas = outros.filter((c) => c.origem === 'busca_ativa');
+  const pedidos = outros.filter((c) => c.origem !== 'busca_ativa');
+  const primeiroNome = eu?.nome.split(' ')[0];
+  return (
+    <Tela titulo="Chamados" aoAtualizar={sincronizar} acao={<BotaoConta />}>
+      <Texto tipo="sec" style={{ marginTop: -8 }}>
+        {primeiroNome ? `Olá, ${primeiroNome}. ` : ''}
+        {sincronizando
+          ? 'Atualizando…'
+          : baixado_em
+            ? `Atualizado às ${hora(baixado_em)}. Puxe para baixo para atualizar.`
+            : 'Nada baixado ainda.'}
       </Texto>
       {!chamados.length && (
         <Aviso tipo="azul">
           <Texto tipo="grande">Nenhum chamado agora</Texto>
-          <Texto>Quando houver, ele aparece aqui. Puxe a tela para baixo para atualizar.</Texto>
+          <Texto>Quando a Defesa Civil abrir um perto de você, ele aparece aqui.</Texto>
         </Aviso>
       )}
-      {chamados.map((c) => (
-        <Cartao key={c.id} onPress={() => ir({ tela: 'chamado', chamado: c })}>
-          {c.origem === 'busca_ativa' && <SeloBusca />}
-          <Texto tipo="grande" style={{ fontWeight: '600' }}>
-            {c.vulneravel && c.origem === 'busca_ativa' ? comIdade(c.vulneravel) : c.titulo}
-          </Texto>
-          {c.vulneravel ? (
-            <Texto>{condicoes(c.vulneravel) || ACAO[c.acao]}</Texto>
-          ) : (
-            <Texto numberOfLines={2}>{c.descricao}</Texto>
-          )}
-          <Texto tipo="sec">
-            {[c.endereco, c.zona_nome].filter(Boolean).join(' · ') || 'Sem endereço'}
-          </Texto>
-          {bloqueado(c) && (
-            <Texto style={{ color: cor.acao }}>Não vá antes de {quando(c.liberado_em!)}</Texto>
-          )}
-          <Interessados c={c} />
-        </Cartao>
-      ))}
+      <Grupo titulo="Você vai" lista={meus} />
+      <Grupo
+        titulo="Buscas ativas"
+        ajuda="Pessoas que não pediram ajuda, mas podem precisar."
+        lista={buscas}
+      />
+      <Grupo titulo="Pedidos de ajuda" lista={pedidos} />
     </Tela>
   );
 }
@@ -132,7 +156,7 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
 
   if (!c)
     return (
-      <Tela titulo={inicial.titulo} aoVoltar={voltar}>
+      <Tela titulo={inicial.titulo} secao="Chamado" aoVoltar={voltar}>
         <Aviso tipo="azul">Este chamado foi concluído ou saiu da lista.</Aviso>
       </Tela>
     );
@@ -140,6 +164,7 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
   const visitaNaFila = fila.some(
     (i) => i.chamado_id === c.id && i.tipo === 'ninguem_atendeu' && !i.erro,
   );
+  const vou = c.eu_tenho_interesse;
   const ninguemAtendeu = () =>
     Alert.alert(
       'Ninguém atendeu?',
@@ -155,100 +180,156 @@ export function DetalheChamado({ inicial }: { inicial: Chamado }) {
         },
       ],
     );
+  const contato = p?.contato_referencia;
+  const lista = p ? condicoes(p) : [];
 
   return (
     <Tela
       titulo={p ? comIdade(p) : c.titulo}
-      secao="Chamados"
+      secao={c.origem === 'busca_ativa' ? 'Busca ativa' : 'Pedido de ajuda'}
       aoVoltar={voltar}
       rodape={
-        <>
-          {c.eu_tenho_interesse ? (
-            <Botao onPress={() => ir({ tela: 'relato', chamado: c })}>Cheguei, fazer relato</Botao>
-          ) : (
+        vou ? (
+          <>
+            <Botao icone="video" onPress={() => ir({ tela: 'relato', chamado: c })}>
+              Cheguei: gravar relato
+            </Botao>
+            <View style={s.lado}>
+              {p && !visitaNaFila && (
+                <Botao tipo="secundario" compacto icone="porta" onPress={ninguemAtendeu}>
+                  Ninguém atendeu
+                </Botao>
+              )}
+              <Botao
+                tipo="secundario"
+                compacto
+                onPress={() =>
+                  void registrar(c, {
+                    tipo: 'interesse',
+                    dados: { interesse: false },
+                  })
+                }
+              >
+                Não vou mais
+              </Botao>
+            </View>
+          </>
+        ) : (
+          <>
             <Botao
+              icone="certo"
               onPress={() => void registrar(c, { tipo: 'interesse', dados: { interesse: true } })}
             >
               Eu vou
             </Botao>
-          )}
-          {p && !visitaNaFila && (
-            <Botao tipo="secundario" onPress={ninguemAtendeu}>
-              Ninguém atendeu
-            </Botao>
-          )}
-          {c.eu_tenho_interesse && (
-            <Botao
-              tipo="liso"
-              onPress={() => void registrar(c, { tipo: 'interesse', dados: { interesse: false } })}
-            >
-              Não vou mais
-            </Botao>
-          )}
-        </>
+            {p && !visitaNaFila && (
+              <Botao tipo="liso" icone="porta" onPress={ninguemAtendeu}>
+                Ninguém atendeu
+              </Botao>
+            )}
+          </>
+        )
       }
     >
-      {c.origem === 'busca_ativa' && <SeloBusca />}
-      {visitaNaFila && <Aviso tipo="azul">Visita sem resposta salva na fila.</Aviso>}
+      <View style={{ gap: 10 }}>
+        <Texto tipo="grande" style={s.acao}>
+          {p ? ACAO[c.acao] : c.titulo}
+        </Texto>
+        <View style={s.selos}>
+          <SeloInteresse c={c} />
+          {c.origem === 'busca_ativa' && <Selo tipo="azul">Não pediu ajuda</Selo>}
+        </View>
+      </View>
+      {visitaNaFila && (
+        <Aviso tipo="azul">Visita sem resposta salva. Ela vai para a Defesa Civil.</Aviso>
+      )}
       {bloqueado(c) && (
         <Aviso tipo="amarelo">
           <Texto tipo="forte">Liberado a partir de {quando(c.liberado_em!)}</Texto>
           <Texto>Não saia antes disso: ainda há risco.</Texto>
         </Aviso>
       )}
-      {c.eu_tenho_interesse ? (
-        <Aviso tipo="verde">
-          <Interessados c={c} />
-        </Aviso>
-      ) : (
-        <Interessados c={c} />
-      )}
-      {p && <Texto tipo="forte">{ACAO[c.acao]}</Texto>}
-      {p && (
+      {p && (p.observacao || lista.length > 0) && (
         <Cartao>
-          {condicoes(p) !== '' && <Texto>{condicoes(p)}</Texto>}
-          {p.observacao && <Texto tipo="forte">{p.observacao}</Texto>}
-          {p.contato_referencia && (
-            <Botao
-              tipo="liso"
-              onPress={() =>
-                void Linking.openURL(`tel:${p.contato_referencia!.replace(/[^0-9+]/g, '')}`)
-              }
-            >
-              {`Ligar para o contato: ${p.contato_referencia}`}
-            </Botao>
+          <Texto tipo="forte">Antes de bater na porta</Texto>
+          {p.observacao && <Texto tipo="grande">{p.observacao}</Texto>}
+          {lista.length > 0 && (
+            <View style={s.selos}>
+              {lista.map((t) => (
+                <Selo key={t} tipo="cinza">
+                  {t}
+                </Selo>
+              ))}
+            </View>
           )}
         </Cartao>
       )}
       <Cartao>
-        <Texto>{p?.endereco ?? c.endereco ?? 'Sem endereço'}</Texto>
-        {c.zona_nome && <Texto tipo="sec">{c.zona_nome}</Texto>}
-        {ponto && (
-          <Botao
-            tipo="liso"
-            onPress={() =>
-              void Linking.openURL(
-                `https://www.openstreetmap.org/?mlat=${ponto.lat}&mlon=${ponto.lon}#map=18/${ponto.lat}/${ponto.lon}`,
-              )
-            }
-          >
-            Abrir no mapa
-          </Botao>
+        <Texto tipo="forte">Onde</Texto>
+        <Texto tipo="grande">{endereco(c)}</Texto>
+        {(ponto || contato) && (
+          <View style={s.lado}>
+            {ponto && (
+              <Botao
+                tipo="secundario"
+                compacto
+                icone="local"
+                onPress={() =>
+                  void Linking.openURL(
+                    `https://www.openstreetmap.org/?mlat=${ponto.lat}&mlon=${ponto.lon}#map=18/${ponto.lat}/${ponto.lon}`,
+                  )
+                }
+              >
+                Abrir no mapa
+              </Botao>
+            )}
+            {contato && (
+              <Botao
+                tipo="secundario"
+                compacto
+                icone="telefone"
+                onPress={() => void Linking.openURL(`tel:${contato.replace(/[^0-9+]/g, '')}`)}
+              >
+                Ligar
+              </Botao>
+            )}
+          </View>
         )}
       </Cartao>
-      {c.origem === 'busca_ativa' ? (
-        c.chamado_origem_titulo && (
-          <Texto tipo="sec">Motivo da busca: {c.chamado_origem_titulo}</Texto>
-        )
-      ) : (
-        <>
-          {p && <Texto tipo="forte">{c.titulo}</Texto>}
-          {c.descricao !== '' && <Texto>{c.descricao}</Texto>}
-        </>
-      )}
-      <Texto tipo="sec">
-        A sua segurança vem primeiro. Não entre em área de risco. Em emergência, ligue 199.
-      </Texto>
+      {c.origem === 'busca_ativa'
+        ? c.chamado_origem_titulo && (
+            <Texto tipo="sec">Por que esta visita: {c.chamado_origem_titulo}</Texto>
+          )
+        : p &&
+          c.descricao !== '' && (
+            <Cartao>
+              <Texto tipo="forte">{c.titulo}</Texto>
+              <Texto>{c.descricao}</Texto>
+            </Cartao>
+          )}
+      {!p && c.descricao !== '' && <Texto>{c.descricao}</Texto>}
+      <View style={s.linhaIcone}>
+        <Icone nome="alerta" cor={cor.sec} tamanho={17} />
+        <Texto tipo="sec" style={{ flex: 1 }}>
+          Sua segurança vem primeiro. Não entre em área de risco. Em emergência, ligue 199.
+        </Texto>
+      </View>
     </Tela>
   );
 }
+
+const s = StyleSheet.create({
+  linhaIcone: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  selos: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  lado: { flexDirection: 'row', gap: 8 },
+  acao: { color: cor.sec },
+  conta: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: cor.linha,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

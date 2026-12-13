@@ -166,7 +166,7 @@ describe('App', () => {
     await escrever('Seu telefone', '(53) 9XXXX-0001');
     await escrever('Senha', 'uma-senha-boa');
     await tocar('Entrar');
-    expect(await screen.findByText('Busca ativa: esta pessoa não pediu ajuda')).toBeOnTheScreen();
+    expect(await screen.findByText('Buscas ativas')).toBeOnTheScreen();
     expect(screen.getByText('Ninguém vai ainda')).toBeOnTheScreen();
 
     // cai o sinal
@@ -176,13 +176,13 @@ describe('App', () => {
     expect(screen.getByText('Bata forte na porta')).toBeOnTheScreen();
     await tocar('Eu vou');
     expect(await screen.findByText('Você vai')).toBeOnTheScreen();
-    expect(screen.getByText('Offline · 1 na fila')).toBeOnTheScreen();
+    expect(screen.getByText('Sem sinal · 1 item guardado')).toBeOnTheScreen();
 
-    await tocar('Cheguei, fazer relato');
+    await tocar('Cheguei: gravar relato');
     await escrever('Observação (opcional)', 'Precisa de remédio hoje');
     await tocar('Salvar relato');
     expect(await screen.findByText('Relato escrito')).toBeOnTheScreen();
-    expect(screen.getByText('Offline · 2 na fila')).toBeOnTheScreen();
+    expect(screen.getByText('Sem sinal · 2 itens guardados')).toBeOnTheScreen();
     expect(pedidos.some((p) => p.rota === 'POST /relatos')).toBe(false);
 
     // volta o sinal: envia sozinho, na ordem
@@ -210,9 +210,9 @@ describe('App', () => {
     expect(alerta.mock.calls[0][1]).toMatch(/continua no mapa.*inconclusiva.*nova visita/);
     expect(pedidos.some((p) => p.rota.includes('ninguem'))).toBe(false);
     await act(async () => alerta.mock.calls[0][2]![1].onPress!());
-    expect(await screen.findByText('Offline · 1 na fila')).toBeOnTheScreen();
+    expect(await screen.findByText('Sem sinal · 1 item guardado')).toBeOnTheScreen();
     await tocar(/Maria, 82 anos/);
-    expect(screen.getByText('Visita sem resposta salva na fila.')).toBeOnTheScreen();
+    expect(screen.getByText('Visita sem resposta salva. Ela vai para a Defesa Civil.')).toBeOnTheScreen();
     expect(screen.queryByText('Ninguém atendeu')).not.toBeOnTheScreen();
     mockRede = { isConnected: true };
     await app.rerender(<App />);
