@@ -72,4 +72,4 @@ Arquivo em `entregas/obrigatorias/5-wireframe.pdf` e protótipo editável no Fig
 Arquivo em `entregas/obrigatorias/6-ux-design.pdf` (com personas e guia visual).
 
 ## Opcionais
-SWOT (`entregas/opcionais/matriz-swot.pdf` e `.png`) · Personas (`entregas/opcionais/personas.pdf`) · Mockup navegável (`entregas/opcionais/mockup.html`) · Fluxograma (`entregas/opcionais/fluxograma.pdf` e `.png`).
+SWOT (`entregas/opcionais/matriz-swot-farolpel.pdf` e `.png`) · Personas (`entregas/opcionais/personas.pdf`) · Mockup navegável (`entregas/opcionais/mockup.html`) · Fluxograma (`entregas/opcionais/fluxograma.pdf` e `.png`).

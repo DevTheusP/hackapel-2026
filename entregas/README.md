@@ -22,7 +22,7 @@ Citar no pitch. Os três também vão dentro do zip, em `entrega/`.
 ## Opcionais
 | Item | Arquivo |
 |---|---|
-| Matriz SWOT | `opcionais/matriz-swot.pdf` e `.png` |
+| Matriz SWOT | `opcionais/matriz-swot-farolpel.pdf` e `.png` |
 | Personas | `opcionais/personas.pdf` |
 | Fluxograma | `opcionais/fluxograma.pdf` e `.png` |
 | Mockup navegável | `opcionais/mockup.html` (abre no navegador, sem internet; a IA é simulada) |
