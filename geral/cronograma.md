@@ -14,8 +14,8 @@ Conferência local de 13/12 com base em `origin/main` (`70e6a2a`). A equipe deve
 | 2. Pitch | [Apresentação](../entregas/obrigatorias/2-pitch-final.pdf) | Corrigir a referência a Whisper. A IA atua somente no boletim público. |
 | 3. Repositório | [Link do repositório único](../entregas/obrigatorias/3-links-repositorios.txt) | Confirmar o acesso da banca. |
 | 4. Código-fonte | [Arquivo ZIP](../entregas/obrigatorias/4-codigo-fonte.zip) | Gerar novamente com a versão atual. O ZIP conferido não inclui a tela de rota offline. |
-| 5. Wireframe | [Wireframe de baixa fidelidade](../entregas/obrigatorias/5-wireframe-farolpel.pdf) | Fluxograma na página 2. Rota offline na página 4. |
-| 6. UX/Design | [Protótipos](../entregas/obrigatorias/6-ux-design-farolpel.pdf) | Atualizar o perfil do voluntário e as telas do app. A versão anterior ainda mostra “Ninguém atendeu”. |
+| 5. Wireframe | [Wireframe de baixa fidelidade](../entregas/obrigatorias/5-wireframe.pdf) | Telas do app, do painel e da página pública. |
+| 6. UX/Design | [Web](../entregas/obrigatorias/6-FarolPel-Web.fig) e [App](../entregas/obrigatorias/6-FarolPel-App.fig) | Enviar os dois arquivos em um ZIP conforme a [lista de envio](../entregas/enviar.md). |
 
 ## Confirmação na plataforma
 
@@ -33,11 +33,11 @@ Conferência local de 13/12 com base em `origin/main` (`70e6a2a`). A equipe deve
 - [ ] **5. Wireframe de baixa fidelidade** (arquivo, qualquer formato). Prazo: dom 13/12 às 15h30
 - [ ] **6. UX/Design dos protótipos** (arquivo, qualquer formato). Prazo: dom 13/12 às 15h30
 
-## Opcionais do edital (sem campo na plataforma)
+## Opcionais do edital
 
-Vão dentro das entregas acima. Mesmo prazo: dom 13/12 às 15h30.
+Os quatro itens têm campos próprios na plataforma, conforme a [lista de envio](../entregas/enviar.md). Mesmo prazo: dom 13/12 às 15h30.
 
-- [ ] **Matriz SWOT**: 1 slide extra no final da apresentação (entrega 2)
-- [ ] [Personas](../entregas/opcionais/personas-farolpel.pdf) nas páginas 2 e 3 do UX/Design (entrega 6). O cadastro é aberto a partir dos 18 anos, com foco nos NUPDECs.
-- [ ] **Mockup**: telas no arquivo de UX/Design (entrega 6)
-- [ ] [Fluxograma](../entregas/opcionais/fluxograma-farolpel.pdf) na página 2 do wireframe (entrega 5).
+- [ ] [Matriz SWOT](../entregas/opcionais/matriz-swot-farolpel.pdf)
+- [ ] [Personas](../entregas/opcionais/personas-farolpel.pdf)
+- [ ] [Mockup navegável](../entregas/opcionais/mockup.html)
+- [ ] [Fluxograma](../entregas/opcionais/fluxograma-farolpel.pdf)

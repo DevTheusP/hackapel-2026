@@ -21,9 +21,6 @@ Revisado em 13/12 com o código atual. A plataforma tem 10 campos: 6 obrigatóri
 - [x] IA usada no desenvolvimento: [`obrigatorias/uso-de-ia.md`](obrigatorias/uso-de-ia.md)
 - [x] Software livre (licença MIT, roda sem nada pago): [`obrigatorias/software-livre.md`](obrigatorias/software-livre.md)
 
-## Não enviar (versões antigas)
-`5-wireframe-farolpel.pdf` (Figma, sem as telas de hoje), `6-ux-design.pdf` (gerado às 9h) e `6-ux-design-farolpel.pdf` (PDF anterior aos Figma), `opcionais/personas.pdf` e `opcionais/fluxograma.pdf` (versões das 9h).
-
 ## Fora da plataforma
 - [ ] Termo de Cessão assinado pelos 5 (sem ele, desclassifica)
 - [ ] Mulher da equipe presente no pitch (vale 1 ponto)

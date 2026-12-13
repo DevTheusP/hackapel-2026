@@ -133,3 +133,5 @@
 | garyt | OpenAI Codex (GPT-6) | Revisão editorial das cinco personas fictícias do FarolPel, criação do gerador dedicado em ReportLab e conferência do PDF com o pitch, fluxograma, mockup e implementação. |
 | garyt | OpenAI Codex (GPT-6) | Revisão do wireframe com base no código do app, painel e site, testes e materiais opcionais. Ajuste do gerador, regeneração do PDF e inspeção visual das 14 páginas. |
 | garyt | OpenAI Codex (GPT-6) | Conferencia dos PDFs e sincronizacao Git das entregas de wireframe e personas. |
+| garyt | OpenAI Codex (GPT-6) | Identifica??o e remo??o de vers?es antigas das entregas, atualiza??o de refer?ncias e verifica??o dos arquivos atuais e do gerador. |
+| garyt | OpenAI Codex (GPT-6) | Conferencia das referencias e sincronizacao Git da limpeza das entregas. |

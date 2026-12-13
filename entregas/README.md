@@ -10,7 +10,7 @@
 | 2. Apresentação do pitch | `obrigatorias/2-pitch-final.pdf` | 11 slides que seguem o [roteiro final](../geral/docs/pitch/roteiro-pitch.md). Fonte em `fonte/pitch-html/` |
 | 3. Links dos repositórios | `obrigatorias/3-links-repositorios.txt` | Pronto. **O repo é privado: a banca precisa de acesso** |
 | 4. Código-fonte | `obrigatorias/4-codigo-fonte.zip` | **Gerar de novo depois do code freeze** (o zip não vai para o git) |
-| 5. Wireframe | `obrigatorias/5-wireframe.pdf` | Pronto, com o fluxograma na página 2 |
+| 5. Wireframe | `obrigatorias/5-wireframe.pdf` | Pronto, com as telas do app, do painel e da página pública |
 | 6. UX/Design | [Web](obrigatorias/6-FarolPel-Web.fig) e [App](obrigatorias/6-FarolPel-App.fig) | Os dois arquivos estão reunidos em `obrigatorias/6-ux-design-figma.zip` para envio local. |
 
 O Figma web tem 24 quadros. Comece por **Início** para ver o site ou por **Acesso da Defesa Civil** para entrar no painel. No app, os 22 quadros incluem a rota, o relato e a fila offline. Abra **Chamados** e selecione o primeiro morador para seguir a visita. **Relato sem sinal** inicia o percurso offline.
@@ -29,8 +29,8 @@ Citar no pitch. Os três também vão dentro do zip, em `entrega/`.
 | Item | Arquivo |
 |---|---|
 | Matriz SWOT | `opcionais/matriz-swot-farolpel.pdf` e `.png` |
-| Personas | `opcionais/personas.pdf` |
-| Fluxograma | `opcionais/fluxograma.pdf` e `.png` |
+| Personas | `opcionais/personas-farolpel.pdf` |
+| Fluxograma | `opcionais/fluxograma-farolpel.pdf` |
 | Mockup navegável | `opcionais/mockup.html` (abre no navegador, sem internet; a IA é simulada) |
 
 ## Outros arquivos
@@ -47,7 +47,7 @@ Citar no pitch. Os três também vão dentro do zip, em `entrega/`.
 ## Gerar de novo
 Rodar na raiz do repo. O primeiro precisa do Chrome ou Chromium.
 ```bash
-node entregas/fonte/gerar.mjs        # PDFs, PNGs e mockup
+node entregas/fonte/gerar.mjs        # wireframe, rascunho da SWOT e mockup
 bash entregas/fonte/gerar-zip.sh     # código-fonte, a partir do último commit
 ```
 Para gerar apenas o mockup, rode `node entregas/fonte/gerar-mockup.mjs`. O HTML inclui a marca, a ilustração e os arquivos `mockup.css` e `mockup.js`. Abra `opcionais/mockup.html` e siga os botões ou selecione uma etapa do roteiro. O exemplo começa com “Não resolvido”.

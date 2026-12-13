@@ -72,4 +72,4 @@ Arquivo em `entregas/obrigatorias/5-wireframe.pdf` e protótipo editável no Fig
 Arquivos de entrega em [FarolPel Web](../../entregas/obrigatorias/6-FarolPel-Web.fig) e [FarolPel App](../../entregas/obrigatorias/6-FarolPel-App.fig). O [guia de entrega](../../entregas/README.md) descreve a navegação e a edição.
 
 ## Opcionais
-SWOT (`entregas/opcionais/matriz-swot-farolpel.pdf` e `.png`) · Personas (`entregas/opcionais/personas.pdf`) · Mockup navegável (`entregas/opcionais/mockup.html`) · Fluxograma (`entregas/opcionais/fluxograma.pdf` e `.png`).
+SWOT (`entregas/opcionais/matriz-swot-farolpel.pdf` e `.png`) · Personas (`entregas/opcionais/personas-farolpel.pdf`) · Mockup navegável (`entregas/opcionais/mockup.html`) · Fluxograma (`entregas/opcionais/fluxograma-farolpel.pdf`).
