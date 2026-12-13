@@ -100,10 +100,10 @@ Componentes novos do app em `mobile/src/ui.tsx`: `Selo` (etiqueta de estado), `S
 ### Etapa 6: 11h, code freeze (só bug daqui em diante)
 | ID | Tarefa | Pronto quando | Depende de | Quem | Estado |
 |---|---|---|---|---|---|
-| 6.1 | Corrigir o que sobrou na tabela Bugs que trava o roteiro | Nenhum bug aberto nos passos 1 a 8 | 3.1 | filipe (Codex) | em andamento 06:21 · Revisão dos passos 1 a 8 em paralelo ao ensaio 3.1 da equipe. |
-| 6.2 | Ensaio final do roteiro com o Qwen do Colab ligado | Roteiro inteiro sem erro, IA com `origem: ia` | 6.1, 2.2 | | |
-| 6.3 | Gerar o zip do código com `git archive` (sem `historic-data/`, `.env`, `models/`) | Zip instalado numa pasta limpa roda | 6.2 | | |
-| 6.4 | **Gravar o vídeo da demo** seguindo o roteiro (é a última coisa; gravar 2 tomadas) | Vídeo de até ~2 min salvo fora do git | 6.2 | | |
+| 6.1 | Corrigir o que sobrou na tabela Bugs que trava o roteiro | Nenhum bug aberto nos passos 1 a 8 | 3.1 | filipe (Codex) | feito · Sem bloqueadores na tabela. Ensaio local dos oito passos com cliente do app, SQLite, rede simulada, Whisper e painel no Chrome. Android segue com a equipe na 3.1. |
+| 6.2 | Ensaio final do roteiro com o Qwen do Colab ligado | Roteiro inteiro sem erro, IA com `origem: ia` | 6.1, 2.2 | filipe (Codex) | em andamento · Filipe dispensou o Colab. Ensaio local com Whisper e sugestão por regras. |
+| 6.3 | Gerar o zip do código com `git archive` (sem `historic-data/`, `.env`, `models/`) | Zip instalado numa pasta limpa roda | 6.2 | filipe (Codex) | em andamento · Instalação em pasta limpa. |
+| 6.4 | **Gravar o vídeo da demo** seguindo o roteiro (é a última coisa; gravar 2 tomadas) | Vídeo de até ~2 min salvo fora do git | 6.2 | filipe (Codex) | em andamento · Duas tomadas locais do ensaio com cliente do app e React Native Web. |
 
 Fora do código, em paralelo a qualquer etapa e até 15h30: deck, roteiro do pitch e ensaios, nome da solução, acesso da banca ao repo (talvez repo novo, a decidir).
 
