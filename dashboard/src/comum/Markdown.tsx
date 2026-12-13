@@ -1,16 +1,17 @@
 import type { ReactNode } from 'react'
 
+function fimDoGrupo(linhas: string[], inicio: number, teste: RegExp) {
+  let fim = inicio
+  while (fim < linhas.length && teste.test(linhas[fim])) fim++
+  return fim
+}
+
 /** Só o que os termos usam: títulos, listas, tabelas, citação e negrito. */
 export default function Markdown({ texto }: { texto: string }) {
   const blocos: ReactNode[] = []
   const linhas = texto.split('\n')
   for (let i = 0; i < linhas.length; ) {
     const l = linhas[i]
-    const juntar = (teste: RegExp) => {
-      const grupo: string[] = []
-      while (i < linhas.length && teste.test(linhas[i])) grupo.push(linhas[i++])
-      return grupo
-    }
     const titulo = /^(#{1,3}) (.*)/.exec(l)
     if (titulo) {
       const Tag = `h${titulo[1].length}` as 'h1' | 'h2' | 'h3'
@@ -18,7 +19,8 @@ export default function Markdown({ texto }: { texto: string }) {
       i++
     } else if (l.startsWith('|')) {
       const chave = i
-      const [cabeca, , ...resto] = juntar(/^\|/).map((x) =>
+      i = fimDoGrupo(linhas, chave, /^\|/)
+      const [cabeca, , ...resto] = linhas.slice(chave, i).map((x) =>
         x.slice(1, -1).split('|').map((c) => c.trim()),
       )
       blocos.push(
@@ -43,9 +45,10 @@ export default function Markdown({ texto }: { texto: string }) {
       )
     } else if (/^\s*- /.test(l)) {
       const chave = i
+      i = fimDoGrupo(linhas, chave, /^\s*- /)
       blocos.push(
         <ul key={chave}>
-          {juntar(/^\s*- /).map((x) => (
+          {linhas.slice(chave, i).map((x) => (
             <li key={x} className={x.startsWith(' ') ? 'dentro' : undefined}>
               {negrito(x.replace(/^\s*- /, ''))}
             </li>
