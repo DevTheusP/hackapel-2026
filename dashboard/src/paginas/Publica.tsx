@@ -222,7 +222,7 @@ function Distribuicao({ t }: { t: Transparencia }) {
                 max={total}
               />
             )}
-            <small>{plural(z.vulneraveis, 'cadastro ativo', 'cadastros ativos')}</small>
+            <small>{plural(z.vulneraveis, 'morador fora do digital', 'moradores fora do digital')}</small>
           </div>
         ))}
       </div>
