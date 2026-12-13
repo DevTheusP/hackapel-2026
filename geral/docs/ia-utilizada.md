@@ -142,3 +142,4 @@
 | godinhojoao | Claude Code | Troca de "com os NUPDECs" por "incluindo os NUPDECs" nos slides 4 e 8 do pitch (PDF e PPTX gerados de novo). |
 | godinhojoao | Claude Code | Remoção de quem hospeda nos slides 8 e 9 do pitch e notas (PDF e PPTX gerados de novo). |
 | godinhojoao | Claude Code | Card de recursos necessários no slide 9 e remoção dos travessões do pitch (PDF e PPTX). |
+| godinhojoao | Claude Code | Remoção de frase no slide 7 do pitch (PDF e PPTX). |
