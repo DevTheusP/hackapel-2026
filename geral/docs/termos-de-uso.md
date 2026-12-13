@@ -1,6 +1,6 @@
 # Termos de uso e política de privacidade
 
-**[Nome da solução]** · Versão 1 · 12/12/2026
+**NUPDEC Pelotas** · Versão 1 · 12/12/2026
 
 > Os campos marcados com [confirmar] precisam ser preenchidos pela Prefeitura de Pelotas, e o texto precisa passar pelo jurídico antes do uso real.
 
@@ -87,7 +87,7 @@ Faça o pedido pelo canal do encarregado (item 2). Se o pedido for sobre uma pes
 - **Pessoa vulnerável:** a própria pessoa, ou quem responde por ela, pede a exclusão à Defesa Civil, informando o protocolo.
   - A exclusão é **definitiva**: apaga o cadastro e os relatos e vídeos sobre ela.
   - Não dá para desfazer.
-- **Pessoa não encontrada na visita:** se ninguém atender, o voluntário marca o cadastro como "visitado sem atendimento". Ele sai do mapa e dos novos chamados, mas continua guardado até um pedido de exclusão ou até a Defesa Civil reativá-lo.
+- **Pessoa não encontrada na visita:** se ninguém atender, o voluntário marca "Ninguém atendeu". A pessoa **continua no mapa** e a Defesa Civil pede nova visita, porque quem não atende pode ser quem está em perigo. Só a Defesa Civil tira o cadastro da busca ativa (**inativa**), depois que a família ou um vizinho confirmar que a pessoa não mora mais ali. O cadastro inativo continua guardado até um pedido de exclusão ou até a Defesa Civil reativá-lo.
 - Cópias de segurança são apagadas em até [confirmar prazo].
 - Se a lei obrigar a guardar algum dado, ele fica guardado só pelo prazo legal (art. 16) [confirmar com o jurídico].
 

@@ -365,4 +365,40 @@ describe('Painel', () => {
     abrir('/termos')
     expect(screen.getByRole('heading', { name: '9. Seus direitos' })).toBeInTheDocument()
   })
+
+  it('chamado por zona: "Buscar de novo" sem raio, e "Ninguém atendeu" some quando a busca foi concluída', async () => {
+    localStorage.setItem('nupdec.token', 't1')
+    const porZona = {
+      ...detalhe,
+      local_tipo: 'zona',
+      raio_m: null,
+      vulneraveis: [
+        {
+          id: 3,
+          nome: 'Maria',
+          idade: 80,
+          endereco: 'Rua A',
+          lat: -31.76,
+          lon: -52.23,
+          protocolo: 'NP-0003',
+          chamado_id: 9,
+          chamado_status: 'concluido_sucesso',
+          enviado: true,
+          sem_atendimento: true,
+        },
+      ],
+    }
+    simularApi({
+      'GET /chamados/7': { corpo: porZona },
+      'POST /chamados/7/busca-ativa': { corpo: porZona },
+    })
+    abrir('/admin/chamados/7')
+    fireEvent.click(await screen.findByRole('button', { name: 'Buscar de novo na zona' }))
+    await waitFor(() =>
+      expect(pedidos).toContainEqual(expect.objectContaining({ metodo: 'POST', rota: '/chamados/7/busca-ativa' })),
+    )
+    const pedido = pedidos.find((p) => p.rota === '/chamados/7/busca-ativa')
+    expect(pedido?.corpo).toEqual({})
+    expect(screen.queryByText('Ninguém atendeu')).not.toBeInTheDocument()
+  })
 })

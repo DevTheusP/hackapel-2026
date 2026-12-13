@@ -120,7 +120,7 @@ function Conteudo({
     <>
       <Topo titulo={c.titulo}>
         <SeloStatus status={c.status} />
-        {c.sem_atendimento && <span className="selo amarelo">Ninguém atendeu</span>}
+        {c.sem_atendimento && aberto && <span className="selo amarelo">Ninguém atendeu</span>}
         {aberto && !sugestao && (
           <>
             <button
@@ -396,7 +396,7 @@ function BuscaAtiva({
 }: {
   c: Detalhe
   enviando: boolean
-  refazer: (raio: number) => void
+  refazer: (raio?: number) => void
 }) {
   const [raio, setRaio] = useState(String(c.raio_m ?? ''))
   const onde =
@@ -425,7 +425,9 @@ function BuscaAtiva({
               {v.idade !== null && `, ${v.idade} anos`}
             </Link>
             <span className="lin">
-              {v.sem_atendimento && <span className="selo amarelo">Ninguém atendeu</span>}
+              {v.sem_atendimento && estaAberto(v.chamado_status) && (
+                <span className="selo amarelo">Ninguém atendeu</span>
+              )}
               {!v.enviado && <span className="selo amarelo">Esperando aprovação</span>}
               <SeloStatus status={v.chamado_status} />
             </span>
@@ -456,6 +458,12 @@ function BuscaAtiva({
             Buscar de novo
           </button>
         </form>
+      )}
+      {c.raio_m === null && estaAberto(c.status) && (
+        // Bairro e zona usam o polígono: só procura quem foi cadastrado depois
+        <button className="bt sec2" disabled={enviando} onClick={() => refazer()}>
+          Buscar de novo {onde}
+        </button>
       )}
     </section>
   )

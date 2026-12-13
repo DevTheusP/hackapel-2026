@@ -94,7 +94,7 @@ export default function Chamados() {
             <tbody>
               {dados.map(c => {
                 const aberto = estaAberto(c.status)
-                const situacao = c.sem_atendimento ? 'Ninguém atendeu'
+                const situacao = c.sem_atendimento && aberto ? 'Ninguém atendeu'
                   : !c.enviado && c.origem === 'busca_ativa' ? 'A aprovar'
                   : c.status === 'em_andamento' ? 'Em andamento'
                   : aberto ? 'Aberto' : c.status === 'concluido_inconclusivo' ? 'Inconclusivo' : 'Encerrado'

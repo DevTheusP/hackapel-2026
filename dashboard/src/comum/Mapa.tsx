@@ -39,9 +39,12 @@ export default function Mapa({ pontos, poligonos, enquadrar, aoClicar, alto }: P
   const camada = useRef<L.LayerGroup | null>(null)
   const clique = useRef(aoClicar)
   const enquadrado = useRef<string | undefined>(undefined)
+  const desenhado = useRef<string | undefined>(undefined)
+  const atuais = useRef(pontos)
 
   useEffect(() => {
     clique.current = aoClicar
+    atuais.current = pontos
   })
 
   useEffect(() => {
@@ -56,8 +59,9 @@ export default function Mapa({ pontos, poligonos, enquadrar, aoClicar, alto }: P
     return () => {
       m.remove()
       mapa.current = null
-      // Mapa novo precisa enquadrar de novo (o StrictMode do dev monta o mapa duas vezes)
+      // Mapa novo precisa enquadrar e desenhar de novo (o StrictMode do dev monta o mapa duas vezes)
       enquadrado.current = undefined
+      desenhado.current = undefined
     }
   }, [])
 
@@ -65,6 +69,11 @@ export default function Mapa({ pontos, poligonos, enquadrar, aoClicar, alto }: P
     const m = mapa.current
     const grupo = camada.current
     if (!m || !grupo) return
+    // A atualização automática (5 s) traz objetos novos com o mesmo conteúdo: redesenhar
+    // fecharia o popup aberto. Só redesenha quando algo muda de verdade.
+    const assinatura = JSON.stringify([pontos, poligonos, enquadrar])
+    if (desenhado.current === assinatura) return
+    desenhado.current = assinatura
     grupo.clearLayers()
     const limites = L.latLngBounds([])
 
@@ -92,7 +101,8 @@ export default function Mapa({ pontos, poligonos, enquadrar, aoClicar, alto }: P
         fillColor: p.cor,
         fillOpacity: 1,
       }).addTo(grupo)
-      marca.bindPopup(conteudo(p))
+      // O clique usa o ponto mais recente com a mesma chave (o desenho pode ser de antes)
+      marca.bindPopup(conteudo(p, () => atuais.current?.find((x) => x.chave === p.chave)?.link?.aoClicar()))
     }
     if (enquadrado.current !== enquadrar && limites.isValid()) {
       enquadrado.current = enquadrar
@@ -103,7 +113,7 @@ export default function Mapa({ pontos, poligonos, enquadrar, aoClicar, alto }: P
   return <div ref={div} className={`mapa ${alto ? 'alto' : ''}`} role="region" aria-label="Mapa" />
 }
 
-function conteudo(p: Ponto): HTMLElement {
+function conteudo(p: Ponto, aoClicar: () => void): HTMLElement {
   const div = document.createElement('div')
   p.linhas.filter(Boolean).forEach((texto, i) => {
     const linha = document.createElement(i ? 'div' : 'strong')
@@ -114,7 +124,7 @@ function conteudo(p: Ponto): HTMLElement {
     const botao = document.createElement('button')
     botao.textContent = p.link.texto
     botao.className = 'liso'
-    botao.onclick = p.link.aoClicar
+    botao.onclick = aoClicar
     div.append(document.createElement('br'), botao)
   }
   return div

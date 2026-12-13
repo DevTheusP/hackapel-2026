@@ -37,7 +37,7 @@ export default function Vulneraveis() {
         <Campo rotulo="Situação do cadastro">
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="ativo">Ativos</option>
-            <option value="visitado_inativo">Visitados sem atendimento</option>
+            <option value="visitado_inativo">Inativados</option>
             <option value="">Todos</option>
           </select>
         </Campo>
@@ -66,7 +66,7 @@ export default function Vulneraveis() {
                   </Link>
                   {v.status === 'visitado_inativo' && (
                     <div>
-                      <span className="selo amarelo">Visitado sem atendimento</span>
+                      <span className="selo amarelo">Inativada</span>
                     </div>
                   )}
                 </td>
