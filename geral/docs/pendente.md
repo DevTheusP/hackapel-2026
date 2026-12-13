@@ -61,8 +61,8 @@ Pegue sempre da etapa mais baixa que ainda tem linha livre. Dentro de uma etapa,
 Só o visual das telas que já existem. Nada de tela nova (o cadastro direto pelo painel do Figma fica para o pitch).
 | ID | Tarefa | Pastas | Pronto quando | Depende de | Quem | Estado |
 |---|---|---|---|---|---|---|
-| 4.1 | Visual do painel igual ao Figma "NUPDEC Pelotas" (cores, tipografia, espaçamento) | `dashboard/src/estilo.css`, `dashboard/src/comum/` | Print do painel ao lado do Figma, parecidos | não mexer no `ChamadoDetalhe.tsx` enquanto 2.1 estiver em andamento | Celina (Codex) | Parcialmente feito. Faltam validações. Comparações com o .fig e a API local, 10 testes, lint, tipos e build OK. Menu secundário no logo. Cadastro pelo app e avisos do INMET conforme contrato. |
-| 4.2 | Visual do app igual ao Figma "NUPDEC Mobile" | `mobile/src/ui.tsx` | Print do emulador ao lado do Figma | combinar com quem pegou 1.2 e 1.5 | filipe (Codex) | implementado · Lista e ficha comparadas à prévia do Figma com React Native Web em 320, 390 e 430 px. Pendente o print no Android da 1.2. |
+| 4.1 | Visual do painel igual ao Figma "NUPDEC Pelotas" (cores, tipografia, espaçamento) | `dashboard/src/estilo.css`, `dashboard/src/comum/` | Print do painel ao lado do Figma, parecidos | não mexer no `ChamadoDetalhe.tsx` enquanto 2.1 estiver em andamento | Celina (Codex) | feito · Aceito por Filipe com as comparações ao .fig, API local, 10 testes, lint, tipos e build registrados pela Celina. |
+| 4.2 | Visual do app igual ao Figma "NUPDEC Mobile" | `mobile/src/ui.tsx` | Print do emulador ao lado do Figma | combinar com quem pegou 1.2 e 1.5 | filipe (Codex) | feito · Aceito por Filipe com a comparação da lista e ficha em React Native Web a 320, 390 e 430 px. Sem novo print Android. |
 | 4.3 | Página pública: escolher no grupo 1 dos 3 conceitos do Figma e aplicar | `dashboard/src/paginas/Publica.tsx` | Página no conceito escolhido, só com dados agregados | | Celina (Codex) | feito · Conceito “Quem cuida do seu bairro é você.” do .fig entregue. Início e Transparência agrupam os últimos chamados por categoria e zona. API local com SQLite em memória, 4 rotas em 6 larguras e 17 testes OK. |
 | 4.4 | Docs desatualizados: `geral/docs/projeto.md` e `entregas/obrigatorias/` (RFs, uso de IA) ainda falam em foto, áudio e ocorrências por zona. Trocar por vídeo, busca ativa e sugestão da IA, e marcar a situação de cada RF | `geral/docs/projeto.md`, `entregas/` | Nenhuma menção a foto ou áudio separado; RFs batem com o código | | DevTheusP (Antigravity) | feito: `projeto.md`, `entregas/obrigatorias/` e `entregas/fonte/` atualizados para vídeo, busca ativa e sugestão da IA; PDFs/PNGs/`mockup.html` regenerados com Chromium e conferidos visualmente; `git grep` sem menção a foto ou áudio separado |
 | 4.5 | App do voluntário: fluxo e UX (pedido do DevTheusP depois de testar no celular). Lista agrupada sem selo repetido, ficha com "Antes de bater na porta", "Cheguei" abre a câmera direto, câmera com botão de gravar, tela de "relato salvo", avisos que somem sozinhos, faixa da fila clicável, máscara do telefone | `mobile/src/ui.tsx`, `mobile/src/telas/` | Fluxo Eu vou → gravar → salvo no emulador, sem passo a mais | filipe (4.2) avisado no grupo | DevTheusP (Claude Code) | parcial 13/12 04:40 · base do `ui.tsx` (ícones SVG, `Selo`, `Secao`, `Botao` com `icone`/`compacto`, avisos que somem, faixa da fila clicável), lista agrupada e ficha feitas (commit 4573053). O resto virou U1 a U3 |
@@ -71,7 +71,7 @@ Só o visual das telas que já existem. Nada de tela nova (o cadastro direto pel
 | ID | Tarefa | Pastas | Pronto quando | Depende de | Quem | Estado |
 |---|---|---|---|---|---|---|
 | 5.1 | Alertas do INMET no painel (opcional no `features.md`) | `dashboard/src/paginas/Alertas.tsx` | Aviso ativo aparece, ou "indisponível" se o INMET cair | | filipe (Codex) | feito · Testes do painel cobrem aviso ativo, consulta sem avisos e INMET indisponível na tabela e na janela de consulta. |
-| 5.2 | Rodar com Postgres + SeaweedFS (instalação oficial, fora da demo) | `api/` | `npm run db:up && npm run start:dev` sobe e o roteiro passa | | filipe (Codex) | parcial · API validada com PostgreSQL 18.4 e SeaweedFS 4.57 locais. Falta testar o Compose com PostgreSQL 17 em máquina com Docker. |
+| 5.2 | Rodar com Postgres + SeaweedFS (instalação oficial, fora da demo) | `api/` | `npm run db:up && npm run start:dev` sobe e o roteiro passa | | filipe (Codex) | feito · Aceito por Filipe com PostgreSQL 18.4 e SeaweedFS 4.57 locais. Compose com PostgreSQL 17 dispensado. |
 
 
 ### Etapa 5b: UX do app e do painel (pedido do DevTheusP 13/12 04h, até o code freeze das 11h)
@@ -100,7 +100,7 @@ Componentes novos do app em `mobile/src/ui.tsx`: `Selo` (etiqueta de estado), `S
 ### Etapa 6: 11h, code freeze (só bug daqui em diante)
 | ID | Tarefa | Pronto quando | Depende de | Quem | Estado |
 |---|---|---|---|---|---|
-| 6.1 | Corrigir o que sobrou na tabela Bugs que trava o roteiro | Nenhum bug aberto nos passos 1 a 8 | 3.1 | | |
+| 6.1 | Corrigir o que sobrou na tabela Bugs que trava o roteiro | Nenhum bug aberto nos passos 1 a 8 | 3.1 | filipe (Codex) | em andamento 06:21 · Revisão dos passos 1 a 8 em paralelo ao ensaio 3.1 da equipe. |
 | 6.2 | Ensaio final do roteiro com o Qwen do Colab ligado | Roteiro inteiro sem erro, IA com `origem: ia` | 6.1, 2.2 | | |
 | 6.3 | Gerar o zip do código com `git archive` (sem `historic-data/`, `.env`, `models/`) | Zip instalado numa pasta limpa roda | 6.2 | | |
 | 6.4 | **Gravar o vídeo da demo** seguindo o roteiro (é a última coisa; gravar 2 tomadas) | Vídeo de até ~2 min salvo fora do git | 6.2 | | |
