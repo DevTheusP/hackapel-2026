@@ -3,6 +3,8 @@
 ## Quem está fazendo o quê
 | Pessoa | Ferramenta de IA | Está fazendo | Estado |
 |---|---|---|---|
+| filipe | Codex | Duplo clique nos botões do painel | Em andamento. Reproduzir envios duplicados e testar a liberação após erro. |
+| filipe | Codex | Duplo clique nos botões do painel | Concluído. O teste reproduziu dois PATCH antes da correção. Chrome com API local confirmou um por clique duplo e nova tentativa após erro 503 simulado. Lint, tipos, build e 32 testes OK com dois workers. Com oito, o teste da sugestão da IA excedeu o tempo de espera. |
 | filipe | Codex | Compartilhar skills e orientar a retomada no Claude e no Codex | Em andamento |
 | filipe | Codex | Integração Claude/Codex e guia em `docs/skills-how-touse.md` | Concluído. Codex listou 51/51 no Windows. Imports do Claude conferidos sem executar a CLI. |
 | DevTheusP | Claude Code | Análise do kit de dados (`docs/analise-dados.md`, `scripts/analise_dados.py`) | Concluído. Script rodado e números conferidos. Pendente: perguntar à Defesa Civil o referencial da régua x MDT. |
