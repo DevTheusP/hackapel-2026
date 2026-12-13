@@ -3,10 +3,10 @@
 # So entra o que esta commitado: .env, models/ e historic-data/ ficam fora.
 set -euo pipefail
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
-saida="geral/entregas/obrigatorias/4-codigo-fonte.zip"
+saida="entregas/obrigatorias/4-codigo-fonte.zip"
 git archive --format=zip -o "$saida" \
-  --prefix=codigo-fonte/entrega/ --add-file=geral/entregas/obrigatorias/requisitos-funcionais.md \
-  --add-file=geral/entregas/obrigatorias/uso-de-ia.md --add-file=geral/entregas/obrigatorias/software-livre.md \
+  --prefix=codigo-fonte/entrega/ --add-file=entregas/obrigatorias/requisitos-funcionais.md \
+  --add-file=entregas/obrigatorias/uso-de-ia.md --add-file=entregas/obrigatorias/software-livre.md \
   --prefix=codigo-fonte/ HEAD -- \
   api dashboard mobile ai README.md LICENSE \
   geral/docs/arquitetura.md geral/docs/contract.md geral/docs/avaliacao-ia.md \

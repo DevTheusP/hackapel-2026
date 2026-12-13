@@ -18,12 +18,13 @@ Repositório **privado** da equipe. Licença MIT: o código precisa poder ser ab
 | `dashboard/` | Painel da Defesa Civil e página de transparência | React + Vite, Vitest | :5173 |
 | `mobile/` | App do voluntário (iOS e Android), offline | React Native + Expo, SQLite (`expo-sqlite`), Jest | Expo |
 
-Tudo em Node 24 LTS. Documentação, entregas e scripts ficam em `geral/`.
+Tudo em Node 24 LTS. Entregas do edital ficam em `entregas/`; documentação e scripts, em `geral/`.
 
 ## Onde está cada coisa
 | Arquivo | O que tem |
 |---|---|
 | `AGENTS.md` | Regras para pessoas e IAs (git, licenças, dados, segredos). Ler primeiro |
+| `entregas/` | Arquivos para enviar na plataforma, checklist das entregas e wireframe (ver `entregas/README.md`) |
 | `geral/docs/projeto.md` | Entregas do edital: título, problema, objetivos, requisitos funcionais, métricas |
 | `geral/docs/arquitetura.md` | Como as apps, os bancos e a IA se encaixam, com diagramas |
 | `geral/docs/features.md` | **O que o produto faz**, tela por tela, com os dados de cada uma |

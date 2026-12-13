@@ -44,5 +44,5 @@ Cada pessoa usa a sua IA e pega o que fizer sentido; o time se ajusta ao longo d
 ## Prioridades quando houver dúvida
 1. O fluxo da demo funciona do início ao fim.
 2. O pitch conta uma história clara (problema → solução → público → escala → dinheiro).
-3. Entregas obrigatórias do edital completas (`geral/hackapel-resumo/entregas.md`, `geral/docs/projeto.md`).
+3. Entregas obrigatórias do edital completas (`entregas/checklist.md`, `geral/docs/projeto.md`).
 4. Só então polimento e features extras.

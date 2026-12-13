@@ -27,6 +27,10 @@ Citar no pitch. Os três também vão dentro do zip, em `entrega/`.
 | Fluxograma | `opcionais/fluxograma.pdf` e `.png` |
 | Mockup navegável | `opcionais/mockup.html` (abre no navegador, sem internet; a IA é simulada) |
 
+## Outros arquivos
+- `checklist.md`: checklist de todas as entregas do edital (obrigatórias, opcionais, pitch e burocracia)
+- `wireframe/NUPDEC-Pelotas.fig`: arquivo do wireframe no Figma
+
 ## Antes de enviar
 - [ ] Nome escolhido em `fonte/config.mjs` e arquivos gerados de novo
 - [ ] Coluna "Situação" de `requisitos-funcionais.md` atualizada com o que ficou pronto
@@ -37,7 +41,7 @@ Citar no pitch. Os três também vão dentro do zip, em `entrega/`.
 ## Gerar de novo
 Rodar na raiz do repo. O primeiro precisa do Chrome ou Chromium.
 ```bash
-node geral/entregas/fonte/gerar.mjs        # PDFs, PNGs e mockup
-bash geral/entregas/fonte/gerar-zip.sh     # código-fonte, a partir do último commit
+node entregas/fonte/gerar.mjs        # PDFs, PNGs e mockup
+bash entregas/fonte/gerar-zip.sh     # código-fonte, a partir do último commit
 ```
 As telas do wireframe, do UX e do mockup saem do mesmo arquivo: `fonte/telas.mjs`.

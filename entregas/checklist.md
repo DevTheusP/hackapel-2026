@@ -6,8 +6,8 @@ Forma e prazo (avisados no evento): **6 entregas na plataforma da área da equip
 - [ ] Objetivos específicos (`geral/docs/projeto.md`)
 - [ ] Requisitos funcionais com IA agregada (`geral/docs/projeto.md`)
 - [ ] Utilização de IA no desenvolvimento (`geral/docs/ia-utilizada.md`)
-- [ ] Wireframe de baixa fidelidade (`geral/docs/wireframe/`)
-- [ ] UX/Design dos protótipos (`geral/docs/wireframe/`)
+- [ ] Wireframe de baixa fidelidade (`entregas/obrigatorias/5-wireframe.pdf`; Figma em `entregas/wireframe/`)
+- [ ] UX/Design dos protótipos (`entregas/obrigatorias/6-ux-design.pdf`)
 - [ ] Software livre: código aberto, licença MIT, roda sem nada pago
 - [ ] Apresentação de apoio ao pitch (PowerPoint ou Canva)
 

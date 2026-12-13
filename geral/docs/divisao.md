@@ -11,7 +11,7 @@ A atribuição continua a da v1. Troquem à vontade, mas **troquem a pessoa inte
 | **2. API, IA e integração** | DevTheusP | `apps/api/` (menos `geo/`), `ai/`, `geral/docs/mock/`, `geral/docs/contract.md`, `geral/scripts/smoke.py`, `geral/scripts/dev.sh` | API do contrato, transcrição + resumo com fallback e número de acerto, tudo ligado |
 | **3. Painel e transparência** | filipe | `apps/painel/` | `/admin` (voluntários, alertas, chamados, ocorrências) e `/` página pública |
 | **4. App do voluntário** | Celina | `apps/campo/` | PWA offline: cadastro, ocorrências, interesse, foto + áudio, fila, cadastro de vulnerável |
-| **5. Produto, pitch e entregas** | godinhojoao | `geral/docs/wireframe/`, `geral/docs/pitch/`, `geral/docs/projeto.md` | Wireframe, deck, roteiro, modelo de negócio, envio |
+| **5. Produto, pitch e entregas** | godinhojoao | `entregas/wireframe/`, `geral/docs/pitch/`, `geral/docs/projeto.md` | Wireframe, deck, roteiro, modelo de negócio, envio |
 
 ## Como as peças se encaixam
 ```
@@ -101,7 +101,7 @@ A atribuição continua a da v1. Troquem à vontade, mas **troquem a pessoa inte
 **Pronto quando:** os passos 1, 2, 4 e 7 da demo rodam com mock, stub e API real; build e `tsc` limpos; legível em 1366×768 com zoom de 125%.
 
 **Prompt para a IA:**
-> Leia `AGENTS.md`, `geral/docs/contract.md`, `geral/docs/mock/`, `geral/docs/wireframe/` (se existir) e `geral/docs/divisao.md` (trilha 3). Você é a trilha 3 da plataforma NUPDEC. Crie `apps/painel/` com React + Vite + TypeScript strict + Leaflet direto, **sem `react-leaflet`** (porta 5173, `envDir: '../../'`, proxy de `/api` para `http://localhost:8000`). Copie `geral/docs/mock/*.json` para `src/mock/`; crie `src/api/tipos.ts` (espelho do contrato) e `src/api/cliente.ts` (mock com `VITE_USE_MOCK=true`, senão `/api/...`). Faça `/admin` (voluntários, mapa, alertas com "Abrir chamado", chamados e detalhe da ocorrência com "a IA sugere") e `/` (página pública de transparência). Português, alto contraste, legível em projetor. Só em `apps/painel/`, só dependências MIT, BSD ou Apache.
+> Leia `AGENTS.md`, `geral/docs/contract.md`, `geral/docs/mock/`, `entregas/wireframe/` (se existir) e `geral/docs/divisao.md` (trilha 3). Você é a trilha 3 da plataforma NUPDEC. Crie `apps/painel/` com React + Vite + TypeScript strict + Leaflet direto, **sem `react-leaflet`** (porta 5173, `envDir: '../../'`, proxy de `/api` para `http://localhost:8000`). Copie `geral/docs/mock/*.json` para `src/mock/`; crie `src/api/tipos.ts` (espelho do contrato) e `src/api/cliente.ts` (mock com `VITE_USE_MOCK=true`, senão `/api/...`). Faça `/admin` (voluntários, mapa, alertas com "Abrir chamado", chamados e detalhe da ocorrência com "a IA sugere") e `/` (página pública de transparência). Português, alto contraste, legível em projetor. Só em `apps/painel/`, só dependências MIT, BSD ou Apache.
 
 ---
 
@@ -118,7 +118,7 @@ A atribuição continua a da v1. Troquem à vontade, mas **troquem a pessoa inte
 **Pronto quando:** com o DevTools em **Offline**, registra foto + áudio e, ao voltar a rede, o relato aparece no painel; fechar e reabrir offline não perde nada (ocorrências e fila); build e `tsc` limpos; instala como PWA.
 
 **Prompt para a IA:**
-> Leia `AGENTS.md`, `geral/docs/contract.md`, `geral/docs/mock/`, `geral/docs/wireframe/` (se existir) e `geral/docs/divisao.md` (trilha 4). Você é a trilha 4 da plataforma NUPDEC. Crie `apps/campo/` com React + Vite + TypeScript strict + `vite-plugin-pwa` + Dexie (porta 5174, `envDir: '../../'`, proxy de `/api` para `http://localhost:8000`, script `dev:https` com `--host` + `@vitejs/plugin-basic-ssl`), mobile-first, português, botões grandes. Copie `geral/docs/mock/*.json` para `src/mock/`; crie `src/api/tipos.ts` e `src/api/cliente.ts`. Implemente: cadastro e status do voluntário, download de todas as ocorrências para o IndexedDB, interesse com contador, relato com foto (comprimida) + áudio (MediaRecorder) + GPS + UUID, fila store-and-forward que envia `POST /api/relatos` multipart no evento `online` e só remove o que voltou `processado`, e cadastro de pessoa vulnerável com GPS. Service worker com cache do app. Só em `apps/campo/`, só dependências MIT, BSD ou Apache.
+> Leia `AGENTS.md`, `geral/docs/contract.md`, `geral/docs/mock/`, `entregas/wireframe/` (se existir) e `geral/docs/divisao.md` (trilha 4). Você é a trilha 4 da plataforma NUPDEC. Crie `apps/campo/` com React + Vite + TypeScript strict + `vite-plugin-pwa` + Dexie (porta 5174, `envDir: '../../'`, proxy de `/api` para `http://localhost:8000`, script `dev:https` com `--host` + `@vitejs/plugin-basic-ssl`), mobile-first, português, botões grandes. Copie `geral/docs/mock/*.json` para `src/mock/`; crie `src/api/tipos.ts` e `src/api/cliente.ts`. Implemente: cadastro e status do voluntário, download de todas as ocorrências para o IndexedDB, interesse com contador, relato com foto (comprimida) + áudio (MediaRecorder) + GPS + UUID, fila store-and-forward que envia `POST /api/relatos` multipart no evento `online` e só remove o que voltou `processado`, e cadastro de pessoa vulnerável com GPS. Service worker com cache do app. Só em `apps/campo/`, só dependências MIT, BSD ou Apache.
 
 ---
 
@@ -126,7 +126,7 @@ A atribuição continua a da v1. Troquem à vontade, mas **troquem a pessoa inte
 **Missão:** os 80 pontos que não são código, e o envio das 6 entregas.
 
 **Fazer, em ordem:**
-1. **Wireframe de baixa fidelidade** das telas das trilhas 3 e 4 em `geral/docs/wireframe/` (entrega 5). Mande no grupo.
+1. **Wireframe de baixa fidelidade** das telas das trilhas 3 e 4 em `entregas/wireframe/` (entrega 5). Mande no grupo.
 2. **Nome da solução** e revisão dos objetivos em `geral/docs/projeto.md` (entrega 1).
 3. Perguntar à Defesa Civil/organização: quantos NUPDECs e voluntários Pelotas tem, como funcionam hoje, cota de alerta do canal, e o acesso ao repo (entrega 3).
 4. **Roteiro** em `geral/docs/pitch/roteiro.md`, seguindo `geral/docs/pitch/criterios.md`:
@@ -142,4 +142,4 @@ A atribuição continua a da v1. Troquem à vontade, mas **troquem a pessoa inte
 **Pronto quando:** a plataforma mostra 6/6 e o pitch fecha em até 4min35s em 3 ensaios seguidos.
 
 **Prompt para a IA:**
-> Leia `AGENTS.md`, `geral/docs/projeto.md`, `geral/docs/challenge.md`, `geral/docs/contract.md` (fluxo da demo), `geral/docs/pitch/criterios.md`, `geral/cronograma.md` e `geral/docs/divisao.md` (trilha 5). Você é a trilha 5 da plataforma NUPDEC. Primeiro o wireframe de baixa fidelidade das telas das trilhas 3 e 4. Depois `geral/docs/pitch/roteiro.md`: 5 min, bloco a bloco, com tempo, fala e tela, fechando em 4min35s. Não invente número: sem fonte leva [estimativa] ou [confirmar]. Só em `geral/docs/wireframe/`, `geral/docs/pitch/` e `geral/docs/projeto.md`.
+> Leia `AGENTS.md`, `geral/docs/projeto.md`, `geral/docs/challenge.md`, `geral/docs/contract.md` (fluxo da demo), `geral/docs/pitch/criterios.md`, `geral/cronograma.md` e `geral/docs/divisao.md` (trilha 5). Você é a trilha 5 da plataforma NUPDEC. Primeiro o wireframe de baixa fidelidade das telas das trilhas 3 e 4. Depois `geral/docs/pitch/roteiro.md`: 5 min, bloco a bloco, com tempo, fala e tela, fechando em 4min35s. Não invente número: sem fonte leva [estimativa] ou [confirmar]. Só em `entregas/wireframe/`, `geral/docs/pitch/` e `geral/docs/projeto.md`.

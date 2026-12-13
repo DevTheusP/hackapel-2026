@@ -1,4 +1,4 @@
-// Gera os PDFs, os PNGs e o mockup. Uso: node geral/entregas/fonte/gerar.mjs
+// Gera os PDFs, os PNGs e o mockup. Uso: node entregas/fonte/gerar.mjs
 // Precisa do Chrome ou Chromium (CHROME=/caminho se não achar). Sem dependências npm.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
@@ -140,4 +140,4 @@ writeFileSync(opc('mockup.html'), `<!DOCTYPE html>
 <ol id="passos"></ol><div id="palco"><div id="app"></div><div id="painel"></div></div>
 <script>${semExport}\n${ler('mockup.js')}</script></body></html>`);
 rmSync(tmp, { recursive: true, force: true });
-console.log('Gerado em geral/entregas/obrigatorias e geral/entregas/opcionais');
+console.log('Gerado em entregas/obrigatorias e entregas/opcionais');

@@ -57,10 +57,10 @@ Prototipar uma plataforma de software livre que ajude a Defesa Civil de Pelotas 
 - Login, notificação push e SMS para o voluntário.
 
 ## Wireframe de baixa fidelidade
-Imagens em `geral/docs/wireframe/` (Excalidraw ou Penpot, ambos livres).
+Imagens em `entregas/wireframe/` (Excalidraw ou Penpot, ambos livres).
 
 ## UX/Design dos protótipos
-Prints das telas em `geral/docs/wireframe/`.
+Prints das telas em `entregas/wireframe/`.
 
 ## Opcionais (se houver tempo)
 SWOT · Personas · Mockup · Fluxograma
