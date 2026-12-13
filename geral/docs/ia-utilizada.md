@@ -85,3 +85,5 @@
 | godinhojoao | Claude Code (Claude Opus 5.5) | Marca e ícone FarolPel (SVG desenhado no código e PNG gerado com Chrome headless), landing animada e revisão visual por screenshots |
 | godinhojoao | Claude Code (Claude Opus 5.5) | Atualização dos documentos de entrega e do pitch para a IA só no boletim público |
 | edmar | Claude Code (Claude Opus 5.5) | Diagnóstico e correção do filtro inicial da tela Moradores e conferência das telas do painel com Chrome headless |
+| edmar | Claude Code (Claude Opus 5.5) | Rota offline no app do voluntário (gerador da malha de ruas, cálculo do caminho, tela e testes), retirada do "Ninguém atendeu" e cor de "voluntário vai" |
+| edmar | Claude Code (Claude Opus 5.5) | Revisão de bugs do app do voluntário (banco offline, navegação, relato, telefone) com testes de regressão |

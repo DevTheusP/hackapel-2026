@@ -10,6 +10,7 @@ O código da solução usa a licença **MIT** (arquivo `LICENSE`): qualquer pess
 | Painel | React 19, Vite 8, React Router, Leaflet + OpenStreetMap | MIT / BSD-2 / ODbL |
 | Aplicativo | React Native, Expo, `expo-sqlite`, `expo-camera`, `expo-video`, `react-native-webview`, `react-native-compressor`, `react-native-nitro-modules` | MIT |
 | Mapa offline do aplicativo | MapLibre GL 5, PMTiles, estilo Protomaps, fontes Noto, recorte de Pelotas do OpenStreetMap (1,7 MB, dentro do app) | BSD-3 / OFL-1.1 (fontes) / ODbL (dados) |
+| Rota sem internet no aplicativo | Cálculo próprio (código MIT da equipe) com as ruas de Pelotas da Overture Maps: OpenStreetMap e TomTom (0,6 MB, dentro do app) | MIT (código) / ODbL-1.0 (dados) |
 | IA (boletim público feito com os dados das visitas registradas pelos voluntários no app) | Ollama + Qwen3 (`qwen3:4b`, local) | MIT / Apache-2.0 |
 
 **Conferência de licenças:** verificamos a licença declarada das dependências nos três `package-lock.json` (MIT, ISC, BSD, Apache-2.0, MPL-2.0, BlueOak-1.0.0 e equivalentes; `caniuse-lite` usa CC-BY-4.0 para dados; `react-native-compressor` e `react-native-nitro-modules` conferidos como MIT). Refazer a conferência se entrar dependência nova antes do zip final.

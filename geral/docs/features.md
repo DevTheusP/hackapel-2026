@@ -30,7 +30,7 @@ Regras gerais:
 | Envio | Automático por padrão. Nas Configurações, a Defesa Civil pode exigir aprovação antes de mandar para os voluntários |
 | Status | `aguardando_atendimento` ao criar |
 | | `em_andamento`, sozinho, no primeiro relato |
-| | O **voluntário** escolhe o resultado no relato: **resolvido** → `concluido_sucesso`; **não resolvido** → `encaminhado` (vai para a Defesa Civil e sai do app); **inconclusivo** ou "Ninguém atendeu" → `concluido_inconclusivo` (não vai para a Defesa Civil) |
+| | O **voluntário** escolhe o resultado no relato: **resolvido** → `concluido_sucesso`; **não resolvido** → `encaminhado` (vai para a Defesa Civil e sai do app); **inconclusivo** (inclusive quando ninguém atende) → `concluido_inconclusivo` (não vai para a Defesa Civil) |
 | | A Defesa Civil conclui o encaminhado ou devolve aos voluntários (`em_andamento`, com comentário) |
 | Apoio | Contato opcional de familiar ou vizinho. O voluntário (ou a Defesa Civil) liga antes de ir; se ninguém atender, vai. O app não liga nem avisa ninguém sozinho: o botão só abre o discador |
 | IA | Não decide nada aqui. A busca ativa é regra geográfica, quem decide a visita é o voluntário e o relato não passa por IA. A IA só entra depois, no boletim público feito com os dados das visitas registradas pelos voluntários no app |
@@ -230,7 +230,7 @@ Feito por vizinho, familiar ou conhecido; o voluntário não cadastra. Entra `pe
 | Ver a lista sem sinal | SQLite `chamado` (`id`, `dados`, `baixado_em`) |
 | Aviso "liberado a partir de" | `liberado_em` |
 | **Antes de ir:** com apoio, "Ligue para o apoio antes de ir. Se ninguém atender, vá até a casa." e o botão "Ligar para o apoio" (só abre o discador). Sem apoio, "Sem apoio: vá direto até a casa." | `vulneravel.apoio_nome`, `vulneravel.apoio_contato` |
-| **Ninguém atendeu** (só em chamado com pessoa ligada): encerra a visita como inconclusiva, sem encaminhar. A pessoa continua ativa e pode ganhar outra busca. Funciona offline e entra na fila | `chamado_id`, `voluntario_id`, `criado_em` → `sem_atendimento: true`, `status: concluido_inconclusivo` |
+| **Rota até a casa, sem internet:** mapa de Pelotas em tela cheia, caminho pelas ruas (a pé ou de carro) calculado no celular, posição ao vivo pelo GPS, quanto falta e nova rota quando a pessoa sai do caminho. O mapa não sabe quais ruas estão alagadas (a tela avisa). Fora de Pelotas, oferece abrir outro app de mapas | `lat`, `lon` da casa, GPS e as ruas embutidas no app |
 | Chamado com resultado (ou concluído, encaminhado, pessoa `visitado_inativo`) some da lista | a lista inteira é trocada no SQLite |
 
 ### Interesse
@@ -260,7 +260,7 @@ Feito por vizinho, familiar ou conhecido; o voluntário não cadastra. Entra `pe
 ### Sincronização offline
 | Funcionalidade | Dados |
 |---|---|
-| Tudo que o voluntário faz sem sinal vai para a fila: relato, interesse e "Ninguém atendeu" | SQLite `fila_relato` e fila de ações |
+| Tudo que o voluntário faz sem sinal vai para a fila: relato e interesse | SQLite `fila_relato` e fila de ações |
 | Envia sozinha quando o sinal volta, ou em "Enviar agora". Um item por vez, na ordem | conexão |
 | Envio do vídeo em 3 passos: 1) pede a URL assinada; 2) sobe o vídeo direto para o storage (PUT, timeout 300 s); 3) manda os metadados do relato | `POST /relatos/{id}/upload` → `url`, `chave`; `PUT` no storage; `POST /relatos` com `video_chave` |
 | Se cair no meio, recomeça do passo que falhou. O mesmo `id` não duplica (idempotente) | `id` |
