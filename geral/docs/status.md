@@ -3,6 +3,9 @@
 ## Quem está fazendo o quê
 | Pessoa | Ferramenta de IA | Está fazendo | Estado |
 |---|---|---|---|
+| garyt | Codex | Auditoria das entregas | Em andamento sobre origin/main f2830c1 e pacotes locais, sem alterar os materiais. |
+| garyt | Codex | Auditoria concluída | f2830c1. API 52 + 21, painel 37, app 84 na repetição após uma falha na fila. ZIP de design confere. ZIP de código local fa0bc19 antigo. Pendem revisão do RF14 e wireframe, pitch, acesso e confirmação de envio. |
+| garyt | Codex | Sincronização dos registros | Conferidas as três linhas locais da auditoria e os 11 commits remotos antes da sincronização. |
 | filipe | Codex | Etapa 6 e materiais do pitch | Em andamento. Filipe aceitou 4.1, 4.2 e 5.2 e dispensou o Colab nesta rodada. Nome provisório mantido. Ensaio local com dados sintéticos e cliente do app em React Native Web. |
 | filipe | Codex | Etapa 6 local e pitch | ZIP instalado em pasta limpa, builds da API e painel e tipos do app passaram. Duas tomadas de 93 e 94 s com captura das telas, SQLite, Whisper e regras locais. PowerPoint com seis slides e roteiro estimado em 4min30s. A equipe ainda precisa ensaiar a fala, confirmar nome e acesso da banca. A 3.1 continua com DevTheusP. |
 | filipe | Codex | Envio de vídeo no Windows, escolha do chamado e documentos do ZIP | Em andamento. Verificar com dados sintéticos e pacote temporário. |
