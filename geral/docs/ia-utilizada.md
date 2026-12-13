@@ -57,3 +57,4 @@
 
 | DevTheusP | Antigravity | U6: enriquecimento da busca ativa no chamado de origem (`dashboard/src/paginas/chamado/BuscaAtiva.tsx`) com barra de progresso em 4 estados, voluntário, relatos, selo da IA, confirmação rápida na linha e redirecionamento em divergência, mais `BuscaAtiva.test.tsx` e print do chamado 4 em Chromium. |
 | DevTheusP | Claude Code (Opus 5.5) | U9: regra de prioridade da busca ativa (API, app e painel), testes e ensaio com Playwright e emulador |
+| DevTheusP | Claude Code (Opus 5.5) | Pesquisa de fontes e texto da justificativa da prioridade para o pitch |
