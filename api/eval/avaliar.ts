@@ -4,11 +4,13 @@
  * Uso (na pasta api/, com a API rodando e AI_MODE=ollama):
  *   node eval/avaliar.ts            # tabela de acerto
  *   node eval/avaliar.ts --erros    # também lista onde cada um errou
+ *   node eval/avaliar.ts eval/relatos-novos.jsonl   # outro arquivo de relatos
  *
  * Campos avaliados: situacao, pessoas_no_local, necessidades (como conjunto), urgencia_mencionada.
  * O texto livre do resumo não entra na nota.
  */
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 type Resumo = {
   situacao: string | null;
@@ -36,10 +38,10 @@ const { resumirPorRegra } = (await import(caminhoResumo)) as {
   resumirPorRegra: (texto: string) => Resumo;
 };
 
-const casos: Caso[] = readFileSync(
-  new URL('relatos.jsonl', import.meta.url),
-  'utf8',
-)
+const arquivo =
+  process.argv.slice(2).find((arg) => !arg.startsWith('--')) ??
+  new URL('relatos.jsonl', import.meta.url).pathname;
+const casos: Caso[] = readFileSync(resolve(arquivo), 'utf8')
   .split('\n')
   .filter((linha) => linha.trim())
   .map((linha) => JSON.parse(linha) as Caso);
@@ -98,6 +100,7 @@ process.stdout.write('\n\n');
 const pct = (n: number, total: number) =>
   `${((100 * n) / total).toFixed(0)}%`.padStart(5);
 const total = casos.length;
+console.log(`Arquivo: ${arquivo}`);
 console.log(
   `Casos: ${total} · respostas vindas da IA: ${respostasDaIa}/${total}`,
 );
