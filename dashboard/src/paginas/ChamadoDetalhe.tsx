@@ -8,7 +8,7 @@ import { ACAO, condicoes, data, estaAberto, maiuscula, ORIGEM, plural, STATUS } 
 import { Erro, Espera, SeloStatus, Topo } from '../comum/ui.tsx'
 import { useAcao, useDados } from '../comum/useDados.ts'
 import { BuscaAtiva } from './chamado/BuscaAtiva.tsx'
-import { BlocoSugestao, Concluir, ManterAtivoModal } from './chamado/Decisao.tsx'
+import { Concluir, ManterAtivoModal, PainelDecisao } from './chamado/Decisao.tsx'
 import { CartaoRelato } from './chamado/Relato.tsx'
 
 const COR_STATUS = {
@@ -95,20 +95,7 @@ function Conteudo({ c, erro, recarregar }: { c: Detalhe; erro?: string; recarreg
       </Topo>
       <Erro>{acao.erro ?? erro}</Erro>
       {state?.semLocal && <Erro>Não achamos esse local no mapa. O chamado foi criado sem busca ativa.</Erro>}
-      {aberto && sugestao && (
-        <BlocoSugestao
-          key={`${sugestao.criado_em}-${sugestao.relato_id ?? ''}`}
-          s={sugestao}
-          enviando={acao.enviando}
-          aoConcluir={(comentario) =>
-            setConcluindo({
-              status: sugestao.decisao === 'concluido_inconclusivo' ? 'concluido_inconclusivo' : 'concluido_sucesso',
-              observacao: comentario,
-            })
-          }
-          aoManterAtivo={(comentario) => void agir('/manter-ativo', 'POST', { comentario })}
-        />
-      )}
+      <PainelDecisao c={c} recarregar={recarregar} />
       {c.busca_ativa_aguardando_aprovacao > 0 && (
         <div className="destaque">
           <span>

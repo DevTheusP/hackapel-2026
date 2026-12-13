@@ -1,13 +1,14 @@
 import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { api } from '../../api/cliente.ts'
-import type { DecisaoSugerida, SugestaoIa } from '../../api/tipos.ts'
-import { data } from '../../comum/textos.ts'
+import type { Chamado, ChamadoDetalhe, DecisaoSugerida, Relato } from '../../api/tipos.ts'
+import { data, estaAberto, NECESSIDADE } from '../../comum/textos.ts'
 import { Campo, Erro, Modal } from '../../comum/ui.tsx'
 import { useAcao } from '../../comum/useDados.ts'
 
 const DECISAO: Record<DecisaoSugerida, string> = {
   concluido_sucesso: 'Concluir com sucesso',
-  concluido_inconclusivo: 'Inconclusivo · nova visita',
+  concluido_inconclusivo: 'Inconclusivo: nova visita',
   manter_em_andamento: 'Manter em andamento',
 }
 
@@ -17,68 +18,131 @@ const COR_DECISAO: Record<DecisaoSugerida, string> = {
   manter_em_andamento: 'azul',
 }
 
-export function BlocoSugestao({
-  s,
-  enviando,
-  aoConcluir,
-  aoManterAtivo,
-}: {
-  s: SugestaoIa
-  enviando: boolean
-  aoConcluir: (comentario: string) => void
-  aoManterAtivo: (comentario: string) => void
-}) {
-  const [comentario, setComentario] = useState(s.motivo)
-  const concluirDestaque = s.decisao === 'concluido_sucesso'
+const ORDEM: DecisaoSugerida[] = ['concluido_sucesso', 'concluido_inconclusivo', 'manter_em_andamento']
+
+/** O que outro relato da mesma pessoa diz que a sugestão pode estar ignorando. */
+function alerta(r: Relato): string | null {
+  const s = r.resumo
+  if (!s) return null
+  const partes: string[] = []
+  if (s.urgencia_mencionada) partes.push('fala em urgência')
+  if (s.situacao === 'precisa_ajuda') partes.push('diz que a pessoa precisa de ajuda')
+  if (s.necessidades.length) partes.push(`pede ${s.necessidades.map((n) => NECESSIDADE[n] ?? n).join(', ')}`)
+  if (!partes.length) return null
+  return partes.length === 1 ? partes[0] : `${partes.slice(0, -1).join(', ')} e ${partes.at(-1)}`
+}
+
+/**
+ * Sugestão da IA no topo do detalhe: de qual relato veio, aviso quando outro relato diverge,
+ * as três decisões com a sugerida em destaque e, depois de decidir, o próximo da fila.
+ */
+export function PainelDecisao({ c, recarregar }: { c: ChamadoDetalhe; recarregar: () => Promise<void> }) {
+  const navegar = useNavigate()
+  const { enviando, erro, executar } = useAcao()
+  const [comentario, setComentario] = useState('')
+  const [decidido, setDecidido] = useState<DecisaoSugerida | null>(null)
+  const [semProximo, setSemProximo] = useState(false)
+  const s = c.sugestao_ia ?? null
+
+  if (decidido)
+    return (
+      <section className="ia" aria-label="Decisão registrada">
+        <div className="lin entre">
+          <span>
+            <strong>Decisão registrada:</strong> {DECISAO[decidido]}
+          </span>
+          <button
+            className="bt"
+            disabled={enviando}
+            onClick={() =>
+              void executar(async () => {
+                const abertos = await api<Chamado[]>('/chamados?status=aguardando_atendimento,em_andamento')
+                const proximo = abertos.find((o) => o.id !== c.id && o.sugestao_ia)
+                if (proximo) void navegar(`/admin/chamados/${proximo.id}`)
+                else setSemProximo(true)
+              })
+            }
+          >
+            Próximo que precisa de decisão
+          </button>
+        </div>
+        {semProximo && (
+          <p>
+            Nenhum outro chamado esperando decisão. <Link to="/admin/chamados">Voltar aos chamados</Link>
+          </p>
+        )}
+        <Erro>{erro}</Erro>
+      </section>
+    )
+
+  if (!s || !estaAberto(c.status)) return null
+
+  const fonte = c.relatos.find((r) => r.id === s.relato_id)
+  const divergentes =
+    s.decisao === 'manter_em_andamento'
+      ? []
+      : c.relatos.filter((r) => r.id !== s.relato_id).flatMap((r) => {
+          const a = alerta(r)
+          return a ? [{ r, a }] : []
+        })
+  const decidir = (d: DecisaoSugerida) => {
+    // Sem comentário, vale o motivo da IA (a API exige texto no inconclusivo e no manter)
+    const texto = comentario.trim() || s.motivo
+    void executar(async () => {
+      if (d === 'manter_em_andamento') await api(`/chamados/${c.id}/manter-ativo`, 'POST', { comentario: texto })
+      else await api(`/chamados/${c.id}/concluir`, 'POST', { status: d, conclusao_observacao: texto })
+      setDecidido(d)
+      await recarregar()
+    })
+  }
+
   return (
     <section className="ia" aria-label="Sugestão da IA">
       <div className="lin entre">
         <div className="lin">
-          <strong>{s.origem === 'ia' ? 'A IA sugere uma decisão' : 'Sugestão automática por regra'}</strong>
+          <strong>{s.origem === 'ia' ? 'Sugerido pela IA' : 'Sugerido por regras (IA fora do ar)'}</strong>
           <span className={`selo ${COR_DECISAO[s.decisao]}`}>{DECISAO[s.decisao]}</span>
-          <span className="selo">{s.origem === 'ia' ? 'Origem: IA' : 'Origem: fallback'}</span>
         </div>
-        <span className="sec">{data(s.criado_em)}</span>
+        <span className="sec">
+          {fonte ? (
+            <a href={`#relato-${fonte.id}`}>
+              Do relato de {fonte.voluntario_nome}, {data(fonte.criado_em)}
+            </a>
+          ) : (
+            data(s.criado_em)
+          )}
+        </span>
       </div>
-      <p className="quebra">{s.motivo}</p>
-      <form
-        className="formulario"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (!comentario.trim()) return
-          aoManterAtivo(comentario)
-        }}
-      >
-        <Campo
-          rotulo="Comentário para a decisão"
-          ajuda="Preenchido com o motivo sugerido. Você pode editar antes de confirmar."
-        >
-          <textarea
-            rows={2}
-            maxLength={2000}
-            required
-            value={comentario}
-            onChange={(e) => setComentario(e.target.value)}
-          />
-        </Campo>
-        <div className="lin">
-          <button
-            type="button"
-            className={concluirDestaque ? 'bt' : 'bt sec2'}
-            disabled={enviando}
-            onClick={() => aoConcluir(comentario)}
-          >
-            Concluir
-          </button>
-          <button
-            type="submit"
-            className={concluirDestaque ? 'bt sec2' : 'bt'}
-            disabled={enviando || !comentario.trim()}
-          >
-            Manter ativo
-          </button>
+      <p className="quebra">
+        <span className="sec">Motivo: </span>
+        {s.motivo}
+      </p>
+      {divergentes.map(({ r, a }) => (
+        <div key={r.id} className="destaque" role="alert">
+          <span>
+            <strong>Atenção: outro relato diverge.</strong> O relato de {r.voluntario_nome} ({data(r.criado_em)}) {a}.{' '}
+            <a href={`#relato-${r.id}`}>Assista antes de decidir.</a>
+          </span>
         </div>
-      </form>
+      ))}
+      <Campo rotulo="Comentário (opcional)" ajuda="Sem comentário, o motivo acima vai junto com a decisão.">
+        <textarea rows={2} maxLength={2000} value={comentario} onChange={(e) => setComentario(e.target.value)} />
+      </Campo>
+      <div className="lin">
+        {ORDEM.map((d) => (
+          <button
+            key={d}
+            type="button"
+            className={d === s.decisao ? 'bt' : 'bt sec2'}
+            disabled={enviando}
+            onClick={() => decidir(d)}
+          >
+            {DECISAO[d]}
+            {d === s.decisao && ' (sugerido)'}
+          </button>
+        ))}
+      </div>
+      <Erro>{erro}</Erro>
       <p className="sec">Quem decide é a Defesa Civil. Confirmar ou trocar também melhora a IA.</p>
     </section>
   )

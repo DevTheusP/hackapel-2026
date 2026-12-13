@@ -1,12 +1,6 @@
 import { useState } from 'react'
-import type { DecisaoSugerida, Relato } from '../../api/tipos.ts'
+import type { Relato } from '../../api/tipos.ts'
 import { data, NECESSIDADE, SITUACAO } from '../../comum/textos.ts'
-
-const DECISAO: Record<DecisaoSugerida, string> = {
-  concluido_sucesso: 'Concluir com sucesso',
-  concluido_inconclusivo: 'Inconclusivo · nova visita',
-  manter_em_andamento: 'Manter em andamento',
-}
 
 export function CartaoRelato({ r }: { r: Relato }) {
   // A URL assinada muda a cada atualização: trocar o src reiniciaria o vídeo
@@ -14,7 +8,7 @@ export function CartaoRelato({ r }: { r: Relato }) {
   if (!video && r.video_url) setVideo(r.video_url)
   const s = r.resumo
   return (
-    <article className="bloco">
+    <article className="bloco" id={`relato-${r.id}`}>
       <div className="lin entre">
         <strong>{r.voluntario_nome}</strong>
         <span className="sec">
@@ -27,6 +21,7 @@ export function CartaoRelato({ r }: { r: Relato }) {
           src={video}
           controls
           preload="metadata"
+          style={{ maxHeight: 280 }}
           onError={() => {
             // Vencida depois de 15 min: usa a mais nova
             if (r.video_url && r.video_url !== video) setVideo(r.video_url)
@@ -35,7 +30,7 @@ export function CartaoRelato({ r }: { r: Relato }) {
       )}
       {r.texto && <p className="quebra">{r.texto}</p>}
       {r.status === 'pendente' ? (
-        <p className="ia">Analisando…</p>
+        <p className="ia">A IA está lendo o vídeo…</p>
       ) : (
         <>
           {s && (
@@ -53,18 +48,12 @@ export function CartaoRelato({ r }: { r: Relato }) {
                 </p>
               )}
               <p className="quebra">{s.resumo}</p>
-              {s.pessoas_no_local !== null && <p className="sec">Pessoas no local: {s.pessoas_no_local}</p>}
-              {r.sugestao && (
-                <p className="sec">
-                  Decisão sugerida neste relato ({r.origem_sugestao === 'ia' ? 'IA' : 'fallback'}):{' '}
-                  {DECISAO[r.sugestao.decisao]} — {r.sugestao.motivo}
-                </p>
-              )}
+              {!!s.pessoas_no_local && <p className="sec">Pessoas no local: {s.pessoas_no_local}</p>}
               <p className="sec">Confira no vídeo. Quem decide é a Defesa Civil.</p>
             </div>
           )}
           {r.transcricao && (
-            <details open>
+            <details>
               <summary>
                 Transcrição da fala
                 {r.origem_transcricao === 'whisper' ? ' (Whisper)' : ''}
@@ -73,7 +62,7 @@ export function CartaoRelato({ r }: { r: Relato }) {
             </details>
           )}
           {r.origem_transcricao === 'falhou' && (
-            <p className="sec">Não deu para transcrever a fala. Assista ao vídeo.</p>
+            <p className="sec">Não deu para ler o vídeo: assista.</p>
           )}
         </>
       )}

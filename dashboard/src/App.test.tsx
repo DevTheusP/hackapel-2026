@@ -216,7 +216,7 @@ describe('Painel', () => {
     expect(screen.queryByRole('button', { name: 'Concluir' })).not.toBeInTheDocument()
   })
 
-  it('mostra sugestao_ia, preenche o motivo no comentário, mantém ativo e exibe comentários e transcrição', async () => {
+  it('mostra sugestao_ia com o relato de origem, mantém ativo com comentário e exibe comentários e transcrição', async () => {
     localStorage.setItem('nupdec.token', 't1')
     let mantido = false
     const comSugestao = {
@@ -264,21 +264,23 @@ describe('Painel', () => {
     abrir('/admin/chamados/7')
     const bloco = await screen.findByRole('region', { name: 'Sugestão da IA' })
     expect(within(bloco).getByText('Manter em andamento')).toBeInTheDocument()
-    expect(within(bloco).getByText('Origem: IA')).toBeInTheDocument()
+    expect(within(bloco).getByText('Sugerido pela IA')).toBeInTheDocument()
+    expect(within(bloco).getByRole('link', { name: /Do relato de Carla/ })).toHaveAttribute('href', '#relato-r1')
     expect(screen.getByText('Ela está sem o remédio')).toBeInTheDocument()
     expect(screen.getByText('Sem o remédio da pressão.')).toBeInTheDocument()
     expect(screen.getByText('Ninguém atendeu na visita anterior.')).toBeInTheDocument()
 
-    const campo = within(bloco).getByLabelText(/Comentário para a decisão/)
-    expect(campo).toHaveValue('Ainda falta entregar o remédio da pressão.')
+    const campo = within(bloco).getByLabelText(/Comentário \(opcional\)/)
+    expect(campo).toHaveValue('')
     fireEvent.change(campo, {
       target: { value: 'Ainda falta entregar o remédio da pressão. UBS avisada.' },
     })
-    fireEvent.click(within(bloco).getByRole('button', { name: 'Manter ativo' }))
+    fireEvent.click(within(bloco).getByRole('button', { name: 'Manter em andamento (sugerido)' }))
 
     await waitFor(() =>
       expect(screen.queryByRole('region', { name: 'Sugestão da IA' })).not.toBeInTheDocument(),
     )
+    expect(screen.getByRole('region', { name: 'Decisão registrada' })).toBeInTheDocument()
     expect(pedidos.find((p) => p.rota === '/chamados/7/manter-ativo')?.corpo).toEqual({
       comentario: 'Ainda falta entregar o remédio da pressão. UBS avisada.',
     })
@@ -287,18 +289,28 @@ describe('Painel', () => {
     ).toBeInTheDocument()
   })
 
-  it('ao clicar em Concluir com sugestao_ia, abre o modal com decisão e motivo já preenchidos', async () => {
+  it('decide com um clique usando o motivo da IA, avisa a divergência e leva ao próximo', async () => {
     localStorage.setItem('nupdec.token', 't1')
     let concluido = false
+    const novo = {
+      ...relato,
+      id: 'r2',
+      voluntario_nome: 'Davi',
+      transcricao: 'Ninguém em casa',
+      origem_transcricao: 'falhou',
+      resumo: { situacao: null, pessoas_no_local: 0, necessidades: [], urgencia_mencionada: false, resumo: 'Casa fechada.' },
+      criado_em: '2026-12-13T12:30:00.000Z',
+    }
     const comSugestao = {
       ...detalhe,
       status: 'em_andamento',
+      relatos: [novo, relato],
       sugestao_ia: {
         decisao: 'concluido_inconclusivo',
         motivo: 'O relato não permite confirmar a situação da pessoa.',
         origem: 'fallback',
-        relato_id: 'r1',
-        criado_em: '2026-12-13T12:05:00.000Z',
+        relato_id: 'r2',
+        criado_em: '2026-12-13T12:31:00.000Z',
       },
       comentarios: [],
     }
@@ -310,24 +322,25 @@ describe('Painel', () => {
         concluido = true
         return { corpo: {} }
       },
+      'GET /chamados': { corpo: [{ ...chamado, id: 7, sugestao_ia: comSugestao.sugestao_ia }, { ...chamado, id: 9, sugestao_ia: comSugestao.sugestao_ia }] },
+      'GET /chamados/9': { corpo: { ...detalhe, id: 9, titulo: 'Busca ativa: Iolanda' } },
     })
     abrir('/admin/chamados/7')
     const bloco = await screen.findByRole('region', { name: 'Sugestão da IA' })
-    expect(within(bloco).getByText('Inconclusivo · nova visita')).toBeInTheDocument()
-    expect(within(bloco).getByText('Origem: fallback')).toBeInTheDocument()
+    expect(within(bloco).getByText('Inconclusivo: nova visita')).toBeInTheDocument()
+    expect(within(bloco).getByText('Sugerido por regras (IA fora do ar)')).toBeInTheDocument()
+    expect(within(bloco).getByRole('alert')).toHaveTextContent(/relato de Carla .* fala em urgência/)
+    expect(screen.getByText('Não deu para ler o vídeo: assista.')).toBeInTheDocument()
+    expect(screen.queryByText('Pessoas no local: 0')).not.toBeInTheDocument()
 
-    fireEvent.click(within(bloco).getByRole('button', { name: 'Concluir' }))
-    const modal = within(screen.getByRole('dialog'))
-    expect(modal.getByLabelText(/Inconclusivo/)).toBeChecked()
-    expect(modal.getByLabelText('Encaminhamento e observação')).toHaveValue(
-      'O relato não permite confirmar a situação da pessoa.',
-    )
-    fireEvent.click(modal.getByRole('button', { name: 'Concluir chamado' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    fireEvent.click(within(bloco).getByRole('button', { name: 'Inconclusivo: nova visita (sugerido)' }))
+    const feito = await screen.findByRole('region', { name: 'Decisão registrada' })
     expect(pedidos.find((p) => p.rota === '/chamados/7/concluir')?.corpo).toEqual({
       status: 'concluido_inconclusivo',
       conclusao_observacao: 'O relato não permite confirmar a situação da pessoa.',
     })
+    fireEvent.click(within(feito).getByRole('button', { name: 'Próximo que precisa de decisão' }))
+    expect(await screen.findByRole('heading', { name: 'Busca ativa: Iolanda' })).toBeInTheDocument()
   })
 
   it('o token da integração aparece uma vez, ao cadastrar', async () => {
